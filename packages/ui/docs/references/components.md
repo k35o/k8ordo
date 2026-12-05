@@ -382,7 +382,7 @@ Props (Breadcrumb.Item):
 
 ### Pagination
 
-Pagination. It shows previous/next buttons and the current page only — there is no list of page numbers. Pages count from 1. Pass `value` to own the page yourself, or `defaultValue` to let the component keep it; either way `changeAction` receives the page a button moves to. While it is pending, the pressed button shows a spinner and the other one is disabled.
+Pagination. It shows previous/next buttons and the current page only — there is no list of page numbers. Pages count from 1. Pass `value` to own the page yourself, or `defaultValue` to let the component keep it; either way `changeAction` receives the page a button moves to. While it is pending, the pressed button shows a spinner and the other one is disabled. Previous on the first page and Next on the last take `aria-disabled` instead, so the button that reached the end keeps focus.
 
 ```tsx
 import { Pagination } from '@k8ordo/ui';

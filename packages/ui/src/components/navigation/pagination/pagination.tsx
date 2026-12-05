@@ -93,10 +93,9 @@ export const Pagination: FC<Props> = ({
     >
       <div className={styles.row}>
         <Button
+          aria-disabled={isFirst}
           color="base"
-          disabled={
-            disabled || isFirst || (page.busy && pressed !== 'previous')
-          }
+          disabled={disabled || (page.busy && pressed !== 'previous')}
           onClick={() => {
             go('previous', safeCurrent - 1);
           }}
@@ -112,8 +111,9 @@ export const Pagination: FC<Props> = ({
           <span>{safeTotal}</span>
         </p>
         <Button
+          aria-disabled={isLast}
           color="base"
-          disabled={disabled || isLast || (page.busy && pressed !== 'next')}
+          disabled={disabled || (page.busy && pressed !== 'next')}
           endIcon={iconOf('next')}
           onClick={() => {
             go('next', safeCurrent + 1);

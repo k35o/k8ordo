@@ -5,6 +5,7 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it, onTestFinished } from 'vite-plus/test';
 
 import { Carousel } from './data-display/carousel';
+import { Pagination } from './navigation/pagination';
 
 import '../styles/index.css';
 
@@ -105,6 +106,20 @@ describe('再読み込みしたページを hydrate する前', () => {
     await page.hydrate();
     await expect
       .poll(() => isUnavailable(buttonOf(page.root(), 'Next slide')))
+      .toBe(false);
+
+    await page.reload();
+
+    expect(page.root().innerHTML).toBe(sent);
+  });
+
+  it('Pagination の前へは、ページを送った後に再読み込みしてもサーバーが送ったまま', async () => {
+    const page = await servePage(<Pagination totalPages={3} />);
+    const sent = page.root().innerHTML;
+    await page.hydrate();
+    buttonOf(page.root(), 'Next').click();
+    await expect
+      .poll(() => isUnavailable(buttonOf(page.root(), 'Previous')))
       .toBe(false);
 
     await page.reload();
