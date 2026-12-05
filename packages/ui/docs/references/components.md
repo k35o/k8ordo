@@ -965,7 +965,8 @@ A month grid for picking one day (the WAI-ARIA date picker grid). The value is
 a `YYYY-MM-DD` string. Arrow keys move by day and week, `Home` / `End` to the
 ends of the week, `PageUp` / `PageDown` by month (with `Shift`, by year), and
 `Enter` / `Space` select. Days outside `min` / `max` stay focusable but cannot
-be selected.
+be selected, and so do the month buttons that would leave them
+(`aria-disabled`).
 
 Month and weekday names, and the first day of the week, follow the same locale
 as the built-in wording (i18n, below). Today is marked with
