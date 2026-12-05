@@ -1820,7 +1820,8 @@ Props:
 Slides that scroll along the inline axis, snapping one slide at a time, with
 previous and next buttons under them. It is built on scroll snapping, so a
 trackpad, a touch swipe, and the arrow keys (the track takes focus) all move it
-as well; the buttons move one slide per press and are disabled at either end.
+as well; the buttons move one slide per press and are disabled at either end
+(`aria-disabled`, so the button that reached the end keeps focus).
 
 ```tsx
 import { Carousel } from '@k8ordo/ui';

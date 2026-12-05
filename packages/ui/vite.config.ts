@@ -351,7 +351,10 @@ export default defineConfig({
         extends: true,
         test: {
           name: { label: 'helpers', color: 'blue' },
-          exclude: ['src/catalog/**/*.browser.test.tsx'],
+          exclude: [
+            'src/catalog/**/*.browser.test.tsx',
+            'src/components/**/*.no-js.test.tsx',
+          ],
           include: [
             'src/helpers/**/*.test.{ts,tsx}',
             'src/internal/**/*.test.ts',

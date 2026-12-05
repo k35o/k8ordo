@@ -162,7 +162,7 @@ export const Root: FC<
       <div className={styles.controls}>
         <IconButton
           aria-controls={trackId}
-          disabled={isAtStart}
+          aria-disabled={isAtStart}
           label={messages.carouselPrevious}
           onClick={() => {
             step(-1);
@@ -182,7 +182,7 @@ export const Root: FC<
         ) : null}
         <IconButton
           aria-controls={trackId}
-          disabled={isAtEnd}
+          aria-disabled={isAtEnd}
           label={messages.carouselNext}
           onClick={() => {
             step(1);
