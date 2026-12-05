@@ -596,6 +596,12 @@
           "required": false
         },
         {
+          "name": "aria-disabled",
+          "types": ["boolean"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "children",
           "types": ["ReactNode"],
           "defaultValue": null,
@@ -669,7 +675,7 @@
         }
       ],
       "inherits": "ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>",
-      "omitted": ["className", "style", "aria-disabled", "rel", "target"]
+      "omitted": ["className", "style", "rel", "target"]
     },
     {
       "name": "Calendar",
@@ -2688,6 +2694,12 @@
           "required": false
         },
         {
+          "name": "aria-disabled",
+          "types": ["boolean"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "children",
           "types": ["ReactNode"],
           "defaultValue": null,
@@ -2755,7 +2767,7 @@
         }
       ],
       "inherits": "ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>",
-      "omitted": ["className", "style", "aria-disabled", "rel", "target"]
+      "omitted": ["className", "style", "rel", "target"]
     },
     {
       "name": "ImageIcon",
