@@ -4,6 +4,7 @@ import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, onTestFinished } from 'vite-plus/test';
 
+import { PromptInput } from './ai/prompt-input';
 import { Carousel } from './data-display/carousel';
 import { Pagination } from './navigation/pagination';
 
@@ -120,6 +121,32 @@ describe('再読み込みしたページを hydrate する前', () => {
     buttonOf(page.root(), 'Next').click();
     await expect
       .poll(() => isUnavailable(buttonOf(page.root(), 'Previous')))
+      .toBe(false);
+
+    await page.reload();
+
+    expect(page.root().innerHTML).toBe(sent);
+  });
+
+  it('PromptInput の送信は、書いた後に再読み込みしてもサーバーが送ったまま', async () => {
+    const page = await servePage(
+      <PromptInput.Root>
+        <PromptInput.Textarea />
+        <PromptInput.Submit />
+      </PromptInput.Root>,
+    );
+    const sent = page.root().innerHTML;
+    await page.hydrate();
+    const textarea = page.root().querySelector('textarea');
+    // userEvent はテストのページを操作し、iframe の中には届かない
+    const setValue = Object.getOwnPropertyDescriptor(
+      HTMLTextAreaElement.prototype,
+      'value',
+    )?.set;
+    setValue?.call(textarea, 'hello');
+    textarea?.dispatchEvent(new Event('input', { bubbles: true }));
+    await expect
+      .poll(() => isUnavailable(buttonOf(page.root(), 'Send')))
       .toBe(false);
 
     await page.reload();
