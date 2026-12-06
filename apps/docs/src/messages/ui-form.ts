@@ -1,18 +1,18 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: '`@k8ordo/form`の`form.field(name).input`を、`@k8ordo/ui`の入力コンポーネントにそのまま展開できるようになります。宣言の種類ごとにどのコンポーネントを使い、何を足して渡すかが分かります。',
-  en: 'Spread the `input` that `@k8ordo/form` derives for a field straight onto `@k8ordo/ui`’s inputs. You also learn which component fits each kind of field and what else to pass.',
+  ja: '`@k8ordo/form`の各欄の`props`を、`@k8ordo/ui`の入力コンポーネントにそのまま展開できるようになります。宣言の種類ごとにどのコンポーネントを使い、何を足して渡すかが分かります。',
+  en: 'Spread the `props` that `@k8ordo/form` derives for a field straight onto `@k8ordo/ui`’s inputs. You also learn which component fits each kind of field and what else to pass.',
 });
 
 export const basicTitle = message({
-  ja: '`input`の展開',
-  en: 'Spreading `input`',
+  ja: '`props`の展開',
+  en: 'Spreading `props`',
 });
 
 export const basicForm = message({
-  ja: '`form.field(name).input`には、`@k8ordo/form`が宣言から導いた`type`や`required`などの属性が入っています。`useForm`の使い方は、`@k8ordo/form`の',
-  en: '`form.field(name).input` holds the attributes `@k8ordo/form` derives from the declaration, such as `type` and `required`. How `useForm` works is covered in `@k8ordo/form`’s ',
+  ja: '各欄の`props`には、`@k8ordo/form`が宣言から導いた`type`や`required`などの属性が入っています。`useForm`の使い方は、`@k8ordo/form`の',
+  en: 'A field’s `props` holds the attributes `@k8ordo/form` derives from the declaration, such as `type` and `required`. How `useForm` works is covered in `@k8ordo/form`’s ',
 });
 
 export const see = message({
@@ -21,8 +21,8 @@ export const see = message({
 });
 
 export const basicSpread = message({
-  ja: '`FormControl`には`label`と`errorText`、`required`だけを渡します。`errorText`が空でなければ、その欄を不正な値として扱います。`id`と`aria-*`の結び付けは`FormControl`が作ります。`input`は`FormControl`から受け取ったpropsのあとに展開します。取り除いておく属性はありません。`@k8ordo/form`はネイティブの要素が受け取る属性だけを出します。ただの文字列の欄には`type`を付けず、`min`と`max`は数で出します。`TextField`は日付や時刻の`type`でも、その`type`の入力欄として描画します。ただの文字列の欄は、そのまま`Textarea`に展開できます。',
-  en: 'Give `FormControl` only `label`, `errorText` and `required`. A non-empty `errorText` marks the field invalid, and `FormControl` creates the `id` and the `aria-*` links itself. Spread `input` after the props `FormControl` hands over, with nothing taken out first. `@k8ordo/form` writes only attributes the native element takes: no `type` on a plain string field, and `min` and `max` as numbers. `TextField` renders the date and time types as well, and a plain string field spreads onto `Textarea` as it is.',
+  ja: '`FormControl`には`label`と`errorText`、`required`だけを渡します。`errorText`が空でなければ、その欄を不正な値として扱います。`id`と`aria-*`の結び付けは`FormControl`が作ります。`props`は`FormControl`から受け取ったpropsのあとに展開します。取り除いておく属性はありません。`@k8ordo/form`はネイティブの要素が受け取る属性だけを出します。ただの文字列の欄には`type`を付けず、`min`と`max`は数で出します。`TextField`は日付や時刻の`type`でも、その`type`の入力欄として描画します。ただの文字列の欄は、そのまま`Textarea`に展開できます。',
+  en: 'Give `FormControl` only `label`, `errorText` and `required`. A non-empty `errorText` marks the field invalid, and `FormControl` creates the `id` and the `aria-*` links itself. Spread `props` after the props `FormControl` hands over, with nothing taken out first. `@k8ordo/form` writes only attributes the native element takes: no `type` on a plain string field, and `min` and `max` as numbers. `TextField` renders the date and time types as well, and a plain string field spreads onto `Textarea` as it is.',
 });
 
 export const basicDom = message({
@@ -61,8 +61,8 @@ export const mapEnum = message({
 });
 
 export const mapBoolean = message({
-  ja: '`field.boolean()`：`Checkbox`か`Switch`。`label`と`errorText`を渡し、`FormControl`は使いません。エラーの文は`Checkbox`と`Switch`が自分で表示します。`input`に入る`value="true"`も、そのまま`<input>`に渡ります。',
-  en: '`field.boolean()`: `Checkbox` or `Switch`. Pass `label` and `errorText`; they need no `FormControl` and draw the error text themselves. The `value="true"` in `input` reaches the `<input>` as well.',
+  ja: '`field.boolean()`：`Checkbox`か`Switch`。`label`と`errorText`を渡し、`FormControl`は使いません。エラーの文は`Checkbox`と`Switch`が自分で表示します。`props`に入る`value="true"`も、そのまま`<input>`に渡ります。',
+  en: '`field.boolean()`: `Checkbox` or `Switch`. Pass `label` and `errorText`; they need no `FormControl` and draw the error text themselves. The `value="true"` in `props` reaches the `<input>` as well.',
 });
 
 export const mapGroup = message({
@@ -81,13 +81,13 @@ export const choiceTitle = message({
 });
 
 export const choiceGroup = message({
-  ja: 'チェックボックスの集まりでは、送信後にチェックされていた値が`input.defaultValue`へ配列で入ります。`CheckboxGroup`、`CheckboxCard`、`Autocomplete`は`defaultValue`に配列を受け取るので、`input`を展開するだけで戻ります。`field.list()`の`min`と`max`から導く個数のルールは、`Autocomplete`にも効きます。`Autocomplete`は、何も選んでいなくても残る隠れた`<select multiple>`で値を送り、エラーはこの要素に付きます。失敗したあとのフォーカスは、この要素から入力欄へ移ります。',
-  en: 'For a checkbox group, what was checked comes back on `input.defaultValue` as an array after a submission. `CheckboxGroup`, `CheckboxCard` and `Autocomplete` take an array as `defaultValue`, so spreading `input` restores it. The count rule derived from the list’s `min` and `max` applies to `Autocomplete` too. It submits through a hidden `<select multiple>` that stays even with nothing selected, and the error is attached to that element. Focus sent there after a failure moves on to the text input.',
+  ja: 'チェックボックスの集まりでは、送信後にチェックされていた値が`props.defaultValue`へ配列で入ります。`CheckboxGroup`、`CheckboxCard`、`Autocomplete`は`defaultValue`に配列を受け取るので、`props`を展開するだけで戻ります。`field.list()`の`min`と`max`から導く個数のルールは、`Autocomplete`にも効きます。`Autocomplete`は、何も選んでいなくても残る隠れた`<select multiple>`で値を送り、エラーはこの要素に付きます。失敗したあとのフォーカスは、この要素から入力欄へ移ります。',
+  en: 'For a checkbox group, what was checked comes back on `props.defaultValue` as an array after a submission. `CheckboxGroup`, `CheckboxCard` and `Autocomplete` take an array as `defaultValue`, so spreading `props` restores it. The count rule derived from the list’s `min` and `max` applies to `Autocomplete` too. It submits through a hidden `<select multiple>` that stays even with nothing selected, and the error is attached to that element. Focus sent there after a failure moves on to the text input.',
 });
 
 export const choiceRadio = message({
-  ja: '`Radio`と`RadioCard`には、`input`をそのまま展開します。`defaultValue`を選ばれている選択肢として読み、`required`をすべてのラジオボタンに付けます。',
-  en: 'Spread `input` onto `Radio` and `RadioCard` directly. They read `defaultValue` as the selected option and put `required` on every radio.',
+  ja: '`Radio`と`RadioCard`には、`props`をそのまま展開します。`defaultValue`を選ばれている選択肢として読み、`required`をすべてのラジオボタンに付けます。',
+  en: 'Spread `props` onto `Radio` and `RadioCard` directly. They read `defaultValue` as the selected option and put `required` on every radio.',
 });
 
 export const choiceSelect = message({
@@ -106,8 +106,8 @@ export const exceptionNumber = message({
 });
 
 export const exceptionTextarea = message({
-  ja: '`Textarea`で描画するフィールドの正規表現は`pattern`属性になりますが、`<textarea>`はこの属性を無視します。この検証はサーバーでだけ行われます。`formFields`は、どの要素で描画するかを知りません。',
-  en: 'A regex on a field rendered as a `Textarea` reaches the markup as `pattern`, but a `<textarea>` ignores that attribute. The check runs on the server only: `formFields` does not know which element renders the field.',
+  ja: '`Textarea`で描画するフィールドの正規表現は`pattern`属性になりますが、`<textarea>`はこの属性を無視します。この検証はサーバーでだけ行われます。`prepareForm`は、どの要素で描画するかを知りません。',
+  en: 'A regex on a field rendered as a `Textarea` reaches the markup as `pattern`, but a `<textarea>` ignores that attribute. The check runs on the server only: `prepareForm` does not know which element renders the field.',
 });
 
 export const exceptionFile = message({

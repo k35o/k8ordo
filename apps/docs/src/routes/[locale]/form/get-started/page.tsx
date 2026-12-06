@@ -1,4 +1,4 @@
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 
 import { Note } from '../../../../components/callout';
 import { CodeBlock } from '../../../../components/code-block';
@@ -27,14 +27,14 @@ export const talkForm = defineForm({
   },
 });`;
 
-const PAGE = `import { formFields } from '@k8ordo/form/server';
+const PAGE = `import { prepareForm } from '@k8ordo/form/server';
 
 import { TalkForm } from '../../../components/talk-form';
 import { createTalk } from '../../../lib/actions';
 import { talkForm } from '../../../lib/talk-definition';
 
 export default function NewTalkPage() {
-  return <TalkForm action={createTalk} fields={formFields(talkForm)} />;
+  return <TalkForm action={createTalk} prepared={prepareForm(talkForm)} />;
 }`;
 
 const ACTION = `'use server';
@@ -61,35 +61,33 @@ export async function createTalk(
 const FORM = `'use client';
 
 import { useForm } from '@k8ordo/form';
-import type { FormFields, FormState } from '@k8ordo/form';
+import type { PreparedForm, FormState } from '@k8ordo/form';
 import { useActionState } from 'react';
 
 import type { talkForm } from '../lib/talk-definition';
 
 type Props = {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
-  fields: FormFields<typeof talkForm>;
+  prepared: PreparedForm<typeof talkForm>;
 };
 
-export function TalkForm({ action, fields }: Props) {
+export function TalkForm({ action, prepared }: Props) {
   const [state, formAction] = useActionState(action, {});
-  const form = useForm(fields, state);
-  const title = form.field('title');
-  const eventUrl = form.field('eventUrl');
-  const minutes = form.field('minutes');
+  const form = useForm(prepared, { state });
+  const { title, eventUrl, minutes } = form.fields;
 
   return (
     <form {...form.props} action={formAction}>
       <label>
-        Title <input {...title.input} />
+        Title <input {...title.props} />
       </label>
       {title.error !== undefined && <p>{title.error}</p>}
       <label>
-        Event URL <input {...eventUrl.input} />
+        Event URL <input {...eventUrl.props} />
       </label>
       {eventUrl.error !== undefined && <p>{eventUrl.error}</p>}
       <label>
-        Length (minutes) <input {...minutes.input} />
+        Length (minutes) <input {...minutes.props} />
       </label>
       {minutes.error !== undefined && <p>{minutes.error}</p>}
       <button type="submit">Submit</button>
@@ -99,7 +97,7 @@ export function TalkForm({ action, fields }: Props) {
 
 export default function FormGetStartedPage() {
   // 文言はロケールに従うので、描画のたびに導く（モジュールスコープでは導かない）
-  const talkFields = formFields(talkForm);
+  const talkFields = prepareForm(talkForm);
 
   return (
     <DocPage introduction={t.introduction} path="/:locale/form/get-started">
@@ -176,7 +174,7 @@ export default function FormGetStartedPage() {
           callouts={{
             11: t.formTypeCallout(),
             16: t.formHookCallout(),
-            22: t.formPropsCallout(),
+            20: t.formPropsCallout(),
           }}
           code={FORM}
           lang="tsx"
@@ -184,9 +182,9 @@ export default function FormGetStartedPage() {
             11: 'highlight',
             15: 'highlight',
             16: 'highlight',
+            20: 'highlight',
             22: 'highlight',
             24: 'highlight',
-            26: 'highlight',
           }}
           title="src/components/talk-form.tsx"
         />

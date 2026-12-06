@@ -1,4 +1,4 @@
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 
 import { Note } from '../../../../components/callout';
 import { CodeBlock } from '../../../../components/code-block';
@@ -19,9 +19,12 @@ export async function checkHandle(handle: string) {
     : undefined;
 }`;
 
-const ATTACH = `const handle = form.field('handle', { check: checkHandle });
+const ATTACH = `const form = useForm(prepared, {
+  checks: { handle: checkHandle },
+});
+const { handle } = form.fields;
 
-<input {...handle.input} />
+<input {...handle.props} />
 {handle.error !== undefined && <p>{handle.error}</p>}
 <button disabled={handle.isChecking} type="submit">
   Sign up
@@ -29,7 +32,7 @@ const ATTACH = `const handle = form.field('handle', { check: checkHandle });
 
 export default function FormAsyncCheckPage() {
   // 文言はロケールに従うので、描画のたびに導く
-  const handleFields = formFields(handleForm);
+  const handleFields = prepareForm(handleForm);
 
   return (
     <DocPage introduction={t.introduction} path="/:locale/form/async-check">
@@ -38,7 +41,7 @@ export default function FormAsyncCheckPage() {
         <CodeBlock
           code={ATTACH}
           lang="tsx"
-          marks={{ 1: 'highlight', 3: 'highlight' }}
+          marks={{ 2: 'highlight', 6: 'highlight' }}
           title="signup-form.tsx"
         />
         <p>

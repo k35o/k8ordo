@@ -32,13 +32,13 @@ export const themeForm = defineForm({
 });
 
 // theme-form.tsx
-const accent = form.field('accent');
+const { accent } = form.fields;
 
 <FormControl
   errorText={accent.error}
   label="Accent color"
   required={accent.required}
-  renderInput={(props) => <ColorPicker {...props} {...accent.input} />}
+  renderInput={(props) => <ColorPicker {...props} {...accent.props} />}
 />`;
 
 export default function ColorPickerPage() {

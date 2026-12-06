@@ -11,19 +11,19 @@ const t = m.formReferenceClient;
 const FROM = '@k8ordo/form';
 
 const USE_FORM_EXAMPLE = `const [state, formAction] = useActionState(createTalk, {});
-const form = useForm(fields, state);
-const title = form.field('title');
+const form = useForm(prepared, { state });
+const { title } = form.fields;
 
 <form {...form.props} action={formAction}>
-  <input {...title.input} />
+  <input {...title.props} />
   {title.error !== undefined && <p>{title.error}</p>}
 </form>`;
 
-const ARRAY_EXAMPLE = `const items = form.array('items');
+const ARRAY_EXAMPLE = `const { items } = form.fields;
 
 {items.rows.map((row) => (
   <div key={row.key}>
-    <input {...row.field('name').input} />
+    <input {...row.fields.name.props} />
     {items.canRemove && (
       <button onClick={row.remove} type="button">
         Remove
@@ -37,13 +37,16 @@ const ARRAY_EXAMPLE = `const items = form.array('items');
   </button>
 )}`;
 
-const ASYNC_EXAMPLE = `const slug = form.field('slug', { check: checkSlugAvailable });
+const ASYNC_EXAMPLE = `const form = useForm(prepared, {
+  checks: { slug: checkSlugAvailable },
+});
+const { slug } = form.fields;
 
-<input {...slug.input} />
+<input {...slug.props} />
 <button disabled={slug.isChecking} type="submit">Save</button>`;
 
 const HIDDEN_EXAMPLE = `<Editor onChange={setBody} value={body} />
-<HiddenValue {...form.field('body').hidden} value={body} />`;
+<HiddenValue {...form.fields.body.hidden} value={body} />`;
 
 export default function FormReferenceClientPage() {
   return (
@@ -60,14 +63,9 @@ export default function FormReferenceClientPage() {
             description: t.formHookProps,
           },
           {
-            name: 'field',
-            type: '(path, { check }?) => FieldView',
-            description: t.formHookField,
-          },
-          {
-            name: 'array',
-            type: '(path) => ArrayView<Definition, path>',
-            description: t.formHookArray,
+            name: 'fields',
+            type: 'FieldsOf<Definition>',
+            description: t.formHookFieldsTree,
           },
           {
             name: 'formError',
@@ -86,17 +84,26 @@ export default function FormReferenceClientPage() {
         name="useForm"
         params={[
           {
-            name: 'fields',
-            type: 'FormFields<Definition>',
+            name: 'prepared',
+            type: 'PreparedForm<Definition>',
             description: t.formHookFields,
           },
-          { name: 'state', type: 'FormState', description: t.formHookState },
+          {
+            name: 'options.state',
+            type: 'FormState',
+            description: t.formHookState,
+          },
+          {
+            name: 'options.checks',
+            type: 'ChecksOf<Definition>',
+            description: t.formHookChecks,
+          },
         ]}
         returns={{
           type: 'UseFormReturn<Definition>',
           description: t.formHookReturns,
         }}
-        signature="useForm(fields: FormFields<Definition>, state?: FormState): UseFormReturn<Definition>"
+        signature="useForm(prepared: PreparedForm<Definition>, options?: UseFormOptions<Definition>): UseFormReturn<Definition>"
         summary={t.formHookSummary}
       >
         <CodeBlock code={USE_FORM_EXAMPLE} lang="tsx" title="talk-form.tsx" />
@@ -116,7 +123,7 @@ export default function FormReferenceClientPage() {
       <ApiEntry
         caveats={t.fieldViewCaveats}
         fields={[
-          { name: 'input', type: 'Input', description: t.fieldViewInput },
+          { name: 'props', type: 'Props', description: t.fieldViewProps },
           {
             name: 'hidden',
             type: '{ name: string }',
@@ -142,8 +149,8 @@ export default function FormReferenceClientPage() {
         from={FROM}
         id="field-view"
         name="FieldView"
-        signature={`type FieldView<Input = FieldInput> = {
-  input: Input;
+        signature={`type FieldView<Props = FieldInput> = {
+  props: Props;
   hidden: { name: string };
   error: string | undefined;
   invalid: boolean;
@@ -203,8 +210,13 @@ export default function FormReferenceClientPage() {
           { name: 'key', type: 'string', description: t.rowViewKey },
           { name: 'index', type: 'number', description: t.rowViewIndex },
           {
+            name: 'fields',
+            type: '{ [itemKey]: FieldView<props of itemKey> }',
+            description: t.rowViewFields,
+          },
+          {
             name: 'field',
-            type: '(itemKey) => FieldView<input of itemKey>',
+            type: 'FieldView<props of the item>',
             description: t.rowViewField,
           },
           { name: 'remove', type: '() => void', description: t.rowViewRemove },
@@ -218,11 +230,11 @@ export default function FormReferenceClientPage() {
 > = {
   key: string;
   index: number;
-  field: <Key extends keys of one row of Path>(
-    itemKey: Key,
-  ) => FieldView<input of Key>;
   remove: () => void;
-};`}
+} & (
+  | { fields: { [Key in keys of one row of Path]: FieldView<props of Key> } }
+  | { field: FieldView<props of one row of Path> }
+);`}
         summary={t.rowViewSummary}
       />
 
@@ -256,7 +268,7 @@ export default function FormReferenceClientPage() {
         name="FieldCheck"
         signature={`type FieldCheck = (value: string) => Promise<string | undefined>;
 
-form.field(path, { check: FieldCheck }): FieldView<Input & CheckedInput>`}
+useForm(prepared, { checks: { [path]: FieldCheck } })`}
         summary={t.asyncCheckSummary}
       >
         <CodeBlock code={ASYNC_EXAMPLE} lang="tsx" title="slug-field.tsx" />
@@ -302,8 +314,8 @@ form.field(path, { check: FieldCheck }): FieldView<Input & CheckedInput>`}
         ]}
         from={FROM}
         id="form-fields"
-        name="FormFields"
-        signature={`type FormFields<Definition extends FormDefinition> = {
+        name="PreparedForm"
+        signature={`type PreparedForm<Definition extends FormDefinition> = {
   fields: { [Path in field paths of Definition]: DerivedField<input of Path> };
   arrays: { [Path in array paths of Definition]: DerivedArray<Definition, Path> };
   rules: DerivedRule[];

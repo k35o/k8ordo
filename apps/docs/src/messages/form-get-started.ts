@@ -11,8 +11,8 @@ export const installTitle = message({
 });
 
 export const serverOnly = message({
-  ja: '定義を読む`formFields`と`parseForm`はサーバーで動き、`useForm`はClient Componentで動きます。',
-  en: '`formFields` and `parseForm` read the definition on the server, and `useForm` runs in a Client Component.',
+  ja: '定義を読む`prepareForm`と`parseForm`はサーバーで動き、`useForm`はClient Componentで動きます。',
+  en: '`prepareForm` and `parseForm` read the definition on the server, and `useForm` runs in a Client Component.',
 });
 
 export const localeNote = message({
@@ -51,8 +51,8 @@ export const deriveCallout = message({
 });
 
 export const deriveFields = message({
-  ja: 'Server Componentの描画の中で、`formFields`に定義を渡します。入力欄に付ける`required`や`maxlength`などの属性と、エラーの文言が作られます。',
-  en: 'Hand the definition to `formFields` in a Server Component’s render. It builds the attributes for each input, such as `required` and `maxlength`, along with the error messages.',
+  ja: 'Server Componentの描画の中で、`prepareForm`に定義を渡します。入力欄に付ける`required`や`maxlength`などの属性と、エラーの文言が作られます。',
+  en: 'Hand the definition to `prepareForm` in a Server Component’s render. It builds the attributes for each input, such as `required` and `maxlength`, along with the error messages.',
 });
 
 export const deriveJson = message({
@@ -91,8 +91,8 @@ export const formTitle = message({
 });
 
 export const formTypeCallout = message({
-  ja: '定義の型から、パスと入力欄の型が決まる',
-  en: 'The paths and input types follow the definition’s type',
+  ja: '定義の型から、`form.fields`の形と入力欄の型が決まる',
+  en: 'The shape of `form.fields` and the input types follow the definition’s type',
 });
 
 export const formHookCallout = message({
@@ -106,18 +106,18 @@ export const formPropsCallout = message({
 });
 
 export const formType = message({
-  ja: 'propsの型は`FormFields<typeof talkForm>`と書きます。`formFields(talkForm)`が返す型と同じなので、`form.field()`に渡せるパスも、各欄の`input`の型も、定義から決まります。定義は`import type`で読むので、定義のモジュールはバンドルに入りません。',
-  en: 'Type the prop as `FormFields<typeof talkForm>`. It is the type `formFields(talkForm)` returns, so the paths `form.field()` accepts and each field’s `input` type follow the definition. The definition is read with `import type`, so its module stays out of the bundle.',
+  ja: 'propsの型は`PreparedForm<typeof talkForm>`と書きます。`prepareForm(talkForm)`が返す型と同じなので、`form.fields`の形も、各欄の`props`の型も、定義から決まります。定義は`import type`で読むので、定義のモジュールはバンドルに入りません。',
+  en: 'Type the prop as `PreparedForm<typeof talkForm>`. It is the type `prepareForm(talkForm)` returns, so the shape of `form.fields` and each field’s `props` type follow the definition. The definition is read with `import type`, so its module stays out of the bundle.',
 });
 
 export const formHook = message({
-  ja: '`useActionState`にServer Actionを渡します。返ってくる`state`と、propsの`fields`を`useForm`に渡します。',
-  en: 'Pass the Server Action to `useActionState`. Then pass the `state` it returns and the `fields` prop to `useForm`.',
+  ja: '`useActionState`にServer Actionを渡します。propsの`prepared`と、返ってくる`state`を`useForm`に渡します。各欄は`form.fields`から取り出します。',
+  en: 'Pass the Server Action to `useActionState`. Then pass the `prepared` prop and the `state` it returns to `useForm`, and take each field from `form.fields`.',
 });
 
 export const formSpread = message({
-  ja: '`form.props`は`<form>`に、各欄の`input`は対応する入力欄に展開します。エラーは`error`に入るので、入力欄のすぐ近くに表示します。',
-  en: 'Spread `form.props` onto the `<form>`, and each field’s `input` onto its control. The error is in `error`; show it right next to the control.',
+  ja: '`form.props`は`<form>`に、各欄の`props`は対応する入力欄に展開します。エラーは`error`に入るので、入力欄のすぐ近くに表示します。',
+  en: 'Spread `form.props` onto the `<form>`, and each field’s `props` onto its control. The error is in `error`; show it right next to the control.',
 });
 
 export const formDom = message({

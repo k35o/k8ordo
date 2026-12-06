@@ -1,7 +1,7 @@
 'use client';
 
 import { useForm } from '@k8ordo/form';
-import type { FormFields } from '@k8ordo/form';
+import type { PreparedForm } from '@k8ordo/form';
 import { Button, Code, FormControl, TextField } from '@k8ordo/ui';
 import { useState } from 'react';
 
@@ -11,15 +11,15 @@ import type { orderForm } from './order-definition';
 import styles from './order-demo.module.css';
 
 type Props = {
-  /** ページの Server Component が `formFields(orderForm)` で導いたもの。 */
-  fields: FormFields<typeof orderForm>;
+  /** ページの Server Component が `prepareForm(orderForm)` で導いたもの。 */
+  fields: PreparedForm<typeof orderForm>;
 };
 
 // 静的なサイトで送信先が無いので、送れる値になったところで止め、送られる
 // はずだった名前と値を並べる。添字の付いた name を見せるのがこのデモの役目
 export function OrderDemo({ fields }: Props) {
   const form = useForm(fields);
-  const items = form.array('items');
+  const { items } = form.fields;
   const [sent, setSent] = useState<Array<[string, string]> | null>(null);
 
   return (
@@ -42,8 +42,7 @@ export function OrderDemo({ fields }: Props) {
       }}
     >
       {items.rows.map((row) => {
-        const name = row.field('name');
-        const quantity = row.field('quantity');
+        const { name, quantity } = row.fields;
         return (
           <fieldset className={styles.row} key={row.key}>
             <legend className={styles.legend}>
@@ -54,7 +53,7 @@ export function OrderDemo({ fields }: Props) {
                 errorText={name.error}
                 label={m.formNested.demoLabelName()}
                 renderInput={(props) => (
-                  <TextField {...props} {...name.input} autoComplete="off" />
+                  <TextField {...props} {...name.props} autoComplete="off" />
                 )}
                 required={name.required}
               />
@@ -64,7 +63,7 @@ export function OrderDemo({ fields }: Props) {
                 errorText={quantity.error}
                 label={m.formNested.demoLabelQuantity()}
                 renderInput={(props) => (
-                  <TextField {...props} {...quantity.input} />
+                  <TextField {...props} {...quantity.props} />
                 )}
                 required={quantity.required}
               />

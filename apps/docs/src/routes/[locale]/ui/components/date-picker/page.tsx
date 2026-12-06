@@ -19,13 +19,13 @@ export const bookingForm = defineForm({
 });
 
 // booking-form.tsx
-const checkIn = form.field('checkIn');
+const { checkIn } = form.fields;
 
 <FormControl
   errorText={checkIn.error}
   label="Check-in"
   required={checkIn.required}
-  renderInput={(props) => <DatePicker {...props} {...checkIn.input} />}
+  renderInput={(props) => <DatePicker {...props} {...checkIn.props} />}
 />`;
 
 export default function DatePickerPage() {

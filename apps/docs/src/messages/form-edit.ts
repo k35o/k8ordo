@@ -11,13 +11,13 @@ export const defaultsTitle = message({
 });
 
 export const defaultsHow = message({
-  ja: '今の値は、ページで`formFields`の`values`に渡します。各入力欄は、その値を`input`の`defaultValue`か`defaultChecked`に持つので、`input`を展開するだけです。入力欄は非制御なので、`value`と`onChange`で値を持つ必要はありません。',
-  en: 'Pass the current values to `formFields` as `values`, in the page. Each field carries its value in `input`, as `defaultValue` or `defaultChecked`, so spreading `input` is all it takes. The fields are uncontrolled, so there is no `value` or `onChange` to wire up.',
+  ja: '今の値は、ページで`prepareForm`の`values`に渡します。各入力欄は、その値を`props`の`defaultValue`か`defaultChecked`に持つので、`props`を展開するだけです。入力欄は非制御なので、`value`と`onChange`で値を持つ必要はありません。',
+  en: 'Pass the current values to `prepareForm` as `values`, in the page. Each field carries its value in `props`, as `defaultValue` or `defaultChecked`, so spreading `props` is all it takes. The fields are uncontrolled, so there is no `value` or `onChange` to wire up.',
 });
 
 export const defaultsOrder = message({
-  ja: '送信に失敗したあとは、`input`が`values`の代わりに送信した値を持ちます。入力した内容は消えません。',
-  en: 'After a failed submission, `input` carries the submitted value in place of `values`, so what was typed stays.',
+  ja: '送信に失敗したあとは、`props`が`values`の代わりに送信した値を持ちます。入力した内容は消えません。',
+  en: 'After a failed submission, `props` carries the submitted value in place of `values`, so what was typed stays.',
 });
 
 export const defaultsPitfall = message({
@@ -61,8 +61,8 @@ export const resetButton = message({
 });
 
 export const resetAction = message({
-  ja: 'Server Actionが終わったあとは、Reactがフォームを同じようにリセットします。送信に失敗したときは、`defaultValue`を`input`より前に書いていれば、リセットされても入力は消えません。',
-  en: 'After a Server Action, React resets the form the same way. After a failed submission, with `defaultValue` written before `input`, the reset keeps what was typed.',
+  ja: 'Server Actionが終わったあとは、Reactがフォームを同じようにリセットします。送信に失敗したときは、`defaultValue`を`props`より前に書いていれば、リセットされても入力は消えません。',
+  en: 'After a Server Action, React resets the form the same way. After a failed submission, with `defaultValue` written before `props`, the reset keeps what was typed.',
 });
 
 export const demoTitle = message({

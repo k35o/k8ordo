@@ -1,4 +1,4 @@
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 
 import { Note, Pitfall } from '../../../../components/callout';
 import { CodeBlock } from '../../../../components/code-block';
@@ -15,7 +15,7 @@ const t = m.formCustomInputs;
 const USE = `const [body, setBody] = useState(post.body);
 
 <Editor onChange={setBody} value={body} />
-<HiddenValue {...form.field('body').hidden} value={body} />`;
+<HiddenValue {...form.fields.body.hidden} value={body} />`;
 
 const RESET = `<form
   {...form.props}
@@ -27,7 +27,7 @@ const RESET = `<form
 
 export default function FormCustomInputsPage() {
   // 文言はロケールに従うので、描画のたびに導く
-  const ratingFields = formFields(ratingForm);
+  const ratingFields = prepareForm(ratingForm);
 
   return (
     <DocPage introduction={t.introduction} path="/:locale/form/custom-inputs">

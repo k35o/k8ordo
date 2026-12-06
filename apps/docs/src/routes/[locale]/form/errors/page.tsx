@@ -1,4 +1,4 @@
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 
 import { Pitfall } from '../../../../components/callout';
 import { CodeBlock } from '../../../../components/code-block';
@@ -12,10 +12,10 @@ import * as m from '../../../../messages';
 
 const t = m.formErrors;
 
-const FIELD = `const title = form.field('title');
+const FIELD = `const { title } = form.fields;
 
 <label htmlFor="title">Title</label>
-<input {...title.input} aria-describedby="title-error" id="title" />
+<input {...title.props} aria-describedby="title-error" id="title" />
 {title.error !== undefined && <p id="title-error">{title.error}</p>}`;
 
 const WORDING = `title: field.string({
@@ -77,7 +77,7 @@ const SERVER = `export async function createTalk(
 
 export default function FormErrorsPage() {
   // 文言はロケールに従うので、描画のたびに導く
-  const signupFields = formFields(signupForm);
+  const signupFields = prepareForm(signupForm);
 
   return (
     <DocPage introduction={t.introduction} path="/:locale/form/errors">

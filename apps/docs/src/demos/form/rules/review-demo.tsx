@@ -1,7 +1,7 @@
 'use client';
 
 import { useForm } from '@k8ordo/form';
-import type { FormFields } from '@k8ordo/form';
+import type { PreparedForm } from '@k8ordo/form';
 import {
   Button,
   CheckboxCard,
@@ -17,17 +17,15 @@ import type { reviewForm } from './review-definition';
 import styles from './review-demo.module.css';
 
 type Props = {
-  /** ページの Server Component が `formFields(reviewForm)` で導いたもの。 */
-  fields: FormFields<typeof reviewForm>;
+  /** ページの Server Component が `prepareForm(reviewForm)` で導いたもの。 */
+  fields: PreparedForm<typeof reviewForm>;
 };
 
 // 静的なサイトで送信先が無いので、送れる値になったところで止めて知らせる
 export function ReviewDemo({ fields }: Props) {
   const form = useForm(fields);
   const [sent, setSent] = useState(false);
-  const decision = form.field('decision');
-  const reason = form.field('reason');
-  const aspects = form.field('aspects');
+  const { decision, reason, aspects } = form.fields;
 
   return (
     <form
@@ -49,7 +47,7 @@ export function ReviewDemo({ fields }: Props) {
         renderInput={(props) => (
           <Select
             {...props}
-            {...decision.input}
+            {...decision.props}
             options={[
               { value: 'accept', label: m.formRules.demoAccept() },
               { value: 'reject', label: m.formRules.demoReject() },
@@ -62,7 +60,7 @@ export function ReviewDemo({ fields }: Props) {
       <FormControl
         errorText={reason.error}
         label={m.formRules.demoLabelReason()}
-        renderInput={(props) => <Textarea {...props} {...reason.input} />}
+        renderInput={(props) => <Textarea {...props} {...reason.props} />}
       />
       <FormControl
         errorText={aspects.error}
@@ -71,7 +69,7 @@ export function ReviewDemo({ fields }: Props) {
         renderInput={(props) => (
           <CheckboxCard
             {...props}
-            {...aspects.input}
+            {...aspects.props}
             options={[
               { value: 'content', label: m.formRules.demoAspectContent() },
               { value: 'structure', label: m.formRules.demoAspectStructure() },

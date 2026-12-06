@@ -1,4 +1,4 @@
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 
 import { CodeBlock } from '../../../components/code-block';
 import { LandingClaim, LandingHero } from '../../../components/landing';
@@ -15,16 +15,16 @@ const HERO_DEFINITION = `export const talkForm = defineForm({
   },
 });`;
 
-const HERO_FORM = `const title = form.field('title');
+const HERO_FORM = `const { title } = form.fields;
 
-<input {...title.input} />`;
+<input {...title.props} />`;
 
 const HERO_HTML = `<input name="title" required maxlength="120">`;
 
 const CLAIM_DEFINITION = `export default function NewTalkPage() {
-  const { title } = formFields(talkForm).fields;
+  const { title } = prepareForm(talkForm).fields;
 
-  title.input;
+  title.props;
   // { name: 'title', required: true, maxLength: 120 }
 
   title.messages.tooLong;
@@ -76,7 +76,7 @@ export default function FormPage() {
           steps={m.form.demoSteps}
           title={m.form.demoTitle}
         >
-          <FormDemo fields={formFields(searchForm)} />
+          <FormDemo fields={prepareForm(searchForm)} />
         </Playground>
       </LandingClaim>
       <LandingClaim

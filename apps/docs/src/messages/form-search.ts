@@ -21,8 +21,8 @@ export const see = message({
 });
 
 export const shareFields = message({
-  ja: 'その宣言をそのまま`defineForm`の`fields`にして、できたフォームを`formFields`に渡します。`values`に今の条件を渡すと、各入力欄がその値から始まります。フォームが送る名前と綴りは、stateが読み返すものと同じです。',
-  en: 'Make that declaration the `fields` of `defineForm` as it is, and pass the form to `formFields`. Hand it the current conditions as `values`, and each field starts from them. The form submits the names and spellings the state reads back.',
+  ja: 'その宣言をそのまま`defineForm`の`fields`にして、できたフォームを`prepareForm`に渡します。`values`に今の条件を渡すと、各入力欄がその値から始まります。フォームが送る名前と綴りは、stateが読み返すものと同じです。',
+  en: 'Make that declaration the `fields` of `defineForm` as it is, and pass the form to `prepareForm`. Hand it the current conditions as `values`, and each field starts from them. The form submits the names and spellings the state reads back.',
 });
 
 export const shareWords = message({
@@ -46,13 +46,13 @@ export const formTitle = message({
 });
 
 export const formNoState = message({
-  ja: '送信を受け取るServer Actionが無いので、`useForm`には`fields`だけを渡します。第2引数（Server Actionが返す`state`）が無くても、送信のときの検証は行われます。宣言に合わない条件はURLに書かれません。',
-  en: 'There is no Server Action to receive the submission, so `useForm` takes `fields` alone. Without the second argument (the `state` an action returns), the form is still checked on submit. A condition the declaration refuses is never written to the URL.',
+  ja: '送信を受け取るServer Actionが無いので、`useForm`には`prepared`だけを渡します。`state`が無くても、送信のときの検証は行われます。宣言に合わない条件はURLに書かれません。',
+  en: 'There is no Server Action to receive the submission, so `useForm` takes `prepared` alone. Without a `state`, the form is still checked on submit. A condition the declaration refuses is never written to the URL.',
 });
 
 export const formDefault = message({
-  ja: '入力欄には`input`を展開するだけです。`formFields`に渡した`values`は、`input`の`defaultValue`と`defaultChecked`に入っています。',
-  en: 'Each field takes its `input` and nothing more. The `values` handed to `formFields` are already in `input`, as `defaultValue` or `defaultChecked`.',
+  ja: '入力欄には`props`を展開するだけです。`prepareForm`に渡した`values`は、`props`の`defaultValue`と`defaultChecked`に入っています。',
+  en: 'Each field takes its `props` and nothing more. The `values` handed to `prepareForm` are already in `props`, as `defaultValue` or `defaultChecked`.',
 });
 
 export const formRouter = message({
@@ -101,6 +101,6 @@ export const boolean = message({
 });
 
 export const booleanUi = message({
-  ja: '`@k8ordo/ui`の`Checkbox`と`Switch`にも、`input`をそのまま展開できます。`value`も`<input>`に渡ります。詳しくは',
-  en: '`@k8ordo/ui`’s `Checkbox` and `Switch` take the spread `input` as it is, `value` included. See ',
+  ja: '`@k8ordo/ui`の`Checkbox`と`Switch`にも、`props`をそのまま展開できます。`value`も`<input>`に渡ります。詳しくは',
+  en: '`@k8ordo/ui`’s `Checkbox` and `Switch` take the spread `props` as it is, `value` included. See ',
 });

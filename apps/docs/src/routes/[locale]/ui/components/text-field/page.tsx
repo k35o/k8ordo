@@ -17,13 +17,13 @@ export const eventForm = defineForm({
 });
 
 // event-form.tsx
-const eventDate = form.field('eventDate');
+const { eventDate } = form.fields;
 
 <FormControl
   errorText={eventDate.error}
   label="Date"
   required={eventDate.required}
-  renderInput={(props) => <TextField {...props} {...eventDate.input} />}
+  renderInput={(props) => <TextField {...props} {...eventDate.props} />}
 />`;
 
 export default function TextFieldPage() {

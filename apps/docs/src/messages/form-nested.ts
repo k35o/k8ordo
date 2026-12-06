@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: '定義の中の`field.object()`を`form.field()`のパスで、`field.list()`を`array()`の行として扱えるようになります。どちらも、パスがそのまま送信される`name`です。',
-  en: 'Work with a `field.object()` inside the definition through a `form.field()` path, and with a `field.list()` through the rows of `array()`. In both cases the path is the `name` the browser submits.',
+  ja: '定義の中の`field.object()`と`field.list()`を、`form.fields`の中の入れ子と行として扱えるようになります。どちらも、パスがそのまま送信される`name`です。',
+  en: 'Work with a `field.object()` and a `field.list()` inside the definition as a nested node and as rows in `form.fields`. In both cases the path is the `name` the browser submits.',
 });
 
 export const nestedTitle = message({
@@ -11,8 +11,8 @@ export const nestedTitle = message({
 });
 
 export const nestedPath = message({
-  ja: '`form.field()`には、ドットでつないだパスを渡します。送信される`name`も、`state.errors`のキーも同じパスです。',
-  en: 'Pass `form.field()` a dotted path. The submitted `name` and the key in `state.errors` are that same path.',
+  ja: '`field.object()`の欄は、`form.fields`の中で入れ子になります。送信される`name`も、`state.errors`のキーも、ドットでつないだ同じパスです。',
+  en: 'The fields of a `field.object()` nest under it in `form.fields`. The submitted `name` and the key in `state.errors` are the same dotted path.',
 });
 
 export const nestedOptional = message({
@@ -36,8 +36,8 @@ export const rowsKeyCallout = message({
 });
 
 export const rowsApi = message({
-  ja: '`field.list()`の行は`array()`で扱います。行ごとの入力欄は`row.field()`で取り出し、`row.key`を`key`に渡します。',
-  en: 'Use `array()` for the rows of a `field.list()`. Get each row’s fields with `row.field()`, and pass `row.key` to `key`.',
+  ja: '`field.list()`の欄は、`rows`に行を持ちます。行ごとの入力欄は`row.fields`から取り出し、`row.key`を`key`に渡します。',
+  en: 'A `field.list()` field holds its rows in `rows`. Take each row’s fields from `row.fields`, and pass `row.key` to `key`.',
 });
 
 export const rowsBounds = message({
@@ -116,8 +116,8 @@ export const scalarTitle = message({
 });
 
 export const scalarField = message({
-  ja: '`field.list(field.string())`のような値の配列では、行の中にフィールド名がありません。`row.field()`を引数なしで呼ぶと、`name`は`tags[0]`になります。',
-  en: 'In a list of plain values such as `field.list(field.string())`, a row has no field name of its own. Call `row.field()` with no argument, and its `name` is `tags[0]`.',
+  ja: '`field.list(field.string())`のような値の配列では、行の中にフィールド名がありません。行の入力欄は`row.field`で、`name`は`tags[0]`になります。',
+  en: 'In a list of plain values such as `field.list(field.string())`, a row has no field name of its own. Its one field is `row.field`, and its `name` is `tags[0]`.',
 });
 
 export const scalarEnumBefore = message({

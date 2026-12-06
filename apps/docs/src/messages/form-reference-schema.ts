@@ -11,8 +11,8 @@ export const typesTitle = message({
 });
 
 export const typesLead = message({
-  ja: '`field`の関数ごとに、`input`の`type`は次のとおりです。',
-  en: 'The `type` in `input` for each `field` builder:',
+  ja: '`field`の関数ごとに、`props`の`type`は次のとおりです。',
+  en: 'The `type` in `props` for each `field` builder:',
 });
 
 export const typeString = message({
@@ -66,8 +66,8 @@ export const typeEnumArray = message({
 });
 
 export const typeList = message({
-  ja: '選択肢以外の`field.list(…)`：繰り返しの行。`array()`で扱います',
-  en: 'A `field.list(…)` of anything else: repeated rows, reached through `array()`',
+  ja: '選択肢以外の`field.list(…)`：繰り返しの行。`form.fields`の中で`rows`を持ちます',
+  en: 'A `field.list(…)` of anything else: repeated rows, held in `rows` in `form.fields`',
 });
 
 export const typeObject = message({
@@ -76,8 +76,8 @@ export const typeObject = message({
 });
 
 export const typesInput = message({
-  ja: '`form.field()`は、種類ごとに`input`の型を絞ります。数値は`NumberInput`、真偽値は`CheckboxInput`、ファイルは`FileInput`、チェックボックスの集まりは`CheckboxGroupInput`、それ以外は`FieldInput`です。',
-  en: '`form.field()` narrows the type of `input` by kind: `NumberInput` for a number, `CheckboxInput` for a boolean, `FileInput` for a file, `CheckboxGroupInput` for a checkbox group, and `FieldInput` for everything else.',
+  ja: '`form.fields`は、種類ごとに`props`の型を絞ります。数値は`NumberInput`、真偽値は`CheckboxInput`、ファイルは`FileInput`、チェックボックスの集まりは`CheckboxGroupInput`、それ以外は`FieldInput`です。',
+  en: '`form.fields` narrows the type of `props` by kind: `NumberInput` for a number, `CheckboxInput` for a boolean, `FileInput` for a file, `CheckboxGroupInput` for a checkbox group, and `FieldInput` for everything else.',
 });
 
 export const attrsTitle = message({

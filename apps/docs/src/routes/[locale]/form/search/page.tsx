@@ -1,4 +1,4 @@
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 
 import { Note, Pitfall } from '../../../../components/callout';
 import { CodeBlock } from '../../../../components/code-block';
@@ -30,17 +30,16 @@ const SHARE_PAGE = `export const search = listState.url;
 export default function ProductsPage({
   search,
 }: PageProps<'/products'>) {
-  const fields = formFields(listForm, { values: search });
-  return <Filters fields={fields} />;
+  const prepared = prepareForm(listForm, { values: search });
+  return <Filters prepared={prepared} />;
 }`;
 
-const FORM = `const form = useForm(fields);
-const q = form.field('q');
-const inStock = form.field('inStock');
+const FORM = `const form = useForm(prepared);
+const { q, inStock } = form.fields;
 
 <form {...form.props} method="get">
-  <input {...q.input} type="search" />
-  <input {...inStock.input} />
+  <input {...q.props} type="search" />
+  <input {...inStock.props} />
   <button type="submit">Filter</button>
 </form>`;
 
@@ -93,7 +92,7 @@ export default function FormSearchPage() {
         <CodeBlock
           code={FORM}
           lang="tsx"
-          marks={{ 1: 'highlight', 6: 'highlight', 7: 'highlight' }}
+          marks={{ 1: 'highlight', 5: 'highlight', 6: 'highlight' }}
           title="src/components/filters.tsx"
         />
         <p>
@@ -122,7 +121,7 @@ export default function FormSearchPage() {
         steps={t.demoSteps}
         title={t.demoTitle}
       >
-        <FormDemo fields={formFields(searchForm)} />
+        <FormDemo fields={prepareForm(searchForm)} />
       </Playground>
 
       <DocSection id="boolean" title={t.booleanTitle}>

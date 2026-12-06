@@ -1,7 +1,7 @@
 'use client';
 
 import { useForm } from '@k8ordo/form';
-import type { FormFields } from '@k8ordo/form';
+import type { PreparedForm } from '@k8ordo/form';
 import { useAppState } from '@k8ordo/state';
 import { Button, Checkbox, Code, FormControl, TextField } from '@k8ordo/ui';
 
@@ -13,16 +13,14 @@ import type { searchForm } from './demo-state';
 import styles from './form-demo.module.css';
 
 type Props = {
-  /** `formFields(searchForm)` の結果。Server Component で導かれ、props で渡る。 */
-  fields: FormFields<typeof searchForm>;
+  /** `prepareForm(searchForm)` の結果。Server Component で導かれ、props で渡る。 */
+  fields: PreparedForm<typeof searchForm>;
 };
 
 export function FormDemo({ fields }: Props) {
   // Server Action の無いサイトなので、送信結果の state は無い
   const form = useForm(fields);
-  const q = form.field('q');
-  const min = form.field('min');
-  const inStock = form.field('inStock');
+  const { q, min, inStock } = form.fields;
   // フォームが GET で書いた URL を、同じ宣言の state が読み返す
   const [current] = useAppState(demoState);
   const search = demoState.href('', current);
@@ -36,7 +34,7 @@ export function FormDemo({ fields }: Props) {
           renderInput={(props) => (
             <TextField
               {...props}
-              {...q.input}
+              {...q.props}
               defaultValue={current.q}
               type="search"
             />
@@ -53,7 +51,7 @@ export function FormDemo({ fields }: Props) {
                 // ブラウザが min を検査しない。このデモはその検査も見せる
                 <TextField
                   {...props}
-                  {...min.input}
+                  {...min.props}
                   defaultValue={current.min}
                 />
               )}
@@ -62,7 +60,7 @@ export function FormDemo({ fields }: Props) {
           </div>
           <div className={styles.inStock}>
             <Checkbox
-              {...inStock.input}
+              {...inStock.props}
               defaultChecked={current.inStock}
               label={m.form.demoLabelInStock()}
             />

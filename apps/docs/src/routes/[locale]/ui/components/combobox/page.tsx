@@ -45,14 +45,14 @@ export const addressForm = defineForm({
 });
 
 // address-form.tsx
-const prefecture = form.field('prefecture');
+const { prefecture } = form.fields;
 
 <FormControl
   errorText={prefecture.error}
   label="Prefecture"
   required={prefecture.required}
   renderInput={(props) => (
-    <Combobox {...props} {...prefecture.input} options={prefectures} />
+    <Combobox {...props} {...prefecture.props} options={prefectures} />
   )}
 />`;
 

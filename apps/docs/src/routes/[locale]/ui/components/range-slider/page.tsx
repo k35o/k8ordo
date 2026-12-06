@@ -22,8 +22,7 @@ export const filterForm = defineForm({
 });
 
 // filter-form.tsx
-const priceMin = form.field('priceMin');
-const priceMax = form.field('priceMax');
+const { priceMin, priceMax } = form.fields;
 
 <FormControl
   label="Price"
@@ -34,7 +33,7 @@ const priceMax = form.field('priceMax');
       defaultValue={[20, 80]}
       max={100}
       min={0}
-      name={[priceMin.input.name, priceMax.input.name]}
+      name={[priceMin.props.name, priceMax.props.name]}
     />
   )}
 />`;

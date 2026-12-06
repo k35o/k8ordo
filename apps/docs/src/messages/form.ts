@@ -12,8 +12,8 @@ export const claimSchemaTitle = message({
 
 export const claimSchemaBody = [
   message({
-    ja: '`formFields`は`defineForm`の定義から、`required`や`maxlength`といった入力欄の属性とエラーの文言を作ります。文言は日本語と英語を組み込みで持ち、今のロケールで選びます。',
-    en: 'From the `defineForm` definition, `formFields` derives the input attributes (such as `required` and `maxlength`) and the error messages. The messages are built in, in Japanese and English, and follow the current locale.',
+    ja: '`prepareForm`は`defineForm`の定義から、`required`や`maxlength`といった入力欄の属性とエラーの文言を作ります。文言は日本語と英語を組み込みで持ち、今のロケールで選びます。',
+    en: 'From the `defineForm` definition, `prepareForm` derives the input attributes (such as `required` and `maxlength`) and the error messages. The messages are built in, in Japanese and English, and follow the current locale.',
   }),
   message({
     ja: '`parseForm`は、送信された`FormData`を同じ定義で検証します。JSXとサーバーに制約を書き写すことはありません。',

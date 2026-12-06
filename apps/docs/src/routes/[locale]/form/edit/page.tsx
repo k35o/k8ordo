@@ -1,4 +1,4 @@
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 
 import { Pitfall } from '../../../../components/callout';
 import { CodeBlock } from '../../../../components/code-block';
@@ -14,11 +14,11 @@ const t = m.formEdit;
 const DEFAULTS = `const talk = await getTalk(id);
 
 return (
-  <EditTalkForm fields={formFields(talkForm, { values: talk })} />
+  <EditTalkForm prepared={prepareForm(talkForm, { values: talk })} />
 );`;
 
-const SPREAD = `<input {...form.field('title').input} />
-<input {...form.field('public').input} />`;
+const SPREAD = `<input {...form.fields.title.props} />
+<input {...form.fields.public.props} />`;
 
 const LEAVE = `useEffect(() => {
   if (!form.isDirty) return;
@@ -35,7 +35,7 @@ const RESET = `<button type="reset">Revert</button>`;
 
 export default function FormEditPage() {
   // 文言はロケールに従うので、描画のたびに導く
-  const talkFields = formFields(talkForm, { values: TALK });
+  const talkFields = prepareForm(talkForm, { values: TALK });
 
   return (
     <DocPage introduction={t.introduction} path="/:locale/form/edit">

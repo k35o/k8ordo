@@ -211,8 +211,8 @@ export const formTitle = message({
 });
 
 export const formCause = message({
-  ja: '欄の`messages`やルールに、文言を呼んだ結果の文字列を渡しているか、`formFields`をモジュールのトップレベルで呼んでいます。',
-  en: 'A field’s `messages` or a rule was given the string a message returned instead of the message itself, or `formFields` is called at module scope.',
+  ja: '欄の`messages`やルールに、文言を呼んだ結果の文字列を渡しているか、`prepareForm`をモジュールのトップレベルで呼んでいます。',
+  en: 'A field’s `messages` or a rule was given the string a message returned instead of the message itself, or `prepareForm` is called at module scope.',
 });
 
 export const formFix = message({

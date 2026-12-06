@@ -21,8 +21,8 @@ export const declarePassCallout = message({
 });
 
 export const declareForm = message({
-  ja: 'ルールの配列は、`defineForm`の`fields`の横に`rules`として書きます。ページの描画の中の`formFields`も、Server Actionの`parseForm`も、入力欄と一緒にルールを読みます。',
-  en: 'Write the array of rules as `rules`, next to `defineForm`’s `fields`. `formFields` in the page’s render and `parseForm` in the Server Action read the rules along with the fields.',
+  ja: 'ルールの配列は、`defineForm`の`fields`の横に`rules`として書きます。ページの描画の中の`prepareForm`も、Server Actionの`parseForm`も、入力欄と一緒にルールを読みます。',
+  en: 'Write the array of rules as `rules`, next to `defineForm`’s `fields`. `prepareForm` in the page’s render and `parseForm` in the Server Action read the rules along with the fields.',
 });
 
 export const declareData = message({
@@ -46,8 +46,8 @@ export const kindSameAs = message({
 });
 
 export const kindGroupCount = message({
-  ja: 'チェックボックスの集まりで選べる個数は、ルールではなく`field.list()`の`min`と`max`で書きます。HTMLの属性にはならないので、`formFields`がブラウザで確かめるルールとして導きます。文言は`tooFew`と`tooMany`のものです。',
-  en: 'How many boxes of a checkbox group may be checked is the `min` and `max` of its `field.list()`, not a rule. No HTML attribute carries it, so `formFields` derives it as a rule the browser runs, worded as `tooFew` and `tooMany`.',
+  ja: 'チェックボックスの集まりで選べる個数は、ルールではなく`field.list()`の`min`と`max`で書きます。HTMLの属性にはならないので、`prepareForm`がブラウザで確かめるルールとして導きます。文言は`tooFew`と`tooMany`のものです。',
+  en: 'How many boxes of a checkbox group may be checked is the `min` and `max` of its `field.list()`, not a rule. No HTML attribute carries it, so `prepareForm` derives it as a rule the browser runs, worded as `tooFew` and `tooMany`.',
 });
 
 export const kindRequiredWhen = message({
@@ -81,13 +81,13 @@ export const localeTitle = message({
 });
 
 export const localeFunction = message({
-  ja: 'ルールの文言には、文字列の代わりに関数も渡せます。ブラウザで出す文言は、`formFields`を呼んだときのロケールで決まります。',
-  en: 'A rule’s message can be a function instead of a string. The wording the browser shows is fixed in the locale current when `formFields` runs.',
+  ja: 'ルールの文言には、文字列の代わりに関数も渡せます。ブラウザで出す文言は、`prepareForm`を呼んだときのロケールで決まります。',
+  en: 'A rule’s message can be a function instead of a string. The wording the browser shows is fixed in the locale current when `prepareForm` runs.',
 });
 
 export const localeWordsBefore = message({
-  ja: '入力欄の`messages`と同じ仕組みなので、`formFields`を呼ぶ場所は',
-  en: 'It works the same way as a field’s `messages`. Where to call `formFields` is covered in ',
+  ja: '入力欄の`messages`と同じ仕組みなので、`prepareForm`を呼ぶ場所は',
+  en: 'It works the same way as a field’s `messages`. Where to call `prepareForm` is covered in ',
 });
 
 export const localeWordsAfter = message({
