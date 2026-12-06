@@ -666,13 +666,17 @@ Form components are used together with `FormControl`'s `renderInput` pattern. Ev
 An uncontrolled field keeps its value in the DOM, so a form reset — `form.reset()`, a reset button, or React resetting the form after an action — puts it back to its `defaultValue`, and a `defaultValue` that changes after mount (the values a failed submission echoes back) is where the next reset goes. A value a component changes in code (a stepper, a chosen option, a removed file) is announced with an `input` event, so a form library listening on the `<form>` hears it like typing.
 
 **A controlled field does not hear what was typed before hydration.** A
-field in server-rendered HTML takes input before React attaches. React
-keeps what the visitor typed in the element and calls no `onChange` for it,
+field in server-rendered HTML takes input before React attaches, and Firefox
+puts a field's value back when the page reloads, before React attaches too.
+React keeps that value in the element and calls no `onChange` for it,
 so the state behind `value` stays at what the server rendered until the
 next keystroke: a search box shows `rea` while the list below it is still
 unfiltered. An uncontrolled field has no such gap, since its value is read
-from the element. For a controlled one, compare the element with the state
-when it attaches, through `ref`:
+from the element, and what a component draws from that value besides — a
+`Slider`'s or `RangeSlider`'s filled track and `aria-valuenow`, whether
+`PromptInput.Submit` can send — follows the element once it hydrates, still
+without an `onChange`. For a controlled one, compare the element with the
+state when it attaches, through `ref`:
 
 ```tsx
 const typedBeforeHydration =
