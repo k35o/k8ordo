@@ -92,6 +92,33 @@ const buttonOf = (root: HTMLElement, name: string) => {
 const isUnavailable = (button: HTMLButtonElement) =>
   button.disabled || button.getAttribute('aria-disabled') === 'true';
 
+const fieldsOf = (root: HTMLElement, selectors: string) =>
+  Array.from(
+    root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(selectors),
+  );
+
+const fieldOf = (root: HTMLElement, selectors: string, index = 0) => {
+  const field = fieldsOf(root, selectors)[index];
+  if (field === undefined) {
+    throw new Error(`no field ${String(index)} matches ${selectors}`);
+  }
+  return field;
+};
+
+// userEvent はテストのページを操作し、iframe の中には届かない。hydrate した後は
+// React が値の代入を覚えて onChange を出さないので、プロトタイプの setter で書く
+const enter = (
+  field: HTMLInputElement | HTMLTextAreaElement,
+  value: string,
+) => {
+  const prototype =
+    field.tagName === 'TEXTAREA'
+      ? HTMLTextAreaElement.prototype
+      : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(prototype, 'value')?.set?.call(field, value);
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+};
+
 describe('再読み込みしたページを hydrate する前', () => {
   it('Carousel の送りボタンは、測り直した後に再読み込みしてもサーバーが送ったまま', async () => {
     const page = await servePage(
@@ -137,14 +164,7 @@ describe('再読み込みしたページを hydrate する前', () => {
     );
     const sent = page.root().innerHTML;
     await page.hydrate();
-    const textarea = page.root().querySelector('textarea');
-    // userEvent はテストのページを操作し、iframe の中には届かない
-    const setValue = Object.getOwnPropertyDescriptor(
-      HTMLTextAreaElement.prototype,
-      'value',
-    )?.set;
-    setValue?.call(textarea, 'hello');
-    textarea?.dispatchEvent(new Event('input', { bubbles: true }));
+    enter(fieldOf(page.root(), 'textarea'), 'hello');
     await expect
       .poll(() => isUnavailable(buttonOf(page.root(), 'Send')))
       .toBe(false);
@@ -152,5 +172,45 @@ describe('再読み込みしたページを hydrate する前', () => {
     await page.reload();
 
     expect(page.root().innerHTML).toBe(sent);
+  });
+});
+
+// ほかのエンジンは再読み込みで値を戻さないので、再読み込みのテストは決まった値
+// ではなく、見えている値と部品が使う値が揃っていることを確かめる
+describe('hydrate の前に欄の値が変わったページ', () => {
+  const prompt = (sent: string[]) => (
+    <PromptInput.Root
+      onSubmit={(message) => {
+        sent.push(message);
+      }}
+    >
+      <PromptInput.Textarea />
+      <PromptInput.Submit />
+    </PromptInput.Root>
+  );
+
+  it('PromptInput は、再読み込みで戻った文字を見えているとおりに送る', async () => {
+    const sent: string[] = [];
+    const page = await servePage(prompt(sent));
+    await page.hydrate();
+    enter(fieldOf(page.root(), 'textarea'), 'hello');
+    await page.reload();
+    await page.hydrate();
+    const shown = fieldOf(page.root(), 'textarea').value;
+
+    buttonOf(page.root(), 'Send').click();
+
+    expect(sent.join('')).toBe(shown);
+  });
+
+  it('PromptInput は、hydrate の前に書かれた文字を送る', async () => {
+    const sent: string[] = [];
+    const page = await servePage(prompt(sent));
+    enter(fieldOf(page.root(), 'textarea'), 'hello');
+    await page.hydrate();
+
+    buttonOf(page.root(), 'Send').click();
+
+    expect(sent).toStrictEqual(['hello']);
   });
 });

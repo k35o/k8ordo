@@ -221,6 +221,8 @@ Props (Message.Feedback):
 
 The submit form. Enter sends; Shift+Enter inserts a newline; the Enter that commits an IME conversion does not send. While `status` is `'submitted'` or `'streaming'`, `Submit` turns into a stop button. The body is trimmed, and a message with neither text nor attachments is never sent: `Submit` then takes `aria-disabled`, and keeps focus after a press has sent the message.
 
+Uncontrolled, the text in the box is the text sent, including a draft Firefox puts back when the page reloads and words typed before the page hydrated. A controlled `value` does not hear those until the next keystroke, since React calls no `onChange` for them; pick them up through `PromptInput.Textarea`'s `ref`, as the Forms section of [components](components.md#forms) shows.
+
 ```tsx
 import { PromptInput } from '@k8ordo/ui/ai';
 
