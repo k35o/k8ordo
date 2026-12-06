@@ -49,6 +49,20 @@ describe('useControllableState', () => {
 
       expect(onChange).toHaveBeenCalledWith(42);
     });
+
+    it('syncUncontrolledで内部状態が更新され、onChangeは呼ばれない', async () => {
+      const onChange = vi.fn<(value: number) => void>();
+      const { result, act } = await renderHook(() =>
+        useControllableState({ defaultValue: 0, onChange }),
+      );
+
+      await act(() => {
+        result.current[2](42);
+      });
+
+      expect(result.current[0]).toBe(42);
+      expect(onChange).not.toHaveBeenCalled();
+    });
   });
 
   describe('controlled', () => {
@@ -87,6 +101,24 @@ describe('useControllableState', () => {
       });
 
       expect(onChange).toHaveBeenCalledWith('new value');
+    });
+
+    it('syncUncontrolledでは値もonChangeも変わらない', async () => {
+      const onChange = vi.fn<(value: string) => void>();
+      const { result, act } = await renderHook(() =>
+        useControllableState({
+          value: 'controlled',
+          defaultValue: 'default',
+          onChange,
+        }),
+      );
+
+      await act(() => {
+        result.current[2]('new value');
+      });
+
+      expect(result.current[0]).toBe('controlled');
+      expect(onChange).not.toHaveBeenCalled();
     });
   });
 
