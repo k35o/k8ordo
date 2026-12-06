@@ -1,6 +1,6 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { useRef, useState } from 'react';
 import { expect, waitFor } from 'storybook/test';
 
@@ -155,17 +155,17 @@ const introduction = defineForm({
     }),
   },
 });
-const introductionFields = formFields(introduction);
+const introductionFields = prepareForm(introduction);
 
 const IntroductionForm = () => (
   <ActionForm definition={introduction} fields={introductionFields}>
     {(form) => {
-      const bio = form.field('bio');
+      const { bio } = form.fields;
       return (
         <FormControl
           errorText={bio.error}
           label="自己紹介"
-          renderInput={(props) => <Textarea {...props} {...bio.input} />}
+          renderInput={(props) => <Textarea {...props} {...bio.props} />}
           required={bio.required}
         />
       );
@@ -173,7 +173,7 @@ const IntroductionForm = () => (
   </ActionForm>
 );
 
-// @k8ordo/form の formFields を広げるだけでつながる
+// @k8ordo/form の prepareForm を広げるだけでつながる
 export const WithForm = meta.story({
   render: () => <IntroductionForm />,
   play: async ({ canvas, userEvent }) => {

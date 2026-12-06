@@ -1,7 +1,7 @@
 import { field } from '@k8ordo/field';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
-import { formFields } from '../derive/form-fields';
+import { prepareForm } from '../derive/prepare-form';
 import { parseForm } from '../parse/parse-form';
 import { defineForm } from './define-form';
 import { breachOf, requiredWhen, sameAs } from './rules';
@@ -33,7 +33,7 @@ const valuesOf =
 
 describe('cross-field rules', () => {
   it('crosses to the client as plain data', () => {
-    const { rules } = formFields(signup);
+    const { rules } = prepareForm(signup);
 
     expect(rules).toStrictEqual([
       {
@@ -118,7 +118,7 @@ describe('cross-field rules', () => {
         }),
       },
     });
-    const { rules } = formFields(tagsForm);
+    const { rules } = prepareForm(tagsForm);
     const one = formDataOf([['tags', 'a']]);
     const two = formDataOf([
       ['tags', 'a'],
@@ -158,7 +158,7 @@ describe('cross-field rules', () => {
   });
 
   it('words the count of a checkbox group in the built-in words when it declares none', () => {
-    const { rules } = formFields(
+    const { rules } = prepareForm(
       defineForm({
         fields: {
           tags: field.list(field.enum(['a', 'b', 'c']), { min: 1, max: 2 }),
@@ -172,7 +172,7 @@ describe('cross-field rules', () => {
     ]);
   });
 
-  it('words the count of a checkbox group in the locale of each formFields call', () => {
+  it('words the count of a checkbox group in the locale of each prepareForm call', () => {
     const texts = { ja: '1つ以上選んでください', en: 'Pick at least one' };
     let locale: keyof typeof texts = 'ja';
     const tagsForm = defineForm({
@@ -184,9 +184,9 @@ describe('cross-field rules', () => {
       },
     });
 
-    const ja = formFields(tagsForm).rules[0]?.message;
+    const ja = prepareForm(tagsForm).rules[0]?.message;
     locale = 'en';
-    const en = formFields(tagsForm).rules[0]?.message;
+    const en = prepareForm(tagsForm).rules[0]?.message;
 
     expect([ja, en]).toStrictEqual([
       '1つ以上選んでください',
@@ -261,7 +261,7 @@ describe('cross-field rules', () => {
 
     locale = 'en';
 
-    expect(formFields(localized).rules[0]?.message).toBe(
+    expect(prepareForm(localized).rules[0]?.message).toBe(
       'Passwords do not match',
     );
     expect(parseForm(localized, mismatched).state.errors?.confirm).toBe(
@@ -270,7 +270,7 @@ describe('cross-field rules', () => {
   });
 
   it('hands the client a function message already called, as plain data', () => {
-    const { rules } = formFields(
+    const { rules } = prepareForm(
       defineForm({
         fields: { status: field.string(), reason: field.string() },
         rules: [
@@ -310,7 +310,7 @@ describe('cross-field rules', () => {
   });
 
   it('derives no rules for a form defined without any', () => {
-    const { rules } = formFields(
+    const { rules } = prepareForm(
       defineForm({ fields: { title: field.string() } }),
     );
 

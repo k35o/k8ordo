@@ -1,6 +1,6 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
@@ -679,36 +679,35 @@ const order = defineForm({
     memo,
   },
 });
-const orderFields = formFields(order);
+const orderFields = prepareForm(order);
 const received = fn();
 
 const OrderForm = () => (
   <ActionForm definition={order} fields={orderFields} onReceive={received}>
     {(form) => {
-      const count = form.field('count');
-      const ratio = form.field('ratio');
+      const { count, ratio } = form.fields;
       return (
         <>
           <FormControl
             errorText={count.error}
             label="個数"
-            renderInput={(props) => <NumberField {...props} {...count.input} />}
+            renderInput={(props) => <NumberField {...props} {...count.props} />}
             required={count.required}
           />
           <FormControl
             errorText={ratio.error}
             label="比率"
-            renderInput={(props) => <NumberField {...props} {...ratio.input} />}
+            renderInput={(props) => <NumberField {...props} {...ratio.props} />}
             required={ratio.required}
           />
-          <MemoField field={form.field('memo')} />
+          <MemoField field={form.fields.memo} />
         </>
       );
     }}
   </ActionForm>
 );
 
-// @k8ordo/form の formFields を広げるだけでつながる
+// @k8ordo/form の prepareForm を広げるだけでつながる
 export const WithForm = meta.story({
   render: () => <OrderForm />,
   play: async ({ canvas, userEvent }) => {

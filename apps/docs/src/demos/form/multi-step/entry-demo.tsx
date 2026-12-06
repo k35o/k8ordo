@@ -1,7 +1,7 @@
 'use client';
 
 import { useForm } from '@k8ordo/form';
-import type { FormFields } from '@k8ordo/form';
+import type { PreparedForm } from '@k8ordo/form';
 import { Button, FormControl, TextField } from '@k8ordo/ui';
 import { useRef, useState, useSyncExternalStore } from 'react';
 
@@ -11,8 +11,8 @@ import type { entryForm } from './entry-definition';
 import styles from './entry-demo.module.css';
 
 type Props = {
-  /** ページの Server Component が `formFields(entryForm)` で導いたもの。 */
-  fields: FormFields<typeof entryForm>;
+  /** ページの Server Component が `prepareForm(entryForm)` で導いたもの。 */
+  fields: PreparedForm<typeof entryForm>;
 };
 
 const subscribe = () => () => {};
@@ -35,10 +35,7 @@ export function EntryDemo({ fields }: Props) {
   const [step, setStep] = useState(0);
   const [sent, setSent] = useState(false);
   const stepOne = useRef<HTMLFieldSetElement>(null);
-  const name = form.field('name');
-  const email = form.field('email');
-  const title = form.field('title');
-  const minutes = form.field('minutes');
+  const { name, email, title, minutes } = form.fields;
 
   return (
     <form
@@ -69,7 +66,7 @@ export function EntryDemo({ fields }: Props) {
           errorText={name.error}
           label={m.formMultiStep.demoLabelName()}
           renderInput={(props) => (
-            <TextField {...props} {...name.input} autoComplete="off" />
+            <TextField {...props} {...name.props} autoComplete="off" />
           )}
           required={name.required}
         />
@@ -77,7 +74,7 @@ export function EntryDemo({ fields }: Props) {
           errorText={email.error}
           label={m.formMultiStep.demoLabelEmail()}
           renderInput={(props) => (
-            <TextField {...props} {...email.input} autoComplete="off" />
+            <TextField {...props} {...email.props} autoComplete="off" />
           )}
           required={email.required}
         />
@@ -107,14 +104,14 @@ export function EntryDemo({ fields }: Props) {
           errorText={title.error}
           label={m.formMultiStep.demoLabelTitle()}
           renderInput={(props) => (
-            <TextField {...props} {...title.input} autoComplete="off" />
+            <TextField {...props} {...title.props} autoComplete="off" />
           )}
           required={title.required}
         />
         <FormControl
           errorText={minutes.error}
           label={m.formMultiStep.demoLabelMinutes()}
-          renderInput={(props) => <TextField {...props} {...minutes.input} />}
+          renderInput={(props) => <TextField {...props} {...minutes.props} />}
           required={minutes.required}
         />
         <div className={styles.actions}>

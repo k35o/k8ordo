@@ -58,7 +58,7 @@ const describeMissing = (missing: readonly string[]): string => {
  * repeated name as several, a row's names carry its index — and every
  * value is read and checked by the declaration, the same reading the
  * browser's constraint validation does. A refused field is reported under
- * its name with the words `formFields` showed for it; a broken rule wins
+ * its name with the words `prepareForm` showed for it; a broken rule wins
  * over the field's own refusal, as it does in the browser.
  */
 export const parseForm = <Definition extends FormDefinition>(
@@ -123,7 +123,7 @@ export const parseForm = <Definition extends FormDefinition>(
 
   if (missing.length > 0) {
     throw new Error(
-      `${api}: the submission has no entry for these fields: ${describeMissing(missing)}. Render each one, with the name from its input.`,
+      `${api}: the submission has no entry for these fields: ${describeMissing(missing)}. Render each one, with the name from its props.`,
     );
   }
 

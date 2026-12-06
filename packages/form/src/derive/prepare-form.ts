@@ -10,7 +10,7 @@ import type {
   AnyDerivedArray,
   AnyFieldInput,
   DerivedField,
-  FormFields,
+  PreparedForm,
   InitialValues,
 } from '../types';
 import { inputOf } from './input';
@@ -161,13 +161,13 @@ const initialOf = (
  * render hands different ones, `useForm` puts the form back to them.
  * Without them every control starts empty.
  */
-export const formFields = <Definition extends FormDefinition>(
+export const prepareForm = <Definition extends FormDefinition>(
   definition: Definition,
   options: {
     readonly values?: Readonly<Partial<ValuesOf<Definition['fields']>>>;
   } = {},
-): FormFields<Definition> => {
-  const api = 'formFields';
+): PreparedForm<Definition> => {
+  const api = 'prepareForm';
   const declared = declaredOf(api, definition.fields);
   const { controls, rows } = declared;
   const fields: Record<string, DerivedField<AnyFieldInput>> = {};
@@ -205,5 +205,5 @@ export const formFields = <Definition extends FormDefinition>(
     arrays,
     rules,
     ...initial,
-  } as unknown as FormFields<Definition>;
+  } as unknown as PreparedForm<Definition>;
 };

@@ -1,6 +1,6 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { useState } from 'react';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
 
@@ -179,13 +179,12 @@ const priceRange = defineForm({
     priceMax: field.integer({ required: true, min: 0, max: 100 }),
   },
 });
-const priceRangeFields = formFields(priceRange);
+const priceRangeFields = prepareForm(priceRange);
 
 const PriceRangeForm = () => (
   <ActionForm definition={priceRange} fields={priceRangeFields}>
     {(form) => {
-      const priceMin = form.field('priceMin');
-      const priceMax = form.field('priceMax');
+      const { priceMin, priceMax } = form.fields;
       return (
         <FormControl
           label="価格"
@@ -194,9 +193,9 @@ const PriceRangeForm = () => (
             <RangeSlider
               {...props}
               defaultValue={[20, 80]}
-              max={Number(priceMax.input.max)}
-              min={Number(priceMin.input.min)}
-              name={[priceMin.input.name, priceMax.input.name]}
+              max={Number(priceMax.props.max)}
+              min={Number(priceMin.props.min)}
+              name={[priceMin.props.name, priceMax.props.name]}
             />
           )}
           required
@@ -206,7 +205,7 @@ const PriceRangeForm = () => (
   </ActionForm>
 );
 
-// @k8ordo/form の formFields を広げるだけでつながる
+// @k8ordo/form の prepareForm を広げるだけでつながる
 export const WithForm = meta.story({
   render: () => <PriceRangeForm />,
   play: async ({ canvas, canvasElement, userEvent }) => {

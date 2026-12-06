@@ -1,7 +1,7 @@
 'use client';
 
 import { HiddenValue, useForm } from '@k8ordo/form';
-import type { FormFields } from '@k8ordo/form';
+import type { PreparedForm } from '@k8ordo/form';
 import { Badge, Button, Code } from '@k8ordo/ui';
 import { useState } from 'react';
 
@@ -11,8 +11,8 @@ import type { ratingForm } from './rating-definition';
 import styles from './rating-demo.module.css';
 
 type Props = {
-  /** ページの Server Component が `formFields(ratingForm)` で導いたもの。 */
-  fields: FormFields<typeof ratingForm>;
+  /** ページの Server Component が `prepareForm(ratingForm)` で導いたもの。 */
+  fields: PreparedForm<typeof ratingForm>;
 };
 
 const STARS = [1, 2, 3, 4, 5] as const;
@@ -65,7 +65,7 @@ export function RatingDemo({ fields }: Props) {
           ))}
         </div>
       </fieldset>
-      <HiddenValue {...form.field('rating').hidden} value={String(rating)} />
+      <HiddenValue {...form.fields.rating.hidden} value={String(rating)} />
       <div className={styles.dirty}>
         <span className={styles.dirtyLabel}>isDirty</span>
         <Badge

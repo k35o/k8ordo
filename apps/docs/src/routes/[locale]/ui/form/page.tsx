@@ -6,16 +6,16 @@ import * as m from '../../../../messages';
 
 const t = m.uiForm;
 
-const BASIC = `const title = form.field('title');
+const BASIC = `const { title } = form.fields;
 
 <FormControl
   errorText={title.error}
   label="Title"
   required={title.required}
-  renderInput={(props) => <TextField {...props} {...title.input} />}
+  renderInput={(props) => <TextField {...props} {...title.props} />}
 />`;
 
-const GROUP = `const tags = form.field('tags');
+const GROUP = `const { tags } = form.fields;
 
 <FormControl
   errorText={tags.error}
@@ -24,7 +24,7 @@ const GROUP = `const tags = form.field('tags');
   renderInput={(props) => (
     <CheckboxCard
       {...props}
-      {...tags.input}
+      {...tags.props}
       options={options}
     />
   )}

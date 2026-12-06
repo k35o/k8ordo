@@ -1,6 +1,6 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fireEvent, fn, mocked, waitFor } from 'storybook/test';
@@ -661,20 +661,20 @@ const report = defineForm({
     }),
   },
 });
-const reportFields = formFields(report);
+const reportFields = prepareForm(report);
 const received = fn();
 
 const ReportForm = () => (
   <ActionForm definition={report} fields={reportFields} onReceive={received}>
     {(form) => {
-      const attachment = form.field('attachment');
+      const { attachment } = form.fields;
       return (
         <FormControl
           errorText={attachment.error}
           label="添付ファイル"
           labelAs="group"
           renderInput={(props) => (
-            <FileField.Root {...props} {...attachment.input}>
+            <FileField.Root {...props} {...attachment.props}>
               <FileField.Dropzone />
               <FileField.ItemList clearable />
             </FileField.Root>
@@ -686,7 +686,7 @@ const ReportForm = () => (
   </ActionForm>
 );
 
-// @k8ordo/form の formFields を広げるだけでつながる
+// @k8ordo/form の prepareForm を広げるだけでつながる
 export const WithForm = meta.story({
   render: () => <ReportForm />,
   play: async ({ canvas, canvasElement, userEvent }) => {

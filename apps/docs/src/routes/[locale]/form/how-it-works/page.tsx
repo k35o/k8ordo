@@ -6,20 +6,20 @@ import * as m from '../../../../messages';
 
 const t = m.formHowItWorks;
 
-const SHAPE = `server   formFields(talkForm)       → { fields, arrays, rules }
+const SHAPE = `server   prepareForm(talkForm)         → { fields, arrays, rules }
            ↓ props (JSON)
-client   useForm(fields, state)     → props for <form>, input for each field
+client   useForm(prepared, { state })  → props for <form>, form.fields
            ↓ submit
-server   parseForm(talkForm, data)  → typed data, or errors per field`;
+server   parseForm(talkForm, data)     → typed data, or errors per field`;
 
 const EMPTY = `bio: field.string(),
-// bio.input → { name: 'bio' }
+// bio.props → { name: 'bio' }
 
 title: field.string({ required: true, maxLength: 120 }),
-// title.input → { name: 'title', required: true, maxLength: 120 }
+// title.props → { name: 'title', required: true, maxLength: 120 }
 
 age: field.integer(),
-// age.input → { name: 'age', type: 'number', step: 1 }`;
+// age.props → { name: 'age', type: 'number', step: 1 }`;
 
 export default function FormHowItWorksPage() {
   return (

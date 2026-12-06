@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: '入力欄の種類は、宣言に使った`field`の関数で決まります。`field.url()`なら`type="url"`の入力欄になり、`input`を展開するだけで動きます。',
-  en: 'A field’s control follows from the `field` builder it was declared with. `field.url()` gives a `type="url"` input, and spreading `input` onto it is all it takes.',
+  ja: '入力欄の種類は、宣言に使った`field`の関数で決まります。`field.url()`なら`type="url"`の入力欄になり、`props`を展開するだけで動きます。',
+  en: 'A field’s control follows from the `field` builder it was declared with. `field.url()` gives a `type="url"` input, and spreading `props` onto it is all it takes.',
 });
 
 export const overviewTitle = message({
@@ -11,13 +11,13 @@ export const overviewTitle = message({
 });
 
 export const overview = message({
-  ja: '`form.field()`が返す`input`には、宣言に応じた属性が入ります。多くの場合は、そのまま入力欄に展開します。ラジオボタンと複数選択では、下の節のとおり一部だけを渡します。',
-  en: 'The `input` that `form.field()` returns carries the attributes for the declaration. Most of the time you spread it onto the control as it is. Radio buttons and several options take only part of it, as their sections below show.',
+  ja: '`form.fields`の各欄の`props`には、宣言に応じた属性が入ります。多くの場合は、そのまま入力欄に展開します。ラジオボタンと複数選択では、下の節のとおり一部だけを渡します。',
+  en: 'Each field’s `props` in `form.fields` carries the attributes for the declaration. Most of the time you spread it onto the control as it is. Radio buttons and several options take only part of it, as their sections below show.',
 });
 
 export const overviewNoType = message({
-  ja: '`field.enum()`と`field.list(field.enum())`の`input`には`type`が入りません。前者は`<select>`に展開し、後者は選択肢ごとのチェックボックスにします。`field.object()`と、選択肢以外の`field.list()`は、入れ子の欄と繰り返しの行になります。',
-  en: 'The `input` for `field.enum()` and `field.list(field.enum())` has no `type`. Spread the first onto a `<select>`, and render the second as one checkbox per option. `field.object()` and a `field.list()` of anything else become nested fields and repeated rows.',
+  ja: '`field.enum()`と`field.list(field.enum())`の`props`には`type`が入りません。前者は`<select>`に展開し、後者は選択肢ごとのチェックボックスにします。`field.object()`と、選択肢以外の`field.list()`は、入れ子の欄と繰り返しの行になります。',
+  en: 'The `props` for `field.enum()` and `field.list(field.enum())` has no `type`. Spread the first onto a `<select>`, and render the second as one checkbox per option. `field.object()` and a `field.list()` of anything else become nested fields and repeated rows.',
 });
 
 export const textTitle = message({
@@ -96,8 +96,8 @@ export const selectTitle = message({
 });
 
 export const select = message({
-  ja: '`field.enum()`の`input`は`<select>`に展開します。先頭に値が空の選択肢を置くと、`required: true`は「どれかを選ぶ」という意味になります。',
-  en: 'Spread a `field.enum()` field’s `input` onto a `<select>`. With an empty-valued option first, `required: true` means “choose one”.',
+  ja: '`field.enum()`の`props`は`<select>`に展開します。先頭に値が空の選択肢を置くと、`required: true`は「どれかを選ぶ」という意味になります。',
+  en: 'Spread a `field.enum()` field’s `props` onto a `<select>`. With an empty-valued option first, `required: true` means “choose one”.',
 });
 
 export const selectOptional = message({
@@ -111,18 +111,18 @@ export const radioTitle = message({
 });
 
 export const radio = message({
-  ja: 'ラジオボタンには、`input`の`name`と`required`を渡します。前回の選択と`formFields`の`values`は`input`の`defaultValue`にあるので、選択肢ごとに`defaultChecked`で戻します。',
-  en: 'Give a radio button the `name` and `required` from `input`. The previous choice, or the one `formFields` was handed in `values`, is in `input`’s `defaultValue`; restore it per option with `defaultChecked`.',
+  ja: 'ラジオボタンには、`props`の`name`と`required`を渡します。前回の選択と`prepareForm`の`values`は`props`の`defaultValue`にあるので、選択肢ごとに`defaultChecked`で戻します。',
+  en: 'Give a radio button the `name` and `required` from `props`. The previous choice, or the one `prepareForm` was handed in `values`, is in `props`’s `defaultValue`; restore it per option with `defaultChecked`.',
 });
 
 export const radioPitfall = message({
-  ja: 'ラジオボタンに`input`をそのまま展開しないでください。送信のあとは`input`の`defaultValue`に前回の値が入り、各ラジオボタンの`value`とぶつかります。',
-  en: 'Do not spread `input` onto a radio button as it is. After a submission, `input` carries the previous choice as `defaultValue`, which collides with each radio button’s `value`.',
+  ja: 'ラジオボタンに`props`をそのまま展開しないでください。送信のあとは`props`の`defaultValue`に前回の値が入り、各ラジオボタンの`value`とぶつかります。',
+  en: 'Do not spread `props` onto a radio button as it is. After a submission, `props` carries the previous choice as `defaultValue`, which collides with each radio button’s `value`.',
 });
 
 export const radioUiBefore = message({
-  ja: '`@k8ordo/ui`の`Radio`と`RadioCard`は、`input`をそのまま展開できます。使い方は',
-  en: '`@k8ordo/ui`’s `Radio` and `RadioCard` take the spread `input` as it is. See ',
+  ja: '`@k8ordo/ui`の`Radio`と`RadioCard`は、`props`をそのまま展開できます。使い方は',
+  en: '`@k8ordo/ui`’s `Radio` and `RadioCard` take the spread `props` as it is. See ',
 });
 
 export const radioUiAfter = message({
@@ -151,8 +151,8 @@ export const stringboolTitle = message({
 });
 
 export const stringbool = message({
-  ja: '`input`の`value`は`"true"`なので、チェックされたボックスは`true`を送ります。`@k8ordo/state`がURLに書く綴りと同じなので、GETのフォームでもそのまま使えます。',
-  en: 'The `value` on `input` is `"true"`, so a checked box submits `true`. That is the spelling `@k8ordo/state` writes into a URL, so a GET form uses it as it is.',
+  ja: '`props`の`value`は`"true"`なので、チェックされたボックスは`true`を送ります。`@k8ordo/state`がURLに書く綴りと同じなので、GETのフォームでもそのまま使えます。',
+  en: 'The `value` on `props` is `"true"`, so a checked box submits `true`. That is the spelling `@k8ordo/state` writes into a URL, so a GET form uses it as it is.',
 });
 
 export const stringboolUnchecked = message({
@@ -166,13 +166,13 @@ export const groupTitle = message({
 });
 
 export const group = message({
-  ja: '`field.list(field.enum())`は、同じ`name`を持つチェックボックスの集まりになります。チェックされた値を配列で受け取り、1つも無ければ`[]`です。送信に失敗したあとは、チェックされていた値が`input.defaultValue`に配列で入ります。手で書くチェックボックスには`input`を展開せず、`name`を渡して`defaultChecked`をこの配列から決めます。',
-  en: '`field.list(field.enum())` becomes a group of checkboxes sharing one `name`. The checked values arrive as an array, and none checked is `[]`. After a failed submission, what was checked is on `input.defaultValue` as an array. Do not spread `input` onto a hand-written checkbox: pass its `name` and set `defaultChecked` from that array.',
+  ja: '`field.list(field.enum())`は、同じ`name`を持つチェックボックスの集まりになります。チェックされた値を配列で受け取り、1つも無ければ`[]`です。送信に失敗したあとは、チェックされていた値が`props.defaultValue`に配列で入ります。手で書くチェックボックスには`props`を展開せず、`name`を渡して`defaultChecked`をこの配列から決めます。',
+  en: '`field.list(field.enum())` becomes a group of checkboxes sharing one `name`. The checked values arrive as an array, and none checked is `[]`. After a failed submission, what was checked is on `props.defaultValue` as an array. Do not spread `props` onto a hand-written checkbox: pass its `name` and set `defaultChecked` from that array.',
 });
 
 export const groupMin = message({
-  ja: '`field.list()`の`min`や`max`のような個数の制限は、HTMLの属性になりません。`formFields`がブラウザで確かめるルールとして導き、文言は`tooFew`と`tooMany`のものを使います。`min`が1つ以上を求めるときは、入力欄の`required`が`true`になります。ラベルの必須の印に使います。',
-  en: 'A count bound, the `min` or `max` of `field.list()`, has no HTML attribute. `formFields` derives it as a rule the browser runs, worded as `tooFew` and `tooMany`. When `min` asks for at least one, the field’s `required` is `true`; use it for the label’s required marker.',
+  ja: '`field.list()`の`min`や`max`のような個数の制限は、HTMLの属性になりません。`prepareForm`がブラウザで確かめるルールとして導き、文言は`tooFew`と`tooMany`のものを使います。`min`が1つ以上を求めるときは、入力欄の`required`が`true`になります。ラベルの必須の印に使います。',
+  en: 'A count bound, the `min` or `max` of `field.list()`, has no HTML attribute. `prepareForm` derives it as a rule the browser runs, worded as `tooFew` and `tooMany`. When `min` asks for at least one, the field’s `required` is `true`; use it for the label’s required marker.',
 });
 
 export const filesTitle = message({

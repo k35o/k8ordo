@@ -1,6 +1,6 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
@@ -378,16 +378,16 @@ const consent = defineForm({
     }),
   },
 });
-const consentFields = formFields(consent);
+const consentFields = prepareForm(consent);
 const received = fn();
 
 const ConsentForm = () => (
   <ActionForm definition={consent} fields={consentFields} onReceive={received}>
     {(form) => {
-      const agree = form.field('agree');
+      const { agree } = form.fields;
       return (
         <Checkbox
-          {...agree.input}
+          {...agree.props}
           errorText={agree.error}
           label="規約に同意する"
         />
@@ -396,7 +396,7 @@ const ConsentForm = () => (
   </ActionForm>
 );
 
-// @k8ordo/form の formFields を広げるだけでつながる
+// @k8ordo/form の prepareForm を広げるだけでつながる
 export const WithForm = meta.story({
   render: () => <ConsentForm />,
   play: async ({ canvas, userEvent }) => {
@@ -434,7 +434,7 @@ export const WithForm = meta.story({
 });
 
 const stockFilter = defineForm({ fields: { inStock: field.boolean() } });
-const stockFilterFields = formFields(stockFilter);
+const stockFilterFields = prepareForm(stockFilter);
 const receivedFilter = fn();
 
 const StockFilterForm = () => (
@@ -443,9 +443,7 @@ const StockFilterForm = () => (
     fields={stockFilterFields}
     onReceive={receivedFilter}
   >
-    {(form) => (
-      <Checkbox {...form.field('inStock').input} label="在庫ありのみ" />
-    )}
+    {(form) => <Checkbox {...form.fields.inStock.props} label="在庫ありのみ" />}
   </ActionForm>
 );
 

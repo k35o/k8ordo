@@ -11,13 +11,13 @@ export const missingTitle = message({
 });
 
 export const missingCause = message({
-  ja: '定義にある入力欄の名前が送信された`FormData`に無いと、`parseForm`がこのエラーになります。多くの場合、その入力欄に`input`を展開していないか、条件によって入力欄を描画していないのが原因です。',
-  en: '`parseForm` throws this error when a field in the definition is not in the submitted `FormData`. Usually its `input` was not spread, or the field is not rendered under some condition.',
+  ja: '定義にある入力欄の名前が送信された`FormData`に無いと、`parseForm`がこのエラーになります。多くの場合、その入力欄に`props`を展開していないか、条件によって入力欄を描画していないのが原因です。',
+  en: '`parseForm` throws this error when a field in the definition is not in the submitted `FormData`. Usually its `props` was not spread, or the field is not rendered under some condition.',
 });
 
 export const missingFix = message({
-  ja: 'すべての入力欄に`input`を展開します。チェックしていないチェックボックスは`false`、何も選んでいないラジオボタンは値が無いもの、何もチェックしていないチェックボックスの集まりは`[]`として読みます。どれもこのエラーにはなりません。',
-  en: 'Spread `input` onto every field. An unchecked checkbox reads as `false`, a radio group with nothing selected as no value, and a checkbox group with nothing checked as `[]`. None of them raises this error.',
+  ja: 'すべての入力欄に`props`を展開します。チェックしていないチェックボックスは`false`、何も選んでいないラジオボタンは値が無いもの、何もチェックしていないチェックボックスの集まりは`[]`として読みます。どれもこのエラーにはなりません。',
+  en: 'Spread `props` onto every field. An unchecked checkbox reads as `false`, a radio group with nothing selected as no value, and a checkbox group with nothing checked as `[]`. None of them raises this error.',
 });
 
 export const optionalTitle = message({
@@ -36,8 +36,8 @@ export const optionalFix = message({
 });
 
 export const noWordsTitle = message({
-  ja: '`formFields: no words for "fr"`',
-  en: '`formFields: no words for "fr"`',
+  ja: '`prepareForm: no words for "fr"`',
+  en: '`prepareForm: no words for "fr"`',
 });
 
 export const noWordsCause = message({
@@ -56,13 +56,13 @@ export const radioTitle = message({
 });
 
 export const radioCause = message({
-  ja: '自分で書いた`<input type="radio">`に、enumのフィールドの`input`をそのまま展開しています。送信のあとは`input`の`defaultValue`に前回の選択が入ります。これが各ラジオボタンの`value`と衝突し、選択が復元されません。',
-  en: 'The enum’s `input` is spread whole onto a hand-written `<input type="radio">`. After a submission, `input` carries the previous choice as `defaultValue`. That collides with each radio’s own `value`, so no selection is restored.',
+  ja: '自分で書いた`<input type="radio">`に、enumのフィールドの`props`をそのまま展開しています。送信のあとは`props`の`defaultValue`に前回の選択が入ります。これが各ラジオボタンの`value`と衝突し、選択が復元されません。',
+  en: 'The enum’s `props` is spread whole onto a hand-written `<input type="radio">`. After a submission, `props` carries the previous choice as `defaultValue`. That collides with each radio’s own `value`, so no selection is restored.',
 });
 
 export const radioFix = message({
-  ja: '`input`からは`name`と`required`だけを渡します。`defaultChecked`は、`state.values`の値と選択肢を比べて決めます。',
-  en: 'Take only `name` and `required` from `input`. Set `defaultChecked` per option by comparing it with the value in `state.values`.',
+  ja: '`props`からは`name`と`required`だけを渡します。`defaultChecked`は、`state.values`の値と選択肢を比べて決めます。',
+  en: 'Take only `name` and `required` from `props`. Set `defaultChecked` per option by comparing it with the value in `state.values`.',
 });
 
 export const focusTitle = message({

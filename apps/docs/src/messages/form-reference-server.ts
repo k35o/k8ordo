@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: 'フォームの定義を作る関数と、その定義をサーバーで読む関数の一覧です。`formFields`と`parseForm`は`@k8ordo/form/server`から、`registerMessages`は`@k8ordo/form/i18n`から、それ以外は`@k8ordo/form`からimportします。',
-  en: 'The functions that build a form’s definition, and the ones that read it on the server. `formFields` and `parseForm` come from `@k8ordo/form/server`, `registerMessages` from `@k8ordo/form/i18n`, and the rest from `@k8ordo/form`.',
+  ja: 'フォームの定義を作る関数と、その定義をサーバーで読む関数の一覧です。`prepareForm`と`parseForm`は`@k8ordo/form/server`から、`registerMessages`は`@k8ordo/form/i18n`から、それ以外は`@k8ordo/form`からimportします。',
+  en: 'The functions that build a form’s definition, and the ones that read it on the server. `prepareForm` and `parseForm` come from `@k8ordo/form/server`, `registerMessages` from `@k8ordo/form/i18n`, and the rest from `@k8ordo/form`.',
 });
 
 export const formFieldsSummary = message({
@@ -35,8 +35,8 @@ export const formFieldsCaveats = [
     en: 'Messages are fixed when it runs, and a message written as a function is called here. Called at module scope, every request gets them in the locale current when the module loaded.',
   }),
   message({
-    ja: '今のロケールの文言が組み込みにも登録にも無いと、`formFields: no words for "fr"`のエラーになります。`registerMessages`で登録します。',
-    en: 'When neither the built-in messages nor a registration cover the current locale, it fails with `formFields: no words for "fr"`. Register them with `registerMessages`.',
+    ja: '今のロケールの文言が組み込みにも登録にも無いと、`prepareForm: no words for "fr"`のエラーになります。`registerMessages`で登録します。',
+    en: 'When neither the built-in messages nor a registration cover the current locale, it fails with `prepareForm: no words for "fr"`. Register them with `registerMessages`.',
   }),
   message({
     ja: '`values`で`password`か`file`のフィールドに値を渡すと、`which a page never carries a value back into`を含むエラーになります。',
@@ -50,8 +50,8 @@ export const parseFormSummary = message({
 });
 
 export const parseFormDefinition = message({
-  ja: '`formFields`に渡したものと同じ定義。',
-  en: 'The same definition you passed to `formFields`.',
+  ja: '`prepareForm`に渡したものと同じ定義。',
+  en: 'The same definition you passed to `prepareForm`.',
 });
 
 export const parseFormFormData = message({
@@ -74,8 +74,8 @@ export const parseFormCaveats = [
     en: 'An empty number, date or choice reads as `undefined`, an unchecked checkbox as `false`, and a checkbox group as an array. A field with a `default` reads a blank as that value.',
   }),
   message({
-    ja: '定義にある入力欄が`FormData`に無いと、`parseForm: the submission has no entry for these fields: フィールド名`のエラーになります。`input`を入力欄に渡し忘れたときに出ます。チェックボックスとラジオボタン、チェックボックスの集まりは、何も選ばなければ値を送らないので対象外です。',
-    en: 'A field in the definition that is missing from the `FormData` fails with `parseForm: the submission has no entry for these fields: field`. It appears when `input` was never passed to the control. Checkboxes, radio buttons and checkbox groups are exempt, since they send nothing when nothing is chosen.',
+    ja: '定義にある入力欄が`FormData`に無いと、`parseForm: the submission has no entry for these fields: フィールド名`のエラーになります。`props`を入力欄に渡し忘れたときに出ます。チェックボックスとラジオボタン、チェックボックスの集まりは、何も選ばなければ値を送らないので対象外です。',
+    en: 'A field in the definition that is missing from the `FormData` fails with `parseForm: the submission has no entry for these fields: field`. It appears when `props` was never passed to the control. Checkboxes, radio buttons and checkbox groups are exempt, since they send nothing when nothing is chosen.',
   }),
   message({
     ja: 'パスワードとファイルの値は、`state.values`に入りません。',
@@ -103,8 +103,8 @@ export const defineFormRules = message({
 });
 
 export const defineFormReturns = message({
-  ja: '`formFields`と`parseForm`に渡します。propsの型は、`FormFields<typeof talkForm>`のように定義の型で書きます。',
-  en: 'Pass it to `formFields` and `parseForm`. Type a prop by the definition’s type, as in `FormFields<typeof talkForm>`.',
+  ja: '`prepareForm`と`parseForm`に渡します。propsの型は、`PreparedForm<typeof talkForm>`のように定義の型で書きます。',
+  en: 'Pass it to `prepareForm` and `parseForm`. Type a prop by the definition’s type, as in `PreparedForm<typeof talkForm>`.',
 });
 
 export const defineFormCaveats = [

@@ -11,7 +11,7 @@
 
 印は`FormControl`が描くものと同じ文言と色です。文言は組み込みの`required`で、日本語では「必須」です。入力の`required`属性が必須を読み上げるので、印は`aria-hidden`にしていて、アクセシブルな名前はラベルだけのままです。ラベルを描かない`Checkbox`（`labelHidden`）と、`label`が空の`Switch`には印を描きません。
 
-`@k8ordo/form`の`formFields`は、チェックしないと通らない宣言（`field.boolean({ required: true })`）の欄に`required`を出します。その`input`を展開している`Checkbox`には、印が出るようになります。
+`@k8ordo/form`の`prepareForm`は、チェックしないと通らない宣言（`field.boolean({ required: true })`）の欄に`required`を出します。その`props`を展開している`Checkbox`には、印が出るようになります。
 
 生成UIのカタログの`Checkbox`と`Switch`も、`required: true`で印を描きます。
 

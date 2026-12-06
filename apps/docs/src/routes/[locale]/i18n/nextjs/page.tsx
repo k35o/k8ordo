@@ -85,7 +85,7 @@ export function LocaleSwitch() {
 
 const PAGE = `<ContactForm
   action={sendContact.bind(null, locales.getLocale())}
-  fields={formFields(contactForm)}
+  prepared={prepareForm(contactForm)}
 />`;
 
 const ACTION = `'use server';

@@ -1,4 +1,4 @@
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 
 import { Note, Pitfall } from '../../../../components/callout';
 import { CodeBlock } from '../../../../components/code-block';
@@ -20,9 +20,9 @@ const NESTED_DEFINITION = `export const profileForm = defineForm({
   },
 });`;
 
-const NESTED_FIELD = `const email = form.field('user.email');
+const NESTED_FIELD = `const email = form.fields.user.email;
 
-<input {...email.input} />`;
+<input {...email.props} />`;
 
 const ROWS_DEFINITION = `export const orderForm = defineForm({
   fields: {
@@ -36,12 +36,12 @@ const ROWS_DEFINITION = `export const orderForm = defineForm({
   },
 });`;
 
-const ROWS_FORM = `const items = form.array('items');
+const ROWS_FORM = `const { items } = form.fields;
 
 {items.rows.map((row) => (
   <fieldset key={row.key}>
-    <input {...row.field('name').input} />
-    <input {...row.field('quantity').input} />
+    <input {...row.fields.name.props} />
+    <input {...row.fields.quantity.props} />
     {items.canRemove && (
       <button onClick={row.remove} type="button">
         Remove
@@ -64,21 +64,21 @@ const ARRAY_ERROR = `<form {...form.props} action={formAction}>
   ))}
 </form>`;
 
-const NAMES = `row.field('name').input.name;
+const NAMES = `row.fields.name.props.name;
 // 'items[0].name'
 
 state.errors;
 // { 'items[1].quantity': 'Order at least one' }`;
 
-const SCALAR = `const tags = form.array('tags');
+const SCALAR = `const { tags } = form.fields;
 
 {tags.rows.map((row) => (
-  <input key={row.key} {...row.field().input} />
+  <input key={row.key} {...row.field.props} />
 ))}`;
 
 export default function FormNestedPage() {
   // 文言はロケールに従うので、描画のたびに導く
-  const orderFields = formFields(orderForm);
+  const orderFields = prepareForm(orderForm);
 
   return (
     <DocPage introduction={t.introduction} path="/:locale/form/nested">

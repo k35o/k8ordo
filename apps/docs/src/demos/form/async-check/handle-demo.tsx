@@ -1,7 +1,7 @@
 'use client';
 
 import { useForm } from '@k8ordo/form';
-import type { FormFields } from '@k8ordo/form';
+import type { PreparedForm } from '@k8ordo/form';
 import { Button, FormControl, TextField } from '@k8ordo/ui';
 import { useState } from 'react';
 
@@ -11,8 +11,8 @@ import type { handleForm } from './handle-definition';
 import styles from './handle-demo.module.css';
 
 type Props = {
-  /** ページの Server Component が `formFields(handleForm)` で導いたもの。 */
-  fields: FormFields<typeof handleForm>;
+  /** ページの Server Component が `prepareForm(handleForm)` で導いたもの。 */
+  fields: PreparedForm<typeof handleForm>;
 };
 
 const TAKEN = new Set(['admin', 'k8o', 'ordo']);
@@ -27,8 +27,8 @@ const checkHandle = async (value: string): Promise<string | undefined> => {
 };
 
 export function HandleDemo({ fields }: Props) {
-  const form = useForm(fields);
-  const handle = form.field('handle', { check: checkHandle });
+  const form = useForm(fields, { checks: { handle: checkHandle } });
+  const { handle } = form.fields;
   const [sent, setSent] = useState(false);
 
   return (
@@ -52,7 +52,7 @@ export function HandleDemo({ fields }: Props) {
         }
         label={m.formAsyncCheck.demoLabelHandle()}
         renderInput={(props) => (
-          <TextField {...props} {...handle.input} autoComplete="off" />
+          <TextField {...props} {...handle.props} autoComplete="off" />
         )}
         required={handle.required}
       />

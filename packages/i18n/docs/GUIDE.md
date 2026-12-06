@@ -816,7 +816,7 @@ anything.
   Words of the application's own are messages, and a message called where
   the field is declared keeps the text of whatever locale was current then.
   Hand the field's `messages` and a rule the message itself instead: a
-  function is called when the refusal is reported — by `formFields` as it
+  function is called when the refusal is reported — by `prepareForm` as it
   derives, by `parseForm` as it reads:
 
   ```ts
@@ -841,7 +841,7 @@ anything.
   ```
 
   The definition stays at module scope; what has to happen per request is
-  calling it, and `formFields` is called during the page's render, as
+  calling it, and `prepareForm` is called during the page's render, as
   `@k8ordo/form`'s guide writes it. A Server Action posted from a `[locale]`
   page runs in that page's locale in server mode — the framework reads the
   page's params declarations for the action's request too — so `parseForm`

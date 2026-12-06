@@ -1,6 +1,6 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { useRef } from 'react';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
 
@@ -175,29 +175,29 @@ const sound = defineForm({
     memo,
   },
 });
-const soundFields = formFields(sound);
+const soundFields = prepareForm(sound);
 const received = fn();
 
 const SoundForm = () => (
   <ActionForm definition={sound} fields={soundFields} onReceive={received}>
     {(form) => {
-      const volume = form.field('volume');
+      const { volume } = form.fields;
       return (
         <>
           <FormControl
             errorText={volume.error}
             label="音量"
-            renderInput={(props) => <Slider {...props} {...volume.input} />}
+            renderInput={(props) => <Slider {...props} {...volume.props} />}
             required={volume.required}
           />
-          <MemoField field={form.field('memo')} />
+          <MemoField field={form.fields.memo} />
         </>
       );
     }}
   </ActionForm>
 );
 
-// @k8ordo/form の formFields を広げるだけでつながる
+// @k8ordo/form の prepareForm を広げるだけでつながる
 export const WithForm = meta.story({
   render: () => <SoundForm />,
   play: async ({ canvas, userEvent }) => {

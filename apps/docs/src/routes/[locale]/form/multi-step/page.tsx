@@ -1,4 +1,4 @@
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 
 import { Pitfall } from '../../../../components/callout';
 import { CodeBlock } from '../../../../components/code-block';
@@ -51,7 +51,7 @@ if (state !== shownState) {
 
 export default function FormMultiStepPage() {
   // 文言はロケールに従うので、描画のたびに導く
-  const entryFields = formFields(entryForm);
+  const entryFields = prepareForm(entryForm);
 
   return (
     <DocPage introduction={t.introduction} path="/:locale/form/multi-step">

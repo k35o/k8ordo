@@ -72,7 +72,7 @@ describe('parseForm', () => {
     });
   });
 
-  it('refuses each field under its name, in the words formFields showed', () => {
+  it('refuses each field under its name, in the words prepareForm showed', () => {
     const result = parseForm(
       talkForm,
       form([
@@ -138,7 +138,7 @@ describe('parseForm', () => {
 
   it('raises a wiring error when an input never carried the name', () => {
     expect(() => parseForm(talkForm, form([['agree', 'true']]))).toThrow(
-      /^parseForm: the submission has no entry for these fields: title, attendees, day\. Render each one, with the name from its input\.$/u,
+      /^parseForm: the submission has no entry for these fields: title, attendees, day\. Render each one, with the name from its props\.$/u,
     );
   });
 

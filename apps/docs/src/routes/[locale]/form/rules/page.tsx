@@ -1,4 +1,4 @@
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 
 import { Pitfall } from '../../../../components/callout';
 import { CodeBlock } from '../../../../components/code-block';
@@ -20,7 +20,7 @@ const DECLARE = `export const signup = defineForm({
   rules: [sameAs('confirm', 'password', 'The passwords do not match')],
 });
 
-formFields(signup);
+prepareForm(signup);
 parseForm(signup, formData);`;
 
 const KINDS = `defineForm({
@@ -59,7 +59,7 @@ if (end < start) {
 
 export default function FormRulesPage() {
   // 文言はロケールに従うので、描画のたびに導く
-  const reviewFields = formFields(reviewForm);
+  const reviewFields = prepareForm(reviewForm);
 
   return (
     <DocPage introduction={t.introduction} path="/:locale/form/rules">

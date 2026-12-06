@@ -44,7 +44,7 @@ src/
   derive/
     input.ts          a declaration → input attributes, and the flags it can be refused for
     messages.ts       the words per flag: the field's own messages, else the locale's
-    form-fields.ts    formFields(): the server-side entry
+    prepare-form.ts   prepareForm(): the server-side entry
   parse/
     parse-form.ts     FormData → structure → @k8ordo/field's read → typed errors
     paths.ts          `items[1].name` ↔ nested value / issue path
@@ -56,12 +56,13 @@ src/
     current.ts        the current locale's words, registerMessages and resetMessages
     messages.ts       Messages: the dictionary type
     index.ts          the @k8ordo/form/i18n entry
-  use-form.ts         useForm(): the client hook
+  use-form.ts         useForm(): the client hook, and the form.fields tree it hands out
+  views.ts            FieldView, the tree types and UseFormReturn: what useForm hands out, typed from the declaration
   hidden-value.tsx    HiddenValue: a value from a component with no input
   paths.ts            FieldInputsOf / ArrayInputsOf: paths and input types from the declaration's type
   types.ts            the serializable shapes that cross to the client
   index.ts            client entry: the hooks, defineForm and the rules
-  server.ts           server entry: formFields and parseForm
+  server.ts           server entry: prepareForm and parseForm
   testing.ts          ./testing: resetMessages, so a test never empties a slot by its name
 ```
 
@@ -114,8 +115,8 @@ the words a visitor is shown, and the layout of a FormData.
   synthetic `focusout` re-enters the control's own `onBlur` and tells every
   blur listener of a blur that never happened.
 - A throw or a `console.warn` starts with the API it comes from
-  (`defineForm: …`, `formFields: …`, `parseForm: …`, `useForm: …`);
-  `declaredOf` and the words are shared by `defineForm`, `formFields` and
+  (`defineForm: …`, `prepareForm: …`, `parseForm: …`, `useForm: …`);
+  `declaredOf` and the words are shared by `defineForm`, `prepareForm` and
   `parseForm`, so each takes the caller's name.
 - Comments explain why the straightforward version was not used — not what the
   code does.

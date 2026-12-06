@@ -48,7 +48,7 @@ export default function FormReferenceServerPage() {
         caveats={t.formFieldsCaveats}
         from={FROM_SERVER}
         id="form-fields"
-        name="formFields"
+        name="prepareForm"
         params={[
           {
             name: 'definition',
@@ -62,13 +62,13 @@ export default function FormReferenceServerPage() {
           },
         ]}
         returns={{
-          type: 'FormFields<typeof definition>',
+          type: 'PreparedForm<typeof definition>',
           description: t.formFieldsReturns,
         }}
-        signature={`formFields(
+        signature={`prepareForm(
   definition: FormDefinition,
   options?: { values?: Partial<ValuesOf<fields>> },
-): FormFields<typeof definition>`}
+): PreparedForm<typeof definition>`}
         summary={t.formFieldsSummary}
       />
 

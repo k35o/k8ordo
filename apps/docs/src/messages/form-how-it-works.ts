@@ -11,8 +11,8 @@ export const shapeTitle = message({
 });
 
 export const shapeServer = message({
-  ja: '定義を読むのは`formFields`と`parseForm`で、どちらもサーバーで動きます。定義についてブラウザが受け取るのは、`formFields`が返したJSONだけです。',
-  en: 'Only `formFields` and `parseForm` read the definition, and both run on the server. Of the definition, the browser receives only the JSON `formFields` returns.',
+  ja: '定義を読むのは`prepareForm`と`parseForm`で、どちらもサーバーで動きます。定義についてブラウザが受け取るのは、`prepareForm`が返したJSONだけです。',
+  en: 'Only `prepareForm` and `parseForm` read the definition, and both run on the server. Of the definition, the browser receives only the JSON `prepareForm` returns.',
 });
 
 export const shapeBundle = message({
@@ -21,8 +21,8 @@ export const shapeBundle = message({
 });
 
 export const shapeWhenBefore = message({
-  ja: 'ブラウザで出す文言は、`formFields`を呼んだときに決まってJSONに入ります。リクエストの言語に合わせる呼び方は',
-  en: 'The messages the browser shows are fixed when `formFields` runs, and travel in its JSON. How to call it so they follow the request’s language is in ',
+  ja: 'ブラウザで出す文言は、`prepareForm`を呼んだときに決まってJSONに入ります。リクエストの言語に合わせる呼び方は',
+  en: 'The messages the browser shows are fixed when `prepareForm` runs, and travel in its JSON. How to call it so they follow the request’s language is in ',
 });
 
 export const shapeWhenAfter = message({
@@ -101,8 +101,8 @@ export const wordingProbe = message({
 });
 
 export const wordingSame = message({
-  ja: '`formFields`と`parseForm`は同じ場所で文言を選びます。そのため、`messages`に書いた文言も組み込みの文言も、ブラウザとサーバーで同じになります。',
-  en: '`formFields` and `parseForm` choose the message in the same place, so a message of your own and a built-in one alike read the same in the browser and on the server.',
+  ja: '`prepareForm`と`parseForm`は同じ場所で文言を選びます。そのため、`messages`に書いた文言も組み込みの文言も、ブラウザとサーバーで同じになります。',
+  en: '`prepareForm` and `parseForm` choose the message in the same place, so a message of your own and a built-in one alike read the same in the browser and on the server.',
 });
 
 export const requiredTitle = message({
@@ -186,8 +186,8 @@ export const guaranteesTitle = message({
 });
 
 export const guaranteeClient = message({
-  ja: 'ブラウザで動く`useForm`は、`formFields`が返したJSONだけで動き、定義を読み込みません。',
-  en: '`useForm`, which runs in the browser, works from the JSON `formFields` returns and never loads the definition.',
+  ja: 'ブラウザで動く`useForm`は、`prepareForm`が返したJSONだけで動き、定義を読み込みません。',
+  en: '`useForm`, which runs in the browser, works from the JSON `prepareForm` returns and never loads the definition.',
 });
 
 export const guaranteeTyping = message({

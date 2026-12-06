@@ -11,23 +11,27 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { FocusEvent, Ref, SubmitEvent, SyntheticEvent } from 'react';
+import type { FocusEvent, SubmitEvent, SyntheticEvent } from 'react';
 
-import type { ArrayInputsOf, FieldInputsOf } from './paths';
 import type { FormDefinition } from './rules/define-form';
 import { breachOf } from './rules/rules';
 import type { DerivedRule } from './rules/rules';
 import type {
   AnyDerivedArray,
   AnyFieldInput,
-  ArrayPathOf,
   DerivedField,
-  FieldInput,
-  FieldsBy,
   FormState,
   InitialValues,
-  ItemInputsOf,
+  PreparedForm,
 } from './types';
+import type {
+  Control,
+  FieldCheck,
+  FieldView,
+  FormErrorView,
+  UseFormOptions,
+  UseFormReturn,
+} from './views';
 
 const INDEX = '{index}';
 
@@ -42,8 +46,6 @@ const FLAGS: Array<Exclude<Flag, 'tooFew' | 'tooMany'>> = [
   'stepMismatch',
   'badInput',
 ];
-
-type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 type Fields = {
   fields: Record<string, DerivedField<AnyFieldInput>>;
@@ -104,138 +106,6 @@ const messageFor = (
   return undefined;
 };
 
-export type FieldView<Input = FieldInput> = {
-  input: Input;
-  /**
-   * The name the field submits under, to spread onto `HiddenValue` for a
-   * component that renders no input of its own:
-   * `<HiddenValue {...field.hidden} value={body} />`.
-   */
-  hidden: { name: string };
-  error: string | undefined;
-  invalid: boolean;
-  required: boolean;
-  /** True while the `check` given to `field(path, { check })` waits for its answer. */
-  isChecking: boolean;
-};
-
-/**
- * Asks the server about the value a field holds as the person leaves it —
- * whether a name is taken, which only the server knows. Resolves to the
- * words to show, or `undefined` when the value is fine.
- */
-export type FieldCheck = (value: string) => Promise<string | undefined>;
-
-/** What `field(path, { check })` adds to the input: the blur that asks. */
-export type CheckedInput = {
-  onBlur: (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-};
-
-// check を取る形を先に置く。ReturnType はオーバーロードの最後の形を読むので、
-// 素の field(path) の戻り値を指すのは最後の形になる
-type FieldOf<Inputs> = {
-  <Path extends keyof Inputs & string>(
-    path: Path,
-    options: { check: FieldCheck },
-  ): FieldView<Inputs[Path] & CheckedInput>;
-  <Path extends keyof Inputs & string>(path: Path): FieldView<Inputs[Path]>;
-};
-
-/**
- * One repeated row, named by the form and the list's path, for a component
- * that takes a whole row: `{ row: RowView<typeof orderForm, 'items'> }`.
- */
-export type RowView<
-  Definition extends FormDefinition,
-  Path extends ArrayPathOf<Definition>,
-> = RowViewBy<ItemInputsOf<Definition, Path>>;
-
-type RowViewBy<ItemInputs> = {
-  key: string;
-  index: number;
-  /**
-   * One field of the row, by its path within the item. A row of an array of
-   * scalars is a single field, under `''`, so its key can be left out.
-   */
-  field: [keyof ItemInputs] extends ['']
-    ? (itemKey?: '') => FieldView<ItemInputs[keyof ItemInputs]>
-    : <Key extends keyof ItemInputs & string>(
-        itemKey: Key,
-      ) => FieldView<ItemInputs[Key]>;
-  remove: () => void;
-};
-
-/**
- * What `form.array()` returns, named by the form and the list's path:
- * `ArrayView<typeof orderForm, 'items'>`.
- */
-export type ArrayView<
-  Definition extends FormDefinition,
-  Path extends ArrayPathOf<Definition>,
-> = ArrayViewBy<ItemInputsOf<Definition, Path>>;
-
-type ArrayViewBy<ItemInputs> = {
-  rows: Array<RowViewBy<ItemInputs>>;
-  add: () => void;
-  canAdd: boolean;
-  canRemove: boolean;
-  error: string | undefined;
-  /** Spread onto the element that shows `error`, so focus can land on it. */
-  errorProps: { id: string; tabIndex: -1 };
-};
-
-// ArrayViewBy<Record<string, AnyFieldInput>> では row.field の条件型と比べられず、
-// 返すときの型の付け替え（as）が通らない。キーを文字列で受ける形を別に置く
-type UntypedArrayView = Omit<
-  ArrayViewBy<Record<string, AnyFieldInput>>,
-  'rows'
-> & {
-  rows: Array<
-    Omit<RowViewBy<Record<string, AnyFieldInput>>, 'field'> & {
-      field: (itemKey?: string) => FieldView<AnyFieldInput>;
-    }
-  >;
-};
-
-export type FormErrorView = {
-  /** `state.formError`: the failure no field owns. */
-  message: string | undefined;
-  /** Spread onto the element that shows `message`, so focus can land on it. */
-  props: { id: string; tabIndex: -1 };
-};
-
-/**
- * What `useForm` returns for the fields `formFields` derived from a form:
- * `UseFormReturn<typeof talkForm>`.
- */
-export type UseFormReturn<Definition extends FormDefinition> = UseFormReturnBy<
-  FieldInputsOf<Definition['fields']>,
-  ArrayInputsOf<Definition['fields']>
->;
-
-type UseFormReturnBy<Inputs, Arrays> = {
-  props: {
-    onBlur: (event: FocusEvent<HTMLFormElement>) => void;
-    onInput: (event: SyntheticEvent<HTMLFormElement>) => void;
-    onReset: () => void;
-    onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
-    ref: Ref<HTMLFormElement>;
-  };
-  field: FieldOf<Inputs>;
-  array: <Path extends keyof Arrays & string>(
-    path: Path,
-  ) => ArrayViewBy<Arrays[Path]>;
-  formError: FormErrorView;
-  /** True once any field differs from the value it was rendered with. */
-  isDirty: boolean;
-  /**
-   * Reads a control's validity again and shows what it says, as leaving the
-   * control does — for a verdict the application sets on a control itself,
-   * with `setCustomValidity`, after the blur.
-   */
-  revalidate: (control: Control) => void;
-};
-
 const rowCountsFor = (
   fields: Fields,
   state: FormState,
@@ -278,7 +148,7 @@ const rowKeysFor = (
 type Notes = {
   /** The result these notes belong to — its content plus its token. */
   readonly result: string;
-  /** The values `formFields` started the form from, as their content. */
+  /** The values `prepareForm` started the form from, as their content. */
   readonly initial: string;
   /** Whether that result arrived after the form was rendered. */
   readonly arrived: boolean;
@@ -372,8 +242,10 @@ const shiftSet = (
   return next;
 };
 
+const NO_STATE: FormState = {};
+
 /**
- * Wire derived fields to a form.
+ * Wire a prepared form to a `<form>`.
  *
  * Values are never copied into React state — the DOM holds them. What lives
  * here is only what the DOM cannot express: which message to show for a field
@@ -382,11 +254,12 @@ const shiftSet = (
  * removing a row is measured against, and which fields wait for a check's
  * answer.
  */
-export const useForm = <Inputs, Arrays>(
-  fields: FieldsBy<Inputs, Arrays>,
-  state: FormState = {},
-): UseFormReturnBy<Inputs, Arrays> => {
-  const lookup = fields as Fields;
+export const useForm = <Definition extends FormDefinition>(
+  prepared: PreparedForm<Definition>,
+  options: UseFormOptions<Definition> = {},
+): UseFormReturn<Definition> => {
+  const { state = NO_STATE, checks } = options;
+  const lookup = prepared as unknown as Fields;
   const formRef = useRef<HTMLFormElement>(null);
   const nextKey = useRef(0);
   // Messages applyRules wrote, so it never erases one it does not own — an
@@ -399,8 +272,8 @@ export const useForm = <Inputs, Arrays>(
   const arrayErrorIdBase = useId();
 
   // A result is told apart by content plus the parse token, not identity: a
-  // caller writing `useForm(fields, {})` hands over a new object on every
-  // render, and the token keeps two identical failed submissions apart.
+  // caller writing `useForm(prepared, { state: {} })` hands over a new object
+  // on every render, and the token keeps two identical failed submissions apart.
   const result = JSON.stringify(state);
   const initial = JSON.stringify(lookup.initial ?? null);
   const [notes, setNotes] = useState(() =>
@@ -431,7 +304,7 @@ export const useForm = <Inputs, Arrays>(
     () => new Set(),
   );
   // 欄ごとの最新の問い合わせの番号と、最新の答えが扱った値
-  const checks = useRef(
+  const tickets = useRef(
     new Map<string, { latest: number; answered: string | null }>(),
   );
 
@@ -535,13 +408,6 @@ export const useForm = <Inputs, Arrays>(
     [lookup],
   );
 
-  const onBlur = useCallback(
-    (event: FocusEvent<HTMLFormElement>) => {
-      evaluate(event.target, false);
-    },
-    [evaluate],
-  );
-
   const revalidate = useCallback(
     (control: Control) => {
       evaluate(control, false);
@@ -552,10 +418,10 @@ export const useForm = <Inputs, Arrays>(
   const runCheck = useCallback(
     (control: HTMLInputElement | HTMLTextAreaElement, check: FieldCheck) => {
       const { name, value } = control;
-      let ticket = checks.current.get(name);
+      let ticket = tickets.current.get(name);
       if (ticket === undefined) {
         ticket = { latest: 0, answered: null };
-        checks.current.set(name, ticket);
+        tickets.current.set(name, ticket);
       }
       if (value === ticket.answered) {
         return;
@@ -613,6 +479,25 @@ export const useForm = <Inputs, Arrays>(
       })();
     },
     [evaluate],
+  );
+
+  // 問い合わせは評価より先に走らせる。空にした欄では問い合わせが前の答えを消すので、
+  // 続く評価はその消えた状態を読む
+  const onBlur = useCallback(
+    (event: FocusEvent<HTMLFormElement>) => {
+      const { target } = event;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement
+      ) {
+        const check = checkFor(checks, target.name);
+        if (check !== undefined) {
+          runCheck(target, check);
+        }
+      }
+      evaluate(target, false);
+    },
+    [checks, evaluate, runCheck],
   );
 
   const onInput = useCallback(
@@ -722,24 +607,24 @@ export const useForm = <Inputs, Arrays>(
       const serverError = edited.has(name) ? undefined : state.errors?.[name];
       const error = clientErrors[name] ?? serverError;
       const value = values?.[name];
-      const input: AnyFieldInput = { ...field.input, name };
+      const props: AnyFieldInput = { ...field.input, name };
 
       if (field.group !== undefined) {
         if (value !== undefined) {
-          input.defaultValue = [value].flat();
+          props.defaultValue = [value].flat();
         }
       } else if (field.input.type === 'checkbox') {
         // An unchecked box is simply absent from the echo, so presence is the
         // whole answer — defaultValue would only set the value attribute.
         if (values !== undefined) {
-          input.defaultChecked = value !== undefined;
+          props.defaultChecked = value !== undefined;
         }
       } else if (typeof value === 'string') {
-        input.defaultValue = value;
+        props.defaultValue = value;
       }
 
       return {
-        input,
+        props,
         hidden: { name },
         error,
         invalid: error !== undefined,
@@ -753,41 +638,8 @@ export const useForm = <Inputs, Arrays>(
     [checking, clientErrors, edited, state, values],
   );
 
-  const field = useCallback(
-    (
-      path: string,
-      options?: { check: FieldCheck },
-    ): FieldView<AnyFieldInput & Partial<CheckedInput>> => {
-      const derived = lookup.fields[path];
-      if (derived === undefined) {
-        throw new Error(
-          `useForm: the form has no field '${path}'; reach a field inside repeated rows through array()`,
-        );
-      }
-      const view = viewOf(derived, derived.input.name);
-      if (options === undefined) {
-        return view;
-      }
-      const { check } = options;
-      return {
-        ...view,
-        input: {
-          ...view.input,
-          onBlur: (event) => {
-            runCheck(event.currentTarget, check);
-          },
-        },
-      };
-    },
-    [lookup, runCheck, viewOf],
-  );
-
-  const array = useCallback(
-    (path: string): UntypedArrayView => {
-      const derived = lookup.arrays[path];
-      if (derived === undefined) {
-        throw new Error(`useForm: the form has no array '${path}'`);
-      }
+  const arrayView = useCallback(
+    (path: string, derived: AnyDerivedArray): UntypedArrayView => {
       const keys = rowKeys[path] ?? [];
 
       const remove = (key: string): void => {
@@ -810,23 +662,32 @@ export const useForm = <Inputs, Arrays>(
         }));
       };
 
+      const scalar = Object.hasOwn(derived.item, '');
       return {
-        rows: keys.map((key, index) => ({
-          key,
-          index,
-          field: (itemKey = '') => {
-            const item = derived.item[itemKey];
-            if (item === undefined) {
-              throw new Error(
-                `useForm: array '${path}' has no field '${itemKey}' in its rows`,
-              );
-            }
-            return viewOf(item, item.input.name.replace(INDEX, String(index)));
-          },
-          remove: () => {
-            remove(key);
-          },
-        })),
+        rows: keys.map((key, index) => {
+          const itemViews = Object.entries(derived.item).map(
+            ([itemKey, item]): [string, FieldView<AnyFieldInput>] => [
+              itemKey,
+              viewOf(item, item.input.name.replace(INDEX, String(index))),
+            ],
+          );
+          return {
+            key,
+            index,
+            ...(scalar
+              ? { field: itemViews[0]?.[1] }
+              : {
+                  fields: treeOf(
+                    itemViews,
+                    (missing) =>
+                      `useForm: the rows of '${path}' have no field '${missing}'`,
+                  ),
+                }),
+            remove: () => {
+              remove(key);
+            },
+          };
+        }),
         add: () => {
           nextKey.current += 1;
           const key = `${path}-new-${String(nextKey.current)}`;
@@ -845,7 +706,29 @@ export const useForm = <Inputs, Arrays>(
         errorProps: { id: arrayErrorId(arrayErrorIdBase, path), tabIndex: -1 },
       };
     },
-    [lookup, rowKeys, state, viewOf, arrayErrorIdBase],
+    [rowKeys, state, viewOf, arrayErrorIdBase],
+  );
+
+  const fields = useMemo(
+    () =>
+      treeOf(
+        [
+          ...Object.entries(lookup.fields).map(
+            ([path, derived]): [string, unknown] => [
+              path,
+              viewOf(derived, derived.input.name),
+            ],
+          ),
+          ...Object.entries(lookup.arrays).map(
+            ([path, derived]): [string, unknown] => [
+              path,
+              arrayView(path, derived),
+            ],
+          ),
+        ],
+        (missing) => `useForm: the form has no field '${missing}'`,
+      ),
+    [lookup, viewOf, arrayView],
   );
 
   // `noValidate` is set from JavaScript, never rendered: in the HTML the
@@ -877,14 +760,101 @@ export const useForm = <Inputs, Arrays>(
 
   return {
     props,
-    // 欄ごとの input の型はスキーマの型から決まり、実行時の表からは導けない。
-    // formFields が同じスキーマから両方を作っているので、ここで型を付け替える
-    field: field as UseFormReturnBy<Inputs, Arrays>['field'],
-    array: array as UseFormReturnBy<Inputs, Arrays>['array'],
+    // 欄ごとの props の型は定義の型から決まり、実行時の表からは導けない。
+    // prepareForm が同じ定義から両方を作っているので、ここで型を付け替える
+    fields: fields as UseFormReturn<Definition>['fields'],
     formError,
     isDirty: domDirty || structuralDirty,
     revalidate,
   };
+};
+
+type UntypedRowView = {
+  key: string;
+  index: number;
+  remove: () => void;
+  field?: FieldView<AnyFieldInput> | undefined;
+  fields?: Record<string, unknown>;
+};
+
+type UntypedArrayView = {
+  rows: UntypedRowView[];
+  add: () => void;
+  canAdd: boolean;
+  canRemove: boolean;
+  error: string | undefined;
+  errorProps: { id: string; tabIndex: -1 };
+};
+
+const nodeOf = (): Record<string, unknown> =>
+  Object.create(null) as Record<string, unknown>;
+
+// 節は Proxy で包み、無い名前を読んだら名前を挙げて投げる。ただのオブジェクトだと
+// undefined が返り、型を通らない書き間違いが「undefined に props は無い」という
+// 名前の無いエラーになる
+const guarded = (
+  target: Record<string, unknown>,
+  prefix: string,
+  nodes: ReadonlySet<unknown>,
+  missing: (path: string) => string,
+): Record<string, unknown> => {
+  for (const [key, value] of Object.entries(target)) {
+    if (nodes.has(value)) {
+      target[key] = guarded(
+        value as Record<string, unknown>,
+        `${prefix}${key}.`,
+        nodes,
+        missing,
+      );
+    }
+  }
+  return new Proxy(target, {
+    get: (object, key, receiver): unknown => {
+      if (typeof key === 'symbol' || Object.hasOwn(object, key)) {
+        const value: unknown = Reflect.get(object, key, receiver);
+        return value;
+      }
+      throw new Error(missing(`${prefix}${key}`));
+    },
+  });
+};
+
+const treeOf = (
+  entries: ReadonlyArray<readonly [string, unknown]>,
+  missing: (path: string) => string,
+): Record<string, unknown> => {
+  const root = nodeOf();
+  const nodes = new Set<unknown>([root]);
+  for (const [path, leaf] of entries) {
+    const keys = path.split('.');
+    const last = keys.pop();
+    if (last === undefined) {
+      continue;
+    }
+    let at = root;
+    for (const key of keys) {
+      let next = at[key] as Record<string, unknown> | undefined;
+      if (next === undefined) {
+        next = nodeOf();
+        at[key] = next;
+        nodes.add(next);
+      }
+      at = next;
+    }
+    at[last] = leaf;
+  }
+  return guarded(root, '', nodes, missing);
+};
+
+const checkFor = (checks: unknown, name: string): FieldCheck | undefined => {
+  let at: unknown = checks;
+  for (const key of name.split('.')) {
+    if (typeof at !== 'object' || at === null || !Object.hasOwn(at, key)) {
+      return undefined;
+    }
+    at = (at as Record<string, unknown>)[key];
+  }
+  return typeof at === 'function' ? (at as FieldCheck) : undefined;
 };
 
 /**

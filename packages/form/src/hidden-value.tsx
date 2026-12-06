@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { FC } from 'react';
 
-import type { FieldView } from './use-form';
+import type { FieldView } from './views';
 
 /**
  * A hidden input that carries a value the visible component never submits,
  * named by the field it stands in for:
- * `<HiddenValue {...form.field('body').hidden} value={body} />`.
+ * `<HiddenValue {...form.fields.body.hidden} value={body} />`.
  *
  * A component that renders no `<input name>` of its own — a rich text editor, a
  * canvas picker, a third-party combobox — is invisible to FormData. Rather than

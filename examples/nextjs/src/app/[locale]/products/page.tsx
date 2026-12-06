@@ -1,4 +1,4 @@
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { accept } from '@k8ordo/i18n/next';
 import { StateSeed } from '@k8ordo/state';
 import { Heading, Stack } from '@k8ordo/ui';
@@ -25,7 +25,7 @@ export default async function ProductsPage({
     <StateSeed search={search}>
       <Stack direction="column" gap="lg">
         <Heading level="h1">{title()}</Heading>
-        <ProductFilter fields={formFields(productsForm, { values: url })} />
+        <ProductFilter prepared={prepareForm(productsForm, { values: url })} />
         <ul data-testid="products">
           {products.map((product) => (
             <li key={product.id}>{product.name}</li>

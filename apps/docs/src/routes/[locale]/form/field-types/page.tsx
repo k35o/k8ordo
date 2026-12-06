@@ -30,7 +30,7 @@ const TEXT = `handle: field.string({
   pattern: '[a-z0-9_]+',
 }),
 
-// handle.input
+// handle.props
 // { name: 'handle', required: true,
 //   minLength: 3, maxLength: 20, pattern: '[a-z0-9_]+' }`;
 
@@ -41,31 +41,31 @@ const DATES = `day: field.date({ required: true, min: '2026-01-01' }),
 start: field.time(),
 doors: field.datetime(),
 
-// day.input → { name: 'day', type: 'date', required: true,
+// day.props → { name: 'day', type: 'date', required: true,
 //               min: '2026-01-01' }`;
 
 const NUMBERS = `seats: field.integer({ required: true, min: 1, max: 500 }),
 price: field.number({ min: 0, step: 0.01 }),
 
-// seats.input → { type: 'number', required: true, min: 1, max: 500, step: 1 }
-// price.input → { type: 'number', min: 0, step: 0.01 }`;
+// seats.props → { type: 'number', required: true, min: 1, max: 500, step: 1 }
+// price.props → { type: 'number', min: 0, step: 0.01 }`;
 
-const SELECT = `const format = form.field('format');
+const SELECT = `const { format } = form.fields;
 
-<select {...format.input}>
+<select {...format.props}>
   <option value="">Choose a format</option>
   <option value="talk">Talk</option>
   <option value="workshop">Workshop</option>
 </select>`;
 
-const RADIO = `const format = form.field('format');
+const RADIO = `const { format } = form.fields;
 
 {['talk', 'workshop'].map((option) => (
   <label key={option}>
     <input
-      defaultChecked={format.input.defaultValue === option}
-      name={format.input.name}
-      required={format.input.required}
+      defaultChecked={format.props.defaultValue === option}
+      name={format.props.name}
+      required={format.props.required}
       type="radio"
       value={option}
     />
@@ -81,15 +81,15 @@ terms: field.boolean({
 
 const STRINGBOOL = `inStock: field.boolean(),
 
-// inStock.input → { name: 'inStock', type: 'checkbox', value: 'true' }`;
+// inStock.props → { name: 'inStock', type: 'checkbox', value: 'true' }`;
 
-const GROUP = `const tags = form.field('tags');
+const GROUP = `const { tags } = form.fields;
 
 {['react', 'css', 'a11y'].map((option) => (
   <label key={option}>
     <input
-      defaultChecked={tags.input.defaultValue?.includes(option)}
-      name={tags.input.name}
+      defaultChecked={tags.props.defaultValue?.includes(option)}
+      name={tags.props.name}
       type="checkbox"
       value={option}
     />
@@ -99,7 +99,7 @@ const GROUP = `const tags = form.field('tags');
 
 const FILES = `slides: field.file({ required: true, accept: 'application/pdf' }),
 
-// slides.input → { name: 'slides', type: 'file', required: true,
+// slides.props → { name: 'slides', type: 'file', required: true,
 //                  accept: 'application/pdf' }`;
 
 const PASSWORD = `password: field.password({ required: true, minLength: 8 }),`;

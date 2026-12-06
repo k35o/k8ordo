@@ -6,13 +6,13 @@ export const introduction = message({
 });
 
 export const formHookSummary = message({
-  ja: '`formFields`が作った入力欄の情報を、`<form>`とその中の入力欄に結び付けます。',
-  en: 'Connects the fields `formFields` derived to a `<form>` and the controls inside it.',
+  ja: '`prepareForm`が作った入力欄の情報を、`<form>`とその中の入力欄に結び付けます。',
+  en: 'Connects the fields `prepareForm` derived to a `<form>` and the controls inside it.',
 });
 
 export const formHookFields = message({
-  ja: 'Server Componentで`formFields`を呼んだ結果。propsで受け取ったものをそのまま渡します。',
-  en: 'The result of calling `formFields` in a Server Component, passed down as props.',
+  ja: 'Server Componentで`prepareForm`を呼んだ結果。propsで受け取ったものをそのまま渡します。',
+  en: 'The result of calling `prepareForm` in a Server Component, passed down as props.',
 });
 
 export const formHookState = message({
@@ -20,9 +20,14 @@ export const formHookState = message({
   en: 'The `FormState` the Server Action returned, which is the first value `useActionState` returns. Leave it out for a GET form that has no action.',
 });
 
+export const formHookChecks = message({
+  ja: 'サーバーへの問い合わせを、宣言と同じ形で欄ごとに書きます（`{ slug: checkSlugAvailable }`）。繰り返し行の中の欄には付けられません。',
+  en: 'Checks that ask the server, one per field, shaped as the declaration (`{ slug: checkSlugAvailable }`). A field inside repeated rows takes none.',
+});
+
 export const formHookReturns = message({
-  ja: '`<form>`に展開する`props`と、入力欄ごとの表示を返す関数。',
-  en: 'The `props` to spread onto the `<form>`, and the functions that return what each control shows.',
+  ja: '`<form>`に展開する`props`と、入力欄ごとの表示を宣言と同じ形で持つ`fields`。',
+  en: 'The `props` to spread onto the `<form>`, and `fields`, what each control shows, shaped as the declaration.',
 });
 
 export const formHookProps = message({
@@ -30,14 +35,9 @@ export const formHookProps = message({
   en: 'The event handlers and `ref` to spread onto the `<form>`. Do not put them on any other element.',
 });
 
-export const formHookField = message({
-  ja: 'パスを渡すと、その入力欄の`FieldView`を返します。入れ子のフィールドは`user.email`のようにドットでつなぎます。2つ目の引数の`check`で、サーバーへの問い合わせを付けます。',
-  en: 'Returns the `FieldView` for a path. A nested field is written with dots, as in `user.email`. A `check` in the second argument asks the server about it.',
-});
-
-export const formHookArray = message({
-  ja: '繰り返し行の配列のパスを渡すと、その`ArrayView`を返します。',
-  en: 'Returns the `ArrayView` for the path of an array of repeated rows.',
+export const formHookFieldsTree = message({
+  ja: '入力欄ごとの表示を、宣言と同じ形で持ちます。欄は`FieldView`、`field.object()`は中の欄を持つ入れ子（`form.fields.user.email`）、繰り返し行は`ArrayView`です。定義に無い名前を読むとエラーになります。',
+  en: 'What each control shows, shaped as the declaration: a field is a `FieldView`, a `field.object()` nests its own fields (`form.fields.user.email`), and repeated rows are an `ArrayView`. Reading a name the definition lacks throws.',
 });
 
 export const formHookFormError = message({
@@ -90,11 +90,11 @@ export const formHookExampleEnd = message({
 });
 
 export const fieldViewSummary = message({
-  ja: '`form.field()`が返す、1つの入力欄の表示に使う値です。',
-  en: 'What `form.field()` returns for one control.',
+  ja: '`form.fields`の中の、1つの入力欄の表示に使う値です。',
+  en: 'What `form.fields` holds for one control.',
 });
 
-export const fieldViewInput = message({
+export const fieldViewProps = message({
   ja: '入力欄に展開する属性。`name`や`type`、`required`などです。送信に失敗したあとは、送った値が`defaultValue`に入ります。',
   en: 'The attributes to spread onto the control: `name`, `type`, `required` and the like. After a failed submission, the submitted value is in `defaultValue`.',
 });
@@ -125,8 +125,8 @@ export const fieldViewCaveats = [
     en: 'A server error stays until the control is edited. An error from the browser’s check takes precedence over it.',
   }),
   message({
-    ja: '`input`の型は、宣言の種類で決まります。`field.number()`と`field.integer()`は`NumberInput`（`min`と`max`は数）、`field.boolean()`は`CheckboxInput`、`field.file()`は`FileInput`（`defaultValue`は無い）、`field.list(field.enum())`は`CheckboxGroupInput`（`defaultValue`は選ばれていた値の配列）です。文字列の種類、`field.enum()`、日付と時刻の欄は`FieldInput`です。',
-    en: 'The type of `input` follows the declaration’s kind: `NumberInput` for `field.number()` and `field.integer()` (numeric `min` and `max`), `CheckboxInput` for `field.boolean()`, `FileInput` for `field.file()` (no `defaultValue`), and `CheckboxGroupInput` for `field.list(field.enum())` (`defaultValue` is the array of checked options). The text kinds, `field.enum()`, and the date and time kinds get `FieldInput`.',
+    ja: '`props`の型は、宣言の種類で決まります。`field.number()`と`field.integer()`は`NumberInput`（`min`と`max`は数）、`field.boolean()`は`CheckboxInput`、`field.file()`は`FileInput`（`defaultValue`は無い）、`field.list(field.enum())`は`CheckboxGroupInput`（`defaultValue`は選ばれていた値の配列）です。文字列の種類、`field.enum()`、日付と時刻の欄は`FieldInput`です。',
+    en: 'The type of `props` follows the declaration’s kind: `NumberInput` for `field.number()` and `field.integer()` (numeric `min` and `max`), `CheckboxInput` for `field.boolean()`, `FileInput` for `field.file()` (no `defaultValue`), and `CheckboxGroupInput` for `field.list(field.enum())` (`defaultValue` is the array of checked options). The text kinds, `field.enum()`, and the date and time kinds get `FieldInput`.',
   }),
   message({
     ja: "`CheckboxInput`には、いつも`value: 'true'`が入ります。チェックしたときに送る文字列です。",
@@ -135,8 +135,8 @@ export const fieldViewCaveats = [
 ] as const;
 
 export const arrayViewSummary = message({
-  ja: '`form.array()`が返す、繰り返し行の表示に使う値です。',
-  en: 'What `form.array()` returns for repeated rows.',
+  ja: '`form.fields`の中の、繰り返し行の表示に使う値です。',
+  en: 'What `form.fields` holds for repeated rows.',
 });
 
 export const arrayViewRows = message({
@@ -184,9 +184,14 @@ export const rowViewIndex = message({
   en: 'The row’s current position, counted from 0.',
 });
 
+export const rowViewFields = message({
+  ja: '`field.object()`の行の、入力欄ごとの`FieldView`。`props`の型は、`form.fields`と同じく入力欄の種類で決まります。`name`は`items[0].name`の形になります。',
+  en: 'The `FieldView` of each field in a row of a `field.object()`. Each `props` is typed by the control, as in `form.fields`. Its `name` has the form `items[0].name`.',
+});
+
 export const rowViewField = message({
-  ja: '行の中の入力欄のキーを渡すと、その`FieldView`を返します。`input`の型は、`form.field()`と同じくキーごとに入力欄の種類で決まります。`name`は`items[0].name`の形になります。文字列などの配列では引数を省きます。',
-  en: 'Returns the `FieldView` for a key within the row. Its `input` is typed per key by the control, as `form.field()` types a path. Its `name` has the form `items[0].name`. For an array of scalars, call it with no argument.',
+  ja: '文字列などの配列の行の、ただ1つの入力欄の`FieldView`。`name`は`tags[0]`の形になります。',
+  en: 'The one field of a row in a list of scalars, such as strings. Its `name` has the form `tags[0]`.',
 });
 
 export const rowViewRemove = message({
@@ -196,8 +201,8 @@ export const rowViewRemove = message({
 
 export const rowViewCaveats = [
   message({
-    ja: "行の中のキーも、パスと同じく型で確かめます。`row.field('nmae')`のような書き間違いは、ビルドのエラーになります。",
-    en: "A key within a row is checked by the types, like a path: a typo such as `row.field('nmae')` fails the build.",
+    ja: '行の中のキーも、`form.fields`と同じく型で確かめます。`row.fields.nmae`のような書き間違いは、ビルドのエラーになります。',
+    en: 'A key within a row is checked by the types, as in `form.fields`: a typo such as `row.fields.nmae` fails the build.',
   }),
   message({
     ja: "行全体を子のコンポーネントに渡すときは、propsの型を`RowView<typeof orderForm, 'items'>`と書きます。型引数は`defineForm`の定義と、配列のパスです。省くと型のエラーになります。`ArrayView`と`DerivedArray`も同じ型引数を取ります。",
@@ -221,13 +226,13 @@ export const formErrorViewProps = message({
 });
 
 export const asyncCheckSummary = message({
-  ja: '`form.field(path, { check })`に渡すと、入力欄から離れたときにその値をサーバーに問い合わせます。名前がすでに使われていないかなど、サーバーにしか分からない検証に使います。値を受け取り、表示する文言を返す関数で、問題が無ければ`undefined`を返します。Server Actionをそのまま渡せます。`input`には問い合わせる`onBlur`が入ります。',
-  en: 'Handed to `form.field(path, { check })`, it asks the server about a control’s value when the person leaves it. Use it for a check only the server can answer, such as whether a name is already taken. It takes the value and resolves to the message to show, or to `undefined` when the value is fine; a Server Action can be passed as it is. `input` then carries the `onBlur` that asks.',
+  ja: '`useForm`の`checks`に書くと、入力欄から離れたときにその値をサーバーに問い合わせます。名前がすでに使われていないかなど、サーバーにしか分からない検証に使います。値を受け取り、表示する文言を返す関数で、問題が無ければ`undefined`を返します。Server Actionをそのまま渡せます。問い合わせるのはフォームの`onBlur`です。',
+  en: 'Written in `useForm`’s `checks`, it asks the server about a control’s value when the person leaves it. Use it for a check only the server can answer, such as whether a name is already taken. It takes the value and resolves to the message to show, or to `undefined` when the value is fine; a Server Action can be passed as it is. The form’s own `onBlur` asks.',
 });
 
 export const asyncCheckIsChecking = message({
-  ja: '`check`の結果を待っている間は`true`。送信ボタンを無効にするのに使います。',
-  en: '`true` while the `check`’s result is pending. Use it to disable the submit button.',
+  ja: '`checks`に書いた問い合わせの結果を待っている間は`true`。送信ボタンを無効にするのに使います。',
+  en: '`true` while the result of the field’s check in `checks` is pending. Use it to disable the submit button.',
 });
 
 export const asyncCheckCaveats = [
@@ -251,8 +256,8 @@ export const hiddenValueSummary = message({
 });
 
 export const hiddenValueName = message({
-  ja: '送信するときの名前。`form.field()`が返す`hidden`を展開します。',
-  en: 'The name to submit under: spread the `hidden` that `form.field()` returns.',
+  ja: '送信するときの名前。その欄の`hidden`を展開します。',
+  en: 'The name to submit under: spread the field’s `hidden`.',
 });
 
 export const hiddenValueValue = message({
@@ -272,8 +277,8 @@ export const hiddenValueCaveats = [
 ] as const;
 
 export const formFieldsTypeSummary = message({
-  ja: '`formFields`が返し、`useForm`が受け取る値の型です。中身はJSONなので、Server Componentからpropsで渡せます。',
-  en: 'The type of what `formFields` returns and `useForm` takes. It is plain JSON, so a Server Component can pass it as props.',
+  ja: '`prepareForm`が返し、`useForm`が受け取る値の型です。中身はJSONなので、Server Componentからpropsで渡せます。',
+  en: 'The type of what `prepareForm` returns and `useForm` takes. It is plain JSON, so a Server Component can pass it as props.',
 });
 
 export const formFieldsTypeFields = message({
@@ -287,17 +292,17 @@ export const formFieldsTypeArrays = message({
 });
 
 export const formFieldsTypeRules = message({
-  ja: '`defineForm`で宣言した、複数の入力欄にまたがるルールと、チェックボックスの集まりの`min`と`max`から作るルール。文言は`formFields`を呼んだ時点で決まっています。',
-  en: 'The cross-field rules declared with `defineForm`, and the rules derived from a checkbox group’s `min` and `max`. Their messages are fixed when `formFields` runs.',
+  ja: '`defineForm`で宣言した、複数の入力欄にまたがるルールと、チェックボックスの集まりの`min`と`max`から作るルール。文言は`prepareForm`を呼んだ時点で決まっています。',
+  en: 'The cross-field rules declared with `defineForm`, and the rules derived from a checkbox group’s `min` and `max`. Their messages are fixed when `prepareForm` runs.',
 });
 
 export const formFieldsTypeCaveats = [
   message({
-    ja: '型引数は、`defineForm`の定義を1つ取ります。propsの型は`FormFields<typeof talkForm>`と書き、パスと各欄の`input`の型は定義から決まります。`useForm`の戻り値の型も、同じく`UseFormReturn<typeof talkForm>`と書きます。',
-    en: 'Its one type argument is the `defineForm` definition. Type a prop as `FormFields<typeof talkForm>`, and the paths and each field’s `input` type follow the definition. `useForm`’s return type is written the same way: `UseFormReturn<typeof talkForm>`.',
+    ja: '型引数は、`defineForm`の定義を1つ取ります。propsの型は`PreparedForm<typeof talkForm>`と書き、`form.fields`の形と各欄の`props`の型は定義から決まります。`useForm`の戻り値の型も、同じく`UseFormReturn<typeof talkForm>`と書きます。',
+    en: 'Its one type argument is the `defineForm` definition. Type a prop as `PreparedForm<typeof talkForm>`, and the shape of `form.fields` and each field’s `props` type follow the definition. `useForm`’s return type is written the same way: `UseFormReturn<typeof talkForm>`.',
   }),
   message({
-    ja: 'フォームの定義をまたいで使うコードは、型引数を`<Definition extends FormDefinition>`と書き、`FormFields<Definition>`と`UseFormReturn<Definition>`を使います。',
-    en: 'Code generic over the form takes `<Definition extends FormDefinition>` and uses `FormFields<Definition>` and `UseFormReturn<Definition>`.',
+    ja: 'フォームの定義をまたいで使うコードは、型引数を`<Definition extends FormDefinition>`と書き、`PreparedForm<Definition>`と`UseFormReturn<Definition>`を使います。',
+    en: 'Code generic over the form takes `<Definition extends FormDefinition>` and uses `PreparedForm<Definition>` and `UseFormReturn<Definition>`.',
   }),
 ] as const;

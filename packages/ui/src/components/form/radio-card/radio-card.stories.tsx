@@ -1,6 +1,6 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
@@ -359,7 +359,7 @@ const planChoice = defineForm({
     memo,
   },
 });
-const planChoiceFields = formFields(planChoice);
+const planChoiceFields = prepareForm(planChoice);
 const PLANS = [
   { value: 'free', label: '無料', description: 'ひとりで使う' },
   { value: 'pro', label: 'プロ', description: 'チームで使う' },
@@ -368,7 +368,7 @@ const PLANS = [
 const PlanForm = () => (
   <ActionForm definition={planChoice} fields={planChoiceFields}>
     {(form) => {
-      const plan = form.field('plan');
+      const { plan } = form.fields;
       return (
         <>
           <FormControl
@@ -376,18 +376,18 @@ const PlanForm = () => (
             label="プラン"
             labelAs="group"
             renderInput={(props) => (
-              <RadioCard {...props} {...plan.input} options={PLANS} />
+              <RadioCard {...props} {...plan.props} options={PLANS} />
             )}
             required={plan.required}
           />
-          <MemoField field={form.field('memo')} />
+          <MemoField field={form.fields.memo} />
         </>
       );
     }}
   </ActionForm>
 );
 
-// @k8ordo/form の formFields を広げるだけでつながる
+// @k8ordo/form の prepareForm を広げるだけでつながる
 export const WithForm = meta.story({
   render: () => <PlanForm />,
   play: async ({ canvas, userEvent }) => {

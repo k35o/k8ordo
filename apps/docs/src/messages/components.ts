@@ -206,8 +206,8 @@ export const textField = {
     en: 'With `@k8ordo/form`',
   }),
   formDescription: message({
-    ja: '`field.date()`から作った`input`をそのまま展開できます。導いた`type`も、取り除かずに渡せます。',
-    en: 'Spread the `input` derived from `field.date()` as it is. The derived `type` goes with it.',
+    ja: '`field.date()`から作った`props`をそのまま展開できます。導いた`type`も、取り除かずに渡せます。',
+    en: 'Spread the `props` derived from `field.date()` as it is. The derived `type` goes with it.',
   }),
   disabledTitle: message({
     ja: '無効',
@@ -456,8 +456,8 @@ export const combobox = {
     en: 'With `@k8ordo/form`',
   }),
   formDescription: message({
-    ja: '`field.enum()`から作った`input`をそのまま展開できます。選んだ値は見えない`<select>`で送られるので、`required`やルールがそのまま効きます。フォームのリセットと、送信に失敗したときのフォーカスの移動も働きます。',
-    en: 'Spread the `input` derived from `field.enum()` as it is. The choice submits through a hidden `<select>`, so `required` and the rules apply to it. A form’s reset, and moving focus after a failed submission, work too.',
+    ja: '`field.enum()`から作った`props`をそのまま展開できます。選んだ値は見えない`<select>`で送られるので、`required`やルールがそのまま効きます。フォームのリセットと、送信に失敗したときのフォーカスの移動も働きます。',
+    en: 'Spread the `props` derived from `field.enum()` as it is. The choice submits through a hidden `<select>`, so `required` and the rules apply to it. A form’s reset, and moving focus after a failed submission, work too.',
   }),
 };
 
@@ -575,8 +575,8 @@ export const colorPicker = {
     en: 'With `@k8ordo/form`',
   }),
   formDescription: message({
-    ja: '`formFields`が作った`input`をそのまま展開できます。宣言の`pattern`はそのまま渡り、組み込みの`#[0-9a-fA-F]{6}`を置き換えます。変更の有無とルール、エラーの解除、リセットもそのまま働きます。',
-    en: 'Spread the `input` that `formFields` derives as it is. A `pattern` in the declaration arrives as it is and replaces the built-in `#[0-9a-fA-F]{6}`. Dirty state, rules, clearing an error and reset all work as they are.',
+    ja: '`prepareForm`が作った`props`をそのまま展開できます。宣言の`pattern`はそのまま渡り、組み込みの`#[0-9a-fA-F]{6}`を置き換えます。変更の有無とルール、エラーの解除、リセットもそのまま働きます。',
+    en: 'Spread the `props` that `prepareForm` derives as it is. A `pattern` in the declaration arrives as it is and replaces the built-in `#[0-9a-fA-F]{6}`. Dirty state, rules, clearing an error and reset all work as they are.',
   }),
 };
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useForm } from '@k8ordo/form';
-import type { FormFields } from '@k8ordo/form';
+import type { PreparedForm } from '@k8ordo/form';
 import { Button, FormControl, PasswordInput, TextField } from '@k8ordo/ui';
 import { useState } from 'react';
 
@@ -11,8 +11,8 @@ import type { signupForm } from './signup-definition';
 import styles from './signup-demo.module.css';
 
 type Props = {
-  /** ページの Server Component が `formFields(signupForm)` で導いたもの。 */
-  fields: FormFields<typeof signupForm>;
+  /** ページの Server Component が `prepareForm(signupForm)` で導いたもの。 */
+  fields: PreparedForm<typeof signupForm>;
 };
 
 // 静的なサイトで送信先が無いので、送れる値になったところで止めて知らせる。
@@ -20,9 +20,7 @@ type Props = {
 export function SignupDemo({ fields }: Props) {
   const form = useForm(fields);
   const [sent, setSent] = useState(false);
-  const handle = form.field('handle');
-  const password = form.field('password');
-  const confirm = form.field('confirm');
+  const { handle, password, confirm } = form.fields;
 
   return (
     <form
@@ -42,7 +40,7 @@ export function SignupDemo({ fields }: Props) {
         errorText={handle.error}
         label={m.formErrors.demoLabelHandle()}
         renderInput={(props) => (
-          <TextField {...props} {...handle.input} autoComplete="off" />
+          <TextField {...props} {...handle.props} autoComplete="off" />
         )}
         required={handle.required}
       />
@@ -52,7 +50,7 @@ export function SignupDemo({ fields }: Props) {
         renderInput={(props) => (
           <PasswordInput
             {...props}
-            {...password.input}
+            {...password.props}
             autoComplete="new-password"
           />
         )}
@@ -64,7 +62,7 @@ export function SignupDemo({ fields }: Props) {
         renderInput={(props) => (
           <PasswordInput
             {...props}
-            {...confirm.input}
+            {...confirm.props}
             autoComplete="new-password"
           />
         )}

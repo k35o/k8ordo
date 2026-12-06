@@ -8,7 +8,7 @@ import { registerMessages } from '../i18n/index';
 import { defineForm } from '../rules/define-form';
 import { sameAs } from '../rules/rules';
 import { resetMessages } from '../testing';
-import { formFields } from './form-fields';
+import { prepareForm } from './prepare-form';
 
 afterEach(() => {
   resetLocales();
@@ -17,9 +17,9 @@ afterEach(() => {
 
 const tokyo = { timeZone: 'Asia/Tokyo', dir: 'ltr' } as const;
 
-describe('formFields', () => {
+describe('prepareForm', () => {
   it('derives the attributes HTML spells each kind with', () => {
-    const { fields } = formFields(
+    const { fields } = prepareForm(
       defineForm({
         fields: {
           title: field.string({
@@ -105,7 +105,7 @@ describe('formFields', () => {
   });
 
   it('marks a password secret, so it is never echoed back', () => {
-    const { fields } = formFields(
+    const { fields } = prepareForm(
       defineForm({
         fields: { secret: field.password(), note: field.string() },
       }),
@@ -115,7 +115,7 @@ describe('formFields', () => {
   });
 
   it('words every refusal the browser can report for the field, in English without a locale set', () => {
-    const { fields } = formFields(
+    const { fields } = prepareForm(
       defineForm({
         fields: {
           title: field.string({ required: true, maxLength: 5 }),
@@ -148,7 +148,7 @@ describe('formFields', () => {
 
   it('puts a field’s own words ahead of the built-in ones, calling a function where it derives', () => {
     let calls = 0;
-    const { fields } = formFields(
+    const { fields } = prepareForm(
       defineForm({
         fields: {
           message: field.string({
@@ -174,7 +174,7 @@ describe('formFields', () => {
 
   it('words a refusal in the current locale of @k8ordo/i18n', () => {
     defineLocales({ locales: { ja: tokyo } });
-    const { fields } = formFields(
+    const { fields } = prepareForm(
       defineForm({ fields: { title: field.string({ required: true }) } }),
     );
     expect(fields.title.messages).toStrictEqual({
@@ -184,7 +184,7 @@ describe('formFields', () => {
 
   it('reads a registered dictionary ahead of the built-in one', () => {
     registerMessages('en', { ...en, valueMissing: () => 'Required.' });
-    const { fields } = formFields(
+    const { fields } = prepareForm(
       defineForm({ fields: { title: field.string({ required: true }) } }),
     );
     expect(fields.title.messages).toStrictEqual({ valueMissing: 'Required.' });
@@ -195,14 +195,14 @@ describe('formFields', () => {
       locales: { fr: { timeZone: 'Europe/Paris', dir: 'ltr' } },
     });
     expect(() =>
-      formFields(defineForm({ fields: { title: field.string() } })),
+      prepareForm(defineForm({ fields: { title: field.string() } })),
     ).not.toThrow();
     expect(() =>
-      formFields(
+      prepareForm(
         defineForm({ fields: { title: field.string({ required: true }) } }),
       ),
     ).toThrow(
-      /^formFields: no words for "fr" — register them with registerMessages\("fr", …\) from '@k8ordo\/form\/i18n'$/u,
+      /^prepareForm: no words for "fr" — register them with registerMessages\("fr", …\) from '@k8ordo\/form\/i18n'$/u,
     );
   });
 
@@ -220,7 +220,7 @@ describe('formFields', () => {
   });
 
   it('spells the values a form starts from as a submission echoes them', () => {
-    const { initial } = formFields(
+    const { initial } = prepareForm(
       defineForm({
         fields: {
           title: field.string(),
@@ -261,33 +261,33 @@ describe('formFields', () => {
 
   it('derives no values to start from when it is handed none', () => {
     expect(
-      formFields(defineForm({ fields: { title: field.string() } })),
+      prepareForm(defineForm({ fields: { title: field.string() } })),
     ).not.toHaveProperty('initial');
   });
 
   it('refuses a value for a password, which a page never carries back', () => {
     expect(() =>
-      formFields(defineForm({ fields: { secret: field.password() } }), {
+      prepareForm(defineForm({ fields: { secret: field.password() } }), {
         values: { secret: 'hunter2' },
       }),
     ).toThrow(
-      /^formFields: values hold "secret", a password field, which a page never carries a value back into$/u,
+      /^prepareForm: values hold "secret", a password field, which a page never carries a value back into$/u,
     );
   });
 
   it('names a field and the value it cannot spell', () => {
     expect(() =>
-      formFields(defineForm({ fields: { count: field.integer() } }), {
+      prepareForm(defineForm({ fields: { count: field.integer() } }), {
         // @ts-expect-error past the types, a string for an integer
         values: { count: 'many' },
       }),
     ).toThrow(
-      /^formFields: values hold "many" for "count", which field.integer\(\) cannot spell$/u,
+      /^prepareForm: values hold "many" for "count", which field.integer\(\) cannot spell$/u,
     );
   });
 
   it('names nested fields with their path', () => {
-    const { fields } = formFields(
+    const { fields } = prepareForm(
       defineForm({
         fields: {
           address: field.object({
@@ -305,7 +305,7 @@ describe('formFields', () => {
   });
 
   it('derives a list of an enum as a checkbox group, its count as rules', () => {
-    const { fields, rules } = formFields(
+    const { fields, rules } = prepareForm(
       defineForm({
         fields: {
           tags: field.list(field.enum(['a', 'b', 'c']), {
@@ -330,7 +330,7 @@ describe('formFields', () => {
   });
 
   it('derives any other list as repeated rows, the index left for the row to fill', () => {
-    const { arrays } = formFields(
+    const { arrays } = prepareForm(
       defineForm({
         fields: {
           speakers: field.list(
@@ -355,7 +355,7 @@ describe('formFields', () => {
   });
 
   it('hands the rules over with their messages already worded', () => {
-    const { rules } = formFields(
+    const { rules } = prepareForm(
       defineForm({
         fields: { password: field.password(), confirm: field.password() },
         rules: [sameAs('confirm', 'password', () => 'Passwords differ.')],

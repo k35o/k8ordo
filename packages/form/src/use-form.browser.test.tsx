@@ -4,7 +4,7 @@ import type { FC } from 'react';
 import { describe, expect, it, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-react';
 
-import { formFields } from './derive/form-fields';
+import { prepareForm } from './derive/prepare-form';
 import { HiddenValue } from './hidden-value';
 import { parseForm } from './parse/parse-form';
 import { defineForm } from './rules/define-form';
@@ -28,7 +28,7 @@ const signup = defineForm({
   rules: [sameAs('confirm', 'password', 'パスワードが一致しません')],
 });
 
-const derived = formFields(signup);
+const derived = prepareForm(signup);
 
 const NO_STATE: FormState = {};
 
@@ -40,13 +40,13 @@ const Signup: FC<{
   state?: FormState;
   formErrorAt?: 'top' | 'bottom';
 }> = ({ state = NO_STATE, formErrorAt = 'top' }) => {
-  const form = useForm(derived, state);
+  const form = useForm(derived, { state });
   useEffect(() => {
     signupProps = form.props;
   });
-  const email = form.field('email');
-  const password = form.field('password');
-  const confirm = form.field('confirm');
+  const { email } = form.fields;
+  const { password } = form.fields;
+  const { confirm } = form.fields;
   const formError = form.formError.message !== undefined && (
     <p {...form.formError.props}>{form.formError.message}</p>
   );
@@ -55,13 +55,13 @@ const Signup: FC<{
     <form {...form.props}>
       {formErrorAt === 'top' && formError}
 
-      <input aria-label="email" {...email.input} />
+      <input aria-label="email" {...email.props} />
       <p data-testid="email-error">{email.error ?? ''}</p>
 
-      <input aria-label="password" {...password.input} />
+      <input aria-label="password" {...password.props} />
       <p data-testid="password-error">{password.error ?? ''}</p>
 
-      <input aria-label="confirm" {...confirm.input} />
+      <input aria-label="confirm" {...confirm.props} />
       <p data-testid="confirm-error">{confirm.error ?? ''}</p>
 
       {formErrorAt === 'bottom' && formError}
@@ -84,7 +84,7 @@ const listForm = defineForm({
     ),
   },
 });
-const listFields = formFields(listForm);
+const listFields = prepareForm(listForm);
 
 // 送信の前から行がある状態で始める。行の無い状態から失敗の state を渡すと、
 // 行はフォーカスを移すエフェクトの後に描かれ、フォーカス先の候補に入れない
@@ -95,8 +95,8 @@ const List: FC<{
   action?: (formData: FormData) => void;
   itemsErrorAt?: 'top' | 'bottom';
 }> = ({ state = NO_STATE, action, itemsErrorAt = 'top' }) => {
-  const form = useForm(listFields, state);
-  const items = form.array('items');
+  const form = useForm(listFields, { state });
+  const { items } = form.fields;
   const itemsError = items.error !== undefined && (
     <p {...items.errorProps}>{items.error}</p>
   );
@@ -108,10 +108,10 @@ const List: FC<{
         <div key={row.key}>
           <input
             aria-label={`name-${String(row.index)}`}
-            {...row.field('name').input}
+            {...row.fields.name.props}
           />
           <p data-testid={`name-error-${String(row.index)}`}>
-            {row.field('name').error ?? ''}
+            {row.fields.name.error ?? ''}
           </p>
           <button onClick={row.remove} type="button">
             {`remove-${String(row.index)}`}
@@ -152,17 +152,17 @@ const SubmittedList: FC = () => {
 
 /**
  * Hands `useForm` a new state object on every render, which is what a caller
- * writing `useForm(fields, {})` does. Resetting on identity wiped the message
- * the blur had just produced.
+ * writing `useForm(prepared, { state: {} })` does. Resetting on identity wiped
+ * the message the blur had just produced.
  */
 const Inline: FC = () => {
-  const form = useForm(derived, { errors: {} });
-  const email = form.field('email');
+  const form = useForm(derived, { state: { errors: {} } });
+  const { email } = form.fields;
 
   return (
     <form {...form.props}>
-      <input aria-label="email" {...email.input} />
-      <input aria-label="password" {...form.field('password').input} />
+      <input aria-label="email" {...email.props} />
+      <input aria-label="password" {...form.fields.password.props} />
       <p data-testid="email-error">{email.error ?? ''}</p>
     </form>
   );
@@ -175,22 +175,22 @@ let emailCommits: Array<{
 }> = [];
 
 const RecordedSignup: FC<{ state: FormState }> = ({ state }) => {
-  const form = useForm(derived, state);
-  const email = form.field('email');
+  const form = useForm(derived, { state });
+  const { email } = form.fields;
   useLayoutEffect(() => {
     emailCommits.push({ token: state.token, error: email.error });
   });
 
   return (
     <form {...form.props}>
-      <input aria-label="email" {...email.input} />
-      <input aria-label="password" {...form.field('password').input} />
+      <input aria-label="email" {...email.props} />
+      <input aria-label="password" {...form.fields.password.props} />
       <p data-testid="email-error">{email.error ?? ''}</p>
     </form>
   );
 };
 
-const choiceFields = formFields(
+const choiceFields = prepareForm(
   defineForm({
     fields: {
       color: field.enum(['red', 'blue'], { required: true }),
@@ -200,15 +200,15 @@ const choiceFields = formFields(
 );
 
 const Choice: FC<{ state?: FormState }> = ({ state = NO_STATE }) => {
-  const form = useForm(choiceFields, state);
+  const form = useForm(choiceFields, { state });
 
   return (
     <form {...form.props}>
-      <select aria-label="color" {...form.field('color').input}>
+      <select aria-label="color" {...form.fields.color.props}>
         <option value="red">red</option>
         <option value="blue">blue</option>
       </select>
-      <input aria-label="agree" {...form.field('agree').input} />
+      <input aria-label="agree" {...form.fields.agree.props} />
       <p data-testid="dirty">{String(form.isDirty)}</p>
     </form>
   );
@@ -224,7 +224,7 @@ const pickForm = defineForm({
     tags: field.list(field.enum(['a', 'b', 'c'])),
   },
 });
-const pickFields = formFields(pickForm);
+const pickFields = prepareForm(pickForm);
 
 const refuseReserved = (formData: FormData): FormState => {
   const { state } = parseForm(pickForm, formData);
@@ -239,18 +239,18 @@ const SubmittedPick: FC<{ lockedTags?: string[] }> = ({ lockedTags }) => {
       Promise.resolve(refuseReserved(formData)),
     {},
   );
-  const form = useForm(pickFields, state);
+  const form = useForm(pickFields, { state });
   const tags = state.values?.tags;
-  const tagsInput = form.field('tags').input;
+  const tagsInput = form.fields.tags.props;
 
   return (
     <form {...form.props} action={formAction}>
       <input
         aria-label="title"
         defaultValue="予約済み"
-        {...form.field('title').input}
+        {...form.fields.title.props}
       />
-      <select aria-label="color" {...form.field('color').input}>
+      <select aria-label="color" {...form.fields.color.props}>
         <option value="red">red</option>
         <option value="green">green</option>
         <option value="blue">blue</option>
@@ -281,25 +281,25 @@ const submit = () => {
 const groupForm = defineForm({
   fields: { tags: field.list(field.enum(['a', 'b'])) },
 });
-const groupFields = formFields(groupForm);
+const groupFields = prepareForm(groupForm);
 
 const Group: FC<{ state: FormState }> = ({ state }) => {
-  const form = useForm(groupFields, state);
-  const tags = form.field('tags');
+  const form = useForm(groupFields, { state });
+  const { tags } = form.fields;
 
   return (
     <form {...form.props}>
       {(['a', 'b'] as const).map((option) => (
         <input
           aria-label={option}
-          defaultChecked={tags.input.defaultValue?.includes(option)}
+          defaultChecked={tags.props.defaultValue?.includes(option)}
           key={option}
-          name={tags.input.name}
+          name={tags.props.name}
           type="checkbox"
           value={option}
         />
       ))}
-      <p data-testid="group-input">{JSON.stringify(tags.input)}</p>
+      <p data-testid="group-input">{JSON.stringify(tags.props)}</p>
     </form>
   );
 };
@@ -311,35 +311,41 @@ const rowGroupForm = defineForm({
     ),
   },
 });
-const rowGroupFields = formFields(rowGroupForm);
+const rowGroupFields = prepareForm(rowGroupForm);
 
 const RowGroup: FC<{ state: FormState }> = ({ state }) => {
-  const form = useForm(rowGroupFields, state);
+  const form = useForm(rowGroupFields, { state });
 
   return (
     <form {...form.props}>
-      {form.array('people').rows.map((row) => (
+      {form.fields.people.rows.map((row) => (
         <p data-testid="row-group-input" key={row.key}>
-          {JSON.stringify(row.field('tags').input)}
+          {JSON.stringify(row.fields.tags.props)}
         </p>
       ))}
     </form>
   );
 };
 
+const thrownBy = (read: () => unknown): string => {
+  try {
+    read();
+    return '';
+  } catch (error) {
+    return error instanceof Error ? error.message : '';
+  }
+};
+
 const UnknownField: FC = () => {
   const form = useForm(groupFields);
-  let message = '';
-  try {
+  const message = thrownBy(
     // @ts-expect-error untyped code can still ask for a path the form lacks
-    form.field('nope');
-  } catch (error) {
-    message = error instanceof Error ? error.message : '';
-  }
+    () => form.fields.nope,
+  );
   return <p data-testid="unknown-field">{message}</p>;
 };
 
-const asyncFields = formFields(
+const asyncFields = prepareForm(
   defineForm({ fields: { slug: field.string() } }),
 );
 
@@ -360,14 +366,38 @@ const checkByHand = () => {
 const AsyncSlug: FC<{
   check?: (value: string) => Promise<string | undefined>;
 }> = ({ check = checkTaken }) => {
-  const form = useForm(asyncFields, NO_STATE);
-  const slug = form.field('slug', { check });
+  const form = useForm(asyncFields, {
+    state: NO_STATE,
+    checks: { slug: check },
+  });
+  const { slug } = form.fields;
 
   return (
     <form {...form.props}>
-      <input aria-label="slug" {...slug.input} />
+      <input aria-label="slug" {...slug.props} />
       <p data-testid="slug-error">{slug.error ?? ''}</p>
       <p data-testid="slug-checking">{String(slug.isChecking)}</p>
+      <button type="button">away</button>
+    </form>
+  );
+};
+
+const addressFields = prepareForm(
+  defineForm({
+    fields: { address: field.object({ zip: field.string() }) },
+  }),
+);
+
+const NestedCheck: FC = () => {
+  const form = useForm(addressFields, {
+    checks: { address: { zip: checkTaken } },
+  });
+  const { zip } = form.fields.address;
+
+  return (
+    <form {...form.props}>
+      <input aria-label="zip" {...zip.props} />
+      <p data-testid="zip-error">{zip.error ?? ''}</p>
       <button type="button">away</button>
     </form>
   );
@@ -392,14 +422,14 @@ type FilterValues = {
 };
 
 const StartedFilter: FC<{ values: FilterValues }> = ({ values }) => {
-  const form = useForm(formFields(filterForm, { values }));
-  const tags = form.field('tags');
+  const form = useForm(prepareForm(filterForm, { values }));
+  const { tags } = form.fields;
   return (
     <form {...form.props}>
-      <input aria-label="q" {...form.field('q').input} />
-      <input aria-label="page" {...form.field('page').input} />
-      <input aria-label="in stock" {...form.field('inStock').input} />
-      <select aria-label="sort" {...form.field('sort').input}>
+      <input aria-label="q" {...form.fields.q.props} />
+      <input aria-label="page" {...form.fields.page.props} />
+      <input aria-label="in stock" {...form.fields.inStock.props} />
+      <select aria-label="sort" {...form.fields.sort.props}>
         <option value="">any</option>
         <option value="new">new</option>
         <option value="old">old</option>
@@ -407,9 +437,9 @@ const StartedFilter: FC<{ values: FilterValues }> = ({ values }) => {
       {(['sale', 'used'] as const).map((tag) => (
         <input
           aria-label={tag}
-          defaultChecked={tags.input.defaultValue?.includes(tag)}
+          defaultChecked={tags.props.defaultValue?.includes(tag)}
           key={tag}
-          name={tags.input.name}
+          name={tags.props.name}
           type="checkbox"
           value={tag}
         />
@@ -425,17 +455,17 @@ const checkedOf = (label: string): boolean =>
   (document.querySelector(`[aria-label="${label}"]`) as HTMLInputElement)
     .checked;
 
-const editorFields = formFields(
+const editorFields = prepareForm(
   defineForm({ fields: { body: field.string() } }),
 );
 
 const Editor: FC = () => {
   const [body, setBody] = useState('初稿');
-  const form = useForm(editorFields, NO_STATE);
+  const form = useForm(editorFields, { state: NO_STATE });
 
   return (
     <form {...form.props}>
-      <HiddenValue {...form.field('body').hidden} value={body} />
+      <HiddenValue {...form.fields.body.hidden} value={body} />
       <button
         onClick={() => {
           setBody('推敲済み');
@@ -457,12 +487,12 @@ const Submitted: FC = () => {
     (): Promise<FormState> => Promise.resolve({}),
     {},
   );
-  const form = useForm(derived, state);
-  const email = form.field('email');
+  const form = useForm(derived, { state });
+  const { email } = form.fields;
 
   return (
     <form {...form.props} action={formAction}>
-      <input aria-label="email" {...email.input} />
+      <input aria-label="email" {...email.props} />
       <p data-testid="email-error">{email.error ?? ''}</p>
       <p data-testid="dirty">{String(form.isDirty)}</p>
       <button type="submit">send</button>
@@ -473,17 +503,17 @@ const Submitted: FC = () => {
 // 送信時の検査だけを見る。action が呼ばれたかどうかで、送信が止まったかを読む
 const Guarded: FC<{ action: (formData: FormData) => void }> = ({ action }) => {
   const form = useForm(derived);
-  const email = form.field('email');
-  const password = form.field('password');
-  const confirm = form.field('confirm');
+  const { email } = form.fields;
+  const { password } = form.fields;
+  const { confirm } = form.fields;
 
   return (
     <form {...form.props} action={action}>
-      <input aria-label="email" {...email.input} />
+      <input aria-label="email" {...email.props} />
       <p data-testid="email-error">{email.error ?? ''}</p>
-      <input aria-label="password" {...password.input} />
+      <input aria-label="password" {...password.props} />
       <p data-testid="password-error">{password.error ?? ''}</p>
-      <input aria-label="confirm" {...confirm.input} />
+      <input aria-label="confirm" {...confirm.props} />
       <p data-testid="confirm-error">{confirm.error ?? ''}</p>
       <button type="submit">send</button>
       <button formNoValidate type="submit">
@@ -493,7 +523,7 @@ const Guarded: FC<{ action: (formData: FormData) => void }> = ({ action }) => {
   );
 };
 
-const newsletterFields = formFields(
+const newsletterFields = prepareForm(
   defineForm({
     fields: {
       email: field.email({
@@ -510,11 +540,11 @@ const Newsletter: FC<{ action: (formData: FormData) => void }> = ({
   action,
 }) => {
   const form = useForm(newsletterFields);
-  const email = form.field('email');
+  const { email } = form.fields;
 
   return (
     <form {...form.props} action={action}>
-      <input aria-label="email" {...email.input} />
+      <input aria-label="email" {...email.props} />
       <p data-testid="email-error">{email.error ?? ''}</p>
       <input aria-label="agree" name="agree" required type="checkbox" />
       <button type="submit">subscribe</button>
@@ -536,28 +566,30 @@ const review = defineForm({
     ),
   ],
 });
-const reviewFields = formFields(review);
+const reviewFields = prepareForm(review);
 
 // 却下が選ばれた状態で描かれ、誰も何も入力しないまま送信される
 const Review: FC<{ action: (formData: FormData) => void }> = ({ action }) => {
-  const form = useForm(reviewFields, { values: { status: 'rejected' } });
-  const status = form.field('status');
-  const reason = form.field('reason');
+  const form = useForm(reviewFields, {
+    state: { values: { status: 'rejected' } },
+  });
+  const { status } = form.fields;
+  const { reason } = form.fields;
 
   return (
     <form {...form.props} action={action}>
-      <select aria-label="status" {...status.input}>
+      <select aria-label="status" {...status.props}>
         <option value="approved">approved</option>
         <option value="rejected">rejected</option>
       </select>
-      <input aria-label="reason" {...reason.input} />
+      <input aria-label="reason" {...reason.props} />
       <p data-testid="reason-error">{reason.error ?? ''}</p>
       <button type="submit">send</button>
     </form>
   );
 };
 
-const filterFields = formFields(
+const filterFields = prepareForm(
   defineForm({
     fields: {
       min: field.number({
@@ -574,14 +606,14 @@ const Filter: FC = () => {
 
   return (
     <form method="get" {...form.props}>
-      <input aria-label="min" {...form.field('min').input} />
-      <p data-testid="min-error">{form.field('min').error ?? ''}</p>
+      <input aria-label="min" {...form.fields.min.props} />
+      <p data-testid="min-error">{form.fields.min.error ?? ''}</p>
       <button type="submit">filter</button>
     </form>
   );
 };
 
-const topicsFields = formFields(
+const topicsFields = prepareForm(
   defineForm({
     fields: {
       topics: field.list(field.enum(['a', 'b', 'c']), {
@@ -594,7 +626,7 @@ const topicsFields = formFields(
 
 const Topics: FC<{ action: (formData: FormData) => void }> = ({ action }) => {
   const form = useForm(topicsFields);
-  const topics = form.field('topics');
+  const { topics } = form.fields;
 
   return (
     <form {...form.props} action={action}>
@@ -602,7 +634,7 @@ const Topics: FC<{ action: (formData: FormData) => void }> = ({ action }) => {
         <input
           aria-label={option}
           key={option}
-          name={topics.input.name}
+          name={topics.props.name}
           type="checkbox"
           value={option}
         />
@@ -634,7 +666,7 @@ const watchSubmits = async (
   }
 };
 
-const draftFields = formFields(
+const draftFields = prepareForm(
   defineForm({ fields: { title: field.string(), body: field.string() } }),
 );
 
@@ -644,8 +676,8 @@ const Draft: FC = () => {
 
   return (
     <form {...form.props}>
-      <input aria-label="title" {...form.field('title').input} />
-      <HiddenValue {...form.field('body').hidden} value={body} />
+      <input aria-label="title" {...form.fields.title.props} />
+      <HiddenValue {...form.fields.body.hidden} value={body} />
       <button
         onClick={() => {
           setBody('推敲済み');
@@ -1277,9 +1309,7 @@ describe('useForm in a browser', () => {
 
     await expect
       .poll(() => message.textContent)
-      .toMatch(
-        /^useForm: .* no field 'nope'; reach a field inside repeated rows through array\(\)$/u,
-      );
+      .toBe("useForm: the form has no field 'nope'");
   });
 
   it('hears a HiddenValue change for isDirty like any other control', async () => {
@@ -1461,7 +1491,7 @@ describe('useForm in a browser', () => {
     expect(action).not.toHaveBeenCalled();
   });
 
-  it('starts every control from the values formFields was handed', async () => {
+  it('starts every control from the values prepareForm was handed', async () => {
     await render(
       <StartedFilter
         values={{
@@ -1696,5 +1726,16 @@ describe('useForm in a browser', () => {
     await expect
       .element(screen.getByTestId('slug-error'))
       .toHaveTextContent('');
+  });
+
+  it('asks the check written under a nested field when that field is left', async () => {
+    const screen = await render(<NestedCheck />);
+
+    await screen.getByLabelText('zip').fill('taken');
+    await screen.getByRole('button', { name: 'away' }).click();
+
+    await expect
+      .element(screen.getByTestId('zip-error'))
+      .toHaveTextContent('使われています');
   });
 });

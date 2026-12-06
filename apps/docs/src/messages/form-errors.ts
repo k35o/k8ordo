@@ -1,8 +1,8 @@
 import { message } from '@k8ordo/i18n';
 
 export const introduction = message({
-  ja: 'ブラウザの検証で見つかったエラーも、サーバーが返したエラーも、同じ`form.field()`の`error`で読みます。エラーをどこに表示するかと、送信に失敗したときにフォーカスがどこへ移るかが分かります。',
-  en: 'Errors from browser validation and from the server both show up in `form.field().error`. Learn where to show them and where focus goes when a submission fails.',
+  ja: 'ブラウザの検証で見つかったエラーも、サーバーが返したエラーも、同じ欄の`error`で読みます。エラーをどこに表示するかと、送信に失敗したときにフォーカスがどこへ移るかが分かります。',
+  en: 'Errors from browser validation and from the server both show up in the field’s `error`. Learn where to show them and where focus goes when a submission fails.',
 });
 
 export const fieldTitle = message({
@@ -16,8 +16,8 @@ export const fieldCallout = message({
 });
 
 export const fieldView = message({
-  ja: '`form.field()`が返す値のうち、`error`にはその欄のエラーの文言が入ります。`invalid`は、エラーがあるかどうかです。',
-  en: '`error` on the value `form.field()` returns holds the field’s message. `invalid` is whether there is one.',
+  ja: '`form.fields`の各欄の`error`には、その欄のエラーの文言が入ります。`invalid`は、エラーがあるかどうかです。',
+  en: 'Each field’s `error` in `form.fields` holds its message. `invalid` is whether there is one.',
 });
 
 export const fieldWhen = message({
@@ -51,8 +51,8 @@ export const translationTitle = message({
 });
 
 export const translationFunction = message({
-  ja: '`messages`には、文言を文字列にせず関数のまま渡します。`formFields`と`parseForm`は文言を出すときに関数を呼ぶので、そのときのロケールの文言になります。`titleMissing`のような文言の書き方は',
-  en: 'Put the message in `messages` as a function, not as the string it returns. `formFields` and `parseForm` call it when they report the error, so the wording follows the locale at that moment. Writing a message such as `titleMissing` is covered in ',
+  ja: '`messages`には、文言を文字列にせず関数のまま渡します。`prepareForm`と`parseForm`は文言を出すときに関数を呼ぶので、そのときのロケールの文言になります。`titleMissing`のような文言の書き方は',
+  en: 'Put the message in `messages` as a function, not as the string it returns. `prepareForm` and `parseForm` call it when they report the error, so the wording follows the locale at that moment. Writing a message such as `titleMissing` is covered in ',
 });
 
 export const see = message({
@@ -66,8 +66,8 @@ export const translationRule = message({
 });
 
 export const translationTop = message({
-  ja: '`formFields`は、描画の中で呼びます。モジュールのトップレベルで呼ぶと、最初に読み込んだときのロケールで文言が固定されます。',
-  en: 'Call `formFields` during the render. Called at module scope, the messages stay in whatever locale was active when the module first loaded.',
+  ja: '`prepareForm`は、描画の中で呼びます。モジュールのトップレベルで呼ぶと、最初に読み込んだときのロケールで文言が固定されます。',
+  en: 'Call `prepareForm` during the render. Called at module scope, the messages stay in whatever locale was active when the module first loaded.',
 });
 
 export const translationBuiltIn = message({
