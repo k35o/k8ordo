@@ -6,6 +6,8 @@ import { describe, expect, it, onTestFinished } from 'vite-plus/test';
 
 import { PromptInput } from './ai/prompt-input';
 import { Carousel } from './data-display/carousel';
+import { RangeSlider } from './form/range-slider';
+import { Slider } from './form/slider';
 import { Pagination } from './navigation/pagination';
 
 import '../styles/index.css';
@@ -212,5 +214,60 @@ describe('hydrate の前に欄の値が変わったページ', () => {
     buttonOf(page.root(), 'Send').click();
 
     expect(sent).toStrictEqual(['hello']);
+  });
+
+  it('Slider の aria-valuenow は、再読み込みで戻ったつまみの値を指す', async () => {
+    const page = await servePage(
+      <Slider aria-label="Volume" defaultValue={20} />,
+    );
+    await page.hydrate();
+    enter(fieldOf(page.root(), 'input'), '70');
+    await page.reload();
+    await page.hydrate();
+
+    const thumb = fieldOf(page.root(), 'input');
+
+    expect(thumb.getAttribute('aria-valuenow')).toBe(thumb.value);
+  });
+
+  it('Slider の aria-valuenow は、hydrate の前に動かしたつまみの値を指す', async () => {
+    const page = await servePage(
+      <Slider aria-label="Volume" defaultValue={20} />,
+    );
+    enter(fieldOf(page.root(), 'input'), '70');
+
+    await page.hydrate();
+
+    expect(fieldOf(page.root(), 'input').getAttribute('aria-valuenow')).toBe(
+      '70',
+    );
+  });
+
+  it('RangeSlider の終わりのつまみは、再読み込みで戻った始まりのつまみまで動ける', async () => {
+    const page = await servePage(
+      <RangeSlider aria-label="Price" defaultValue={[20, 80]} />,
+    );
+    await page.hydrate();
+    enter(fieldOf(page.root(), 'input'), '40');
+    await page.reload();
+    await page.hydrate();
+
+    const start = fieldOf(page.root(), 'input', 0);
+    const end = fieldOf(page.root(), 'input', 1);
+
+    expect(end.getAttribute('aria-valuemin')).toBe(start.value);
+  });
+
+  it('RangeSlider の終わりのつまみは、hydrate の前に動かした始まりのつまみまで動ける', async () => {
+    const page = await servePage(
+      <RangeSlider aria-label="Price" defaultValue={[20, 80]} />,
+    );
+    enter(fieldOf(page.root(), 'input'), '40');
+
+    await page.hydrate();
+
+    expect(fieldOf(page.root(), 'input', 1).getAttribute('aria-valuemin')).toBe(
+      '40',
+    );
   });
 });

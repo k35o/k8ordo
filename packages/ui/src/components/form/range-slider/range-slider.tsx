@@ -1,7 +1,14 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useEffect, useId, useRef, useState } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import type {
   ChangeEvent,
   CSSProperties,
@@ -114,6 +121,21 @@ export const RangeSlider: FC<Props> = ({
       form.removeEventListener('reset', handleReset);
     };
   }, [isControlled]);
+
+  // 再読み込みで Firefox が戻したつまみや、スクリプトが動く前に動かしたつまみは
+  // DOM にだけあり、React は hydrate で書き直さず onChange も出さない
+  const takeUpShownThumbs = useEffectEvent(() => {
+    const startInput = startRef.current;
+    const endInput = endRef.current;
+    if (isControlled || startInput === null || endInput === null) {
+      return;
+    }
+    setShown([Number(startInput.value), Number(endInput.value)]);
+  });
+
+  useLayoutEffect(() => {
+    takeUpShownThumbs();
+  }, []);
 
   // つまみは互いを越えない。制御モードでは React が値を戻すので、DOM に
   // 書き戻すのは非制御のときだけ
