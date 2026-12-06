@@ -1,6 +1,6 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { useRef } from 'react';
 import { expect } from 'storybook/test';
 
@@ -115,30 +115,30 @@ const login = defineForm({
     memo,
   },
 });
-const loginFields = formFields(login);
+const loginFields = prepareForm(login);
 
 const LoginForm = () => (
   <ActionForm definition={login} fields={loginFields}>
     {(form) => {
-      const password = form.field('password');
+      const { password } = form.fields;
       return (
         <>
           <FormControl
             errorText={password.error}
             label="パスワード"
             renderInput={(props) => (
-              <PasswordInput {...props} {...password.input} />
+              <PasswordInput {...props} {...password.props} />
             )}
             required={password.required}
           />
-          <MemoField field={form.field('memo')} />
+          <MemoField field={form.fields.memo} />
         </>
       );
     }}
   </ActionForm>
 );
 
-// @k8ordo/form の formFields を広げるだけでつながる
+// @k8ordo/form の prepareForm を広げるだけでつながる
 export const WithForm = meta.story({
   render: () => <LoginForm />,
   play: async ({ canvas, userEvent }) => {

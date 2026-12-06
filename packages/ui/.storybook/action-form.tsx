@@ -4,7 +4,7 @@ import { useForm } from '@k8ordo/form';
 import type {
   FieldView,
   FormDefinition,
-  FormFields,
+  PreparedForm,
   FormState,
   UseFormReturn,
 } from '@k8ordo/form';
@@ -43,7 +43,7 @@ export function ActionForm<Definition extends FormDefinition>({
   children,
 }: {
   definition: Definition;
-  fields: FormFields<Definition>;
+  fields: PreparedForm<Definition>;
   /** サーバーが受け取った値。parseForm が通ったときだけ呼ぶ */
   onReceive?: (data: ValuesOf<Definition['fields']>) => void;
   children: (form: UseFormReturn<Definition>, state: FormState) => ReactNode;
@@ -63,7 +63,7 @@ export function ActionForm<Definition extends FormDefinition>({
     },
     {},
   );
-  const form = useForm(fields, state);
+  const form = useForm(fields, { state });
 
   return (
     <Form {...form.props} action={action}>
@@ -83,7 +83,7 @@ export const MemoField: FC<{ field: FieldView }> = ({ field: memoField }) => (
   <FormControl
     errorText={memoField.error}
     label="メモ"
-    renderInput={(props) => <TextField {...props} {...memoField.input} />}
+    renderInput={(props) => <TextField {...props} {...memoField.props} />}
     required={memoField.required}
   />
 );

@@ -41,7 +41,7 @@ type ControlledProps = {
 };
 
 type UncontrolledProps = {
-  // 送信に失敗した値を formFields が描き直すときは文字列で渡る
+  // 送信に失敗した値を prepareForm が描き直すときは文字列で渡る
   defaultValue?: number | string;
   value?: never;
   onChange?: (value: number) => void;
@@ -59,7 +59,7 @@ export const Slider: FC<Props> = ({
   invalid = false,
   disabled = false,
   // HTML は range に required を許さず、range は常に値を持つ。FormControl の束や
-  // formFields を広げても属性として描かないように受けて捨てる
+  // prepareForm を広げても属性として描かないように受けて捨てる
   required: _required,
   value,
   defaultValue,

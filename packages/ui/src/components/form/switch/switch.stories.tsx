@@ -1,6 +1,6 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
@@ -353,7 +353,7 @@ export const HelpText = meta.story({
 const notification = defineForm({
   fields: { notify: field.boolean(), memo },
 });
-const notificationFields = formFields(notification);
+const notificationFields = prepareForm(notification);
 const received = fn();
 
 const NotificationForm = () => (
@@ -363,22 +363,22 @@ const NotificationForm = () => (
     onReceive={received}
   >
     {(form) => {
-      const notify = form.field('notify');
+      const { notify } = form.fields;
       return (
         <>
           <Switch
-            {...notify.input}
+            {...notify.props}
             errorText={notify.error}
             label="通知を受け取る"
           />
-          <MemoField field={form.field('memo')} />
+          <MemoField field={form.fields.memo} />
         </>
       );
     }}
   </ActionForm>
 );
 
-// @k8ordo/form の formFields を広げるだけでつながる
+// @k8ordo/form の prepareForm を広げるだけでつながる
 export const WithForm = meta.story({
   render: () => <NotificationForm />,
   play: async ({ canvas, userEvent }) => {
@@ -413,7 +413,7 @@ export const WithForm = meta.story({
 });
 
 const digest = defineForm({ fields: { weekly: field.boolean() } });
-const digestFields = formFields(digest);
+const digestFields = prepareForm(digest);
 const receivedDigest = fn();
 
 const DigestForm = () => (
@@ -423,7 +423,7 @@ const DigestForm = () => (
     onReceive={receivedDigest}
   >
     {(form) => (
-      <Switch {...form.field('weekly').input} label="週ごとにまとめる" />
+      <Switch {...form.fields.weekly.props} label="週ごとにまとめる" />
     )}
   </ActionForm>
 );

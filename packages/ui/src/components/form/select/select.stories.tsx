@@ -1,6 +1,6 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { clsx } from 'clsx';
 import { useRef } from 'react';
 import { expect, fireEvent, waitFor } from 'storybook/test';
@@ -238,7 +238,7 @@ const planChoice = defineForm({
     memo,
   },
 });
-const planChoiceFields = formFields(planChoice);
+const planChoiceFields = prepareForm(planChoice);
 const PLANS = [
   { value: 'free', label: '無料' },
   { value: 'pro', label: 'プロ' },
@@ -247,7 +247,7 @@ const PLANS = [
 const PlanForm = () => (
   <ActionForm definition={planChoice} fields={planChoiceFields}>
     {(form) => {
-      const plan = form.field('plan');
+      const { plan } = form.fields;
       return (
         <>
           <FormControl
@@ -256,21 +256,21 @@ const PlanForm = () => (
             renderInput={(props) => (
               <Select
                 {...props}
-                {...plan.input}
+                {...plan.props}
                 options={PLANS}
                 placeholder="選んでください"
               />
             )}
             required={plan.required}
           />
-          <MemoField field={form.field('memo')} />
+          <MemoField field={form.fields.memo} />
         </>
       );
     }}
   </ActionForm>
 );
 
-// @k8ordo/form の formFields を広げるだけでつながる
+// @k8ordo/form の prepareForm を広げるだけでつながる
 export const WithForm = meta.story({
   render: () => <PlanForm />,
   play: async ({ canvas, userEvent }) => {

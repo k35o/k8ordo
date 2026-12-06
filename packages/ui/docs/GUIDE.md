@@ -528,7 +528,7 @@ import {
 )} />
 ```
 
-With `@k8ordo/form`, spread what `form.field(name).input` derives onto the
+With `@k8ordo/form`, spread a field's `props` from `form.fields` onto the
 field after `FormControl`'s props — `type`, `required`, the length and range
 bounds, and the echoed `defaultValue` all go in as they are, whichever field
 renders them. Uncontrolled fields keep their value in the DOM, so the form's
@@ -537,13 +537,13 @@ component makes in code. The pairing per component is in `@k8ordo/form`'s
 guide (`node_modules/@k8ordo/form/docs/GUIDE.md`, "Working with @k8ordo/ui").
 
 ```tsx
-const title = form.field('title');
+const { title } = form.fields;
 
 <FormControl
   errorText={title.error}
   label="Title"
   required={title.required}
-  renderInput={(props) => <TextField {...props} {...title.input} />}
+  renderInput={(props) => <TextField {...props} {...title.props} />}
 />;
 ```
 
