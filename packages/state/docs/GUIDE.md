@@ -860,7 +860,7 @@ server by construction: those places do not exist there.
 A search or filter form is a GET form, and its fields and its URL state are
 the same declaration: `@k8ordo/form` reads a url declaration as a form's
 fields — `defineForm({ fields: listState.url })`, then
-`formFields(searchForm)` on the server — as its guide sets out
+`prepareForm(searchForm)` on the server — as its guide sets out
 (`node_modules/@k8ordo/form/docs/GUIDE.md`).
 
 A url field's `messages` are the words the form shows for its refusals;
