@@ -1,4 +1,4 @@
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { cookies, requestHeaders } from '@k8ordo/framework/server';
 
 import { Counter } from '../components/counter';
@@ -23,7 +23,7 @@ export default async function HomePage() {
         {`visitor:${cookies().get('visitor') ?? '-'} language:${requestHeaders().get('accept-language') ?? '-'}`}
       </p>
       <Counter />
-      <GuestbookForm fields={formFields(guestbookForm)} />
+      <GuestbookForm prepared={prepareForm(guestbookForm)} />
       <form action={leave} data-testid="leave-form">
         <button type="submit">leave</button>
       </form>

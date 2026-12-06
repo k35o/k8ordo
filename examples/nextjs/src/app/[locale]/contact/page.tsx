@@ -1,4 +1,4 @@
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { Heading, Stack } from '@k8ordo/ui';
 
 import { ContactForm } from '../../../components/contact-form';
@@ -13,7 +13,7 @@ export default function ContactPage() {
       <Heading level="h1">{title()}</Heading>
       <ContactForm
         action={sendContact.bind(null, locales.getLocale())}
-        fields={formFields(contactForm)}
+        prepared={prepareForm(contactForm)}
       />
     </Stack>
   );

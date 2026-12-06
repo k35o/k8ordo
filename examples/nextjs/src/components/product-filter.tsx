@@ -1,7 +1,7 @@
 'use client';
 
 import { useForm } from '@k8ordo/form';
-import type { FormFields } from '@k8ordo/form';
+import type { PreparedForm } from '@k8ordo/form';
 import { useAppState } from '@k8ordo/state';
 import { Button, Checkbox, FormControl, TextField } from '@k8ordo/ui';
 
@@ -10,13 +10,12 @@ import { productsState } from '../state';
 import type { productsForm } from '../state';
 
 type Props = {
-  fields: FormFields<typeof productsForm>;
+  prepared: PreparedForm<typeof productsForm>;
 };
 
-export function ProductFilter({ fields }: Props) {
-  const form = useForm(fields);
-  const q = form.field('q');
-  const inStock = form.field('inStock');
+export function ProductFilter({ prepared }: Props) {
+  const form = useForm(prepared);
+  const { q, inStock } = form.fields;
   const [current] = useAppState(productsState);
   return (
     <>
@@ -25,10 +24,10 @@ export function ProductFilter({ fields }: Props) {
         <FormControl
           errorText={q.error}
           label={keyword()}
-          renderInput={(props) => <TextField {...props} {...q.input} />}
+          renderInput={(props) => <TextField {...props} {...q.props} />}
           required={q.required}
         />
-        <Checkbox {...inStock.input} label={inStockOnly()} />
+        <Checkbox {...inStock.props} label={inStockOnly()} />
         <Button type="submit" variant="solid">
           {search()}
         </Button>
