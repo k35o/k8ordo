@@ -2,7 +2,7 @@ import { field } from '@k8ordo/field';
 import { definePageState } from '@k8ordo/state';
 import { describe, expect, it } from 'vite-plus/test';
 
-import { formFields } from './derive/form-fields';
+import { prepareForm } from './derive/prepare-form';
 import { parseForm } from './parse/parse-form';
 import { defineForm } from './rules/define-form';
 
@@ -30,7 +30,7 @@ const submitted = (query: string): FormData => {
 
 describe('a GET form over a @k8ordo/state url declaration', () => {
   it('derives a form from the url declaration, a boolean included', () => {
-    const { fields } = formFields(searchForm);
+    const { fields } = prepareForm(searchForm);
 
     expect(fields.inStock.input).toStrictEqual({
       name: 'inStock',
@@ -47,7 +47,7 @@ describe('a GET form over a @k8ordo/state url declaration', () => {
 
   it('submits a checked box as the string state writes for true', () => {
     expect(listState.href('', { inStock: true })).toBe(
-      `?inStock=${formFields(searchForm).fields.inStock.input.value}`,
+      `?inStock=${prepareForm(searchForm).fields.inStock.input.value}`,
     );
   });
 
@@ -72,7 +72,7 @@ describe('a url declaration’s own words', () => {
         }),
       },
     });
-    const { fields } = formFields(defineForm({ fields: pagedState.url }));
+    const { fields } = prepareForm(defineForm({ fields: pagedState.url }));
     expect(fields.page.messages.rangeUnderflow).toBe('Page 1 or later');
   });
 
