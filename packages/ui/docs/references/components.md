@@ -1120,7 +1120,9 @@ had been typed. The color chip beside the text input is a native
 `<input type="color">`, named by the built-in `colorPickerOpen` wording: pressing
 it opens the browser's own color picker, which writes into the text input the
 same way, while it is dragged too. It carries no `name`, so only the text input
-submits; with no color yet it opens on the sliders' gray. The chip, sliders,
+submits; with no color yet it opens on the sliders' gray. A reload restores
+none of them, so a reloaded page shows the color the server rendered in the
+text input, the chip, and the sliders alike. The chip, sliders,
 and swatches are all disabled while the field is `disabled`, `readOnly`, or its
 form is pending. Typing reports a color only once it has six digits; on blur and
 on Enter the text is tidied to lowercase `#rrggbb`, and a three-digit `#f80` is

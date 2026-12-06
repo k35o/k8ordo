@@ -6,6 +6,7 @@ import { describe, expect, it, onTestFinished } from 'vite-plus/test';
 
 import { PromptInput } from './ai/prompt-input';
 import { Carousel } from './data-display/carousel';
+import { ColorPicker } from './form/color-picker';
 import { RangeSlider } from './form/range-slider';
 import { Slider } from './form/slider';
 import { Pagination } from './navigation/pagination';
@@ -174,6 +175,29 @@ describe('再読み込みしたページを hydrate する前', () => {
     await page.reload();
 
     expect(page.root().innerHTML).toBe(sent);
+  });
+
+  it('ColorPicker の見本とつまみは、色を変えた後に再読み込みしても送る値の色のまま', async () => {
+    const page = await servePage(
+      <ColorPicker aria-label="Color" defaultValue="#ff0000" />,
+    );
+    await page.hydrate();
+    enter(fieldOf(page.root(), 'input[type="range"]'), '120');
+    await expect
+      .poll(() => fieldOf(page.root(), 'input[type="text"]').value)
+      .toBe('#00ff00');
+
+    await page.reload();
+
+    expect(
+      fieldsOf(page.root(), 'input').map((field) => [field.type, field.value]),
+    ).toStrictEqual([
+      ['color', '#ff0000'],
+      ['text', '#ff0000'],
+      ['range', '0'],
+      ['range', '100'],
+      ['range', '50'],
+    ]);
   });
 });
 
