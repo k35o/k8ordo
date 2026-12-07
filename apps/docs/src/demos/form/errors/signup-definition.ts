@@ -1,10 +1,21 @@
 import { field } from '@k8ordo/field';
 import { defineForm, sameAs } from '@k8ordo/form';
+import { text } from '@k8ordo/i18n';
 
-import * as m from '../../../messages';
+const demoHandleTooShort = () =>
+  text({
+    ja: 'ハンドルは3文字以上にしてください',
+    en: 'Use at least 3 characters for the handle',
+  });
+
+const demoPasswordTooShort = () =>
+  text({
+    ja: 'パスワードは8文字以上にしてください',
+    en: 'Use at least 8 characters for the password',
+  });
 
 // ディレクティブ無し: ページ（Server Component）だけが読む。文言は関数のまま
-// 渡すので、描画の中で formFields が呼んだときのロケールで引かれる。
+// 渡すので、描画の中で prepareForm が呼んだときのロケールで引かれる。
 export const signupForm = defineForm({
   fields: {
     handle: field.string({
@@ -13,21 +24,36 @@ export const signupForm = defineForm({
       maxLength: 20,
       pattern: '[a-z0-9_]+',
       messages: {
-        valueMissing: m.formErrors.demoHandleTooShort,
-        tooShort: m.formErrors.demoHandleTooShort,
-        tooLong: m.formErrors.demoHandleTooLong,
-        patternMismatch: m.formErrors.demoHandlePattern,
+        valueMissing: demoHandleTooShort,
+        tooShort: demoHandleTooShort,
+        tooLong: () =>
+          text({
+            ja: 'ハンドルは20文字までです',
+            en: 'Keep the handle to 20 characters',
+          }),
+        patternMismatch: () =>
+          text({
+            ja: '小文字の英字、数字、アンダースコアだけを使ってください',
+            en: 'Use only lowercase letters, digits and underscores',
+          }),
       },
     }),
     password: field.password({
       required: true,
       minLength: 8,
       messages: {
-        valueMissing: m.formErrors.demoPasswordTooShort,
-        tooShort: m.formErrors.demoPasswordTooShort,
+        valueMissing: demoPasswordTooShort,
+        tooShort: demoPasswordTooShort,
       },
     }),
     confirm: field.password(),
   },
-  rules: [sameAs('confirm', 'password', m.formErrors.demoMismatch)],
+  rules: [
+    sameAs('confirm', 'password', () =>
+      text({
+        ja: 'パスワードが一致しません',
+        en: 'The passwords do not match',
+      }),
+    ),
+  ],
 });

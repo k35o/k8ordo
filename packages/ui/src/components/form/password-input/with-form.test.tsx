@@ -1,6 +1,6 @@
 import { field } from '@k8ordo/field';
 import { defineForm, useForm } from '@k8ordo/form';
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { describe, expect, it } from 'vite-plus/test';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
@@ -8,7 +8,7 @@ import { page, userEvent } from 'vitest/browser';
 import { FormControl } from '../form-control';
 import { PasswordInput } from './password-input';
 
-const fields = formFields(
+const fields = prepareForm(
   defineForm({
     fields: {
       password: field.password({
@@ -22,7 +22,7 @@ const fields = formFields(
 
 const LoginForm = () => {
   const form = useForm(fields);
-  const password = form.field('password');
+  const { password } = form.fields;
 
   return (
     <form {...form.props}>
@@ -30,7 +30,7 @@ const LoginForm = () => {
         errorText={password.error}
         label="パスワード"
         renderInput={(props) => (
-          <PasswordInput {...props} {...password.input} />
+          <PasswordInput {...props} {...password.props} />
         )}
         required={password.required}
       />
@@ -41,7 +41,7 @@ const LoginForm = () => {
 // ほかの組み合わせは password-input.stories.tsx の WithForm で確かめる。
 // minLength の検査（tooShort）は利用者が編集した値にしか掛からず、ストーリーの
 // play の入力はスクリプトからの代入なので、ここだけ本物の入力で打つ
-describe('PasswordInput と formFields', () => {
+describe('PasswordInput と prepareForm', () => {
   it('短いまま離れると宣言した文言を出す', async () => {
     await render(<LoginForm />);
 

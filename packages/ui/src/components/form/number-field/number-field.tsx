@@ -49,7 +49,7 @@ type ControlledProps = {
 };
 
 type UncontrolledProps = {
-  // 送信に失敗した値を formFields が描き直すときは文字列で渡る
+  // 送信に失敗した値を prepareForm が描き直すときは文字列で渡る
   defaultValue?: number | string;
   value?: never;
   onChange?: (value: number | null) => void;

@@ -1,13 +1,15 @@
 export { useForm } from './use-form';
 export type {
   ArrayView,
-  CheckedInput,
+  ChecksOf,
   FieldCheck,
+  FieldsOf,
   FieldView,
   FormErrorView,
   RowView,
+  UseFormOptions,
   UseFormReturn,
-} from './use-form';
+} from './views';
 export { HiddenValue } from './hidden-value';
 export { defineForm } from './rules/define-form';
 export type {
@@ -23,7 +25,7 @@ export type {
   DerivedField,
   FieldInput,
   FileInput,
-  FormFields,
+  PreparedForm,
   FormState,
   NumberInput,
 } from './types';

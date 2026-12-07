@@ -1,6 +1,6 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { useState } from 'react';
 import type { FC } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
@@ -376,19 +376,19 @@ const address = defineForm({
     ),
   },
 });
-const addressFields = formFields(address);
+const addressFields = prepareForm(address);
 const received = fn();
 
 const AddressForm = () => (
   <ActionForm definition={address} fields={addressFields} onReceive={received}>
     {(form) => {
-      const prefecture = form.field('prefecture');
+      const { prefecture } = form.fields;
       return (
         <FormControl
           errorText={prefecture.error}
           label="都道府県"
           renderInput={(props) => (
-            <Combobox {...props} {...prefecture.input} options={PREFECTURES} />
+            <Combobox {...props} {...prefecture.props} options={PREFECTURES} />
           )}
           required={prefecture.required}
         />
@@ -397,7 +397,7 @@ const AddressForm = () => (
   </ActionForm>
 );
 
-// @k8ordo/form の formFields を広げるだけでつながる
+// @k8ordo/form の prepareForm を広げるだけでつながる
 export const WithForm = meta.story({
   render: () => <AddressForm />,
   play: async ({ canvas, userEvent }) => {

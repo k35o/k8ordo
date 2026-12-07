@@ -1,6 +1,6 @@
 /**
- * Merged once, so `message()` knows which locales every message must carry —
- * without each message naming the set. `@k8ordo/framework` generates it from
+ * Merged once, so `text()` knows which locales every call must carry —
+ * without each call naming the set. `@k8ordo/framework` generates it from
  * the `locales` export of `src/i18n.ts`; any other application writes it:
  *
  * ```ts
@@ -18,7 +18,7 @@
 export interface Register {}
 
 // 登録が無いときや広いロケールを never にしないのは、型エラーに理由を載せるため。
-// never だと Variants が {} になり、どのロケールを並べた message も黙って通る
+// never だと訳の型が {} になり、どのロケールを並べた text() も黙って通る
 type Unregistered =
   '@k8ordo/i18n: no locale set is registered; declare Register.locale, or under @k8ordo/framework generate .k8ordo/ and include it in tsconfig';
 type NotLiteral =
@@ -31,7 +31,7 @@ type IsPatternType<L extends string> =
 /**
  * The application's locale union once `Register` is merged. Without a locale
  * in `Register`, or with one that is not a union of literals (`string`), it is
- * a string saying so, which no locale satisfies: a message is then a type
+ * a string saying so, which no locale satisfies: a `text()` call is then a type
  * error that names the cause rather than one checked against nothing.
  */
 export type RegisteredLocale = Register extends {

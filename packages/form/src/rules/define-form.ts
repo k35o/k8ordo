@@ -24,7 +24,7 @@ type Submittable =
 export type FormFieldsDeclaration = Readonly<Record<string, Submittable>>;
 
 /**
- * A form: its fields, and the checks HTML has no attribute for. `formFields`
+ * A form: its fields, and the checks HTML has no attribute for. `prepareForm`
  * derives the page's controls from it and `parseForm` reads a submission
  * with it, so both sides work from one declaration. The rules are typed
  * against the fields' own paths, so `sameAs('confrim', …)` is a compile

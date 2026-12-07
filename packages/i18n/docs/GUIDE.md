@@ -5,12 +5,13 @@ The locale axis of an application, owned.
 One locale set declares which locales exist and which is the default, and
 derives everything that depends on the list: the URL segment, the params
 declaration of the `[locale]` route, negotiation from `navigator.languages`
-or `Accept-Language`, and the static build's path list. Each message is a
-function — `message({ ja: 'ホーム', en: 'Home' })` — that reads the locale
-where it is called. On the server that is the locale the request's
-`[locale]` route accepted; in the browser it is the URL. So the same call
-renders in a Server Component and in a Client Component, there is no hook,
-and a bundler keeps only the messages a client module names. Under
+or `Accept-Language`, and the static build's path list. Text is written
+where it is shown, one call per piece — `text({ ja: 'ホーム', en: 'Home' })`
+— and the call returns the variant for the locale of the render in progress.
+On the server that is the locale the request's `[locale]` route accepted; in
+the browser it is the URL. So the same call renders in a Server Component and
+in a Client Component, there is no hook, and the browser receives only the
+text its Client Components write. Under
 `@k8ordo/framework` there is no provider either; under Next.js one
 `LocaleProvider` in `app/[locale]/layout.tsx` hands the locale to the
 browser ([Next.js](#nextjs)).
@@ -23,13 +24,13 @@ legacy fallbacks.
 
 - **The pathname.** `@k8ordo/router` owns routes; this package owns the
   locale segment in front of them and nothing after it.
-- **A message grammar.** No placeholder syntax, no ICU. A message with
-  values is a function of those values: interpolation is a template
-  literal, and plurals, dates and numbers are `Intl` — the set only draws
-  the `Intl` object for the current locale ([Formatting](#formatting)).
-  TypeScript checks the arguments because they are arguments.
-- **Loading.** Messages are ordinary exports. Which ones reach the browser is
-  decided by the bundler from what each client module imports, not by a
+- **A text grammar.** No placeholder syntax, no ICU. A value goes into a
+  variant as into any template literal, and plurals, dates and numbers are
+  `Intl` — the set only draws the `Intl` object for the current locale
+  ([Formatting](#formatting)). TypeScript checks the values because they are
+  the component's own variables.
+- **Loading.** Text is written in the component that shows it, so it reaches
+  the browser with that component and with nothing else — not through a
   loader, a namespace list, or a provider prop.
 
 ## The shape of it
@@ -46,32 +47,27 @@ export const locales = defineLocales({
 });
 ```
 
-```ts
-// src/messages/nav.ts — each message is one export
-import { message } from '@k8ordo/i18n';
-
-export const home = message({ ja: 'ホーム', en: 'Home' });
-export const greeting = message({
-  ja: (name: string) => `こんにちは、${name}さん`,
-  en: (name) => `Hello, ${name}`,
-});
-```
-
 ```tsx
 // src/components/header.tsx — a Server or a Client Component, the same lines
-import { greeting, home } from '../messages/nav';
+import { text } from '@k8ordo/i18n';
 
-<h1>{home()}</h1>
-<p>{greeting(name)}</p>
+export function Header({ name }: { name: string }) {
+  return (
+    <header>
+      <h1>{text({ ja: 'ホーム', en: 'Home' })}</h1>
+      <p>{text({ ja: `こんにちは、${name}さん`, en: `Hello, ${name}` })}</p>
+    </header>
+  );
+}
 ```
 
 That is all a working setup needs under `@k8ordo/framework`:
-`defineLocales` in `src/i18n.ts`, `message`, and a `[locale]` directory,
+`defineLocales` in `src/i18n.ts`, `text`, and a `[locale]` directory,
 which the framework reads with `locales.params` (`/fr/…` is a 404), its
 `href` filling the locale in. Next.js takes the `[locale]` from its own root
 layout instead; see [Next.js](#nextjs).
 
-`Register` is what holds every message to the set. Under the framework it is
+`Register` is what holds every `text()` call to the set. Under the framework it is
 generated: when the application's `package.json` lists `@k8ordo/i18n` and
 `src/i18n.ts` exports the set as `locales`, the framework writes the
 augmentation into `.k8ordo/register.gen.ts` beside the route table,
@@ -99,8 +95,8 @@ declare module '@k8ordo/i18n' {
 A hand-written one left in a framework application still compiles, since
 both declare the same type, and can be deleted.
 
-Without `Register` no message compiles: each `message()` is a type error
-that names the cause, rather than one checked against no set —
+Without `Register` no `text()` call compiles: each one is a type error that
+names the cause, rather than one checked against no set —
 
 ```
 Object literal may only specify known properties, and 'ja' does not exist in
@@ -112,7 +108,7 @@ in tsconfig", …>>'.
 — and `RegisteredLocale` is that string, so comparing it with a locale fails
 the same way. A `locale` that is not a union of literals (`string`) is
 refused too (`Register.locale is not a literal union`): there is no way to
-opt out into unchecked messages.
+opt out into unchecked text.
 
 ## The locale set
 
@@ -221,103 +217,114 @@ the choice stick. Why the choice is a plain cookie rather than a
 in `@k8ordo/framework`'s guide
 (`node_modules/@k8ordo/framework/docs/GUIDE.md`, "Preferences").
 
-## Messages
+## Text
 
-`message(variants)` declares one message with its text in every locale.
-Once `Register` carries the app's locale union, a variant missing for any
-locale is a type error at the declaration — that is the whole "untranslated
-key does not compile" guarantee, per message, with no key list to maintain.
+`text(variants)` returns the variant for the current locale. Once `Register`
+carries the app's locale union, a variant missing for any locale, or one for
+a locale the set does not have, is a type error at the call — that is the
+whole "untranslated text does not compile" guarantee, per call, with no key
+list to maintain.
 
-A message is either text in every locale or a function in every locale;
-the two are not mixed within one message. For a function message the
-argument types come from the variant you annotate, and every other variant
-is held to them. Declare every parameter in every variant, an unused one as
-`_count`: whether a variant that declares fewer compiles depends on which
-locale holds it, and with no annotation at all the arguments are `unknown`.
+A variant is a string, or one React element when the text holds markup. An
+object gathering several texts is refused by type, and so is a function: a
+call is one piece of text, and the values in it are the component's own.
+
+```tsx
+// src/components/order-summary.tsx
+import { text } from '@k8ordo/i18n';
+
+import { locales } from '../i18n';
+
+export function OrderSummary({ ordered, count }: Props) {
+  const date = locales.dateTimeFormat({ dateStyle: 'medium' }).format(ordered);
+  const one = locales.pluralRules().select(count) === 'one';
+  return (
+    <section aria-label={text({ ja: '注文', en: 'Order' })}>
+      <p>{text({ ja: `${date}に注文`, en: `Ordered on ${date}` })}</p>
+      <p>
+        {text({
+          ja: `${String(count)}点`,
+          en: one ? '1 item' : `${String(count)} items`,
+        })}
+      </p>
+      <p>
+        {text({
+          ja: (
+            <>
+              返品は<a href="/help">ヘルプ</a>を見てください。
+            </>
+          ),
+          en: (
+            <>
+              For returns, see <a href="/help">help</a>.
+            </>
+          ),
+        })}
+      </p>
+    </section>
+  );
+}
+```
+
+A value goes in as a template literal takes any variable; a date or a number
+is formatted first, with the set's `Intl` ([Formatting](#formatting)); a
+plural is a condition in the variant that needs one. A text that holds a link
+or emphasis is an element in every locale, and the call returns that element.
+
+### Where text is written
+
+In the component that shows it. A text that two or more components show is a
+function that calls `text()`, exported from a module both import:
 
 ```ts
-export const items = message({
-  ja: (count: number) => `${String(count)} 件`,
-  en: (count) =>
-    `${String(count)} ${locales.pluralRules().select(count) === 'one' ? 'item' : 'items'}`,
-});
+// src/lib/cart-text.ts
+import { text } from '@k8ordo/i18n';
+
+export const added = (name: string) =>
+  text({ ja: `${name}をカートに入れました`, en: `Added ${name} to the cart` });
 ```
 
-The result is a `Message<Args>`: `() => string` for text, `(…args) =>
-string` for a function. That type is what a component that takes a message
-as a prop should accept —
+**Call `text()` inside a function that runs as the text is shown** — a
+component, a function it calls, or a `() => text(…)` handed to whatever calls
+it then: a field's `messages` and a rule of `@k8ordo/form`
+([below](#alongside-the-rest-of-k8ordo)), or data that components read:
 
-```tsx
-// src/components/nav-list.tsx
-import type { Message } from '@k8ordo/i18n';
+```ts
+// src/lib/nav.ts
+import { text } from '@k8ordo/i18n';
 
-import { home } from '../messages/nav';
+type NavItem = { href: string; label: () => string };
 
-type NavItem = { path: string; label: Message };
-const items: NavItem[] = [{ path: '/', label: home }];
-…
-<a href={item.path}>{item.label()}</a>
+export const nav: NavItem[] = [
+  { href: '/', label: () => text({ ja: 'ホーム', en: 'Home' }) },
+];
 ```
 
-— so data can carry messages without carrying strings, and without any
-component translating on another's behalf.
-
-### Where messages live
-
-Anywhere. A file per area in `src/messages/` (`nav.ts`, `cart.ts`) reads
-well: a module imports the messages it uses by name, and renames one on import
-where two files export the same name:
-
-```tsx
-// src/components/cart-summary.tsx
-import { title as cartTitle } from '../messages/cart';
-import { home } from '../messages/nav';
-
-<a href="/">{home()}</a>
-<h2>{cartTitle()}</h2>
-```
-
-A message that belongs to one component can be declared in that
-component's own module. Grouping related messages in an object (`export const
-button = { label: message(…), hint: message(…) }`) is fine too; the bundler
-then keeps the group together.
+Called at module scope, `text()` runs once, as the module loads, and keeps
+the variant of whichever locale was current then — the default on a server,
+where no request is in progress yet. Nothing refuses that at run time: an
+application with a single locale and no `[locale]` reads the default the
+same way, and the two cannot be told apart.
 
 ### Across the Server Component boundary
 
-A message is a function, and a function does not cross from a Server
-Component to a Client Component as a prop. Where a Server Component hands
-text to a `'use client'` component, it calls the message and passes the
-string:
+`text()` returns a string or an element, so a Server Component hands it to a
+`'use client'` component as a prop like any other value:
 
 ```tsx
 // src/components/settings.tsx — a Server Component
-import { title } from '../messages/dialog';
-
-<Dialog title={title()} />;
+<Dialog title={text({ ja: '設定', en: 'Settings' })} />
 ```
 
-That is the rule the rest of k8ordo already follows: only input crosses the
-boundary. Nothing further down needs the string threaded through it, because
-any component, on either side, can import a message and call it itself.
-
-A component without a directive is shared: rendered by a Server Component it
-runs on the server, rendered by a Client Component it runs in the browser,
-and in both cases a `Message` prop is fine because it never crosses. A
-component that only reads props and messages — a page title, a landing
-layout — is best left without `'use client'` for exactly this reason.
+A function does not cross that boundary. Data that carries `() => text(…)` is
+called where it is read, and a Server Component passes the string it got.
 
 ### What reaches the browser
 
-`message()` has no side effect at the declaration — it returns a function
-and touches nothing — so a bundler treats an unreferenced message as dead
-code. What a client bundle carries is therefore exactly the messages that
-`'use client'` modules name, in every locale, and nothing a Server Component
-rendered. This is the reason messages are functions and exports rather than
-entries in a dictionary object: a dictionary is kept or dropped whole.
-
-Keep the rule of thumb in mind: text that a Server Component renders costs
-the client nothing, whichever module declares it. A client component that
-needs text names it and pays for that message alone.
+The text a Server Component writes is rendered on the server and never
+reaches the browser's script. A Client Component carries its own `text()`
+calls, each with its variants for every locale, and nothing else: there is no
+dictionary of the whole application to send or to split.
 
 ## Formatting
 
@@ -341,11 +348,11 @@ syntax here. The set draws the `Intl` object for the current locale:
 What comes back is the `Intl` object, so `format`, `formatToParts`,
 `formatRange`, `select` and the options are `Intl`'s own. One is made per
 locale and options and returned again after that, so calling it where a
-component or a message renders costs a lookup. Options are keyed by their
+component renders costs a lookup. Options are keyed by their
 JSON: the same options in another order make a second object, never a
 different answer. None of them is a hook, and each reads the current locale
-the way a message does, so the same call works in a Server Component, a
-Client Component, and inside a message's function.
+the way `text()` does, so the same call works in a Server Component and in a
+Client Component.
 
 `dateTimeFormat` writes a date only in the locale's `timeZone`. Its options
 type refuses a `timeZone`, and one forced through with `as` is overridden. The
@@ -379,8 +386,8 @@ reads the declarations above its `not-found.tsx` on its own, so it is in the
 locale its URL names — `/en/blog/nope` as `/en/nothing` is — and in the
 default under a segment the set refuses (`/fr/nothing`). Outside a
 `[locale]` route — a test, code that runs before the route matched — use
-`locales.run(locale, fn)`; and when nothing names a locale, messages render
-in the default.
+`locales.run(locale, fn)`; and when nothing names a locale, `text()` returns
+the default's variant.
 
 The server keeps the locale in `AsyncLocalStorage`, reached through
 `process.getBuiltinModule`. On a runtime without them the framework throws
@@ -389,7 +396,7 @@ as it accepts a locale
 and `run` throws too, rather than rendering the page in the default.
 
 **In the browser**, the URL is the locale: the first segment of
-`location.pathname`, read when a message is called. Changing locale is a
+`location.pathname`, read when `text()` is called. Changing locale is a
 navigation to the same pathname under the other segment, which re-renders
 the page; there is no state to keep in sync. `localize` replaces the
 pathname's locale segment with the one it is given, so the pathname the page
@@ -412,10 +419,10 @@ a framework application).
 A first segment that is not one of the set's locales is no locale, and the
 default applies, so a 404 page never throws on `/fr/…`.
 
-**On either side, the set has to be defined before a message is called.**
-The set is what tells a locale from a path and gives the default, so a
-message called where no set is defined throws, naming the module that has to
-run first, rather than rendering some variant. `@k8ordo/framework` runs
+**On either side, the set has to be defined before `text()` is called.**
+The set is what tells a locale from a path and gives the default, so
+`text()` called where no set is defined throws, naming the module that has to
+run first, rather than returning some variant. `@k8ordo/framework` runs
 `src/i18n.ts` before any route file, in the browser and on the server, so
 nothing is left to wire there. Anywhere else, import the module that
 defines the set from code that runs first on each side — on the server, the
@@ -425,7 +432,7 @@ the same (see [Testing](#testing)). The error says which side is missing
 it:
 
 ```
-message: no locale set is defined in this browser — import the module that calls defineLocales from a client module that loads before any message: a Client Component the root layout renders (with Next.js, the client providers), a test's setupFiles, or .storybook/preview.tsx. Under @k8ordo/framework, export the set as locales from src/i18n.ts
+text: no locale set is defined in this browser — import the module that calls defineLocales from a client module that loads before any text() call: a Client Component the root layout renders (with Next.js, the client providers), a test's setupFiles, or .storybook/preview.tsx. Under @k8ordo/framework, export the set as locales from src/i18n.ts
 ```
 
 `locales.getLocale()` reads the same source for code that needs the tag
@@ -512,10 +519,10 @@ useEffect(() => {
 
 ### `<html lang>` and `dir`
 
-The root layout sits above `[locale]` and reads the locale the way a message
+The root layout sits above `[locale]` and reads the locale the way `text()`
 does, with `locales.getLocale()`. On a page the declaration has already been
 read for that page, and a 404 reads the declarations of the layouts above its
-`not-found.tsx`, so it is the locale the page's own messages render in — the
+`not-found.tsx`, so it is the locale the page's own text renders in — the
 URL's where a declaration accepted it, the default where none did:
 
 ```tsx
@@ -568,17 +575,17 @@ browser the slugs the build did not write.
 A shell reads the declarations of the layouts above it, never its page's:
 there is no value for the page's to read. The framework reads `[locale]` as
 a layout's declaration is read, so the locale is set for every page below
-it, shells included, and a shell's messages come out in the locale it
-stands under.
+it, shells included, and a shell's text comes out in the locale it stands
+under.
 
 Each path is rendered as its own request, so the declaration names the
-locale for each and the messages come out in that locale; the build renders
+locale for each and the text comes out in that locale; the build renders
 several at once, and none lends its locale to another. The `404.html` a
 static host serves for everything else is rendered once, by the catch-all
 under the build's sentinel segment, which the declaration refuses — so it is in the default
 locale whatever the build rendered before it, and cannot follow the
-visitor's. The browser hydrates it as written: while it hydrates, messages
-read the pathname it was rendered for, so they agree with the text written
+visitor's. The browser hydrates it as written: while it hydrates, `text()`
+reads the pathname it was rendered for, so they agree with the text written
 there. Once it is hydrated, `@k8ordo/framework` renders it again where the
 visitor is, so its client components come out in their locale once the
 script runs, and a visitor without JavaScript keeps the default.
@@ -663,7 +670,7 @@ one place a Client Component has to import it:
 // src/components/providers.tsx
 'use client';
 
-// defines the set in the browser, for messages and the components' words
+// defines the set in the browser, for text() and the components' words
 import '../i18n';
 ```
 
@@ -679,32 +686,33 @@ What each kind of module writes:
 
 ```tsx
 // src/app/[locale]/news/page.tsx
+import { text } from '@k8ordo/i18n';
 import { accept } from '@k8ordo/i18n/next';
 import type { Metadata } from 'next';
 
 export const generateMetadata = async (): Promise<Metadata> => {
   await accept();
-  return { title: title() };
+  return { title: text({ ja: 'お知らせ', en: 'News' }) };
 };
 
 export default async function NewsPage() {
   await accept();
   const news = await loadNews();
-  return <h1>{title()}</h1>;
+  return <h1>{text({ ja: 'お知らせ', en: 'News' })}</h1>;
 }
 ```
 
-Why `accept()`: a message reads the root params through React's `use()`,
+Why `accept()`: `text()` reads the root params through React's `use()`,
 and React keeps no component to read for after an `await`. `accept()` reads
-them once for the request, and every message after it uses that. Forgotten,
+them once for the request, and every `text()` after it uses that. Forgotten,
 the text after an `await` is refused by name:
 
 ```
 @k8ordo/i18n/next: text was read after an await — an async Server Component or generateMetadata awaits accept() first, before anything else
 ```
 
-It goes first, not just before the first text: an async component that reads
-a message before its first `await` without `accept()` can stop the response
+It goes first, not just before the first text: an async component that calls
+`text()` before its first `await` without `accept()` can stop the response
 with no error at all, which React gives no way to name. And another
 component's `accept()` in the same request can hide a missing one, so each
 async component writes its own.
@@ -798,50 +806,62 @@ anything.
   page it is on with `const pathname = usePathname()` and takes it to
   another locale with `withBase(locales.localize(pathname, locale))`.
 
-- **`@k8ordo/ui`**: its built-in strings read the current locale the way a
-  message does, through what the two packages agree on (neither imports the
-  other) — the locale messages render in, or none (English there) when no set
+- **`@k8ordo/ui`**: its built-in strings read the current locale the way
+  `text()` does, through what the two packages agree on (neither imports the
+  other) — the locale `text()` reads, or none (English there) when no set
   is defined in that environment — so they follow the app's locale with
   nothing passed. `ja` and `en` ship with it; another locale is registered
   next to the set with `registerMessages` from `@k8ordo/ui/i18n`. The module
   that defines the set has to be loaded in the browser too, or the components
   there speak English.
 - **`@k8ordo/form`**: its built-in words for a refusal come in `ja` and
-  `en` and follow the locale messages render in, as `@k8ordo/ui`'s do, with
+  `en` and follow the locale `text()` reads, as `@k8ordo/ui`'s do, with
   nothing passed; a regional tag reads its language's (`en-US` reads
   `en`). Another locale, or a built-in one with some words replaced,
   is registered next to the set with `registerMessages` from
   `@k8ordo/form/i18n`.
 
-  Words of the application's own are messages, and a message called where
-  the field is declared keeps the text of whatever locale was current then.
-  Hand the field's `messages` and a rule the message itself instead: a
-  function is called when the refusal is reported — by `formFields` as it
-  derives, by `parseForm` as it reads:
+  Words of the application's own are `text()` calls. A definition sits at
+  module scope, where a call would keep the text of whatever locale was
+  current as the module loaded, so hand the field's `messages` and a rule a
+  function that calls `text()` instead: it is called when the refusal is
+  reported — by `prepareForm` as it derives, by `parseForm` as it reads:
 
   ```ts
   // src/lib/talk-form.ts
   import { field } from '@k8ordo/field';
   import { defineForm, requiredWhen } from '@k8ordo/form';
-
-  import { reasonRequired, titleTooLong } from '../messages/talk';
+  import { text } from '@k8ordo/i18n';
 
   export const talkForm = defineForm({
     fields: {
       title: field.string({
         required: true,
         maxLength: 120,
-        messages: { tooLong: titleTooLong },
+        messages: {
+          tooLong: () =>
+            text({
+              ja: '120文字以内にしてください',
+              en: 'Keep it to 120 characters',
+            }),
+        },
       }),
       status: field.enum(['draft', 'rejected'], { required: true }),
       reason: field.string(),
     },
-    rules: [requiredWhen('reason', 'status', 'rejected', reasonRequired)],
+    rules: [
+      requiredWhen('reason', 'status', 'rejected', () =>
+        text({
+          ja: '却下の理由を書いてください',
+          en: 'Say why it was rejected',
+        }),
+      ),
+    ],
   });
   ```
 
   The definition stays at module scope; what has to happen per request is
-  calling it, and `formFields` is called during the page's render, as
+  calling it, and `prepareForm` is called during the page's render, as
   `@k8ordo/form`'s guide writes it. A Server Action posted from a `[locale]`
   page runs in that page's locale in server mode — the framework reads the
   page's params declarations for the action's request too — so `parseForm`
@@ -857,7 +877,7 @@ or names itself:
    `ar: { timeZone: 'Africa/Cairo', dir: 'rtl' }`. `RegisteredLocale` gains
    it — through the generated `Register` under `@k8ordo/framework`, through
    the hand-written one elsewhere.
-2. Every `message()` without an `ar` variant is now a type error; the
+2. Every `text()` call without an `ar` variant is now a type error; the
    typecheck lists them.
 3. `@k8ordo/ui` ships text for `ja` and `en` only, and throws on a locale it
    has none for, naming `registerMessages`. Register one next to the set.
@@ -901,14 +921,15 @@ Nothing else is written per locale. The `[locale]` declaration, negotiation,
 ## What it guarantees
 
 - A locale outside the list never reaches a page: the declaration refuses it.
-- A message missing a locale does not compile, and without `Register` —
-  `@k8ordo/framework`'s generated files, or one written by hand — no message
-  does.
-  From JavaScript, or through `as`, it throws where it is read, naming the
-  locale and the variants present — never `undefined`.
-- A message never guesses a language: read where no set is defined, it
+- A `text()` call missing a locale, or naming one the set does not have,
+  does not compile, and without `Register` — `@k8ordo/framework`'s generated
+  files, or one written by hand — none does.
+  From JavaScript, or through `as`, a missing variant throws where it is
+  called, naming the locale and the variants present — never `undefined`.
+- `text()` never guesses a language: called where no set is defined, it
   throws, naming the module that has to run first.
-- Arguments to a function message are typed by the function.
+- A variant is a string or one React element; an object or a function is
+  refused by type.
 - A page under `[locale]` never renders in a locale its URL does not spell:
   on the server its declaration accepted that locale, and in the browser the URL
   is what is read. A locale accepted for one page reaches no other page, no
@@ -926,16 +947,16 @@ Nothing else is written per locale. The `[locale]` declaration, negotiation,
 
 ## Testing
 
-Under Node, `locales.run('en', () => home())` renders in `en`; without
-it, the default. `locales.params` is data and sets nothing: a test of a page
+Under Node, `locales.run('en', () => text({ ja: 'ホーム', en: 'Home' }))`
+returns `'Home'`; without `run`, the default's variant. `locales.params` is data and sets nothing: a test of a page
 under `[locale]` puts the locale it renders in with `run`. A test that calls `defineLocales`
-itself replaces the set messages read: the last one defined wins. In a
+itself replaces the set `text()` reads: the last one defined wins. In a
 browser environment, `history.replaceState(null, '', '/en/…')` is the locale
 and `run` throws; an environment that defines `document`, such as jsdom or
 happy-dom, counts as one.
 
 A test runner and Storybook run none of the framework's entries, so nothing
-there has defined the set: a message called directly, or by a component a
+there has defined the set: `text()` called directly, or by a component a
 test or a story renders, throws. Import `src/i18n.ts` once before them — in
 a file the Vitest config lists in `setupFiles`, and at the top of
 `.storybook/preview.tsx`:
@@ -953,7 +974,7 @@ import '../src/i18n';
 The set and the server's storage of the locale live on `globalThis`, so
 they outlast a test. `resetLocales()` from `@k8ordo/i18n/testing`, an
 entry of its own, forgets both: what runs next reads as an application that
-defines no set — a message throws, and `@k8ordo/ui` and `@k8ordo/form` speak
+defines no set — `text()` throws, and `@k8ordo/ui` and `@k8ordo/form` speak
 English — until a test defines one again, and a locale a route's params
 entered is gone with the storage.
 

@@ -1,18 +1,25 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Heading, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { propsOf } from '../../../../../data/component-props';
+import { pages } from '../../../../../data/components-nav';
 import {
   ListBoxBasicPreview,
   ListBoxIconTriggerPreview,
   ListBoxSizesPreview,
 } from '../../../../../demos/ui/components/list-box-previews';
-import * as m from '../../../../../messages';
 
 import page from '../../../../../styles/page.module.css';
 
@@ -23,14 +30,14 @@ export default function ListBoxPage() {
       <div className={page.stack}>
         <Heading level="h1">ListBox</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.listBox.description()}</Rich>
+          <Rich>{pages.ListBox.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-overlays-list-box--default`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -38,7 +45,7 @@ export default function ListBoxPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { ListBox } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -47,7 +54,7 @@ export default function ListBoxPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <ComponentPreview
             code={`const OPTIONS: readonly Option[] = [
@@ -73,7 +80,7 @@ const [selected, setSelected] = useState<string>();
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.listBox.sizesTitle()}</Rich>
+            <Rich>{text({ ja: 'サイズ', en: 'Sizes' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<ListBox label="Fruit (sm)" options={OPTIONS} size="sm" />
@@ -86,7 +93,9 @@ const [selected, setSelected] = useState<string>();
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.listBox.iconTriggerTitle()}</Rich>
+            <Rich>
+              {text({ ja: 'アイコンのトリガー', en: 'Icon trigger' })}
+            </Rich>
           </Heading>
           <ComponentPreview
             code={`import { ListIcon } from '@k8ordo/ui/icons';
@@ -101,7 +110,7 @@ const [selected, setSelected] = useState<string>();
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <PropsTable items={propsOf('ListBox')} />
       </section>

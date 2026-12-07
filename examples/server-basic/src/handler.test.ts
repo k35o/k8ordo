@@ -352,7 +352,7 @@ describe('<html lang dir>', () => {
     ['/en/greeting', 'en'],
     ['/products', 'en'],
   ])(
-    'is written for %s in the locale its messages render in',
+    'is written for %s in the locale its text renders in',
     async (pathname, locale) => {
       const html = await (
         await handler(new Request(`${ORIGIN}${pathname}`))

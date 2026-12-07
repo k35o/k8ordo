@@ -63,11 +63,11 @@ export const talkForm = defineForm({
 
 ```tsx
 // src/routes/talks/new/page.tsx — Server Component
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 
 export default function Page() {
   // derived in the render, so its words follow the request; plain data
-  return <TalkForm action={createTalk} fields={formFields(talkForm)} />;
+  return <TalkForm action={createTalk} prepared={prepareForm(talkForm)} />;
 }
 ```
 
@@ -75,23 +75,23 @@ export default function Page() {
 // src/components/talk-form.tsx
 'use client';
 import { useForm } from '@k8ordo/form';
-import type { FormFields, FormState } from '@k8ordo/form';
+import type { PreparedForm, FormState } from '@k8ordo/form';
 
 import type { talkForm } from '../lib/talk-form'; // type-only
 
 type TalkFormProps = {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
-  fields: FormFields<typeof talkForm>; // what formFields(talkForm) returns
+  prepared: PreparedForm<typeof talkForm>; // what prepareForm(talkForm) returns
 };
 
-export const TalkForm = ({ action, fields }: TalkFormProps) => {
+export const TalkForm = ({ action, prepared }: TalkFormProps) => {
   const [state, formAction] = useActionState(action, {});
-  const form = useForm(fields, state);
-  const title = form.field('title');
+  const form = useForm(prepared, { state });
+  const { title } = form.fields;
 
   return (
     <form {...form.props} action={formAction}>
-      <input {...title.input} />
+      <input {...title.props} />
       {title.error && <p>{title.error}</p>}
       <button type="submit">送信</button>
     </form>
@@ -139,7 +139,7 @@ Point your agent at them once by pasting this into your project's `CLAUDE.md` /
 Use `@k8ordo/form` for forms. Before writing or changing a form, read
 `node_modules/@k8ordo/form/docs/GUIDE.md`. One `defineForm({ fields, rules })`,
 its fields built with `field` from `@k8ordo/field`, is the single source: derive with
-`formFields(form)` on the server, wire with `useForm(fields, state)` on the
+`prepareForm(form)` on the server, wire with `useForm(prepared, { state })` on the
 client, read with `parseForm(form, formData)` in the Server Action. Never
 duplicate a constraint in JSX that the declaration already states.
 ```

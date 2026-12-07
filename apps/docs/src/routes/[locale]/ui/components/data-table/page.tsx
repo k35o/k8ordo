@@ -1,18 +1,25 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Heading, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { inheritsOf, propsOf } from '../../../../../data/component-props';
+import { pages } from '../../../../../data/components-nav';
 import {
   DataTableEmptyPreview,
   DataTablePreview,
   DataTableUrlStatePreview,
 } from '../../../../../demos/ui/components/data-table-previews';
-import * as m from '../../../../../messages';
 
 import page from '../../../../../styles/page.module.css';
 
@@ -87,14 +94,14 @@ export default function DataTablePage() {
       <div className={page.stack}>
         <Heading level="h1">DataTable</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.dataTable.description()}</Rich>
+          <Rich>{pages.DataTable.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-data-display-data-table--sorting`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -102,7 +109,7 @@ export default function DataTablePage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock
           code="import { DataTable, type DataTableSort } from '@k8ordo/ui';"
@@ -114,10 +121,15 @@ export default function DataTablePage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.dataTable.basicDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '`DataTable`は並べ替えの状態を受け取っても自分では並べ替えず、`rows`を渡された順に描きます。そのため、サーバーで並べ替えるときも同じコンポーネントで済みます。機能はそれぞれ、その変化を受け取る関数を渡したときだけ現れます。',
+                en: '`DataTable` takes the sort state but does not sort: it draws `rows` in the order given, so the same component works when the server sorts. Each feature appears only when you pass the handler that receives its changes.',
+              })}
+            </Rich>
           </p>
           <ComponentPreview code={BASIC}>
             <DataTablePreview />
@@ -126,10 +138,20 @@ export default function DataTablePage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.dataTable.urlTitle()}</Rich>
+            <Rich>
+              {text({
+                ja: 'URLに置く並べ替えとページ',
+                en: 'Sort and page in the URL',
+              })}
+            </Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.dataTable.urlDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '`@k8ordo/state`の`url`に、並べ替えとページを置いた例です。リンクを渡した相手にも同じ並びの同じページが見え、戻るボタンで前の並びに戻れます。',
+                en: 'This example keeps the sort and the page in `@k8ordo/state`’s `url`. Whoever receives the link sees the same order on the same page, and the back button returns to the previous order.',
+              })}
+            </Rich>
           </p>
           <ComponentPreview code={URL_STATE}>
             <DataTableUrlStatePreview />
@@ -138,10 +160,15 @@ export default function DataTablePage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.dataTable.emptyTitle()}</Rich>
+            <Rich>{text({ ja: '空の表', en: 'Empty table' })}</Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.dataTable.emptyDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '`rows`が空のときは、`emptyState`に渡したものを、すべての列をまたぐ1行に描きます。`EmptyState`を渡します。',
+                en: 'When `rows` is empty, `emptyState` is drawn in a row spanning the columns. Pass an `EmptyState`.',
+              })}
+            </Rich>
           </p>
           <ComponentPreview
             code={`<DataTable
@@ -160,7 +187,7 @@ export default function DataTablePage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <PropsTable
           inherits={inheritsOf('DataTable')}

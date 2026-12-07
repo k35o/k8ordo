@@ -1,6 +1,6 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { useState } from 'react';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
 
@@ -264,13 +264,13 @@ const theme = defineForm({
     }),
   },
 });
-const themeFields = formFields(theme);
+const themeFields = prepareForm(theme);
 const received = fn();
 
 const ThemeForm = () => (
   <ActionForm definition={theme} fields={themeFields} onReceive={received}>
     {(form) => {
-      const accent = form.field('accent');
+      const { accent } = form.fields;
       return (
         <FormControl
           errorText={accent.error}
@@ -278,8 +278,8 @@ const ThemeForm = () => (
           renderInput={(props) => (
             <ColorPicker
               {...props}
-              {...accent.input}
-              defaultValue={accent.input.defaultValue ?? '#0d9488'}
+              {...accent.props}
+              defaultValue={accent.props.defaultValue ?? '#0d9488'}
               swatches={SWATCHES}
             />
           )}
@@ -290,7 +290,7 @@ const ThemeForm = () => (
   </ActionForm>
 );
 
-// @k8ordo/form の formFields を広げるだけでつながる
+// @k8ordo/form の prepareForm を広げるだけでつながる
 export const WithForm = meta.story({
   render: () => <ThemeForm />,
   play: async ({ canvas, userEvent }) => {

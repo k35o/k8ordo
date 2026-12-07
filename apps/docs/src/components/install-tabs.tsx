@@ -1,9 +1,8 @@
 'use client';
 
+import { text } from '@k8ordo/i18n';
 import { Tabs } from '@k8ordo/ui';
 import type { FC, ReactNode } from 'react';
-
-import * as m from '../messages';
 
 export const InstallTabs: FC<{
   npm: ReactNode;
@@ -11,7 +10,9 @@ export const InstallTabs: FC<{
   pnpm: ReactNode;
 }> = ({ npm, yarn, pnpm }) => (
   <Tabs.Root defaultSelectedId="npm">
-    <Tabs.List label={m.getStarted.packageManagerLabel()}>
+    <Tabs.List
+      label={text({ ja: 'パッケージマネージャー', en: 'Package manager' })}
+    >
       <Tabs.Tab id="npm">npm</Tabs.Tab>
       <Tabs.Tab id="yarn">yarn</Tabs.Tab>
       <Tabs.Tab id="pnpm">pnpm</Tabs.Tab>

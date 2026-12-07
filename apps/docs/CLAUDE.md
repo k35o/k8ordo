@@ -14,10 +14,10 @@ the colour scheme is `@k8ordo/color-scheme`'s (one `defineColorScheme` in
 `/state`'s live demo is a real `definePageState` on the page's own URL,
 `/form`'s live demo is a GET filter form whose fields are a page state's url
 declaration (`defineForm({ fields: … .url })`, `src/demos/form/`), and every word on the
-site is a `message()` under `src/messages/` — the locale set in `src/i18n.ts`
-is what the framework reads `[locale]` with, the root layout's `<html
-lang>`, `vite.config.ts`'s path expansion, the `/` redirect, and every
-message's type all read.
+site is a `text({ ja, en })` call in the component that shows it — the locale
+set in `src/i18n.ts` is what the framework reads `[locale]` with, the root
+layout's `<html lang>`, `vite.config.ts`'s path expansion, the `/` redirect,
+and every `text()` call's type all read.
 
 ## Commands
 
@@ -91,13 +91,13 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   single `404.html`, which a static host serves for anything it does not have.
   One file for every locale, so the `:locale` it was rendered with is the build's
   sentinel, not a language — and the declaration above `not-found.tsx` refuses it
-  (a catch-all still answers; it only renders in no locale). Every message in
+  (a catch-all still answers; it only renders in no locale). Every `text()` in
   the file therefore renders in `locales.default`, so it is Japanese as
   served, whichever `/en/…` pages the build rendered alongside it. The browser
-  hydrates it as written — while it hydrates, the messages and `usePathname`
+  hydrates it as written — while it hydrates, `text()` and `usePathname`
   read the pathname it was drawn for — and the framework then renders it
   again at the visitor's URL, where client components read that URL: the
-  messages, and the shell, which takes the locale from `usePathname` when its
+  text, and the shell, which takes the locale from `usePathname` when its
   param is the sentinel, falling back to `locales.default` only when the URL
   has none either. The file becomes English the moment it is rendered again
   on an `/en/…` URL. A visitor with JavaScript off keeps the Japanese one; one
@@ -117,17 +117,17 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   for a pathname the declaration would refuse. The layout is split into
   `layout.tsx` (a Server Component) and `src/components/locale-shell.tsx`
   (providers, header, hooks — the client part). Accepting the locale is also
-  what makes it the locale of that render for every message, on the server
+  what makes it the locale of that render for every `text()`, on the server
   side.
 - **Errors**: `src/routes/[locale]/error.tsx` renders `ErrorFallback` in the
   layout's hole when a page throws, and `src/routes/error.tsx` is the
   full-screen last resort when the locale shell itself does. Both are client
-  components receiving `{ error, reset }` and no params; their messages read
+  components receiving `{ error, reset }` and no params; their text reads
   the locale from the URL themselves. There is no
   `react-error-boundary` and no `<ErrorBoundary>` in the layout.
 - **Titles**: every `page.tsx` renders its own `<title>` through
-  `src/components/page-title.tsx` (`<PageTitle name="Button" />` or
-  `<PageTitle title={m.nav.theming} />` → `Button · k8ordo`); `LandingHero` does it
+  `src/components/page-title.tsx` (`<PageTitle name="Button" />` →
+  `Button · k8ordo`); `LandingHero` does it
   for the landings and `DocPage` for guide pages (`Links and navigation — @k8ordo/router · k8ordo`), `not-found.tsx` renders its own, and the home page and the
   `/` redirect page write a bare `<title>k8ordo</title>`. The root layout
   renders none — React 19 hoists a `<title>` from anywhere, and two on screen
@@ -175,24 +175,33 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
 - **i18n**: `@k8ordo/i18n`. `src/i18n.ts` is `defineLocales({ locales: { ja: …, en: … } })`
   — the one place the list is spelled, with each locale's `timeZone`
   (`Asia/Tokyo`, `UTC`) and `dir` — exported as `locales`, from which the
-  framework generates the `Register` augmentation that types every message
-  against it (`.k8ordo/register.gen.ts`; never write one here), and
-  `getLocale`. Messages live in
-  `src/messages/<area>.ts`, one `message({ ja, en })` per export (a 3-level
-  key became a group object: `m.components.button.description`), re-exported
-  as namespaces from `src/messages/index.ts` so a call site reads
-  `m.nav.home()`. The same call works in a Server Component and in a
-  `'use client'` component; there is no provider, no hook, no `t`, and no
-  key type — a prop that carries text carries a `Message` (a function) and
-  the consumer calls it (`item.label()`), or, where a Server Component hands
-  text to a Client Component, the string (`title={m.x.y()}`): a function
-  does not cross that boundary, which is why `PageTitle`,
-  `DocPage` and the landing components are shared components without a
-  directive. `<Rich>` takes
-  the text as children and renders its backtick spans as `<Code>`. The
-  bundler keeps only the messages a client module names — measure it with
-  `grep -c "ja:" dist/client/assets/*.js` after a build; a Server Component's
-  text never reaches the client. Every link is `href` from
+  framework generates the `Register` augmentation that types every
+  `text()` call against it (`.k8ordo/register.gen.ts`; never write one
+  here), and `getLocale`. Every word is a `text({ ja, en })` call in the
+  component that shows it — a page's words in the page, the pager's in
+  `DocPage` — so there is no messages directory, no key and no namespace;
+  the same call works in a Server Component and in a `'use client'`
+  component, with no provider and no hook. A text two or more components
+  show is a function that calls `text()`, kept where those components meet:
+  a guide page's name is its `label` in `PACKAGES`, which the sidebar, the
+  breadcrumb, the pager, `DocPage`'s title and every link to the page read
+  (`<PageLink path="/:locale/…" />`, or `labelOf(path)` where the name is
+  not a link); a component's description is its entry in `pages`
+  (`src/data/components-nav.ts`), which the catalog and the component's
+  page both read; the headings every catalog page shares are
+  `src/components/component-page.ts`; the agent-guide sentence is
+  `agentDocs(name)` in `src/components/install.tsx`. Data at module scope —
+  `PACKAGES`, the catalog's `pages`, a form definition's `messages` and
+  rules — holds `() => text(…)` and is called where it renders, because
+  `text()` at module scope runs once, as the module loads, and keeps that
+  locale. A text used twice in one component is a `const` at the top of
+  that component. A prop that carries text is a `string` (`title`,
+  `introduction`, `steps`), so a Server Component hands it to a Client
+  Component as any other value. `<Rich>` takes the text as children and
+  renders its backtick spans as `<Code>`. Text a Server Component writes
+  never reaches the client; a Client Component's ships in both locales —
+  measure it with `grep -c "ja:" dist/client/assets/*.js` after a build.
+  Every link is `href` from
   `@k8ordo/framework`, which fills `[locale]` with the current locale, so a
   path is a `/:locale/…` pattern of the generated table (`SitePath` in
   `src/links.ts` for the ones navigation data may name) and a typo fails to
@@ -200,8 +209,7 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   switcher, which takes the pathname in hand to another locale;
   `delocalize` also reads the locale off the URL where no accepted param
   is in hand — the root layout's `<html lang>` and the 404 shell. The `/` page negotiates with
-  `locales.negotiate(navigator.languages)` and `navigation.navigate(href('/:locale', …))`, and a page change from code anywhere is `navigation.navigate(href(…))`; `switch` is a reserved word, so
-  that one component's group is `switchInput`.
+  `locales.negotiate(navigator.languages)` and `navigation.navigate(href('/:locale', …))`, and a page change from code anywhere is `navigation.navigate(href(…))`.
 - **Styling**: CSS Modules on `@k8ordo/ui`'s tokens, checked by
   `better-css-modules check` (`better-css-modules.config.ts`; the modules go in
   the `components` layer, like ui's). `src/styles/globals.css` imports
@@ -256,7 +264,6 @@ src/
   color-scheme.ts      # defineColorScheme — found by the framework, which places its script and provider
   i18n.ts              # defineLocales — the locale set (its Register is generated)
   links.ts             # SitePath, the patterns navigation data may name
-  messages/            # message() per export, one file per area, index.ts re-exports namespaces
   styles/              # globals.css (the CSS entry), page.module.css, pages/<path>.module.css
   theme/               # state.ts (writing-mode defineLocalState) + its context, design-tokens.ts (/ui/theming and /design.md)
 scripts/
@@ -273,7 +280,7 @@ Each component is a directory under `src/routes/[locale]/ui/components/`
 whose `page.tsx` default-exports the page, following this structure:
 
 1. **Title**: `<PageTitle name="Button" />` as the first child (see Titles above)
-2. **Header**: `Heading` + description via `<Rich>{m.components.x.description()}</Rich>` + Storybook link
+2. **Header**: `Heading` + description via `<Rich>{pages.Button.description()}</Rich>` (the catalog's entry in `src/data/components-nav.ts`) + Storybook link (`storybookLink()` from `src/components/component-page.ts`, as are the section headings)
 3. **Import section**: `CodeBlock` (the site's, from `src/components/code-block`) showing the import statement
 4. **Usage section**: Multiple `ComponentPreview` blocks demonstrating variants, sizes, states, etc.
 5. **Props table**: `<PropsTable items={propsOf('Button')} inherits={inheritsOf('Button')} />` — read from the generated `@k8ordo/ui/props.json` through `src/data/component-props.ts`, never written by hand
@@ -306,13 +313,16 @@ layout (below). The page is a Server Component:
 export default function RouterLinksPage() {
   return (
     <DocPage
-      introduction={m.routerLinks.introduction}
+      introduction={text({
+        ja: '`href`でページへのリンクを作ります。',
+        en: 'Build a link to a page with `href`.',
+      })}
       path="/:locale/router/links"
     >
-      <DocSection id="href" title={m.routerLinks.hrefTitle}>
+      <DocSection id="href" title={text({ ja: 'リンク', en: 'Links' })}>
         <CodeBlock code={HREF_EXAMPLE} lang="tsx" />
         <p>
-          <Rich>{m.routerLinks.hrefArguments()}</Rich>
+          <Rich>{text({ ja: '…', en: '…' })}</Rich>
         </p>
       </DocSection>
     </DocPage>
@@ -364,10 +374,11 @@ export default function RouterLinksPage() {
   may hold the `Playground`: what the package alone promises its user, never
   what it does with another package of the family. It has no 次に読む list
   and no link to the agent guide.
-- Its words live in `src/messages/<package>-<section>.ts` (namespace
-  `m.<package><Section>`), with `introduction` as the page's lead.
+- Its words are `text()` calls in the page itself, with `introduction` as
+  the page's lead. A link to another guide page is `<PageLink path="…" />`,
+  worded with that page's label in `PACKAGES`.
 - Code samples carry no natural-language comments — both locales see the same
-  sample — and the explanation belongs in the messages around them. A file
+  sample — and the explanation belongs in the text around them. A file
   name goes in the `CodeBlock`'s `title`; point at lines with `marks`, and
   with `callouts` when a line needs a localized note. Keep lines short enough
   not to scroll in the 46rem column (about 70 characters).
@@ -377,15 +388,14 @@ export default function RouterLinksPage() {
   Server Actions, form definitions, state definitions, data, helpers — in `src/lib/`,
   both flat. Two files that would collide in one sample are named by their
   feature (`talk-actions.ts`). What a package's docs give a place of its own
-  keeps it: `src/i18n.ts` and `src/state.ts` at the root, and messages in
-  `src/messages/`, a file per area that a sample imports by name
-  (`import { home } from '../messages/nav'`, then `home()`), never as a
-  namespace or through an `index.ts` barrel; a sample that calls a message
-  shows that import. A title names a file by its path from the project root
+  keeps it: `src/i18n.ts` and `src/state.ts` at the root. A sample's words
+  are `text({ ja, en })` in the component that shows them, and a sample that
+  calls `text()` shows `import { text } from '@k8ordo/i18n'`; a text two
+  of its files share is a function in `src/lib/`. A title names a file by its path from the project root
   (`src/routes/page.tsx`, `src/i18n.ts`, `vite.config.ts`); a bare name
   (`talk-form.tsx`) is for a file whose place the sample does not depend on.
-  The site's own `src/` — `demos/`, `components/`, `data/`, `messages/` and
-  the rest — is its implementation, not a sample, and keeps its own layout.
+  The site's own `src/` — `demos/`, `components/`, `data/` and the
+  rest — is its implementation, not a sample, and keeps its own layout.
 - Asides are `Note` and `Pitfall` (`src/components/callout.tsx`), which render
   `@k8ordo/ui`'s `Callout`.
 - A live demo is a `'use client'` component under `src/demos/` at the page's
@@ -453,7 +463,7 @@ which were rewritten to this standard. Concretely:
   but 読めたフィールドだけを残す, not 行 (a storage row) but 保存した値.
   置き場所 is the package's own concept and stays.
 - Give a reason (〜からです, 〜ためです, 〜のです) only where the reader
-  cannot use the feature correctly without it: at most once per message, and
+  cannot use the feature correctly without it: at most once per `text()`, and
   never as a paragraph's closing flourish.
 - No translationese: 投げる is エラーになる with the error text quoted, 描画に出る
   is 次の描画に反映される, 履歴エントリを積む is 追加する, 言語の交渉 is
@@ -494,6 +504,7 @@ for word translation of the Japanese, nor the other way round.
 | `PropsTable`       | Props documentation table            |
 | `PackageInstall`   | Install command and requirements     |
 | `Rich`             | Text with backtick spans as `<Code>` |
+| `PageLink`         | A link worded with a page's label    |
 | `InstallTabs`      | Package manager install command tabs |
 | `TokenCard`        | Design token display card            |
 
@@ -517,4 +528,4 @@ framework is designed against.
 - **@k8ordo/framework** + **@k8ordo/router** (workspace) for the framework itself
 - **@k8ordo/ui** (workspace) for UI components
 - **@k8ordo/state** + **@k8ordo/form** (workspace) for the preferences and the live demos
-- **@k8ordo/i18n** + **@k8ordo/color-scheme** (workspace) for every message and the colour scheme
+- **@k8ordo/i18n** + **@k8ordo/color-scheme** (workspace) for every word and the colour scheme

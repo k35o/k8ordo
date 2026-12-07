@@ -1,18 +1,17 @@
 'use client';
 
+import { text } from '@k8ordo/i18n';
 import { Button, useToast } from '@k8ordo/ui';
-
-import { notified, notify } from '../messages/home';
 
 export function NotifyButton() {
   const { open } = useToast();
   return (
     <Button
       onClick={() => {
-        open('success', notified());
+        open('success', text({ ja: '保存しました', en: 'Saved' }));
       }}
     >
-      {notify()}
+      {text({ ja: '通知を出す', en: 'Show a toast' })}
     </Button>
   );
 }

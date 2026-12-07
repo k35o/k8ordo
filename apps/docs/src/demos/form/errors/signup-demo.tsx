@@ -1,18 +1,18 @@
 'use client';
 
 import { useForm } from '@k8ordo/form';
-import type { FormFields } from '@k8ordo/form';
+import type { PreparedForm } from '@k8ordo/form';
+import { text } from '@k8ordo/i18n';
 import { Button, FormControl, PasswordInput, TextField } from '@k8ordo/ui';
 import { useState } from 'react';
 
-import * as m from '../../../messages';
 import type { signupForm } from './signup-definition';
 
 import styles from './signup-demo.module.css';
 
 type Props = {
-  /** ページの Server Component が `formFields(signupForm)` で導いたもの。 */
-  fields: FormFields<typeof signupForm>;
+  /** ページの Server Component が `prepareForm(signupForm)` で導いたもの。 */
+  fields: PreparedForm<typeof signupForm>;
 };
 
 // 静的なサイトで送信先が無いので、送れる値になったところで止めて知らせる。
@@ -20,9 +20,7 @@ type Props = {
 export function SignupDemo({ fields }: Props) {
   const form = useForm(fields);
   const [sent, setSent] = useState(false);
-  const handle = form.field('handle');
-  const password = form.field('password');
-  const confirm = form.field('confirm');
+  const { handle, password, confirm } = form.fields;
 
   return (
     <form
@@ -40,19 +38,19 @@ export function SignupDemo({ fields }: Props) {
     >
       <FormControl
         errorText={handle.error}
-        label={m.formErrors.demoLabelHandle()}
+        label={text({ ja: 'ハンドル', en: 'Handle' })}
         renderInput={(props) => (
-          <TextField {...props} {...handle.input} autoComplete="off" />
+          <TextField {...props} {...handle.props} autoComplete="off" />
         )}
         required={handle.required}
       />
       <FormControl
         errorText={password.error}
-        label={m.formErrors.demoLabelPassword()}
+        label={text({ ja: 'パスワード', en: 'Password' })}
         renderInput={(props) => (
           <PasswordInput
             {...props}
-            {...password.input}
+            {...password.props}
             autoComplete="new-password"
           />
         )}
@@ -60,11 +58,11 @@ export function SignupDemo({ fields }: Props) {
       />
       <FormControl
         errorText={confirm.error}
-        label={m.formErrors.demoLabelConfirm()}
+        label={text({ ja: 'パスワード（確認）', en: 'Confirm password' })}
         renderInput={(props) => (
           <PasswordInput
             {...props}
-            {...confirm.input}
+            {...confirm.props}
             autoComplete="new-password"
           />
         )}
@@ -72,10 +70,15 @@ export function SignupDemo({ fields }: Props) {
       />
       <div className={styles.actions}>
         <Button type="submit" variant="solid">
-          {m.formErrors.demoSubmit()}
+          {text({ ja: '登録', en: 'Sign up' })}
         </Button>
         <p aria-live="polite" className={styles.sent}>
-          {sent ? m.formErrors.demoSent() : ''}
+          {sent
+            ? text({
+                ja: 'この値なら送信できます。',
+                en: 'These values can be sent.',
+              })
+            : ''}
         </p>
       </div>
     </form>

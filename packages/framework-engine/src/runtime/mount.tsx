@@ -25,7 +25,7 @@ export const renderedHere = (pathname: string): boolean => {
  * Brings the server's HTML to life, keeping every node it wrote. Hydration
  * holds the first render to the HTML it finds, and that HTML was rendered
  * for one pathname: a component reading the URL as it renders
- * (`@k8ordo/i18n`'s messages read the locale segment) agrees with it only at
+ * (`@k8ordo/i18n`'s `text()` reads the locale segment) agrees with it only at
  * that pathname. A prerendered 404 is rendered once, for a pathname no
  * visitor is at, and so is a fallback.tsx's shell (`/ja/posts/!fallback`,
  * served at `/ja/posts/3`). Such HTML comes with `reread`, its payload read

@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { locales } from '../i18n';
-import { switchTo } from '../messages/nav';
+
+// 切り替え先の言語は、その言語自身の名前で書く
+const NAMES = { ja: '日本語', en: 'English' } as const;
 
 export function LocaleSwitch() {
   const pathname = usePathname();
@@ -21,7 +23,7 @@ export function LocaleSwitch() {
             key={locale}
             lang={locale}
           >
-            {switchTo(locale)}
+            {NAMES[locale]}
           </Link>
         ))}
     </nav>

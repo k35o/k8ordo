@@ -1,8 +1,7 @@
-import type { Message } from '@k8ordo/i18n';
+import { text } from '@k8ordo/i18n';
 import { FlaskIcon } from '@k8ordo/ui/icons';
 import type { ReactNode } from 'react';
 
-import * as m from '../messages';
 import { Rich } from './rich';
 
 import styles from './playground.module.css';
@@ -10,10 +9,10 @@ import styles from './playground.module.css';
 export type PlaygroundProps = {
   /** The anchor, the same in every locale. */
   id: string;
-  title: Message;
-  description?: Message;
+  title: string;
+  description?: string;
   /** What to try, in order: a few short steps the reader can follow. */
-  steps?: readonly Message[];
+  steps?: readonly string[];
   /** The live demo. */
   children: ReactNode;
 };
@@ -40,23 +39,25 @@ export function Playground({
               Playground
             </span>
             <h2 className={styles.title} id={id}>
-              <Rich>{title()}</Rich>
+              <Rich>{title}</Rich>
             </h2>
           </div>
           {description !== undefined && (
             <p className={styles.description}>
-              <Rich>{description()}</Rich>
+              <Rich>{description}</Rich>
             </p>
           )}
         </header>
         <div className={styles.stage}>{children}</div>
         {steps !== undefined && steps.length > 0 && (
           <div className={styles.steps}>
-            <p className={styles.stepsLabel}>{m.docPage.tryIt()}</p>
+            <p className={styles.stepsLabel}>
+              {text({ ja: '試してみる', en: 'Try it' })}
+            </p>
             <ol className={styles.stepList}>
               {steps.map((step) => (
-                <li key={step()}>
-                  <Rich>{step()}</Rich>
+                <li key={step}>
+                  <Rich>{step}</Rich>
                 </li>
               ))}
             </ol>

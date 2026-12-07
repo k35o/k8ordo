@@ -18,7 +18,7 @@ fallbacks.
   no `watch()` and no controlled input. A value another component has to
   follow as it changes is that component's state, or a `@k8ordo/state`
   definition's.
-- **The look of a field.** `formFields` derives attributes and words, and
+- **The look of a field.** `prepareForm` derives attributes and words, and
   something else draws them: `@k8ordo/ui`'s fields take them as they are
   ([Working with @k8ordo/ui](#working-with-k8ordoui)), and so does plain
   markup.
@@ -32,16 +32,16 @@ fallbacks.
 ## The shape of it
 
 ```
-server    formFields(talkForm)  →  { fields: { title: { input, messages, secret }, … },
+server    prepareForm(talkForm)  →  { fields: { title: { input, messages, secret }, … },
                                      arrays, rules }   plain data
             ↓ props
-client    useForm(fields, state)  →  attributes to spread, message to show
+client    useForm(prepared, { state })  →  form.fields: attributes to spread, message to show
             ↓ submit
 server    parseForm(talkForm, formData)  →  typed data, or per-field errors
 ```
 
 `talkForm` is one `defineForm({ fields, rules })`, and both server calls take
-only that definition. `formFields` runs on the server, in the render of the
+only that definition. `prepareForm` runs on the server, in the render of the
 Server Component that hands its result to the form. Its result is JSON, so it
 crosses the RSC boundary as props. The words are read when it runs — the
 built-in ones in the current locale ([Words](#words)), and a field's or a
@@ -82,7 +82,7 @@ does for a shape no control can submit ([below](#nested-objects-and-repeated-row
 
 Each kind derives the control that submits what it reads:
 
-| Field                                                | `input`                                                                                                  |
+| Field                                                | `props`                                                                                                  |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `field.string()`                                     | no `type`: a plain text input, the browser's default                                                     |
 | `field.email()` / `field.url()` / `field.tel()`      | `type="email"` / `type="url"` / `type="tel"`                                                             |
@@ -117,10 +117,10 @@ is what that control reads as when it is left empty —
 `field.integer({ default: 1 })` reads a blank as `1`, and its type has no
 `undefined` — not a value the control is rendered with.
 
-`form.field()` types each `input` by the control its kind derives, so a spread
-reaches a component that takes only what that control has:
+`form.fields` types each field's `props` by the control its kind derives, so a
+spread reaches a component that takes only what that control has:
 
-| Field                                              | `input` type         |
+| Field                                              | `props` type         |
 | -------------------------------------------------- | -------------------- |
 | `number`, `integer`                                | `NumberInput`        |
 | `boolean`                                          | `CheckboxInput`      |
@@ -136,7 +136,7 @@ control.
 ```tsx
 // src/routes/talks/new/page.tsx — Server Component
 export default function Page() {
-  return <TalkForm action={createTalk} fields={formFields(talkForm)} />;
+  return <TalkForm action={createTalk} prepared={prepareForm(talkForm)} />;
 }
 ```
 
@@ -146,48 +146,48 @@ export default function Page() {
 // src/components/talk-form.tsx
 'use client';
 
-import type { FormFields, FormState } from '@k8ordo/form';
+import type { PreparedForm, FormState } from '@k8ordo/form';
 
 import type { talkForm } from '../lib/talk-form';
 
 type TalkFormProps = {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
-  fields: FormFields<typeof talkForm>;
+  prepared: PreparedForm<typeof talkForm>;
 };
 
-export const TalkForm = ({ action, fields }: TalkFormProps) => {
+export const TalkForm = ({ action, prepared }: TalkFormProps) => {
   const [state, formAction] = useActionState(action, {});
-  const form = useForm(fields, state);
-  const title = form.field('title');
+  const form = useForm(prepared, { state });
+  const { title } = form.fields;
 
   return (
     <form {...form.props} action={formAction}>
-      <input {...title.input} />
+      <input {...title.props} />
       {title.error !== undefined && <p>{title.error}</p>}
     </form>
   );
 };
 ```
 
-`FormFields<typeof talkForm>` is the type `formFields(talkForm)` returns, so
-the prop is typed from the declaration itself: the paths `form.field()`
-accepts and the type of each field's `input` follow it. The import is
-type-only — the client works from what `formFields` derived, never from the
+`PreparedForm<typeof talkForm>` is the type `prepareForm(talkForm)` returns, so
+the prop is typed from the declaration itself: the shape of `form.fields`
+and the type of each field's `props` follow it. The import is
+type-only — the client works from what `prepareForm` derived, never from the
 definition. `UseFormReturn<typeof talkForm>` names what `useForm` returns, for
 a hook that takes the whole form. A component that draws one field takes that
 field's `FieldView`:
 
 ```tsx
 const TitleInput = ({ field }: { field: FieldView }) => (
-  <input {...field.input} />
+  <input {...field.props} />
 );
 
-<TitleInput field={form.field('title')} />;
+<TitleInput field={form.fields.title} />;
 ```
 
 Code generic over the form — a wrapper that owns the `<form>` element, say —
 takes the definition as a type parameter: `<Definition extends
-FormDefinition>`, then `FormFields<Definition>` and
+FormDefinition>`, then `PreparedForm<Definition>` and
 `UseFormReturn<Definition>`. `FormDefinition` is exported from
 `@k8ordo/form`.
 
@@ -201,7 +201,7 @@ it returned — and forgets what it knew about the old values: the messages,
 which server errors were still current, the rows that were added, and
 `isDirty`.
 
-A form with no action behind it — a GET filter, say — calls `useForm(fields)`
+A form with no action behind it — a GET filter, say — calls `useForm(prepared)`
 and leaves the state out. It is still checked on submit, so a filter that
 breaks its declaration never reaches the URL. A filter over a page state's URL
 takes that state's declaration as its fields
@@ -289,7 +289,7 @@ export async function sendContact(
 
 ```tsx
 const [state, formAction] = useActionState(sendContact, {});
-const form = useForm(fields, state);
+const form = useForm(prepared, { state });
 
 <form {...form.props} action={formAction}>
   {state.accepted === true && <p role="status">送信しました</p>}
@@ -327,7 +327,7 @@ const [state, formAction] = useActionState(
 
 **The wording cannot drift.** A refusal's words are chosen in one place — the
 field's own `messages`, else the built-in words in the current locale
-([Words](#words)) — and `formFields` and `parseForm` both choose them there,
+([Words](#words)) — and `prepareForm` and `parseForm` both choose them there,
 so the message the server returns for a field is the one the browser's check
 showed for it.
 
@@ -373,10 +373,10 @@ in the FormData, `parseForm` throws instead of reporting it as a validation
 failure:
 
 ```
-parseForm: the submission has no entry for these fields: title. Render each one, with the name from its input.
+parseForm: the submission has no entry for these fields: title. Render each one, with the name from its props.
 ```
 
-Forgetting to spread `input` is a wiring mistake, not something the person
+Forgetting to spread `props` is a wiring mistake, not something the person
 filling in the form did. The page the server rendered carries every control
 the declaration has, so a name missing from what it submitted means the page
 never rendered that control, and the mistake is refused by name, as every
@@ -411,7 +411,7 @@ mounts: `useForm` writes each response's echo into the options'
 `defaultSelected` itself, so the select needs no `key` to remount it.
 
 **Secrets are never echoed.** A `field.password()` is typed `password` in the
-markup, marked `secret` in what `formFields` derives, and left out of the
+markup, marked `secret` in what `prepareForm` derives, and left out of the
 submitted values `parseForm` echoes in `state.values`, as a file is.
 
 **`isDirty` costs one boolean.** `form.isDirty` compares each control — text,
@@ -429,7 +429,7 @@ stays dirty until that state is reset too.
 Every way a value can be refused has words: `valueMissing`, `typeMismatch`,
 `badInput`, `tooShort`, `tooLong`, `patternMismatch`, `rangeUnderflow`,
 `rangeOverflow` and `stepMismatch`, named after the browser's `ValidityState`
-flags, and `tooFew` and `tooMany` for a list's count. `formFields` words the
+flags, and `tooFew` and `tooMany` for a list's count. `prepareForm` words the
 ones a field's declaration can meet — `tooLong` only with a `maxLength`,
 `rangeUnderflow` only with a `min` — and `parseForm` words the one it reports.
 
@@ -454,7 +454,7 @@ message: field.string({
 ```
 
 A list words its count the same way (`messages: { tooFew: '…' }`). A function
-is called where the words are reported — by `formFields` as it derives, by
+is called where the words are reported — by `prepareForm` as it derives, by
 `parseForm` as it reads — so it can follow the request
 ([A message that follows the request](#a-message-that-follows-the-request)).
 
@@ -482,7 +482,7 @@ does not serve is a type error. A tag that is not BCP 47 is refused
 with no words, registered or built in, fails the first time a word is needed:
 
 ```
-formFields: no words for "fr" — register them with registerMessages("fr", …) from '@k8ordo/form/i18n'
+prepareForm: no words for "fr" — register them with registerMessages("fr", …) from '@k8ordo/form/i18n'
 ```
 
 A registration outlives the test that made it. `resetMessages()` from
@@ -495,12 +495,13 @@ A `field.object()` nests its fields, and a nested field is addressed by its
 dotted path, which is also the `name` the browser submits.
 
 ```tsx
-const city = form.field('address.city'); // name="address.city"
+const city = form.fields.address.city; // name="address.city"
 ```
 
-A list of anything but an enum is a repeated group, reached through
-`array()`. React state holds only the identity of each row — the values stay
-in the DOM, so adding or removing a row never copies anything into React.
+A list of anything but an enum is a repeated group: its node in
+`form.fields` holds the rows. React state holds only the identity of each
+row — the values stay in the DOM, so adding or removing a row never copies
+anything into React.
 
 ```ts
 items: field.list(
@@ -513,12 +514,12 @@ items: field.list(
 ```
 
 ```tsx
-const items = form.array('items');
+const { items } = form.fields;
 
 {
   items.rows.map((row) => (
     <div key={row.key}>
-      <input {...row.field('name').input} /> {/* name="items[0].name" */}
+      <input {...row.fields.name.props} /> {/* name="items[0].name" */}
       {items.canRemove && (
         <button onClick={row.remove} type="button">
           削除
@@ -539,7 +540,7 @@ const items = form.array('items');
 `canAdd` and `canRemove` come from the list's `min` and `max`, so the buttons
 disappear at exactly the bounds the server enforces. For a list of a single
 kind (`field.list(field.url())`) the item has a single unnamed field:
-`row.field()`, named `links[0]`.
+`row.field`, named `links[0]`.
 
 `items.error` is the server's message about the list itself — too few or too
 many rows for its `min` and `max`, worded as its `tooFew` and `tooMany` —
@@ -573,21 +574,21 @@ and `defineForm` throws on it ([What it guarantees](#what-it-guarantees)).
 
 ## Radio groups
 
-Do not spread an enum's `input` onto a hand-written radio: once the form has
+Do not spread an enum's `props` onto a hand-written radio: once the form has
 a choice to show — the echo of a submission, or the `values` it started
-from — `input` holds it as `defaultValue`, which collides with each radio's
+from — `props` holds it as `defaultValue`, which collides with each radio's
 own `value` and restores no selection. Take `name` and `required` from it
 and restore the choice per option (`@k8ordo/ui`'s
 `Radio` and `RadioCard` take the spread instead — see
 [Working with @k8ordo/ui](#working-with-k8ordoui)):
 
 ```tsx
-const plan = form.field('plan');
+const { plan } = form.fields;
 
 <input
-  defaultChecked={plan.input.defaultValue === option}
-  name={plan.input.name}
-  required={plan.input.required}
+  defaultChecked={plan.props.defaultValue === option}
+  name={plan.props.name}
+  required={plan.props.required}
   type="radio"
   value={option}
 />;
@@ -603,7 +604,7 @@ box submits `true` — the same string `@k8ordo/state` writes into a URL for
 A hand-written box keeps the spread `value`. The browser's default, `on`, is
 not a boolean, and `parseForm` refuses it as `typeMismatch`. `CheckboxInput`
 always carries that `value`, and a box inside repeated rows is typed the same
-way by `row.field(key)`.
+way in `row.fields`.
 
 ## A filter over a page state's URL
 
@@ -628,22 +629,22 @@ export const listState = definePageState('product-list', {
 export const listForm = defineForm({ fields: listState.url });
 ```
 
-`formFields(listForm, { values })` derives the controls, starting from the
+`prepareForm(listForm, { values })` derives the controls, starting from the
 values the page's request holds — `listState.parseUrl(search)` on the
-server — and `useForm(fields)` wires them with no state:
+server — and `useForm(prepared)` wires them with no state:
 
 ```tsx
 // the page, a Server Component
 <Filters
-  fields={formFields(listForm, { values: listState.parseUrl(search) })}
+  prepared={prepareForm(listForm, { values: listState.parseUrl(search) })}
 />;
 
 // src/components/filters.tsx
-const form = useForm(fields);
+const form = useForm(prepared);
 
 <form method="get" {...form.props}>
-  <input {...form.field('q').input} type="search" />
-  <input {...form.field('inStock').input} />
+  <input {...form.fields.q.props} type="search" />
+  <input {...form.fields.inStock.props} />
 </form>;
 ```
 
@@ -664,14 +665,14 @@ name shared by every box, not repeated rows. It derives as a single field:
 
 ```tsx
 // tags: field.list(field.enum(['a', 'b', 'c']), { min: 2 })
-const tags = form.field('tags');
+const { tags } = form.fields;
 
 {
   ['a', 'b', 'c'].map((option) => (
     <input
-      defaultChecked={tags.input.defaultValue?.includes(option)}
+      defaultChecked={tags.props.defaultValue?.includes(option)}
       key={option}
-      name={tags.input.name}
+      name={tags.props.name}
       type="checkbox"
       value={option}
     />
@@ -681,24 +682,23 @@ const tags = form.field('tags');
 
 `parseForm` reads every checked box under the shared name — none checked is
 `[]`, never a wiring error. The `min` cannot become an HTML attribute (on a
-group, `required` would mean "check every box"), so `formFields` derives the
+group, `required` would mean "check every box"), so `prepareForm` derives the
 list's `min` and `max` as `minChecked` and `maxChecked`
 [rules](#checks-html-has-no-attribute-for) the browser runs on the group,
 worded as the list's `tooFew` and `tooMany`; `parseForm` checks the same count
 and reports it in the same words. `tags.required` is `true` while `min` asks
-for at least one box, for the label's required marker; `tags.input` carries
+for at least one box, for the label's required marker; `tags.props` carries
 no `required`. Inside repeated rows a group has no fixed name for a rule to
 target, so its count runs on the server only.
 
-After a submission `tags.input.defaultValue` holds what was checked as an
+After a submission `tags.props.defaultValue` holds what was checked as an
 array — `['a']` for one box, `[]` for none — typed `string[]`
 (`CheckboxGroupInput`). A component that takes the checked options as its
 `defaultValue` — a `<select multiple>`, or `@k8ordo/ui`'s `CheckboxGroup`,
 `CheckboxCard` and `Autocomplete` — takes the spread as it is. A hand-written
 box takes the `name` and reads `defaultChecked` from the array, as above: a
 spread would put the whole array on every box. The same holds for a group
-inside repeated rows, which `row.field(key)` types as `CheckboxGroupInput`
-too.
+inside repeated rows, which `row.fields` types as `CheckboxGroupInput` too.
 
 ## Files
 
@@ -712,32 +712,34 @@ and `required` keeps meaning what it says.
 A file is never echoed into `state.values`, because no browser lets a value be
 put back into a file control.
 
-## Paths are checked at compile time
+## Names are checked at compile time
 
-`formFields` derives the set of valid paths from the declaration's type, so a
-typo in `form.field()` or `form.array()` is a build error rather than
-something you find by clicking. Rules are typed against the same paths.
+`form.fields` is typed from the declaration, so a typo in a field's name is a
+build error rather than something you find by clicking. A name the type
+cannot check — on a form whose declaration is a wide `Record` — throws when
+it is read (`useForm: the form has no field 'titel'`) instead of handing
+back `undefined`. Rules are typed against the same paths.
 
 ```tsx
-form.field('titel'); // error: not a field of the form
-form.field('items'); // error: a list of rows, reached through array()
-form.array('address'); // error: an object, not a list
-form.array('tags'); // error: a checkbox group is a field
-row.field('nmae'); // error: not a field of the row
+form.fields.titel; // error: not a field of the form
+form.fields.address.city; // an object's fields nest under it
+form.fields.items.rows; // a list of rows is the node that holds them
+form.fields.tags.props; // a checkbox group is one field
+row.fields.nmae; // error: not a field of the row
 defineForm({ fields, rules: [sameAs('confrim', 'password', '…')] }); // error: typo
 ```
 
-A row's `row.field(key)` takes the path within one item and types its `input`
-by that key, the way `form.field()` does by path: in a row of a string and an
-integer, `row.field('name').input` is a `FieldInput` and
-`row.field('quantity').input` a `NumberInput`. The row of a list of a single
-kind is a single field under `''`, so its key is left out: `row.field()`.
+A row's `row.fields` holds the item's fields, typed by kind the way
+`form.fields` is: in a row of a string and an integer,
+`row.fields.name.props` is a `FieldInput` and `row.fields.quantity.props` a
+`NumberInput`. The row of a list of a single kind is one unnamed field,
+`row.field`.
 
 A component that draws a whole row takes its `RowView`, named by the form's
-definition and the list's path, the way `FormFields` is named by the
-definition. The keys `row.field()` accepts follow from those two, so
-`RowView` without them is a type error. `ArrayView` and `DerivedArray` are
-named the same way.
+definition and the list's path, the way `PreparedForm` is named by the
+definition. What `row.fields` holds follows from those two, so `RowView`
+without them is a type error. `ArrayView` and `DerivedArray` are named the
+same way.
 
 ```tsx
 import type { RowView } from '@k8ordo/form';
@@ -745,11 +747,11 @@ import type { RowView } from '@k8ordo/form';
 import type { orderForm } from '../lib/order-form';
 
 const ItemRow = ({ row }: { row: RowView<typeof orderForm, 'items'> }) => (
-  <input {...row.field('quantity').input} />
+  <input {...row.fields.quantity.props} />
 );
 
 {
-  form.array('items').rows.map((row) => <ItemRow key={row.key} row={row} />);
+  form.fields.items.rows.map((row) => <ItemRow key={row.key} row={row} />);
 }
 ```
 
@@ -769,7 +771,7 @@ export const signup = defineForm({
 });
 ```
 
-`formFields(signup)` and `parseForm(signup, formData)` read them with the
+`prepareForm(signup)` and `parseForm(signup, formData)` read them with the
 fields. The rules are plain data, so they travel with the fields, and **both
 sides run the same evaluator**: the browser against the live form, the server
 against the submission. There is no second implementation to drift from the
@@ -786,7 +788,7 @@ Available: `sameAs(field, other, message)` and
 `requiredWhen('reason', 'status', 'rejected', '…')` requires `reason` while
 `status` is `'rejected'`. How many boxes of a checkbox group may be checked
 is not a rule to declare: it is the list's `min` and `max`, which
-`formFields` turns into rules of its own, after the declared ones
+`prepareForm` turns into rules of its own, after the declared ones
 ([Checkbox groups](#checkbox-groups)). Anything else is code in the Server
 Action, once `parseForm` has succeeded: return
 `{ ...parsed.state, errors: { slug: '…' } }` to put a message on a field, or
@@ -797,7 +799,7 @@ Action, once `parseForm` has succeeded: return
 
 `message` takes a function as well as a string, as a field's `messages` do: it
 is called when the rule is reported, not where the rule is declared.
-`formFields` calls it as it derives the fields — the client cannot run a
+`prepareForm` calls it as it derives the fields — the client cannot run a
 function sent from the server, so the rules cross already worded — and
 `parseForm` calls it when the rule breaks. A definition at module scope
 therefore reports in whichever locale is current in the request that reads
@@ -805,7 +807,7 @@ it:
 
 ```ts
 // src/lib/signup-form.ts
-import { companyRequired, mismatch } from '../messages/signup'; // @k8ordo/i18n
+import { text } from '@k8ordo/i18n';
 
 export const signup = defineForm({
   fields: {
@@ -815,29 +817,36 @@ export const signup = defineForm({
     company: field.string(),
   },
   rules: [
-    sameAs('confirm', 'password', mismatch),
-    requiredWhen('company', 'plan', 'business', companyRequired),
+    sameAs('confirm', 'password', () =>
+      text({ ja: 'パスワードが一致しません', en: 'The passwords differ' }),
+    ),
+    requiredWhen('company', 'plan', 'business', () =>
+      text({ ja: '会社名を入力してください', en: 'Enter the company name' }),
+    ),
   ],
 });
 ```
 
-The definition stays at module scope; `formFields(signup)` is called in the
+The definition stays at module scope; `prepareForm(signup)` is called in the
 render, as everywhere, so the rules come out worded for that request. The
 built-in words follow the request on their own ([Words](#words)).
 
 ## Asking the server about one field
 
-Whether a name is already taken is something only the server knows. Hand the
-field a `check` — `form.field(path, { check })` — and its `input` asks on
-blur, keeps the newest answer when replies arrive out of order, and
-applies the result with `setCustomValidity` — so the answer shows up through the
-same path as every other message. Leaving the field while it still holds the
+Whether a name is already taken is something only the server knows. Give the
+field a check in `useForm`'s `checks`, shaped as the declaration — `{ slug:
+checkSlugAvailable }`, or `{ address: { zip: checkZip } }` for a nested
+field — and the form asks when the field is left, keeps the newest answer
+when replies arrive out of order, and applies the result with
+`setCustomValidity` — so the answer shows up through the same path as every
+other message. The form's own `onBlur` asks, so the field's `props` carry
+nothing for it. A field inside repeated rows takes no check. Leaving the field while it still holds the
 value the last answer was about does not ask again — a blur while a check is
 still in flight does — and emptying the field and leaving it clears the last
 answer.
 
-`check` receives the field's value and resolves to the message to show, or to
-`undefined` when the value is fine. A rejected promise applies no verdict
+A check receives the field's value and resolves to the message to show, or
+to `undefined` when the value is fine; its type is `FieldCheck`. A rejected promise applies no verdict
 either way; the server still checks the submission, and what it rejected with
 goes to `reportError`, which reports it the way an uncaught error is.
 
@@ -846,9 +855,12 @@ that waits for it. The check is the field's, so the form shows its answer
 when it lands, with nothing else to wire.
 
 ```tsx
-const slug = form.field('slug', { check: checkSlugAvailable }); // a Server Action
+const form = useForm(prepared, {
+  checks: { slug: checkSlugAvailable }, // a Server Action
+});
+const { slug } = form.fields;
 
-<input {...slug.input} />;
+<input {...slug.props} />;
 <button disabled={slug.isChecking} type="submit">
   保存
 </button>;
@@ -867,7 +879,7 @@ into React state and pushing it back out at submit:
 
 ```tsx
 <Editor onChange={setBody} value={body} />
-<HiddenValue {...form.field('body').hidden} value={body} />
+<HiddenValue {...form.fields.body.hidden} value={body} />
 ```
 
 The name is the field's: `field.hidden` carries the name the field submits
@@ -936,23 +948,23 @@ request — which is the correct behaviour, not a broken one.
 ## Working with @k8ordo/ui
 
 `@k8ordo/form` does not depend on `@k8ordo/ui`; the fields in `@k8ordo/ui`
-take what `formFields` derives as it is. Spread `input` onto the field after
-`FormControl`'s props. `FormControl` gets only what it uses — the label, the
+take what `prepareForm` derives as it is. Spread the field's `props` after
+`FormControl`'s. `FormControl` gets only what it uses — the label, the
 error, `required` — and generates the `id` and `aria-*` links itself. A
 non-empty `error` is what marks the field invalid, so `invalid` is not passed.
 
 ```tsx
-const title = form.field('title');
+const { title } = form.fields;
 
 <FormControl
   errorText={title.error}
   label="タイトル"
   required={title.required}
-  renderInput={(props) => <TextField {...props} {...title.input} />}
+  renderInput={(props) => <TextField {...props} {...title.props} />}
 />;
 ```
 
-Nothing in `input` has to be taken out first. `formFields` writes only
+Nothing in `props` has to be taken out first. `prepareForm` writes only
 attributes the native element takes — no `type` for a plain text input, `min`
 and `max` as numbers on a number — so `TextField` renders the date and time
 types as well as the text ones, `PasswordInput` keeps its show/hide toggle
@@ -964,14 +976,14 @@ each action included — restores the echo, `isDirty` reads them, and a value a
 component changes in code — a stepper, a chosen option, a removed file —
 arrives as an `input` event, the way typing does.
 
-| Field                                                                  | Component                                       | What to pass besides `{...props} {...input}`                                       |
+| Field                                                                  | Component                                       | What to pass besides the two spreads                                               |
 | ---------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `field.string()`                                                       | `TextField`, `Textarea`                         | —                                                                                  |
 | `field.email()`, `field.url()`, `field.tel()`, the date and time kinds | `TextField`                                     | —                                                                                  |
 | `field.password()`                                                     | `PasswordInput`                                 | —                                                                                  |
 | `field.number()`, `field.integer()`                                    | `NumberField`, `Slider`                         | —                                                                                  |
 | `field.enum([…])`                                                      | `Select`, `Radio`, `RadioCard`                  | `options`; `labelAs="group"` on `FormControl` for radios                           |
-| `field.boolean()`                                                      | `Checkbox`, `Switch`                            | `label` and `errorText`; no `FormControl`, so no `{...props}`                      |
+| `field.boolean()`                                                      | `Checkbox`, `Switch`                            | `label` and `errorText`; no `FormControl`, so only the field's `props`             |
 | `field.list(field.enum([…]))`                                          | `CheckboxGroup`, `CheckboxCard`, `Autocomplete` | `options`; `labelAs="group"` on `FormControl` for boxes                            |
 | `field.file()`                                                         | `FileField.Root`                                | a `FileField.Trigger` and `FileField.ItemList`; `labelAs="group"` on `FormControl` |
 
@@ -989,7 +1001,7 @@ default, a `<label>` for its text input.
 
 **Radios take the spread.** The advice under [Radio groups](#radio-groups) is
 about a hand-written `<input type="radio">`. `Radio` and `RadioCard` read an
-enum's `input` the other way round: `defaultValue` is the selected option and
+enum's `props` the other way round: `defaultValue` is the selected option and
 `required` reaches every radio.
 
 **A single box draws its own message.** `Checkbox` and `Switch` carry their
@@ -997,9 +1009,9 @@ own label, so they are not wrapped in `FormControl`. `errorText` draws the
 field's error under the box and describes the input with it:
 
 ```tsx
-const agree = form.field('agree');
+const { agree } = form.fields;
 
-<Checkbox {...agree.input} errorText={agree.error} label="規約に同意する" />;
+<Checkbox {...agree.props} errorText={agree.error} label="規約に同意する" />;
 ```
 
 The spread `value` lands on `Checkbox`'s and `Switch`'s `value`, the string a
@@ -1011,18 +1023,18 @@ checked box submits, so the box submits `true`
 puts one first, with the value `''`, which `parseForm` reads as no choice — a
 required enum reports it as missing, an optional one reads as `undefined`.
 
-**A checkbox group echoes as an array.** `input.defaultValue` is what was
+**A checkbox group echoes as an array.** `props.defaultValue` is what was
 checked, so the group components take the spread with nothing added:
 
 ```tsx
-const tags = form.field('tags');
+const { tags } = form.fields;
 
 <FormControl
   errorText={tags.error}
   label="タグ"
   labelAs="group"
   renderInput={(props) => (
-    <CheckboxCard {...props} {...tags.input} options={options} />
+    <CheckboxCard {...props} {...tags.props} options={options} />
   )}
 />;
 ```

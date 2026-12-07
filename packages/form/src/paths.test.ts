@@ -1,7 +1,7 @@
 import { field } from '@k8ordo/field';
 import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
-import { formFields } from './derive/form-fields';
+import { prepareForm } from './derive/prepare-form';
 import type { ArrayInputsOf, FieldInputsOf, FieldPathsOf } from './paths';
 import { defineForm } from './rules/define-form';
 import type {
@@ -15,11 +15,17 @@ import type {
   DerivedArray,
   FieldInput,
   FileInput,
-  FormFields,
   NumberInput,
+  PreparedForm,
 } from './types';
 import { useForm } from './use-form';
-import type { ArrayView, FieldView, RowView, UseFormReturn } from './use-form';
+import type {
+  ArrayView,
+  FieldCheck,
+  FieldView,
+  RowView,
+  UseFormReturn,
+} from './views';
 
 const talkFields = {
   title: field.string(),
@@ -33,7 +39,7 @@ const talkFields = {
 
 const talkForm = defineForm({ fields: talkFields });
 
-const derived = formFields(talkForm);
+const derived = prepareForm(talkForm);
 const { fields } = derived;
 
 describe('paths and inputs are read off the declarations', () => {
@@ -71,27 +77,27 @@ describe('paths and inputs are read off the declarations', () => {
   });
 });
 
-describe('paths are derived from the fields', () => {
-  it('accepts a nested path and rejects a typo at compile time', () => {
+describe('form.fields is shaped as the declaration', () => {
+  it('reaches a nested field by its keys and rejects a typo at compile time', () => {
     // Never invoked — hooks cannot run outside a render, and every assertion
     // in here is for tsc. A directive that stops erroring fails the build.
     const useCompileTimeOnly = (): void => {
-      const form = useForm(derived, {});
+      const form = useForm(derived);
+      const { title, user, items, tags } = form.fields;
 
-      form.field('title');
-      form.field('user.email');
-      form.field('user.address.city');
-      form.field('tags');
+      const views: [
+        FieldView,
+        FieldView,
+        FieldView,
+        FieldView<CheckboxGroupInput>,
+      ] = [title, user.email, user.address.city, tags];
       // @ts-expect-error 'titel' is not a field of the form
-      form.field('titel');
-      // @ts-expect-error 'items' is a list of objects, reached through array()
-      form.field('items');
-
-      form.array('items');
-      // @ts-expect-error 'user' is an object, not a list
-      form.array('user');
-      // @ts-expect-error a checkbox group is a field, not repeated rows
-      form.array('tags');
+      expect(form.fields.titel).toBeDefined();
+      // @ts-expect-error 'user' is an object of fields, not a control
+      expect(user.props).toBeDefined();
+      // @ts-expect-error a list of rows has rows, not props
+      expect(items.props).toBeDefined();
+      expect([views, items.rows]).toBeDefined();
     };
 
     expect(useCompileTimeOnly).toBeTypeOf('function');
@@ -119,7 +125,7 @@ describe('paths are derived from the fields', () => {
   });
 
   it("types a boolean's box as submitting 'true', and no other input with a value", () => {
-    const settings = formFields(
+    const settings = prepareForm(
       defineForm({
         fields: {
           title: field.string(),
@@ -135,14 +141,14 @@ describe('paths are derived from the fields', () => {
     const useCompileTimeOnly = (): void => {
       const form = useForm(settings);
 
-      const notify: 'true' = form.field('notify').input.value;
-      const gift: 'true' = form.field('address.gift').input.value;
+      const notify: 'true' = form.fields.notify.props.value;
+      const gift: 'true' = form.fields.address.gift.props.value;
       // @ts-expect-error a text field submits what is typed, not a value of its own
-      const titleValue: unknown = form.field('title').input.value;
+      const titleValue: unknown = form.fields.title.props.value;
 
-      const title: Uncontrolled = form.field('title').input;
+      const title: Uncontrolled = form.fields.title.props;
       // @ts-expect-error the box does carry a value
-      const box: Uncontrolled = form.field('notify').input;
+      const box: Uncontrolled = form.fields.notify.props;
 
       expect([notify, gift, titleValue, title, box]).toBeDefined();
     };
@@ -150,8 +156,8 @@ describe('paths are derived from the fields', () => {
     expect(useCompileTimeOnly).toBeTypeOf('function');
   });
 
-  it('types each input by the control its declaration derives', () => {
-    const kinds = formFields(
+  it('types each view by the control its declaration derives', () => {
+    const kinds = prepareForm(
       defineForm({
         fields: {
           title: field.string(),
@@ -170,31 +176,23 @@ describe('paths are derived from the fields', () => {
 
     const useCompileTimeOnly = (): void => {
       const form = useForm(kinds);
+      const view = form.fields;
 
       const types: [
-        Equal<FieldView, ReturnType<typeof form.field<'title'>>>,
-        Equal<FieldView, ReturnType<typeof form.field<'contact'>>>,
-        Equal<FieldView, ReturnType<typeof form.field<'secret'>>>,
-        Equal<FieldView, ReturnType<typeof form.field<'starts'>>>,
-        Equal<FieldView, ReturnType<typeof form.field<'plan'>>>,
-        Equal<
-          FieldView<NumberInput>,
-          ReturnType<typeof form.field<'quantity'>>
-        >,
-        Equal<FieldView<NumberInput>, ReturnType<typeof form.field<'ratio'>>>,
-        Equal<
-          FieldView<CheckboxInput>,
-          ReturnType<typeof form.field<'notify'>>
-        >,
-        Equal<FieldView<FileInput>, ReturnType<typeof form.field<'avatar'>>>,
-        Equal<
-          FieldView<CheckboxGroupInput>,
-          ReturnType<typeof form.field<'topics'>>
-        >,
+        Equal<FieldView, typeof view.title>,
+        Equal<FieldView, typeof view.contact>,
+        Equal<FieldView, typeof view.secret>,
+        Equal<FieldView, typeof view.starts>,
+        Equal<FieldView, typeof view.plan>,
+        Equal<FieldView<NumberInput>, typeof view.quantity>,
+        Equal<FieldView<NumberInput>, typeof view.ratio>,
+        Equal<FieldView<CheckboxInput>, typeof view.notify>,
+        Equal<FieldView<FileInput>, typeof view.avatar>,
+        Equal<FieldView<CheckboxGroupInput>, typeof view.topics>,
       ] = [true, true, true, true, true, true, true, true, true, true];
 
       // @ts-expect-error a file control cannot take a value back
-      const avatar: unknown = form.field('avatar').input.defaultValue;
+      const avatar: unknown = view.avatar.props.defaultValue;
 
       expect([types, avatar]).toBeDefined();
     };
@@ -202,8 +200,8 @@ describe('paths are derived from the fields', () => {
     expect(useCompileTimeOnly).toBeTypeOf('function');
   });
 
-  it('types each field of a row by its key, as field() types a path', () => {
-    const rows = formFields(
+  it('shapes a row of an object as its fields, and a row of one value as one field', () => {
+    const rows = prepareForm(
       defineForm({
         fields: {
           talks: field.list(
@@ -222,33 +220,25 @@ describe('paths are derived from the fields', () => {
     const useCompileTimeOnly = (): void => {
       const form = useForm(rows);
 
-      for (const row of form.array('talks').rows) {
+      for (const row of form.fields.talks.rows) {
         const types: [
-          Equal<FieldView, ReturnType<typeof row.field<'title'>>>,
-          Equal<
-            FieldView<NumberInput>,
-            ReturnType<typeof row.field<'minutes'>>
-          >,
-          Equal<
-            FieldView<CheckboxGroupInput>,
-            ReturnType<typeof row.field<'topics'>>
-          >,
-          Equal<
-            FieldView<CheckboxInput>,
-            ReturnType<typeof row.field<'slides.public'>>
-          >,
+          Equal<FieldView, typeof row.fields.title>,
+          Equal<FieldView<NumberInput>, typeof row.fields.minutes>,
+          Equal<FieldView<CheckboxGroupInput>, typeof row.fields.topics>,
+          Equal<FieldView<CheckboxInput>, typeof row.fields.slides.public>,
         ] = [true, true, true, true];
         // @ts-expect-error 'titel' is not a field of the row
-        row.field('titel');
-        // @ts-expect-error a row of an object names the field it wants
-        row.field();
+        expect(row.fields.titel).toBeDefined();
+        // @ts-expect-error a row of an object has fields, not one field
+        expect(row.field).toBeDefined();
         expect(types).toBeDefined();
       }
 
-      for (const row of form.array('scores').rows) {
-        const score: FieldView<NumberInput> = row.field();
-        const same: FieldView<NumberInput> = row.field('');
-        expect([score, same]).toBeDefined();
+      for (const row of form.fields.scores.rows) {
+        const score: FieldView<NumberInput> = row.field;
+        // @ts-expect-error a row of one value is one field
+        expect(row.fields).toBeDefined();
+        expect(score).toBeDefined();
       }
     };
 
@@ -256,7 +246,7 @@ describe('paths are derived from the fields', () => {
   });
 
   it('passes each field of a row to a child that takes its FieldView', () => {
-    const rows = formFields(
+    const rows = prepareForm(
       defineForm({
         fields: {
           talks: field.list(
@@ -270,28 +260,43 @@ describe('paths are derived from the fields', () => {
       }),
     );
     const TextInput = ({ field: view }: { field: FieldView }): string =>
-      view.input.name;
+      view.props.name;
     const NumberInputField = ({
       field: view,
     }: {
       field: FieldView<NumberInput>;
-    }): string => view.input.name;
+    }): string => view.props.name;
     const Group = ({
       field: view,
     }: {
       field: FieldView<CheckboxGroupInput>;
-    }): string => view.input.name;
+    }): string => view.props.name;
 
     const useCompileTimeOnly = (): string[] => {
       const form = useForm(rows);
-      return form
-        .array('talks')
-        .rows.flatMap((row) => [
-          TextInput({ field: row.field('title') }),
-          TextInput({ field: row.field('minutes') }),
-          NumberInputField({ field: row.field('minutes') }),
-          Group({ field: row.field('topics') }),
-        ]);
+      return form.fields.talks.rows.flatMap((row) => [
+        TextInput({ field: row.fields.title }),
+        TextInput({ field: row.fields.minutes }),
+        NumberInputField({ field: row.fields.minutes }),
+        Group({ field: row.fields.topics }),
+      ]);
+    };
+
+    expect(useCompileTimeOnly).toBeTypeOf('function');
+  });
+
+  it('takes checks shaped as the declaration, for fields that are not lists', () => {
+    const isTaken: FieldCheck = () => Promise.resolve(undefined);
+
+    const useCompileTimeOnly = (): void => {
+      useForm(derived, { checks: { title: isTaken } });
+      useForm(derived, { checks: { user: { address: { city: isTaken } } } });
+      // @ts-expect-error 'titel' is not a field of the form
+      useForm(derived, { checks: { titel: isTaken } });
+      // @ts-expect-error a list of rows takes no check
+      useForm(derived, { checks: { items: isTaken } });
+      // @ts-expect-error a checkbox group takes no check
+      useForm(derived, { checks: { tags: isTaken } });
     };
 
     expect(useCompileTimeOnly).toBeTypeOf('function');
@@ -300,38 +305,36 @@ describe('paths are derived from the fields', () => {
 
 type Equal<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 
-describe('FormFields and UseFormReturn are named by the form', () => {
+describe('PreparedForm and UseFormReturn are named by the form', () => {
   const definition = defineForm({
     fields: talkFields,
     rules: [sameAs('title', 'user.email', '一致しません')],
   });
 
-  it('types what formFields returns by the form, whatever its rules', () => {
+  it('types what prepareForm returns by the form, whatever its rules', () => {
     const returned: Equal<
-      ReturnType<typeof formFields<typeof definition>>,
-      FormFields<typeof definition>
+      ReturnType<typeof prepareForm<typeof definition>>,
+      PreparedForm<typeof definition>
     > = true;
     const sameWithoutRules: Equal<
-      FormFields<typeof definition>,
-      FormFields<typeof talkForm>
+      PreparedForm<typeof definition>,
+      PreparedForm<typeof talkForm>
     > = true;
 
     expect([returned, sameWithoutRules]).toBeDefined();
   });
 
-  it('lets a Client Component take the fields as props and keep every path typed', () => {
+  it('lets a Client Component take the prepared form as a prop and keep every field typed', () => {
     const useClientComponent = ({
-      fields: props,
+      prepared,
     }: {
-      fields: FormFields<typeof definition>;
+      prepared: PreparedForm<typeof definition>;
     }): UseFormReturn<typeof definition> => {
-      const form = useForm(props);
-      form.field('title');
+      const form = useForm(prepared);
+      const title: FieldView = form.fields.title;
       // @ts-expect-error 'titel' is not a field of the form
-      form.field('titel');
-      form.array('items');
-      // @ts-expect-error a checkbox group is a field, not repeated rows
-      form.array('tags');
+      expect(form.fields.titel).toBeDefined();
+      expect([title, form.fields.items.rows]).toBeDefined();
       return form;
     };
 
@@ -340,11 +343,11 @@ describe('FormFields and UseFormReturn are named by the form', () => {
 
   it('passes one field to a child component as its FieldView', () => {
     const TitleInput = ({ field: view }: { field: FieldView }): string =>
-      view.input.name;
+      view.props.name;
 
     const useCompileTimeOnly = (): string => {
       const form = useForm(derived);
-      return TitleInput({ field: form.field('title') });
+      return TitleInput({ field: form.fields.title });
     };
 
     expect(useCompileTimeOnly).toBeTypeOf('function');
@@ -355,11 +358,11 @@ describe('FormFields and UseFormReturn are named by the form', () => {
       row,
     }: {
       row: RowView<typeof talkForm, 'items'>;
-    }): string => row.field('name').input.name;
+    }): string => row.fields.name.props.name;
 
     const useCompileTimeOnly = (): string[] => {
       const form = useForm(derived);
-      return form.array('items').rows.map((row) => ItemRow({ row }));
+      return form.fields.items.rows.map((row) => ItemRow({ row }));
     };
 
     expect(useCompileTimeOnly).toBeTypeOf('function');
@@ -369,17 +372,14 @@ describe('FormFields and UseFormReturn are named by the form', () => {
     const useCompileTimeOnly = (): void => {
       const form = useForm(derived);
       const types: [
-        Equal<
-          ArrayView<typeof talkForm, 'items'>,
-          ReturnType<typeof form.array<'items'>>
-        >,
+        Equal<ArrayView<typeof talkForm, 'items'>, typeof form.fields.items>,
         Equal<
           RowView<typeof definition, 'items'>,
           RowView<typeof talkForm, 'items'>
         >,
         Equal<
           DerivedArray<typeof talkForm, 'items'>,
-          FormFields<typeof talkForm>['arrays']['items']
+          PreparedForm<typeof talkForm>['arrays']['items']
         >,
       ] = [true, true, true];
       expect(types).toBeDefined();
@@ -402,14 +402,15 @@ describe('FormFields and UseFormReturn are named by the form', () => {
 
   it('carries the form through a component generic over it', () => {
     const useGeneric = <Definition extends FormDefinition>(
-      props: FormFields<Definition>,
+      props: PreparedForm<Definition>,
     ): UseFormReturn<Definition> => useForm(props);
 
     const useCompileTimeOnly = (): void => {
       const form = useGeneric(derived);
-      form.field('user.email');
+      const email: FieldView = form.fields.user.email;
       // @ts-expect-error 'titel' is not a field of the form
-      form.field('titel');
+      expect(form.fields.titel).toBeDefined();
+      expect(email).toBeDefined();
     };
 
     expect(useCompileTimeOnly).toBeTypeOf('function');

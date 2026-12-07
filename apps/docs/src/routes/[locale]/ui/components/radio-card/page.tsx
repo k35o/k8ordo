@@ -1,17 +1,24 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Heading, RadioCard, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { inheritsOf, propsOf } from '../../../../../data/component-props';
+import { pages } from '../../../../../data/components-nav';
 import {
   RadioCardControlledPreview,
   RadioCardFormPreview,
 } from '../../../../../demos/ui/components/radio-card-previews';
-import * as m from '../../../../../messages';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/radio-card.module.css';
@@ -41,14 +48,14 @@ export default function RadioCardPage() {
       <div className={page.stack}>
         <Heading level="h1">RadioCard</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.radioCard.description()}</Rich>
+          <Rich>{pages.RadioCard.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-form-radio-card--default`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -56,7 +63,7 @@ export default function RadioCardPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { RadioCard } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -65,7 +72,7 @@ export default function RadioCardPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <ComponentPreview
             code={`import { RadioCard } from '@k8ordo/ui';
@@ -95,7 +102,7 @@ const [value, setValue] = useState('pro');
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.radioCard.defaultValueTitle()}</Rich>
+            <Rich>{text({ ja: '既定値', en: 'Default value' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`const options = [
@@ -130,10 +137,15 @@ const [value, setValue] = useState('pro');
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.radioCard.formTitle()}</Rich>
+            <Rich>{text({ ja: 'フォームでの送信', en: 'In a form' })}</Rich>
           </Heading>
           <p className={styles.note}>
-            <Rich>{m.components.radioCard.formDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '中身は本物の`input[type=radio]`です。`name`を渡すと、ブラウザが同じ名前のラジオを1つのグループにします。選んだ値は`FormData`からそのまま取り出せます。',
+                en: 'The cards are real `input[type=radio]` elements. With `name`, the browser groups the radios that share it, and the chosen value comes straight out of `FormData`.',
+              })}
+            </Rich>
           </p>
           <ComponentPreview
             code={`const [submitted, setSubmitted] = useState<string | null>(null);
@@ -164,7 +176,7 @@ const [value, setValue] = useState('pro');
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <PropsTable
           inherits={inheritsOf('RadioCard')}

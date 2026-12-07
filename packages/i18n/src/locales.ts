@@ -108,8 +108,8 @@ export type Locales<
    * segment of `location.pathname` below Vite's `base`; on the server it is the locale a
    * `[locale]` route accepted for this request, or what `run` set. Under
    * Next.js it is the root layout's `[locale]`, through `@k8ordo/i18n/next`.
-   * Neither names one → the default. Not a hook: call it anywhere, including
-   * inside a message.
+   * Neither names one → the default. Not a hook: call it anywhere a
+   * `text()` call could be.
    */
   readonly getLocale: () => L;
   /**
@@ -199,7 +199,7 @@ const resolveTimeZone = (value: unknown): string | null => {
  * Declares the locale set once. Everything that needs to know which locales
  * exist — the params declaration of the `[locale]` segment, the static
  * build's path expansion, the language switcher, negotiation for a `/`
- * redirect, every message — reads this value, so the list is spelled in one
+ * redirect, every `text()` call — reads this value, so the list is spelled in one
  * place.
  *
  * ```ts
@@ -321,8 +321,8 @@ export const defineLocales = <
     locale: field.enum(list as [L, ...L[]], { required: true }),
   });
 
-  // message() は集合を引数に取らない（取ると宣言がバンドラに副作用と映る）
-  // ので、既定値と membership はここで登録して、そちらから読ませる。
+  // text() は集合を引数に取らない（文言ごとに集合を渡させない）ので、既定値と
+  // membership はここで登録して、そちらから読ませる。
   localeSetSlot.set({ default: fallback, is });
 
   return {

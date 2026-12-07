@@ -1,8 +1,9 @@
+import { text } from '@k8ordo/i18n';
+
 import { CodeBlock } from '../../../components/code-block';
 import { LandingClaim, LandingHero } from '../../../components/landing';
 import { Playground } from '../../../components/playground';
 import { SchemeDemo } from '../../../demos/color-scheme/scheme-demo';
-import * as m from '../../../messages';
 
 import styles from '../../../styles/pages/color-scheme.module.css';
 
@@ -56,24 +57,67 @@ export default function ColorSchemePage() {
         directory="color-scheme"
         install="@k8ordo/color-scheme @k8ordo/state @k8ordo/field"
         name="@k8ordo/color-scheme"
-        tagline={m.colorScheme.tagline}
+        tagline={text({
+          ja: 'クラスベースのReactのダークモード切り替え',
+          en: 'Class-based dark mode switching for React',
+        })}
       />
       <LandingClaim
-        body={m.colorScheme.claimNoFlashBody}
-        title={m.colorScheme.claimNoFlashTitle}
+        body={[
+          text({
+            ja: '`<ColorSchemeScript>`は、`<head>`に置くインラインスクリプトです。保存した選択を読み、最初の描画の前に`<html>`へ`dark`クラスを付けます。',
+            en: '`<ColorSchemeScript>` is an inline script you put in `<head>`. It reads the saved preference and puts the `dark` class on `<html>` before the first paint.',
+          }),
+          text({
+            ja: '何も選んでいない訪問者には、OSの設定に合わせた配色が出ます。',
+            en: 'A visitor who has not chosen gets the scheme that matches the OS setting.',
+          }),
+        ]}
+        title={text({
+          ja: '最初の表示から正しい配色',
+          en: 'The right colors from the first paint',
+        })}
       >
         <Playground
-          description={m.colorScheme.demoDescription}
+          description={text({
+            ja: 'ヘッダーの切り替えボタンと同じく、`useColorScheme()`を使っています。',
+            en: 'Like the switch in the header, it uses `useColorScheme()`.',
+          })}
           id="demo"
-          steps={m.colorScheme.demoSteps}
-          title={m.colorScheme.demoTitle}
+          steps={[
+            text({
+              ja: '「ダーク」を押してからページを再読み込みすると、最初から暗いまま表示されます。',
+              en: 'Press “Dark”, then reload the page. It comes back dark from the start.',
+            }),
+            text({
+              ja: '「システム」を押してからOSの外観の設定を切り替えると、ページの配色も変わります。',
+              en: 'Press “System”, then change the appearance setting of your OS. The page follows it.',
+            }),
+            text({
+              ja: 'このページを別のタブで開いて選び直すと、こちらのタブの配色も変わります。',
+              en: 'Open this page in another tab and choose again there. This tab changes too.',
+            }),
+          ]}
+          title={text({ ja: '配色の切り替えのデモ', en: 'Scheme switch demo' })}
         >
           <SchemeDemo />
         </Playground>
       </LandingClaim>
       <LandingClaim
-        body={m.colorScheme.claimCspBody}
-        title={m.colorScheme.claimCspTitle}
+        body={[
+          text({
+            ja: "インラインスクリプトは、`ColorSchemeScript`に渡す`nonce`か、スクリプトのハッシュでCSPに許可させます。`'unsafe-inline'`は要りません。",
+            en: "A CSP can allow the inline script by the `nonce` you pass to `ColorSchemeScript` or by the script’s hash. No `'unsafe-inline'` is needed.",
+          }),
+          text({
+            ja: '`colorSchemeScriptHash()`は、スクリプトに渡すのと同じ定義から、インストールしたバージョンのスクリプトのハッシュを計算します。ポリシーを書く場所で毎回呼べば、更新しても古い値が残りません。',
+            en: '`colorSchemeScriptHash()` computes the hash of the installed version’s script from the same definition the script is given. Call it where the policy is written, and an update never leaves a stale value behind.',
+          }),
+        ]}
+        title={text({
+          ja: 'CSPで許可できるスクリプト',
+          en: 'A script a CSP can allow',
+        })}
       >
         <div className={styles.codes}>
           <CodeBlock
@@ -85,8 +129,17 @@ export default function ColorSchemePage() {
         </div>
       </LandingClaim>
       <LandingClaim
-        body={m.colorScheme.claimStorageBody}
-        title={m.colorScheme.claimStorageTitle}
+        body={[
+          text({
+            ja: '訪問者の選択は`@k8ordo/state`の`defineLocalState`でlocalStorageに保存します。訪問者が選ぶまでは何も保存しません。',
+            en: 'The choice is stored in localStorage through `@k8ordo/state`’s `defineLocalState`. Nothing is stored until the visitor chooses.',
+          }),
+          text({
+            ja: 'あとから`defineColorScheme`の`defaultPreference`を変えると、まだ選んでいない訪問者全員の表示が変わります。複数のタブを開いていても、選択は1つにそろいます。',
+            en: 'Change the `defaultPreference` of `defineColorScheme` later, and every visitor who has not chosen follows it. A choice made in one tab applies to every open tab.',
+          }),
+        ]}
+        title={text({ ja: '選んだ配色の保存', en: 'Saving the chosen scheme' })}
       >
         <CodeBlock code={CLAIM_STORAGE} lang="tsx" title="preference.tsx" />
       </LandingClaim>

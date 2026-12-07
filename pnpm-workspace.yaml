@@ -59,8 +59,8 @@ catalog:
   # 宣言を消して vite-plus 任せにしないのは、消すと plugin-react や vitest の
   # peer に pnpm が本家 vite を自動で入れ、vitest の実体が割れて
   # expect.element の型が消えるため。
-  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
-  vite-plus: 1.8.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
   vitest: 5.1.2
   vitest-browser-react: 2.3.0
   zod: 4.6.7
@@ -104,6 +104,70 @@ minimumReleaseAgeExclude:
   - '@storybook/react@11.0.0'
   - storybook@11.0.0
   - storybook-addon-mock-date@4.0.0
+  # 公開から 7 日を経ていない vite-plus 1.9.0 と、それが固定する oxlint・oxfmt・tsrs などを入れるため、版を固定して外す。
+  # 最後の vite-plus@1.9.0 が 2026-12-10 03:26 (UTC) に 7 日を過ぎたら消す
+  - '@oxc-project/runtime@0.161.0'
+  - '@oxc-project/types@0.161.0'
+  - '@oxfmt/binding-android-arm-eabi@0.81.0'
+  - '@oxfmt/binding-android-arm64@0.81.0'
+  - '@oxfmt/binding-darwin-arm64@0.81.0'
+  - '@oxfmt/binding-darwin-x64@0.81.0'
+  - '@oxfmt/binding-freebsd-x64@0.81.0'
+  - '@oxfmt/binding-linux-arm-gnueabihf@0.81.0'
+  - '@oxfmt/binding-linux-arm-musleabihf@0.81.0'
+  - '@oxfmt/binding-linux-arm64-gnu@0.81.0'
+  - '@oxfmt/binding-linux-arm64-musl@0.81.0'
+  - '@oxfmt/binding-linux-ppc64-gnu@0.81.0'
+  - '@oxfmt/binding-linux-riscv64-gnu@0.81.0'
+  - '@oxfmt/binding-linux-riscv64-musl@0.81.0'
+  - '@oxfmt/binding-linux-s390x-gnu@0.81.0'
+  - '@oxfmt/binding-linux-x64-gnu@0.81.0'
+  - '@oxfmt/binding-linux-x64-musl@0.81.0'
+  - '@oxfmt/binding-openharmony-arm64@0.81.0'
+  - '@oxfmt/binding-win32-arm64-msvc@0.81.0'
+  - '@oxfmt/binding-win32-ia32-msvc@0.81.0'
+  - '@oxfmt/binding-win32-x64-msvc@0.81.0'
+  - '@oxlint/binding-android-arm-eabi@1.96.0'
+  - '@oxlint/binding-android-arm64@1.96.0'
+  - '@oxlint/binding-darwin-arm64@1.96.0'
+  - '@oxlint/binding-darwin-x64@1.96.0'
+  - '@oxlint/binding-freebsd-x64@1.96.0'
+  - '@oxlint/binding-linux-arm-gnueabihf@1.96.0'
+  - '@oxlint/binding-linux-arm-musleabihf@1.96.0'
+  - '@oxlint/binding-linux-arm64-gnu@1.96.0'
+  - '@oxlint/binding-linux-arm64-musl@1.96.0'
+  - '@oxlint/binding-linux-ppc64-gnu@1.96.0'
+  - '@oxlint/binding-linux-riscv64-gnu@1.96.0'
+  - '@oxlint/binding-linux-riscv64-musl@1.96.0'
+  - '@oxlint/binding-linux-s390x-gnu@1.96.0'
+  - '@oxlint/binding-linux-x64-gnu@1.96.0'
+  - '@oxlint/binding-linux-x64-musl@1.96.0'
+  - '@oxlint/binding-openharmony-arm64@1.96.0'
+  - '@oxlint/binding-win32-arm64-msvc@1.96.0'
+  - '@oxlint/binding-win32-ia32-msvc@1.96.0'
+  - '@oxlint/binding-win32-x64-msvc@1.96.0'
+  - '@oxlint/plugins@1.96.0'
+  - '@tsrs/darwin-arm64@7.1.0-beta.tsrs7'
+  - '@tsrs/darwin-x64@7.1.0-beta.tsrs7'
+  - '@tsrs/linux-arm64-gnu@7.1.0-beta.tsrs7'
+  - '@tsrs/linux-arm64-musl@7.1.0-beta.tsrs7'
+  - '@tsrs/linux-x64-gnu@7.1.0-beta.tsrs7'
+  - '@tsrs/linux-x64-musl@7.1.0-beta.tsrs7'
+  - '@tsrs/win32-arm64@7.1.0-beta.tsrs7'
+  - '@tsrs/win32-x64@7.1.0-beta.tsrs7'
+  - '@voidzero-dev/vite-plus-core@8.4.0'
+  - '@voidzero-dev/vite-plus-darwin-arm64@1.9.0'
+  - '@voidzero-dev/vite-plus-darwin-x64@1.9.0'
+  - '@voidzero-dev/vite-plus-linux-arm64-gnu@1.9.0'
+  - '@voidzero-dev/vite-plus-linux-arm64-musl@1.9.0'
+  - '@voidzero-dev/vite-plus-linux-x64-gnu@1.9.0'
+  - '@voidzero-dev/vite-plus-linux-x64-musl@1.9.0'
+  - '@voidzero-dev/vite-plus-win32-arm64-msvc@1.9.0'
+  - '@voidzero-dev/vite-plus-win32-x64-msvc@1.9.0'
+  - oxfmt@0.81.0
+  - oxlint@1.96.0
+  - tsrs@7.1.0-beta.tsrs7
+  - vite-plus@1.9.0
 
 # 全体設定で trustPolicy: no-downgrade を有効にしていると、trust の格下げとして拒まれるもの
 trustPolicyExclude:
@@ -113,9 +177,6 @@ trustPolicyExclude:
   - '@vercel/cli-exec'
   - '@vercel/functions'
   - '@vercel/oidc'
-  # tsrs は承認つきで公開した 0.0.0-bootstrap.0 より後の CI 公開が格下げに見える。
-  # 承認つきの公開に戻った tsrs7 を固定する vite-plus 1.9.0 に上げたら消す
-  - 'tsrs@7.1.0-beta.tsrs4'
 
 verifyDepsBeforeRun: install
 

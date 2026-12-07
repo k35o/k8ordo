@@ -455,7 +455,7 @@ A test that runs the framework in its own process — a dev server it starts
 with Vite's `createServer`, a static build, a document it hydrates — leaves
 two values on `globalThis` behind: the environment handed to the handler,
 and the pathname a document rendered for another URL is hydrated as, which
-`@k8ordo/i18n`'s messages read in place of the URL. `resetFramework()`
+`@k8ordo/i18n`'s `text()` reads in place of the URL. `resetFramework()`
 from `@k8ordo/framework/testing` forgets both; call it once what the test
 started has stopped:
 

@@ -1,5 +1,5 @@
 import { href } from '@k8ordo/framework';
-import type { Message } from '@k8ordo/i18n';
+import { text } from '@k8ordo/i18n';
 import { Breadcrumb, Heading, Prose, TableOfContents } from '@k8ordo/ui';
 import type { TableOfContentsItem } from '@k8ordo/ui';
 import { Children, Fragment, isValidElement } from 'react';
@@ -8,7 +8,6 @@ import type { ReactElement, ReactNode } from 'react';
 import { locateSection } from '../data/packages';
 import type { PackageSection } from '../data/packages';
 import type { SitePath } from '../links';
-import * as m from '../messages';
 import { ApiEntry } from './api-entry';
 import { PageTitle } from './page-title';
 import { Playground } from './playground';
@@ -18,23 +17,23 @@ import styles from './doc-page.module.css';
 
 type SectionProps = {
   id: string;
-  title: Message;
+  title: string;
   children?: ReactNode;
 };
 
 // 目次が読む見出し。ApiEntry は文言ではなく export の名前を見出しにする
 type OutlineProps = {
   id: string;
-  title?: Message;
+  title?: string;
   name?: string;
   children?: ReactNode;
 };
 
 // 目次には見出しの文字だけを出す。`code` の印は Rich が描くときにしか要らない
-const plain = (text: string): string => text.replaceAll('`', '');
+const plain = (label: string): string => label.replaceAll('`', '');
 
 const labelOf = ({ title, name }: OutlineProps): string =>
-  plain(title?.() ?? name ?? '');
+  plain(title ?? name ?? '');
 
 const isSection = (
   node: ReactNode,
@@ -87,7 +86,9 @@ const PagerCard = ({
     href={href(section.path)}
   >
     <span className={styles.pagerDirection}>
-      {direction === 'previous' ? m.docPage.previous() : m.docPage.next()}
+      {direction === 'previous'
+        ? text({ ja: '前へ', en: 'Previous' })
+        : text({ ja: '次へ', en: 'Next' })}
     </span>
     <span className={styles.pagerLabel}>{section.label()}</span>
   </a>
@@ -96,7 +97,7 @@ const PagerCard = ({
 type DocPageProps = {
   /** The page's own pattern. Its title, group and neighbours come from `PACKAGES`. */
   path: SitePath;
-  introduction: Message;
+  introduction: string;
   children: ReactNode;
 };
 
@@ -107,6 +108,8 @@ type DocPageProps = {
  * page's own sections.
  */
 export function DocPage({ path, introduction, children }: DocPageProps) {
+  const onThisPage = text({ ja: 'このページの内容', en: 'On this page' });
+
   const { pkg, group, section, previous, next } = locateSection(path);
   const outline = outlineOf(children);
 
@@ -128,22 +131,26 @@ export function DocPage({ path, introduction, children }: DocPageProps) {
           </Breadcrumb.List>
           <Heading level="h1">{section.label()}</Heading>
           <p className={styles.introduction}>
-            <Rich>{introduction()}</Rich>
+            <Rich>{introduction}</Rich>
           </p>
         </header>
         {outline.length > 0 && (
           <details className={styles.outline}>
-            <summary className={styles.outlineSummary}>
-              {m.docPage.onThisPage()}
-            </summary>
+            <summary className={styles.outlineSummary}>{onThisPage}</summary>
             <div className={styles.outlineBody}>
-              <TableOfContents items={outline} label={m.docPage.onThisPage()} />
+              <TableOfContents items={outline} label={onThisPage} />
             </div>
           </details>
         )}
         <div className={styles.sections}>{children}</div>
         <footer className={styles.footer}>
-          <nav aria-label={m.docPage.pager()} className={styles.pagers}>
+          <nav
+            aria-label={text({
+              ja: '前後のページ',
+              en: 'Previous and next pages',
+            })}
+            className={styles.pagers}
+          >
             <PagerCard direction="previous" section={previous} />
             {next !== undefined && (
               <PagerCard direction="next" section={next} />
@@ -155,13 +162,16 @@ export function DocPage({ path, introduction, children }: DocPageProps) {
             rel="noopener noreferrer"
             target="_blank"
           >
-            {m.docPage.editOnGitHub()}
+            {text({
+              ja: 'GitHubでこのページを編集',
+              en: 'Edit this page on GitHub',
+            })}
           </a>
         </footer>
       </article>
       {outline.length > 0 && (
         <aside className={styles.toc}>
-          <TableOfContents items={outline} label={m.docPage.onThisPage()} />
+          <TableOfContents items={outline} label={onThisPage} />
         </aside>
       )}
     </div>
@@ -173,7 +183,7 @@ export function DocSection({ id, title, children }: SectionProps) {
   return (
     <section aria-labelledby={id} className={styles.section}>
       <Heading id={id} level="h2">
-        <Rich>{title()}</Rich>
+        <Rich>{title}</Rich>
       </Heading>
       <Prose>{children}</Prose>
     </section>
@@ -185,7 +195,7 @@ export function DocSubsection({ id, title, children }: SectionProps) {
   return (
     <section aria-labelledby={id} className={styles.subsection}>
       <Heading id={id} level="h3">
-        <Rich>{title()}</Rich>
+        <Rich>{title}</Rich>
       </Heading>
       {children}
     </section>

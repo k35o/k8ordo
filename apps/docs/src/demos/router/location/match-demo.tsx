@@ -2,11 +2,11 @@
 
 import { matchPath, usePathname } from '@k8ordo/framework';
 import type { MatchablePattern } from '@k8ordo/framework';
+import { text } from '@k8ordo/i18n';
 import { Button, Code, FormControl, Switch, TextField } from '@k8ordo/ui';
 import { useState } from 'react';
 
 import { jsLiteral } from '../../../components/js-literal';
-import * as m from '../../../messages';
 
 import styles from './match-demo.module.css';
 
@@ -53,13 +53,13 @@ export function MatchDemo() {
     <div className={styles.root}>
       <p className={styles.current}>
         <span className={styles.currentLabel}>
-          {m.routerLocation.demoCurrent()}
+          {text({ ja: 'usePathname()の値', en: 'usePathname()' })}
         </span>
         <Code>{current}</Code>
       </p>
       <div className={styles.inputs}>
         <FormControl
-          label={m.routerLocation.demoPattern()}
+          label={text({ ja: 'パターン', en: 'Pattern' })}
           renderInput={(props) => (
             <TextField
               {...props}
@@ -73,7 +73,7 @@ export function MatchDemo() {
           )}
         />
         <FormControl
-          label={m.routerLocation.demoPath()}
+          label={text({ ja: 'パス', en: 'Path' })}
           renderInput={(props) => (
             <TextField
               {...props}
@@ -90,7 +90,7 @@ export function MatchDemo() {
       <div className={styles.options}>
         <Switch
           checked={input.inclusive}
-          label={m.routerLocation.demoInclusive()}
+          label={text({ ja: 'inclusive', en: 'inclusive' })}
           changeAction={(checked) => {
             setInput({ ...input, inclusive: checked });
           }}
@@ -103,31 +103,36 @@ export function MatchDemo() {
           size="sm"
           variant="outline"
         >
-          {m.routerLocation.demoReset()}
+          {text({ ja: '最初の値に戻す', en: 'Reset' })}
         </Button>
       </div>
       <dl className={styles.result}>
         <div className={styles.resultRow}>
-          <dt className={styles.term}>{m.routerLocation.demoCall()}</dt>
+          <dt className={styles.term}>
+            {text({ ja: '呼び出し', en: 'Call' })}
+          </dt>
           <dd className={styles.value}>
             <Code>{callOf(input)}</Code>
           </dd>
         </div>
         <div className={styles.resultRow}>
-          <dt className={styles.term}>{m.routerLocation.demoResult()}</dt>
+          <dt className={styles.term}>{text({ ja: '結果', en: 'Result' })}</dt>
           <dd aria-live="polite" className={styles.value}>
             {outcome.kind === 'match' && <Code>{outcome.params}</Code>}
             {outcome.kind === 'miss' && (
               <>
                 <Code>null</Code>{' '}
                 <span className={styles.miss}>
-                  {m.routerLocation.demoMiss()}
+                  {text({ ja: '合わない', en: 'No match' })}
                 </span>
               </>
             )}
             {outcome.kind === 'invalid' && (
               <span className={styles.invalid}>
-                {m.routerLocation.demoInvalid()}
+                {text({
+                  ja: 'URLPatternがパターンを解釈できません',
+                  en: 'URLPattern cannot parse the pattern',
+                })}
               </span>
             )}
           </dd>

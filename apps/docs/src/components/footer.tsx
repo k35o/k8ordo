@@ -1,6 +1,6 @@
 'use client';
+import { text } from '@k8ordo/i18n';
 
-import * as m from '../messages';
 import { FRAME } from './frame';
 
 import styles from './footer.module.css';
@@ -19,9 +19,14 @@ export function Footer() {
             <span className={styles.wordmark}>k8ordo</span>
             <span aria-hidden className={styles.dot} />
           </span>
-          <p className={styles.tagline}>{m.footer.tagline()}</p>
+          <p className={styles.tagline}>
+            {text({
+              ja: 'Baselineに入った機能を、制限なく使うReactのライブラリ群。',
+              en: 'React libraries that use Baseline features without holding back.',
+            })}
+          </p>
         </div>
-        <nav aria-label={m.footer.resources()}>
+        <nav aria-label={text({ ja: 'リソース', en: 'Resources' })}>
           <ul className={styles.links}>
             {RESOURCE_LINKS.map((link) => (
               <li key={link.href}>
@@ -42,7 +47,12 @@ export function Footer() {
         <p className={styles.note}>
           <span className={styles.year}>© 2026</span> k8o — MIT License
         </p>
-        <p className={styles.typesetting}>{m.footer.typesetting()}</p>
+        <p className={styles.typesetting}>
+          {text({
+            ja: '組版：Noto Sans JP / M PLUS 2',
+            en: 'Typeset in Noto Sans JP & M PLUS 2',
+          })}
+        </p>
       </div>
     </footer>
   );

@@ -2,28 +2,36 @@
 
 import { useColorScheme } from '@k8ordo/color-scheme';
 import type { ColorSchemePreference } from '@k8ordo/color-scheme';
+import { text } from '@k8ordo/i18n';
 import { Button, Code } from '@k8ordo/ui';
-
-import * as m from '../../messages';
 
 import styles from './scheme-demo.module.css';
 
-const CHOICES: ReadonlyArray<{
-  value: ColorSchemePreference;
-  label: () => string;
-}> = [
-  { value: 'system', label: m.colorScheme.demoSystem },
-  { value: 'light', label: m.colorScheme.demoLight },
-  { value: 'dark', label: m.colorScheme.demoDark },
-];
-
 export function SchemeDemo() {
+  const choices: ReadonlyArray<{
+    value: ColorSchemePreference;
+    label: string;
+  }> = [
+    {
+      value: 'system',
+      label: text({ ja: 'システム', en: 'System' }),
+    },
+    {
+      value: 'light',
+      label: text({ ja: 'ライト', en: 'Light' }),
+    },
+    {
+      value: 'dark',
+      label: text({ ja: 'ダーク', en: 'Dark' }),
+    },
+  ];
+
   const [{ scheme, preference = 'system' }, update] = useColorScheme();
 
   return (
     <div className={styles.root}>
       <div className={styles.choices}>
-        {CHOICES.map((choice) => (
+        {choices.map((choice) => (
           <Button
             aria-pressed={preference === choice.value}
             color={preference === choice.value ? 'primary' : 'base'}
@@ -36,7 +44,7 @@ export function SchemeDemo() {
             }}
             variant={preference === choice.value ? 'solid' : 'outline'}
           >
-            {choice.label()}
+            {choice.label}
           </Button>
         ))}
       </div>

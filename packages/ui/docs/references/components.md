@@ -698,7 +698,7 @@ no workaround of their own: React has a fix behind an experimental flag
 (a change event replayed at hydration), and a second one here would call
 `onChange` twice once it ships.
 
-Every field takes the attributes `@k8ordo/form`'s `formFields` derives as they are — spread `field.input` after `FormControl`'s props. Its guide's "Working with @k8ordo/ui" section has one example per component.
+Every field takes the attributes `@k8ordo/form`'s `prepareForm` derives as they are — spread the field's `props` after `FormControl`'s. Its guide's "Working with @k8ordo/ui" section has one example per component.
 
 ### Form
 
@@ -804,13 +804,13 @@ changes. A `field.date()` field — the `YYYY-MM-DD` string an
 ```tsx
 import { FormControl, TextField } from '@k8ordo/ui';
 
-const eventDate = form.field('eventDate'); // eventDate: field.date()
+const { eventDate } = form.fields; // eventDate: field.date()
 
 <FormControl
   errorText={eventDate.error}
   label="Date"
   required={eventDate.required}
-  renderInput={(props) => <TextField {...props} {...eventDate.input} />}
+  renderInput={(props) => <TextField {...props} {...eventDate.props} />}
 />;
 ```
 
@@ -1248,7 +1248,7 @@ input is described by it, after any `aria-describedby` you pass. A non-empty
 
 ```tsx
 <Checkbox
-  {...agree.input}
+  {...agree.props}
   errorText={agree.error}
   label="I agree to the terms"
 />

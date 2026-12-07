@@ -435,7 +435,7 @@ describe('generate, for an application with a locale set', () => {
     });
     expect(register).not.toContain('@k8ordo/i18n');
     expect(warnings).toStrictEqual([
-      "src/i18n.ts does not export `locales` by name (`export *` and a type-only export do not count), so @k8ordo/i18n's Register is not generated and no message compiles — export the locale set from it as `locales`",
+      "src/i18n.ts does not export `locales` by name (`export *` and a type-only export do not count), so @k8ordo/i18n's Register is not generated and no text() call compiles — export the locale set from it as `locales`",
     ]);
   });
 });

@@ -1,49 +1,55 @@
 'use client';
 
 import { useForm } from '@k8ordo/form';
-import type { FormFields } from '@k8ordo/form';
+import type { PreparedForm } from '@k8ordo/form';
+import { text } from '@k8ordo/i18n';
 import { Alert, Button, FormControl, TextField, Textarea } from '@k8ordo/ui';
 import { useActionState } from 'react';
 
 import type { ContactState } from '../lib/contact-actions';
 import type { contactForm } from '../lib/contact-definition';
-import { body, email, name, send, sent } from '../messages/contact';
 
 export function ContactForm({
   action,
-  fields,
+  prepared,
 }: {
   action: (previous: ContactState, formData: FormData) => Promise<ContactState>;
-  fields: FormFields<typeof contactForm>;
+  prepared: PreparedForm<typeof contactForm>;
 }) {
   const [state, formAction] = useActionState(action, {});
-  const form = useForm(fields, state);
-  const nameField = form.field('name');
-  const emailField = form.field('email');
-  const bodyField = form.field('body');
+  const form = useForm(prepared, { state });
+  const { name, email, body } = form.fields;
   return (
     <form className="flex flex-col gap-4" {...form.props} action={formAction}>
-      {state.accepted === true && <Alert message={sent()} tone="success" />}
+      {state.accepted === true && (
+        <Alert
+          message={text({
+            ja: 'お問い合わせを受け付けました',
+            en: 'Your message has been received',
+          })}
+          tone="success"
+        />
+      )}
       <FormControl
-        errorText={nameField.error}
-        label={name()}
-        renderInput={(props) => <TextField {...props} {...nameField.input} />}
-        required={nameField.required}
+        errorText={name.error}
+        label={text({ ja: '名前', en: 'Name' })}
+        renderInput={(props) => <TextField {...props} {...name.props} />}
+        required={name.required}
       />
       <FormControl
-        errorText={emailField.error}
-        label={email()}
-        renderInput={(props) => <TextField {...props} {...emailField.input} />}
-        required={emailField.required}
+        errorText={email.error}
+        label={text({ ja: 'メールアドレス', en: 'Email' })}
+        renderInput={(props) => <TextField {...props} {...email.props} />}
+        required={email.required}
       />
       <FormControl
-        errorText={bodyField.error}
-        label={body()}
-        renderInput={(props) => <Textarea {...props} {...bodyField.input} />}
-        required={bodyField.required}
+        errorText={body.error}
+        label={text({ ja: '本文', en: 'Message' })}
+        renderInput={(props) => <Textarea {...props} {...body.props} />}
+        required={body.required}
       />
       <Button type="submit" variant="solid">
-        {send()}
+        {text({ ja: '送る', en: 'Send' })}
       </Button>
     </form>
   );

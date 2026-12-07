@@ -14,7 +14,7 @@ import {
 } from 'vite-plus/test';
 
 import { defineLocales } from './locales';
-import { message } from './message';
+import { text } from './text';
 
 declare module './register' {
   // oxlint-disable-next-line typescript/consistent-type-definitions -- augmentation needs a merge-open interface
@@ -29,7 +29,7 @@ const locales = defineLocales({
     en: { timeZone: 'America/New_York', dir: 'ltr' },
   },
 });
-const home = message({ ja: 'ホーム', en: 'Home' });
+const home = () => text({ ja: 'ホーム', en: 'Home' });
 
 describe('getLocale (browser)', () => {
   it('is the first segment of location.pathname, or the default when the URL has none', () => {
@@ -56,7 +56,7 @@ describe('getLocale (browser)', () => {
       localeSetSlot.set(undefined);
       history.replaceState(null, '', '/en/ui');
       expect(() => home()).toThrow(
-        /^message: no locale set is defined in this browser — import the module that calls defineLocales from a client module that loads before any message: a Client Component the root layout renders \(with Next\.js, the client providers\)/u,
+        /^text: no locale set is defined in this browser — import the module that calls defineLocales from a client module that loads before any text\(\) call: a Client Component the root layout renders \(with Next\.js, the client providers\)/u,
       );
       history.replaceState(null, '', '/');
       expect(() => home()).toThrow(/no locale set is defined in this browser/u);

@@ -1,5 +1,6 @@
 'use client';
 
+import { text } from '@k8ordo/i18n';
 import { Avatar } from '@k8ordo/ui';
 import {
   Attachment,
@@ -15,8 +16,6 @@ import type { ToolState } from '@k8ordo/ui/ai';
 import { BotMessageIcon } from '@k8ordo/ui/icons';
 import { useRef, useState } from 'react';
 import type { FC, ReactNode } from 'react';
-
-import * as m from '../../../messages';
 
 import styles from './chat-demo.module.css';
 
@@ -55,14 +54,20 @@ export function ChatDemo() {
   const [toolState, setToolState] = useState<ToolState>('approval-requested');
 
   const suggestions = [
-    m.aiChat.demo.suggestionIme(),
-    m.aiChat.demo.suggestionStreaming(),
-    m.aiChat.demo.suggestionTool(),
+    text({ ja: 'IME対応について教えて', en: 'Tell me about IME support' }),
+    text({
+      ja: 'ストリーミング表示は？',
+      en: 'How does streaming rendering work?',
+    }),
+    text({ ja: 'ツール呼び出しの表示例', en: 'Show me a tool call example' }),
   ];
-  const seedAnswer = m.aiChat.demo.seedAnswer();
+  const seedAnswer = text({
+    ja: 'まずはConversation、Message、PromptInputの3つで会話の骨組みを作ります。そのあとで、MarkdownのResponseやToolInvocationを足していくのがおすすめです。',
+    en: 'Start with Conversation, Message, and PromptInput to frame the conversation, then add Response (Markdown) and ToolInvocation on top.',
+  });
   const isAnswered = toolState !== 'approval-requested';
 
-  const send = (text: string, files?: FileList) => {
+  const send = (input: string, files?: FileList) => {
     const uid = (idRef.current += 1);
     const aid = (idRef.current += 1);
     const sent = Array.from(files ?? [], (file) => ({
@@ -73,11 +78,14 @@ export function ChatDemo() {
     }));
     setMessages((prev) => [
       ...prev,
-      { id: `u${uid.toString()}`, role: 'user', text, files: sent },
+      { id: `u${uid.toString()}`, role: 'user', text: input, files: sent },
       {
         id: `a${aid.toString()}`,
         role: 'assistant',
-        text: m.aiChat.demo.reply(),
+        text: text({
+          ja: 'なるほど。ドキュメントの該当箇所をまとめますね。',
+          en: 'Got it — let me pull together the relevant docs.',
+        }),
         files: [],
       },
     ]);
@@ -88,26 +96,47 @@ export function ChatDemo() {
       <Conversation.Root>
         <Conversation.Messages>
           <AssistantRow>
-            <Message.Content>{m.aiChat.demo.greeting()}</Message.Content>
+            <Message.Content>
+              {text({
+                ja: 'こんにちは。k8ordo UIのAIチャットについて、何でも聞いてください。',
+                en: 'Hi! Ask me anything about the k8ordo UI AI chat components.',
+              })}
+            </Message.Content>
           </AssistantRow>
 
           <Message.Root from="user">
-            <Message.Content>{m.aiChat.demo.seedQuestion()}</Message.Content>
+            <Message.Content>
+              {text({
+                ja: 'ReactでAIチャットを作るとき、何から始めればいい？',
+                en: 'Where should I start when building an AI chat in React?',
+              })}
+            </Message.Content>
           </Message.Root>
 
           <AssistantRow answer={isAnswered ? seedAnswer : undefined}>
-            <Reasoning>{m.aiChat.demo.seedReasoning()}</Reasoning>
+            <Reasoning>
+              {text({
+                ja: '土台は会話の領域と吹き出し、入力欄の3つ。Markdownやツールの表示はあとから足せる。',
+                en: 'The conversation area, message bubbles, and the input are the foundation. Markdown and tool views can come later.',
+              })}
+            </Reasoning>
             <ToolInvocation
               approval={{
                 id: 'search-docs',
-                requestReason: m.aiChat.demo.seedApprovalReason(),
+                requestReason: text({
+                  ja: 'k8ordo UIのドキュメントを検索します。',
+                  en: 'Searches the k8ordo UI docs.',
+                }),
               }}
               input={{ query: 'k8ordo UI ai getting started' }}
               name="search_docs"
               onApprovalResponse={({ approved }) => {
                 setToolState(approved ? 'output-available' : 'output-denied');
               }}
-              output={m.aiChat.demo.seedToolOutput()}
+              output={text({
+                ja: 'Conversation、Message、PromptInputの3つから始めるのがおすすめです。',
+                en: 'Starting with Conversation, Message, and PromptInput is recommended.',
+              })}
               state={toolState}
             />
             {isAnswered && (
@@ -117,7 +146,10 @@ export function ChatDemo() {
                   <Source.List>
                     <Source.Item
                       href="https://ordo.k8o.me/ui/ai/chat"
-                      title={m.aiChat.demo.seedSourceTitle()}
+                      title={text({
+                        ja: 'AIチャット · k8ordo',
+                        en: 'AI chat · k8ordo',
+                      })}
                     />
                   </Source.List>
                 )}
@@ -160,7 +192,9 @@ export function ChatDemo() {
       <PromptInput.Root accept="image/*,application/pdf" onSubmit={send}>
         <PromptInput.Attachments />
         <PromptInput.Attach />
-        <PromptInput.Textarea placeholder={m.aiChat.demo.placeholder()} />
+        <PromptInput.Textarea
+          placeholder={text({ ja: 'メッセージを入力…', en: 'Type a message…' })}
+        />
         <PromptInput.Submit />
       </PromptInput.Root>
     </div>

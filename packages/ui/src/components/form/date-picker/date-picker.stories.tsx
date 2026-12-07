@@ -1,6 +1,6 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { useState } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 
@@ -228,17 +228,17 @@ const booking = defineForm({
     }),
   },
 });
-const bookingFields = formFields(booking);
+const bookingFields = prepareForm(booking);
 
 const BookingForm = () => (
   <ActionForm definition={booking} fields={bookingFields}>
     {(form) => {
-      const checkIn = form.field('checkIn');
+      const { checkIn } = form.fields;
       return (
         <FormControl
           errorText={checkIn.error}
           label="チェックイン"
-          renderInput={(props) => <DatePicker {...props} {...checkIn.input} />}
+          renderInput={(props) => <DatePicker {...props} {...checkIn.props} />}
           required={checkIn.required}
         />
       );
@@ -246,7 +246,7 @@ const BookingForm = () => (
   </ActionForm>
 );
 
-// @k8ordo/form の formFields を広げるだけでつながる
+// @k8ordo/form の prepareForm を広げるだけでつながる
 export const WithForm = meta.story({
   render: () => <BookingForm />,
   play: async ({ canvas, userEvent }) => {

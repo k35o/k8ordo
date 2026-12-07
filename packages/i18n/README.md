@@ -3,13 +3,14 @@
 The locale axis of an application, owned. One locale set declares which
 locales exist and which is the default, and derives the URL segment, the
 params declaration of the `[locale]` route, negotiation from `navigator.languages`
-or `Accept-Language`, and the static build's path list. Each message is a
-function — `message({ ja: 'ホーム', en: 'Home' })` — that reads the locale
-where it is called: the request on the server, the URL in the browser. So the
-same line renders in a Server Component and in a Client Component, there is
-no hook, and a bundler keeps only the messages a client module names. Under
-Next.js's App Router, `@k8ordo/i18n/next` reads the `[locale]` of
-`app/[locale]/layout.tsx`, with one `LocaleProvider` there. No message grammar: interpolation is a template literal, and plurals,
+or `Accept-Language`, and the static build's path list. Text is written in
+the component that shows it — `text({ ja: 'ホーム', en: 'Home' })` — and
+returns the variant for the locale of the render: the request on the
+server, the URL in the browser. So the same line renders in a Server
+Component and in a Client Component, there is no hook, and the browser
+receives only the text its Client Components write. Under Next.js's App
+Router, `@k8ordo/i18n/next` reads the `[locale]` of
+`app/[locale]/layout.tsx`, with one `LocaleProvider` there. No text grammar: a value goes into a template literal, and plurals,
 dates and numbers are `Intl`, drawn for the current locale by the set
 (`locales.pluralRules()`, `locales.dateTimeFormat()`, …) — a date always in
 that locale's time zone, so the server's HTML and the browser agree.
@@ -43,8 +44,8 @@ pnpm add @k8ordo/i18n
 
 <!-- /peers -->
 
-No schema library: a message is a plain function, and a locale set is a
-list that checks membership itself. React is a peer because the current
+No schema library: `text()` takes a plain object of variants, and a locale
+set is a list that checks membership itself. React is a peer because the current
 locale is read where React renders: Next.js's `LocaleProvider` is a
 component, and every environment's locale is looked up per React module
 graph. `locales.params`
@@ -73,7 +74,7 @@ export const locales = defineLocales({
 });
 ```
 
-Every message is held to the set through `Register`. Under
+Every `text()` call is held to the set through `Register`. Under
 `@k8ordo/framework` that is generated from the `locales` export of
 `src/i18n.ts`, and there is nothing to write. Anywhere else, register it
 once, beside the set:
@@ -89,46 +90,40 @@ declare module '@k8ordo/i18n' {
 }
 ```
 
-Each message is one export, with its text in every locale:
-
-```ts
-// src/messages/nav.ts
-import { message } from '@k8ordo/i18n';
-
-export const home = message({ ja: 'ホーム', en: 'Home' });
-export const greeting = message({
-  ja: (name: string) => `こんにちは、${name}さん`,
-  en: (name) => `Hello, ${name}`, // the arguments are typed by ja
-});
-```
-
 Under `@k8ordo/framework` a `[locale]` directory is read with
 `locales.params` with nothing written — `/fr/…` is a 404 — and the
 framework makes the locale it accepts the locale of that render.
 
-A message is called the same way everywhere:
+Text is written in the component that shows it, with a variant for every
+locale, and the call is the same everywhere:
 
 ```tsx
 // src/routes/[locale]/page.tsx — a Server Component
-import { home } from '../../messages/nav';
+import { text } from '@k8ordo/i18n';
 
 export default function Page() {
-  return <h1>{home()}</h1>;
+  return <h1>{text({ ja: 'ホーム', en: 'Home' })}</h1>;
 }
 ```
 
 ```tsx
 // src/components/toolbar.tsx — a Client Component, the same line
 'use client';
-import { greeting } from '../messages/nav';
+import { text } from '@k8ordo/i18n';
 
-export function Toolbar() {
-  return <button>{greeting('k8o')}</button>;
+export function Toolbar({ name }: { name: string }) {
+  return (
+    <button>
+      {text({ ja: `こんにちは、${name}さん`, en: `Hello, ${name}` })}
+    </button>
+  );
 }
 ```
 
-Where a Server Component hands text to a Client Component as a prop, it calls
-the message and passes the string: a function does not cross that boundary.
+Call `text()` inside a function that runs as the text is shown: at module
+scope it runs once and keeps the locale current as the module loaded. What
+it returns is a string or an element, which a Server Component hands to a
+Client Component as any other prop.
 
 `/` negotiates and redirects; `<html lang>` and a language switcher read
 `locales.getLocale()`, and `<html dir>` its `locales.definitions[…].dir`; a static build's `src/routes/[locale]/paths.ts` returns `locales.all`. Links
@@ -145,12 +140,13 @@ page bound to it. The guide's "Next.js" section has the whole setup.
 
 ```tsx
 // src/app/[locale]/news/page.tsx
+import { text } from '@k8ordo/i18n';
 import { accept } from '@k8ordo/i18n/next';
 
 export default async function NewsPage() {
   await accept();
   const news = await loadNews();
-  return <h1>{title()}</h1>;
+  return <h1>{text({ ja: 'お知らせ', en: 'News' })}</h1>;
 }
 ```
 
@@ -163,20 +159,22 @@ Point your agent at them once by pasting this into your project's `CLAUDE.md` /
 `AGENTS.md`:
 
 ```markdown
-Use `@k8ordo/i18n` for locales and translated text. Before adding a message
+Use `@k8ordo/i18n` for locales and translated text. Before writing text
 or touching a `[locale]` route, read `node_modules/@k8ordo/i18n/docs/GUIDE.md`.
 The locale set is declared once with `defineLocales` as the `locales` export
 of `src/i18n.ts`, and registered through `Register` — generated under
 `@k8ordo/framework`, so never write it there; written once beside the set
-elsewhere. Each message is a `message({ ja, en })` export, called where it
-renders — the same call in a Server and a Client Component. Under Next.js,
+elsewhere. Each piece of text is a `text({ ja, en })` call in the component
+that shows it — never at module scope; text two components show is a
+function that calls it — the same call in a Server and a Client Component.
+Under Next.js,
 an async Server Component and generateMetadata `await accept()` from
-`@k8ordo/i18n/next` first. There is no hook and no message grammar, and no
+`@k8ordo/i18n/next` first. There is no hook and no text grammar, and no
 provider but Next.js's one `LocaleProvider`: never pass the locale down as a
-prop, interpolate inside the message's own function, format dates and numbers
-with `locales.dateTimeFormat()` / `numberFormat()` / `pluralRules()` (never a
-bare `Intl.DateTimeFormat` without the locale's time zone), and from a Server
-Component hand a `'use client'` component the called string, not the message.
+prop, put values into the variants as template literals, and format dates
+and numbers with `locales.dateTimeFormat()` / `numberFormat()` /
+`pluralRules()` (never a bare `Intl.DateTimeFormat` without the locale's
+time zone).
 ```
 
 What each surface gives an agent:

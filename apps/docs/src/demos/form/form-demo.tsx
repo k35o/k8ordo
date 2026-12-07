@@ -1,28 +1,26 @@
 'use client';
 
 import { useForm } from '@k8ordo/form';
-import type { FormFields } from '@k8ordo/form';
+import type { PreparedForm } from '@k8ordo/form';
+import { text } from '@k8ordo/i18n';
 import { useAppState } from '@k8ordo/state';
 import { Button, Checkbox, Code, FormControl, TextField } from '@k8ordo/ui';
 
 import { jsLiteral } from '../../components/js-literal';
-import * as m from '../../messages';
 import { demoState } from './demo-state';
 import type { searchForm } from './demo-state';
 
 import styles from './form-demo.module.css';
 
 type Props = {
-  /** `formFields(searchForm)` の結果。Server Component で導かれ、props で渡る。 */
-  fields: FormFields<typeof searchForm>;
+  /** `prepareForm(searchForm)` の結果。Server Component で導かれ、props で渡る。 */
+  fields: PreparedForm<typeof searchForm>;
 };
 
 export function FormDemo({ fields }: Props) {
   // Server Action の無いサイトなので、送信結果の state は無い
   const form = useForm(fields);
-  const q = form.field('q');
-  const min = form.field('min');
-  const inStock = form.field('inStock');
+  const { q, min, inStock } = form.fields;
   // フォームが GET で書いた URL を、同じ宣言の state が読み返す
   const [current] = useAppState(demoState);
   const search = demoState.href('', current);
@@ -32,11 +30,11 @@ export function FormDemo({ fields }: Props) {
       <form className={styles.form} method="get" {...form.props}>
         <FormControl
           errorText={q.error}
-          label={m.form.demoLabelQ()}
+          label={text({ ja: 'キーワード', en: 'Keyword' })}
           renderInput={(props) => (
             <TextField
               {...props}
-              {...q.input}
+              {...q.props}
               defaultValue={current.q}
               type="search"
             />
@@ -47,13 +45,13 @@ export function FormDemo({ fields }: Props) {
           <div className={styles.min}>
             <FormControl
               errorText={min.error}
-              label={m.form.demoLabelMin()}
+              label={text({ ja: '最小値', en: 'Minimum' })}
               renderInput={(props) => (
                 // NumberField は type="text" で描くので、JavaScript が無いと
                 // ブラウザが min を検査しない。このデモはその検査も見せる
                 <TextField
                   {...props}
-                  {...min.input}
+                  {...min.props}
                   defaultValue={current.min}
                 />
               )}
@@ -62,20 +60,29 @@ export function FormDemo({ fields }: Props) {
           </div>
           <div className={styles.inStock}>
             <Checkbox
-              {...inStock.input}
+              {...inStock.props}
               defaultChecked={current.inStock}
-              label={m.form.demoLabelInStock()}
+              label={text({ ja: '在庫ありのみ', en: 'In stock only' })}
             />
           </div>
           <Button type="submit" variant="solid">
-            {m.form.demoSubmit()}
+            {text({ ja: '絞り込む', en: 'Filter' })}
           </Button>
         </div>
       </form>
       <dl className={styles.values}>
-        <dt className={styles.term}>{m.form.demoUrlTerm()}</dt>
+        <dt className={styles.term}>
+          {text({ ja: '正規のURL', en: 'Canonical URL' })}
+        </dt>
         <dd className={styles.value}>
-          <Code>{search === '' ? m.form.demoUrlEmpty() : search}</Code>
+          <Code>
+            {search === ''
+              ? text({
+                  ja: 'クエリなし（すべて既定値）',
+                  en: 'No query (all defaults)',
+                })
+              : search}
+          </Code>
         </dd>
         <dt className={styles.term}>state</dt>
         <dd className={styles.value}>

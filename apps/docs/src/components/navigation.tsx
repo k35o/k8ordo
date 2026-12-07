@@ -1,13 +1,13 @@
 'use client';
 
 import { href, matchPath, usePathname } from '@k8ordo/framework';
+import { text } from '@k8ordo/i18n';
 import { DropdownMenu } from '@k8ordo/ui';
 import { MenuIcon } from '@k8ordo/ui/icons';
 
 import { PACKAGES } from '../data/packages';
 import type { PackageEntry } from '../data/packages';
 import type { SitePath } from '../links';
-import * as m from '../messages';
 import { FRAME } from './frame';
 import { LanguageSwitcher } from './language-switcher';
 import { LocaleAnchor } from './locale-anchor';
@@ -66,7 +66,7 @@ export function Navigation() {
             <DropdownMenu.Root>
               <DropdownMenu.IconTrigger
                 icon={<MenuIcon />}
-                label={m.nav.openMenu()}
+                label={text({ ja: 'メニューを開く', en: 'Open menu' })}
               />
               <DropdownMenu.Content>
                 {mobileEntries.map((entry) => (

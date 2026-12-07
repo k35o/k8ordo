@@ -1,9 +1,8 @@
 'use client';
 
 import { useColorScheme } from '@k8ordo/color-scheme';
+import { text } from '@k8ordo/i18n';
 import { Button } from '@k8ordo/ui';
-
-import * as m from '../../../messages';
 
 export function ToggleDemo() {
   const [{ scheme }, update] = useColorScheme();
@@ -18,8 +17,8 @@ export function ToggleDemo() {
       variant="outline"
     >
       {next === 'dark'
-        ? m.colorSchemeGetStarted.tryToDark()
-        : m.colorSchemeGetStarted.tryToLight()}
+        ? text({ ja: 'ダークにする', en: 'Switch to dark' })
+        : text({ ja: 'ライトにする', en: 'Switch to light' })}
     </Button>
   );
 }

@@ -407,7 +407,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
         .getByRole('listitem')
         .allTextContents(),
     ).toStrictEqual(['desk lamp', 'floor lamp']);
-    // 欄は formFields に渡した search の値から始まる
+    // 欄は prepareForm に渡した search の値から始まる
     expect(
       await page.getByRole('textbox', { name: 'キーワード' }).inputValue(),
     ).toBe('lamp');
@@ -469,7 +469,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
     await context.close();
   });
 
-  it('checks the form in the browser with the messages formFields derived, and accepts it through the Server Action', async () => {
+  it('checks the form in the browser with the messages prepareForm derived, and accepts it through the Server Action', async () => {
     const context = await newContext();
     const page = await context.newPage();
     await page.goto(`${origin}/ja/contact`);

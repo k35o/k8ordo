@@ -6,14 +6,15 @@
 > negotiation, the URL segment
 > (`localize` / `delocalize`), the `[locale]` route's params declaration
 > `@k8ordo/framework` reads, and the current locale
-> (`getLocale()`). Each message is a function — `message({ ja, en })` — that
-> reads the locale where it is called: on the server the one the request's
-> `[locale]` route accepted, in the browser the URL. The same call renders in a Server
+> (`getLocale()`). Text is written where it is shown, one
+> `text({ ja, en })` per piece, and returns the variant for the locale of the
+> render in progress: on the server the one the request's `[locale]` route
+> accepted, in the browser the URL. The same call renders in a Server
 > Component and in a Client Component; there is no hook, and no provider
-> except Next.js's one `LocaleProvider` (`@k8ordo/i18n/next`); a
-> bundler keeps only the messages a client module names. `Register` carries
-> the app's locale union so a message missing a locale does not compile, and
-> without it no message compiles; `@k8ordo/framework` generates it from the
+> except Next.js's one `LocaleProvider` (`@k8ordo/i18n/next`); the browser
+> receives only the text its Client Components write. `Register` carries
+> the app's locale union so a call missing a locale does not compile, and
+> without it no call compiles; `@k8ordo/framework` generates it from the
 > `locales` export of `src/i18n.ts`, and any other app writes it by hand.
 >
 > Like every k8ordo package it assumes React 19 and Server Components, uses
@@ -25,12 +26,14 @@ When installed via npm, these docs live under `node_modules/@k8ordo/i18n/docs/`.
 ## Guide
 
 - [Design Guide](GUIDE.md): what the package owns and does not (the locale
-  segment, not the pathname; no message grammar; no loader), the locale set
-  and negotiation, messages as functions and `Register` (generated under
-  `@k8ordo/framework`, hand-written elsewhere), formatting (`Intl`
+  segment, not the pathname; no text grammar; no loader), the locale set
+  and negotiation, `text()` and `Register` (generated under
+  `@k8ordo/framework`, hand-written elsewhere), where text is written (in
+  the component that shows it, inside a function — never at module scope —
+  and a shared function for text two components show), formatting (`Intl`
   drawn for the current locale, dates in its time zone), the Server
-  Component boundary (a message is called before it is passed to a
-  `'use client'` component), what reaches the browser, where the locale comes
+  Component boundary (the string or element `text()` returns is what a
+  `'use client'` component receives), what reaches the browser, where the locale comes
   from on each side, `/` (`redirect(href('/:locale', …))` from a
   `guard.ts` in server mode, an effect in static mode) and `<html lang>` / `dir`, the static build's
   `[locale]/paths.ts`, Next.js's App Router (`app/[locale]/layout.tsx` with
@@ -75,15 +78,15 @@ When installed via npm, these docs live under `node_modules/@k8ordo/i18n/docs/`.
   as the application read it (`cookies().get('locale')`; `null` or
   `undefined` for none), first, then `Accept-Language` — through the same
   rule as `negotiate`, the header's tags ordered by `q`; the package reads
-  no cookie itself. `message(variants)`
-  declares one message — text in every locale, or a function of the same
-  parameters in every locale — and returns `Message<Args>`, a function that
-  renders the current locale's text, and throws where no set is defined,
-  naming where to import it (`@k8ordo/framework` runs `src/i18n.ts` before
+  no cookie itself. `text(variants)`
+  returns the current locale's variant — a string, or one React element,
+  for every locale; an object or a function is refused by type — called
+  inside a function that runs as the text is shown, and throws where no set
+  is defined, naming where to import it (`@k8ordo/framework` runs `src/i18n.ts` before
   any route file; Next.js imports it from the root layout and the client
   providers; a test or a Storybook preview imports it). Types: `Locales`,
   `LocaleOf`, `LocaleSettings`, `IntlFormats`, `LocaleDateTimeFormatOptions`,
-  `Message`, `Variants`, `Register`, `RegisteredLocale`, `Delocalized`,
+  `Register`, `RegisteredLocale`, `Delocalized`,
   `LocalesOptions`, `NegotiateRequestOptions`.
 - `@k8ordo/i18n/next` — for Next.js 16.3 or later, whose root layout is
   `app/[locale]/layout.tsx` (read through `next/root-params`).

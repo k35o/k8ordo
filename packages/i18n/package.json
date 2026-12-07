@@ -1,7 +1,7 @@
 {
   "name": "@k8ordo/i18n",
   "version": "4.0.0",
-  "description": "The locale axis of an application, owned. One locale set derives the URL segment, negotiation, the params schema, the static paths, and the current locale on either side of the network; each message is a function that reads it, so a bundler keeps only what a page names.",
+  "description": "The locale axis of an application, owned. One locale set derives the URL segment, negotiation, the params schema, the static paths, and the current locale on either side of the network; each text is written where it is shown and reads it, so the browser receives only what its Client Components write.",
   "keywords": [
     "i18n",
     "intl",

@@ -94,7 +94,7 @@ export type DerivedField<Input = FieldInput> = {
 };
 
 /**
- * A repeatable group as `formFields` derives it, named by the form and the
+ * A repeatable group as `prepareForm` derives it, named by the form and the
  * list's path: `DerivedArray<typeof orderForm, 'items'>`. The item is
  * described once; the row index is filled into the name when a row renders,
  * because rows do not exist until then.
@@ -130,17 +130,19 @@ export type ItemInputsOf<
 > = ArrayInputsOf<Definition['fields']>[Path];
 
 /**
- * What `formFields` derives from a form, typed from its fields:
- * `FormFields<typeof talkForm>` is what `formFields(talkForm)` returns.
+ * What `prepareForm` derives from a form, typed from its fields:
+ * `PreparedForm<typeof talkForm>` is what `prepareForm(talkForm)` returns.
  */
-export type FormFields<Definition extends FormDefinition> = FieldsBy<
+export type PreparedForm<Definition extends FormDefinition> = FieldsBy<
   FieldInputsOf<Definition['fields']>,
   ArrayInputsOf<Definition['fields']>
->;
+> & {
+  /** Never present: it carries the definition's type to `useForm`. */
+  readonly '~definition'?: Definition;
+};
 
 /**
- * `FormFields` spelled out by what it holds rather than by the form, so
- * `useForm` can infer it from the structure of any value of that shape.
+ * `PreparedForm` spelled out by what it holds rather than by the form.
  */
 export type FieldsBy<Inputs, Arrays> = {
   fields: { [Path in keyof Inputs]: DerivedField<Inputs[Path]> };
@@ -150,12 +152,12 @@ export type FieldsBy<Inputs, Arrays> = {
    * sides. A function message has already been called.
    */
   rules: DerivedRule[];
-  /** What `formFields` was handed as `values`, when it was. */
+  /** What `prepareForm` was handed as `values`, when it was. */
   initial?: InitialValues;
 };
 
 /**
- * The values `formFields(definition, { values })` starts a form from, spelled
+ * The values `prepareForm(definition, { values })` starts a form from, spelled
  * as a submission echoes them, and the rows each list starts with.
  */
 export type InitialValues = {

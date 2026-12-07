@@ -1,13 +1,20 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Badge, Heading, Separator, Stack } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { inheritsOf, propsOf } from '../../../../../data/component-props';
-import * as m from '../../../../../messages';
+import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/stack.module.css';
@@ -22,14 +29,14 @@ export default function StackPage() {
       <div className={page.stack}>
         <Heading level="h1">Stack</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.stack.description()}</Rich>
+          <Rich>{pages.Stack.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-layout-stack--default`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -37,7 +44,7 @@ export default function StackPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { Stack } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -46,7 +53,7 @@ export default function StackPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Stack direction="row" gap="sm">
@@ -65,7 +72,7 @@ export default function StackPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.stack.directionTitle()}</Rich>
+            <Rich>{text({ ja: '方向', en: 'Direction' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Stack direction="column" gap="sm">…</Stack>
@@ -88,7 +95,7 @@ export default function StackPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.stack.gapTitle()}</Rich>
+            <Rich>{text({ ja: '間隔', en: 'Gap' })}</Rich>
           </Heading>
           <ComponentPreview code='<Stack direction="row" gap="none|sm|md|lg|xl">…</Stack>'>
             <Stack direction="column" gap="md">
@@ -106,7 +113,7 @@ export default function StackPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.stack.alignTitle()}</Rich>
+            <Rich>{text({ ja: '整列と配分', en: 'Align and justify' })}</Rich>
           </Heading>
           <ComponentPreview code='<Stack direction="row" align="center" justify="between">…</Stack>'>
             <div className={styles.surface}>
@@ -123,7 +130,7 @@ export default function StackPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <PropsTable inherits={inheritsOf('Stack')} items={propsOf('Stack')} />
       </section>

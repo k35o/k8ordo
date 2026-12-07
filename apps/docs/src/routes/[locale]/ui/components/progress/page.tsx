@@ -1,13 +1,20 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Heading, Progress, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { inheritsOf, propsOf } from '../../../../../data/component-props';
-import * as m from '../../../../../messages';
+import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/progress.module.css';
@@ -19,14 +26,14 @@ export default function ProgressPage() {
       <div className={page.stack}>
         <Heading level="h1">Progress</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.progress.description()}</Rich>
+          <Rich>{pages.Progress.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-feedback-progress--primary`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -34,7 +41,7 @@ export default function ProgressPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { Progress } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -43,7 +50,7 @@ export default function ProgressPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <ComponentPreview code="<Progress max={100} value={60} />">
             <div className={styles.frame}>
@@ -54,7 +61,7 @@ export default function ProgressPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.progress.differentValuesTitle()}</Rich>
+            <Rich>{text({ ja: '値', en: 'Values' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Progress max={100} value={20} />
@@ -73,7 +80,7 @@ export default function ProgressPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.progress.withLabelTitle()}</Rich>
+            <Rich>{text({ ja: 'ラベル付き', en: 'With a label' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Progress
@@ -90,10 +97,17 @@ export default function ProgressPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.progress.indeterminateTitle()}</Rich>
+            <Rich>
+              {text({ ja: '不定の進み具合', en: 'Unknown progress' })}
+            </Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.progress.indeterminateDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: 'バーがトラックの中を往復します。読み上げでは値を持たず、名前は`label`です。`label`を省くと、組み込みの「読み込み中」になります。動きを減らす設定では、往復をやめて明滅だけにします。',
+                en: 'The bar moves back and forth along the track. It carries no value for assistive technology and is named by `label`, or by the built-in “loading” wording without one. With reduced motion it stops moving and only pulses.',
+              })}
+            </Rich>
           </p>
           <ComponentPreview code='<Progress label="Uploading" />'>
             <div className={styles.frame}>
@@ -106,7 +120,7 @@ export default function ProgressPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <PropsTable
           inherits={inheritsOf('Progress')}

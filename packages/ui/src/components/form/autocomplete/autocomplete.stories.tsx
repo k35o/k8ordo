@@ -1,6 +1,6 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { clsx } from 'clsx';
 import { useRef, useState } from 'react';
 import type { ComponentProps, FC } from 'react';
@@ -511,7 +511,7 @@ const favorites = defineForm({
     memo,
   },
 });
-const favoritesFields = formFields(favorites);
+const favoritesFields = prepareForm(favorites);
 const received = fn();
 const TAGS = [
   { value: 'react', label: 'React' },
@@ -526,25 +526,25 @@ const FavoritesForm = () => (
     onReceive={received}
   >
     {(form) => {
-      const tags = form.field('tags');
+      const { tags } = form.fields;
       return (
         <>
           <FormControl
             errorText={tags.error}
             label="好きなもの"
             renderInput={(props) => (
-              <Autocomplete {...props} {...tags.input} options={TAGS} />
+              <Autocomplete {...props} {...tags.props} options={TAGS} />
             )}
             required={tags.required}
           />
-          <MemoField field={form.field('memo')} />
+          <MemoField field={form.fields.memo} />
         </>
       );
     }}
   </ActionForm>
 );
 
-// @k8ordo/form の formFields を広げるだけでつながる
+// @k8ordo/form の prepareForm を広げるだけでつながる
 export const WithForm = meta.story({
   render: () => <FavoritesForm />,
   play: async ({ canvas, userEvent }) => {

@@ -1,5 +1,6 @@
+import { text } from '@k8ordo/i18n';
+
 import { nodeOf, peersOf } from '../data/peers';
-import * as m from '../messages';
 import { CodeBlock } from './code-block';
 import { InstallTabs } from './install-tabs';
 import { Rich } from './rich';
@@ -62,6 +63,16 @@ export const peerSeriesOf = (name: string, peer: string): string => {
 };
 
 /**
+ * Where the guide for AI agents ships in an installed package, for an
+ * AGENTS.md to point at. Every `get-started` page says it under the install.
+ */
+export const agentDocs = (name: string) =>
+  text({
+    ja: `エージェント向けのガイドは\`node_modules/${name}/docs/GUIDE.md\`に入っています。AGENTS.mdなどからこのパスを参照させてください。`,
+    en: `The guide for AI agents ships at \`node_modules/${name}/docs/GUIDE.md\`. Point your AGENTS.md or the like at that path.`,
+  });
+
+/**
  * What a `@k8ordo/*` package runs with: React, Vite, Node.js and TypeScript,
  * as far as it declares them. The versions are read from its README's peer
  * table and its `engines`, never written on the site. `react-dom` goes with
@@ -75,19 +86,41 @@ export function Requirements({ name }: { name: string }) {
       : undefined;
   const node = nodeOf(name);
   const items = [
-    ['react', versionOf('react'), m.install.react],
-    ['vite', versionOf('vite'), m.install.vite],
+    [
+      'react',
+      versionOf('react'),
+      (version: string) =>
+        text({ ja: `React ${version}以上`, en: `React ${version} or later` }),
+    ],
+    [
+      'vite',
+      versionOf('vite'),
+      (version: string) =>
+        text({ ja: `Vite ${version}以上`, en: `Vite ${version} or later` }),
+    ],
     [
       'node',
       node === undefined ? undefined : lowerBound('node', node),
-      m.install.node,
+      (version: string) =>
+        text({
+          ja: `Node.js ${version}以上`,
+          en: `Node.js ${version} or later`,
+        }),
     ],
-    ['typescript', versionOf('typescript'), m.install.typescript],
+    [
+      'typescript',
+      versionOf('typescript'),
+      (version: string) =>
+        text({
+          ja: `TypeScriptで書くなら、TypeScript ${version}以上`,
+          en: `TypeScript ${version} or later, when you write TypeScript`,
+        }),
+    ],
   ] as const;
 
   return (
     <>
-      <p>{m.install.requirements()}</p>
+      <p>{text({ ja: '次の環境で動きます。', en: 'It runs with:' })}</p>
       <ul>
         {items.map(([key, version, say]) =>
           version === undefined ? null : <li key={key}>{say(version)}</li>,
@@ -113,7 +146,7 @@ export function PackageInstall({ name }: { name: string }) {
       <InstallCommand packages={[name, ...required].join(' ')} />
       <Requirements name={name} />
       <p>
-        <Rich>{m.install.agentDocs(name)}</Rich>
+        <Rich>{agentDocs(name)}</Rich>
       </p>
     </>
   );

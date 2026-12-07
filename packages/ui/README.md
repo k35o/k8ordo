@@ -119,7 +119,7 @@ function MyPage() {
 
 The wording that components own internally — "close", "required", "loading", and so on — is **English** until the application adds [`@k8ordo/i18n`](https://ordo.k8o.me/i18n), and then follows its current locale. There is no provider and nothing to pass:
 
-- an application that defines its locale set with `defineLocales` gets the locale its messages render in;
+- an application that defines its locale set with `defineLocales` gets the locale its `text()` calls read;
 - an application without `@k8ordo/i18n`, or that defines no set, gets **English**, whatever its URL starts with.
 
 `ja` and `en` ship with the library. Register any other locale, or replace a built-in one, next to where the set is defined (with no set, `en` is the one the components read):

@@ -1,20 +1,27 @@
 import { href } from '@k8ordo/framework';
+import { text } from '@k8ordo/i18n';
 import { Anchor, DropdownMenu, Heading, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { propsOf } from '../../../../../data/component-props';
+import { pages } from '../../../../../data/components-nav';
 import {
   DropdownMenuBasicPreview,
   DropdownMenuIconTriggerPreview,
   DropdownMenuPlacementPreview,
   DropdownMenuSizesPreview,
 } from '../../../../../demos/ui/components/dropdown-menu-previews';
-import * as m from '../../../../../messages';
 
 import page from '../../../../../styles/page.module.css';
 
@@ -25,14 +32,14 @@ export default function DropdownMenuPage() {
       <div className={page.stack}>
         <Heading level="h1">DropdownMenu</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.dropdownMenu.description()}</Rich>
+          <Rich>{pages.DropdownMenu.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-overlays-dropdown-menu--default`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -40,7 +47,7 @@ export default function DropdownMenuPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock
           code="import { DropdownMenu } from '@k8ordo/ui';"
@@ -52,7 +59,7 @@ export default function DropdownMenuPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <ComponentPreview
             code={`<DropdownMenu.Root>
@@ -70,7 +77,9 @@ export default function DropdownMenuPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.dropdownMenu.iconTriggerTitle()}</Rich>
+            <Rich>
+              {text({ ja: 'アイコンのトリガー', en: 'Icon trigger' })}
+            </Rich>
           </Heading>
           <ComponentPreview
             code={`import { MoonIcon } from '@k8ordo/ui/icons';
@@ -93,10 +102,15 @@ export default function DropdownMenuPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.dropdownMenu.linksTitle()}</Rich>
+            <Rich>{text({ ja: 'リンクの項目', en: 'Link items' })}</Rich>
           </Heading>
           <p>
-            <Rich>{m.components.dropdownMenu.linksDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '`href`を渡した項目は`<a role="menuitem">`になります。選ぶとメニューを閉じ、遷移はブラウザに任せます。中クリックや新しいタブで開くこともできます。ボタンの項目と同じく、Spaceでも選べます。',
+                en: 'An item with `href` renders an `<a role="menuitem">`. Choosing it closes the menu and leaves the navigation to the browser, so a middle click or opening in a new tab works too. Like a button item, it can be chosen with Space.',
+              })}
+            </Rich>
           </p>
           <ComponentPreview
             code={`<DropdownMenu.Root>
@@ -125,7 +139,7 @@ export default function DropdownMenuPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.dropdownMenu.sizesTitle()}</Rich>
+            <Rich>{text({ ja: 'サイズ', en: 'Sizes' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<DropdownMenu.Root>
@@ -158,7 +172,7 @@ export default function DropdownMenuPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.dropdownMenu.placementTitle()}</Rich>
+            <Rich>{text({ ja: '配置', en: 'Placement' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<DropdownMenu.Root placement="bottom-start">
@@ -193,7 +207,7 @@ export default function DropdownMenuPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <Heading level="h3">DropdownMenu.Root</Heading>
         <PropsTable items={propsOf('DropdownMenu.Root')} />

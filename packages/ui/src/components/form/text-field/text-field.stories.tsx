@@ -1,6 +1,6 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
 import { useRef } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 
@@ -182,45 +182,43 @@ const profile = defineForm({
     memo,
   },
 });
-const profileFields = formFields(profile);
+const profileFields = prepareForm(profile);
 const received = fn();
 
 const ProfileForm = () => (
   <ActionForm definition={profile} fields={profileFields} onReceive={received}>
     {(form) => {
-      const title = form.field('title');
-      const email = form.field('email');
-      const birthday = form.field('birthday');
+      const { title, email, birthday } = form.fields;
       return (
         <>
           <FormControl
             errorText={title.error}
             label="タイトル"
-            renderInput={(props) => <TextField {...props} {...title.input} />}
+            renderInput={(props) => <TextField {...props} {...title.props} />}
             required={title.required}
           />
           <FormControl
             errorText={email.error}
             label="メール"
-            renderInput={(props) => <TextField {...props} {...email.input} />}
+            renderInput={(props) => <TextField {...props} {...email.props} />}
             required={email.required}
           />
           <FormControl
             errorText={birthday.error}
             label="誕生日"
             renderInput={(props) => (
-              <TextField {...props} {...birthday.input} />
+              <TextField {...props} {...birthday.props} />
             )}
             required={birthday.required}
           />
-          <MemoField field={form.field('memo')} />
+          <MemoField field={form.fields.memo} />
         </>
       );
     }}
   </ActionForm>
 );
 
-// @k8ordo/form の formFields を広げるだけでつながる
+// @k8ordo/form の prepareForm を広げるだけでつながる
 export const WithForm = meta.story({
   render: () => <ProfileForm />,
   play: async ({ canvas, userEvent }) => {

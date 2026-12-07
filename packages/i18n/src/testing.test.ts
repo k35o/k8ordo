@@ -2,8 +2,8 @@ import { acceptLocale, currentLocale } from '@k8ordo/contracts';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { defineLocales } from './locales';
-import { message } from './message';
 import { resetLocales } from './testing';
+import { text } from './text';
 
 declare module './register' {
   // oxlint-disable-next-line typescript/consistent-type-definitions -- augmentation needs a merge-open interface
@@ -20,9 +20,9 @@ afterEach(() => {
 });
 
 describe('resetLocales', () => {
-  it('leaves no locale set, so a message refuses and a library reads no locale', () => {
+  it('leaves no locale set, so text() refuses and a library reads no locale', () => {
     defineLocales({ locales: { ja: tokyo, en: utc } });
-    const home = message({ ja: 'ホーム', en: 'Home' });
+    const home = () => text({ ja: 'ホーム', en: 'Home' });
     expect(home()).toBe('ホーム');
 
     resetLocales();

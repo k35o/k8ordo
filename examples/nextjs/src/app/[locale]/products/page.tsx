@@ -1,4 +1,5 @@
-import { formFields } from '@k8ordo/form/server';
+import { prepareForm } from '@k8ordo/form/server';
+import { text } from '@k8ordo/i18n';
 import { accept } from '@k8ordo/i18n/next';
 import { StateSeed } from '@k8ordo/state';
 import { Heading, Stack } from '@k8ordo/ui';
@@ -7,7 +8,6 @@ import Link from 'next/link';
 import { ProductFilter } from '../../../components/product-filter';
 import { locales } from '../../../i18n';
 import { PRODUCTS } from '../../../lib/products';
-import { showAll, showInStock, title } from '../../../messages/products';
 import { productsForm, productsState } from '../../../state';
 
 export default async function ProductsPage({
@@ -24,8 +24,8 @@ export default async function ProductsPage({
   return (
     <StateSeed search={search}>
       <Stack direction="column" gap="lg">
-        <Heading level="h1">{title()}</Heading>
-        <ProductFilter fields={formFields(productsForm, { values: url })} />
+        <Heading level="h1">{text({ ja: '商品', en: 'Products' })}</Heading>
+        <ProductFilter prepared={prepareForm(productsForm, { values: url })} />
         <ul data-testid="products">
           {products.map((product) => (
             <li key={product.id}>{product.name}</li>
@@ -35,10 +35,10 @@ export default async function ProductsPage({
           <Link
             href={productsState.href(`/${locale}/products`, { inStock: true })}
           >
-            {showInStock()}
+            {text({ ja: '在庫ありを見る', en: 'See what is in stock' })}
           </Link>
           <Link href={productsState.href(`/${locale}/products`, {})}>
-            {showAll()}
+            {text({ ja: 'すべて見る', en: 'See everything' })}
           </Link>
         </nav>
       </Stack>

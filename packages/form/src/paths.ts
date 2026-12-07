@@ -20,14 +20,14 @@ type Join<Prefix extends string, Key extends string> = Prefix extends ''
 
 // 広い宣言（Record<string, Field>）では object の fields も広く、展開すると
 // 終わらない。名前が決まらないので、どの欄の input でもありうる型で打ち切る
-type AnyInput =
+export type AnyInput =
   | FieldInput
   | NumberInput
   | CheckboxInput
   | FileInput
   | CheckboxGroupInput;
 
-type InputOf<F> = F extends { readonly '~kind': 'number' | 'integer' }
+export type InputOf<F> = F extends { readonly '~kind': 'number' | 'integer' }
   ? NumberInput
   : F extends { readonly '~kind': 'boolean' }
     ? CheckboxInput

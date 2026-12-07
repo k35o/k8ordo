@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import type { Connect } from 'vite';
 import { describe, expect, it } from 'vite-plus/test';
 
 import {
@@ -91,7 +91,13 @@ describe('headersPlugin', () => {
   it.each(['configureServer', 'configurePreviewServer'] as const)(
     'sends the headers from %s, ahead of whatever answers, which may write a name over',
     async (hook) => {
-      const used: Connect.NextHandleFunction[] = [];
+      const used: Array<
+        (
+          request: IncomingMessage,
+          response: ServerResponse,
+          next: () => void,
+        ) => void
+      > = [];
       headersPlugin(HEADERS)[hook]({
         middlewares: { use: (handle) => used.push(handle) },
       });

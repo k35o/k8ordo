@@ -98,11 +98,11 @@ const outsideComponents = (nodes: ChildNode[]): ChildNode[] =>
     return node.type !== 'comment' && !allowed;
   });
 
-// 隣に出した自分の CSS を import していない .module.mjs
+// 隣に出した自分の CSS を import していない .module.css.mjs
 const modulesWithoutCss = (modules: string[]): string[] =>
   modules.filter((file) => {
     const [, css] =
-      /^import '\.\/(.+\.css)';/mu.exec(
+      /^import "\.\/(.+\.css)";/mu.exec(
         readFileSync(path.join(dist, file), 'utf8'),
       ) ?? [];
     return (
@@ -192,7 +192,7 @@ describe('dist', () => {
   });
 
   it('CSS Modules のモジュールは隣に出した自分の CSS を読み込む', () => {
-    const modules = filesIn('.module.mjs');
+    const modules = filesIn('.module.css.mjs');
 
     expect(modules.length).toBeGreaterThan(0);
     expect(modulesWithoutCss(modules)).toStrictEqual([]);
