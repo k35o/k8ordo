@@ -1,7 +1,14 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type {
   FC,
   KeyboardEvent,
@@ -10,6 +17,7 @@ import type {
   TextareaHTMLAttributes,
 } from 'react';
 
+import { mergeRefs } from '../../../helpers';
 import { createSafeContext } from '../../../helpers/create-safe-context';
 import { useControllableState } from '../../../hooks/controllable-state';
 import { getMessages } from '../../../i18n/current';
@@ -36,6 +44,7 @@ type AttachedFile = {
 const [PromptInputProvider, usePromptInputContext] = createSafeContext<{
   value: string;
   setValue: (value: string) => void;
+  syncValue: (value: string) => void;
   status: ChatStatus;
   stop: () => void;
   accept: string | undefined;
@@ -73,7 +82,7 @@ export const Root: FC<RootProps> = ({
   children,
 }) => {
   const isControlled = value !== undefined;
-  const [text, setText] = useControllableState<string>({
+  const [text, setText, syncText] = useControllableState<string>({
     value,
     defaultValue,
     onChange,
@@ -110,6 +119,7 @@ export const Root: FC<RootProps> = ({
     () => ({
       value: text,
       setValue: setText,
+      syncValue: syncText,
       status,
       stop: () => onStop?.(),
       accept,
@@ -121,6 +131,7 @@ export const Root: FC<RootProps> = ({
     [
       text,
       setText,
+      syncText,
       status,
       onStop,
       accept,
@@ -214,7 +225,24 @@ export const Textarea: FC<TextareaProps> = ({
   ref,
   ...rest
 }) => {
-  const { value, setValue, status, addFiles } = usePromptInputContext();
+  const { value, setValue, syncValue, status, addFiles } =
+    usePromptInputContext();
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const mergedRef = useMemo(() => mergeRefs(textareaRef, ref), [ref]);
+
+  // 再読み込みで Firefox が戻した下書きや、スクリプトが動く前に打たれた文字は
+  // DOM にだけあり、React は hydrate で書き直さず onChange も出さない
+  const takeUpShownText = useEffectEvent(() => {
+    const textarea = textareaRef.current;
+    if (textarea !== null && textarea.value !== value) {
+      syncValue(textarea.value);
+    }
+  });
+
+  useLayoutEffect(() => {
+    takeUpShownText();
+  }, []);
+
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented) {
@@ -254,7 +282,7 @@ export const Textarea: FC<TextareaProps> = ({
         }
       }}
       placeholder={placeholder}
-      ref={ref}
+      ref={mergedRef}
       rows={1}
       value={value}
     />

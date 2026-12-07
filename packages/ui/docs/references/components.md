@@ -666,13 +666,17 @@ Form components are used together with `FormControl`'s `renderInput` pattern. Ev
 An uncontrolled field keeps its value in the DOM, so a form reset — `form.reset()`, a reset button, or React resetting the form after an action — puts it back to its `defaultValue`, and a `defaultValue` that changes after mount (the values a failed submission echoes back) is where the next reset goes. A value a component changes in code (a stepper, a chosen option, a removed file) is announced with an `input` event, so a form library listening on the `<form>` hears it like typing.
 
 **A controlled field does not hear what was typed before hydration.** A
-field in server-rendered HTML takes input before React attaches. React
-keeps what the visitor typed in the element and calls no `onChange` for it,
+field in server-rendered HTML takes input before React attaches, and Firefox
+puts a field's value back when the page reloads, before React attaches too.
+React keeps that value in the element and calls no `onChange` for it,
 so the state behind `value` stays at what the server rendered until the
 next keystroke: a search box shows `rea` while the list below it is still
 unfiltered. An uncontrolled field has no such gap, since its value is read
-from the element. For a controlled one, compare the element with the state
-when it attaches, through `ref`:
+from the element, and what a component draws from that value besides — a
+`Slider`'s or `RangeSlider`'s filled track and `aria-valuenow`, whether
+`PromptInput.Submit` can send — follows the element once it hydrates, still
+without an `onChange`. For a controlled one, compare the element with the
+state when it attaches, through `ref`:
 
 ```tsx
 const typedBeforeHydration =
@@ -1120,7 +1124,9 @@ had been typed. The color chip beside the text input is a native
 `<input type="color">`, named by the built-in `colorPickerOpen` wording: pressing
 it opens the browser's own color picker, which writes into the text input the
 same way, while it is dragged too. It carries no `name`, so only the text input
-submits; with no color yet it opens on the sliders' gray. The chip, sliders,
+submits; with no color yet it opens on the sliders' gray. A reload restores
+none of them, so a reloaded page shows the color the server rendered in the
+text input, the chip, and the sliders alike. The chip, sliders,
 and swatches are all disabled while the field is `disabled`, `readOnly`, or its
 form is pending. Typing reports a color only once it has six digits; on blur and
 on Enter the text is tidied to lowercase `#rrggbb`, and a three-digit `#f80` is

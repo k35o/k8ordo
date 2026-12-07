@@ -96,8 +96,10 @@ const Channel: FC<{
             backgroundImage: `linear-gradient(var(--track-direction), ${stops})`,
           }}
         />
+        {/* 色は文字の欄が持ち、その欄は再読み込みで戻らない。つまみだけ戻ると別の色を指す */}
         <input
           aria-valuetext={`${String(value)}${unit}`}
+          autoComplete="off"
           className={rangeInputClass(false)}
           disabled={disabled}
           id={id}
@@ -242,8 +244,10 @@ export const ColorPicker: FC<Props> = ({
           {/* color の input は常に何かの色を持ち「まだ色が無い」を描けないので、
               透明にして見本の上に重ね、見た目は下の span に任せる。ボタンから
               showPicker() で開かないのは、iOS の Safari が color に対応しないため */}
+          {/* つまみと同じく、文字の欄が持つ色を映すだけなので戻させない */}
           <input
             aria-label={messages.colorPickerOpen}
+            autoComplete="off"
             className={styles.picker}
             disabled={locked}
             onChange={(event) => {

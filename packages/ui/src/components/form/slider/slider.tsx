@@ -1,7 +1,13 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useEffect, useEffectEvent, useMemo, useRef } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from 'react';
 import type { CSSProperties, FC, InputHTMLAttributes, Ref } from 'react';
 import { useFormStatus } from 'react-dom';
 
@@ -78,7 +84,7 @@ export const Slider: FC<Props> = ({
   // 非制御の値は DOM に持たせ、state は塗りの幅を描くためだけに追う。React の
   // 制御下に置くと value 属性が現在の値に同期され続け、form の reset が戻る先
   // （描画時の既定値）も、変更済みかどうかの基準も失われる
-  const [currentValue, handleChange] = useControllableState({
+  const [currentValue, handleChange, syncUncontrolled] = useControllableState({
     value,
     defaultValue: initialValue,
     onChange,
@@ -104,6 +110,19 @@ export const Slider: FC<Props> = ({
     return () => {
       form.removeEventListener('reset', listener);
     };
+  }, []);
+
+  // 再読み込みで Firefox が戻したつまみや、スクリプトが動く前に動かしたつまみは
+  // DOM にだけあり、React は hydrate で書き直さず onChange も出さない
+  const takeUpShownThumb = useEffectEvent(() => {
+    const shown = Number(inputRef.current?.value ?? currentValue);
+    if (shown !== currentValue) {
+      syncUncontrolled(shown);
+    }
+  });
+
+  useLayoutEffect(() => {
+    takeUpShownThumb();
   }, []);
 
   // max === min（0除算）のときだけ 1 にフォールバックする。
