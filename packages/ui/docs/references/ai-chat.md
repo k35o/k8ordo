@@ -219,7 +219,7 @@ Props (Message.Feedback):
 
 ## PromptInput
 
-The submit form. Enter sends; Shift+Enter inserts a newline; the Enter that commits an IME conversion does not send. While `status` is `'submitted'` or `'streaming'`, `Submit` turns into a stop button. The body is trimmed, and a message with neither text nor attachments is never sent.
+The submit form. Enter sends; Shift+Enter inserts a newline; the Enter that commits an IME conversion does not send. While `status` is `'submitted'` or `'streaming'`, `Submit` turns into a stop button. The body is trimmed, and a message with neither text nor attachments is never sent: `Submit` then takes `aria-disabled`, and keeps focus after a press has sent the message.
 
 ```tsx
 import { PromptInput } from '@k8ordo/ui/ai';

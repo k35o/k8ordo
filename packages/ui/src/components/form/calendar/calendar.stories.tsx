@@ -8,6 +8,7 @@ import {
   finishChange,
 } from '../../../../.storybook/pending-change';
 import preview from '../../../../.storybook/preview';
+import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { Calendar } from './calendar';
 
 import styles from './calendar.stories.module.css';
@@ -179,6 +180,25 @@ export const MonthButtonsKeepFocus = meta.story({
   },
 });
 
+export const MonthButtonKeepsFocusAtTheLimit = meta.story({
+  args: {
+    defaultValue: '2023-01-15',
+    max: '2023-02-20',
+  },
+  play: async ({ canvas, userEvent }) => {
+    const next = await canvas.findByRole('button', { name: 'Next month' });
+    next.focus();
+
+    await userEvent.keyboard('{Enter}');
+    await expect(
+      canvas.getByRole('grid', { name: 'February 2023' }),
+    ).toBeInTheDocument();
+    await expect(next).toHaveAttribute('aria-disabled', 'true');
+    await afterRenderingUpdate();
+    await expect(next).toHaveFocus();
+  },
+});
+
 // 月によって週の数（4〜6 行）が違っても、高さは変えない。ポップオーバーの
 // 下の縁が月送りのたびに跳ねないようにするため
 export const KeepsItsHeightAcrossMonths = meta.story({
@@ -220,10 +240,10 @@ export const WithMinAndMax = meta.story({
     // 範囲の外の月へは送れない
     await expect(
       canvas.getByRole('button', { name: 'Previous month' }),
-    ).toBeDisabled();
+    ).toHaveAttribute('aria-disabled', 'true');
     await expect(
       canvas.getByRole('button', { name: 'Next month' }),
-    ).toBeDisabled();
+    ).toHaveAttribute('aria-disabled', 'true');
 
     // キーボードで範囲の外へ出ようとしても端で止まる
     canvas.getByRole('button', { name: 'Tuesday, January 10, 2023' }).focus();

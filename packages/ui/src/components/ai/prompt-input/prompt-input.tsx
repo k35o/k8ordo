@@ -386,9 +386,9 @@ export const Submit: FC<SubmitProps> = ({ sendLabel, stopLabel }) => {
 
   return (
     <button
+      aria-disabled={(value.trim() === '' && files.length === 0) || undefined}
       aria-label={sendLabel ?? messages.send}
       className={clsx(styles.button, styles.primary, focusRing.ring)}
-      disabled={value.trim() === '' && files.length === 0}
       type="submit"
     >
       <SendIcon size="sm" />

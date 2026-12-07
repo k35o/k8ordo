@@ -195,7 +195,7 @@ const CalendarBody: FC<Props> = ({
     <div className={clsx('writing-h', styles.root)}>
       <div className={styles.header}>
         <IconButton
-          disabled={!canGoPrevious}
+          aria-disabled={!canGoPrevious}
           label={messages.calendarPreviousMonth}
           onClick={() => {
             setFocused(clampDate(previousMonth, min, max));
@@ -209,7 +209,7 @@ const CalendarBody: FC<Props> = ({
           {monthFormat.format(formatDate(focused))}
         </p>
         <IconButton
-          disabled={!canGoNext}
+          aria-disabled={!canGoNext}
           label={messages.calendarNextMonth}
           onClick={() => {
             setFocused(clampDate(nextMonth, min, max));

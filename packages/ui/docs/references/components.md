@@ -118,6 +118,7 @@ import { Button } from '@k8ordo/ui';
 Props:
 
 - `action`: `() => void | Promise<void>`
+- `aria-disabled`: `boolean`
 - `children`: `ReactNode`
 - `color`: `'primary'` | `'secondary'` | `'base'` (default: `'primary'`)
 - `disabled`: `boolean` (default: `false`)
@@ -130,7 +131,7 @@ Props:
 - `type`: `'button'` | `'submit'` | `'reset'` (default: `'button'`)
 - `variant`: `'solid'` | `'outline'` | `'skeleton'` (default: `'solid'`)
 - `width`: `'fit'` | `'full'` (default: `'fit'`)
-- Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `aria-disabled` / `rel` / `target`.
+- Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `rel` / `target`.
 
 `action` runs inside a transition. While the promise it returns is pending —
 and, with `type="submit"`, while the form's action is pending — the button shows
@@ -139,7 +140,13 @@ including the implicit submission of pressing Enter in a field. It does not
 become natively `disabled`: Chromium moves focus to `body` when the focused
 element is disabled, so a keyboard user who pressed the button would lose their
 place. The `disabled` you pass is native, and takes the button out of the tab
-order. A synchronous update a user may press again at once belongs in
+order. `aria-disabled` disables the button without that: it keeps the disabled
+look and its place in the tab order, says it is unavailable, and ignores
+presses. Pass it for a button your own state disables — Next on the last
+page — so the press that disables it leaves focus on it, and so a reload in
+Firefox, which puts back a control enabled since the page loaded before
+React hydrates it, has no native `disabled` to undo. A synchronous update a
+user may press again at once belongs in
 `onClick`, since `action` ignores presses while its transition is pending. Only
 `type="submit"` follows the form's pending state; `type="reset"` resets the
 form it belongs to.
@@ -202,6 +209,7 @@ Props:
 
 - `label`: `string` (required)
 - `action`: `() => void | Promise<void>`
+- `aria-disabled`: `boolean`
 - `children`: `ReactNode`
 - `color`: `'primary'` | `'secondary'` | `'base'` (default: `'primary'`)
 - `disabled`: `boolean` (default: `false`)
@@ -213,12 +221,12 @@ Props:
 - `tooltipPlacement`: `Placement` (default: `'top'`)
 - `type`: `'button'` | `'submit'` | `'reset'` (default: `'button'`)
 - `variant`: `'solid'` | `'skeleton'` (default: `'skeleton'`)
-- Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `aria-disabled` / `rel` / `target`.
+- Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `rel` / `target`.
 
 `action` keeps the button busy the way `Button`'s does — `aria-busy`,
 `aria-disabled`, presses ignored, focus kept — without the spinner. `type`
 takes `'button'`, `'submit'`, or `'reset'`, and only a submit button follows
-the form's pending state.
+the form's pending state. `disabled` and `aria-disabled` are `Button`'s too.
 
 With `href`, `IconButton` renders an `<a>`, named by `label` and with the same
 tooltip. `openInNewTab` opens it in a new tab as `Button`'s does, and adds the
@@ -374,7 +382,7 @@ Props (Breadcrumb.Item):
 
 ### Pagination
 
-Pagination. It shows previous/next buttons and the current page only — there is no list of page numbers. Pages count from 1. Pass `value` to own the page yourself, or `defaultValue` to let the component keep it; either way `changeAction` receives the page a button moves to. While it is pending, the pressed button shows a spinner and the other one is disabled.
+Pagination. It shows previous/next buttons and the current page only — there is no list of page numbers. Pages count from 1. Pass `value` to own the page yourself, or `defaultValue` to let the component keep it; either way `changeAction` receives the page a button moves to. While it is pending, the pressed button shows a spinner and the other one is disabled. Previous on the first page and Next on the last take `aria-disabled` instead, so the button that reached the end keeps focus.
 
 ```tsx
 import { Pagination } from '@k8ordo/ui';
@@ -957,7 +965,8 @@ A month grid for picking one day (the WAI-ARIA date picker grid). The value is
 a `YYYY-MM-DD` string. Arrow keys move by day and week, `Home` / `End` to the
 ends of the week, `PageUp` / `PageDown` by month (with `Shift`, by year), and
 `Enter` / `Space` select. Days outside `min` / `max` stay focusable but cannot
-be selected.
+be selected, and so do the month buttons that would leave them
+(`aria-disabled`).
 
 Month and weekday names, and the first day of the week, follow the same locale
 as the built-in wording (i18n, below). Today is marked with
@@ -1812,7 +1821,8 @@ Props:
 Slides that scroll along the inline axis, snapping one slide at a time, with
 previous and next buttons under them. It is built on scroll snapping, so a
 trackpad, a touch swipe, and the arrow keys (the track takes focus) all move it
-as well; the buttons move one slide per press and are disabled at either end.
+as well; the buttons move one slide per press and are disabled at either end
+(`aria-disabled`, so the button that reached the end keeps focus).
 
 ```tsx
 import { Carousel } from '@k8ordo/ui';

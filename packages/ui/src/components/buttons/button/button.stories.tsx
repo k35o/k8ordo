@@ -103,6 +103,26 @@ export const Disabled = meta.story({
     await expect(canvas.getByRole('button')).toBeDisabled();
   },
 });
+
+export const AriaDisabled = meta.story({
+  args: {
+    'aria-disabled': true,
+    onClick: fn(),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: 'ボタン' });
+
+    await userEvent.tab();
+    await expect(button).toHaveFocus();
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+    await expect(button).toBeEnabled();
+
+    await userEvent.keyboard('{Enter}');
+    await userEvent.click(button);
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
+});
+
 export const DisabledOutline = meta.story({
   args: {
     variant: 'outline',

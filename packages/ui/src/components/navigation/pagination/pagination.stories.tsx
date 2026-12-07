@@ -6,6 +6,7 @@ import {
   finishChange,
 } from '../../../../.storybook/pending-change';
 import preview from '../../../../.storybook/preview';
+import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { Pagination } from './pagination';
 
 const meta = preview.meta({
@@ -108,6 +109,28 @@ export const ChangeActionPending = meta.story({
     await expect(
       canvas.getByRole('button', { name: '前へ' }),
     ).not.toBeDisabled();
+  },
+});
+
+export const KeepsFocusOnTheLastPage = meta.story({
+  args: {
+    defaultValue: 9,
+    totalPages: 10,
+  },
+  play: async ({ canvas, userEvent }) => {
+    const counter = canvas.getByRole('paragraph');
+    const next = canvas.getByRole('button', { name: '次へ' });
+    next.focus();
+
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => {
+      expect(next).toHaveAttribute('aria-disabled', 'true');
+    });
+    await afterRenderingUpdate();
+    await expect(next).toHaveFocus();
+
+    await userEvent.keyboard('{Enter}');
+    await expect(counter).toHaveTextContent('10/10');
   },
 });
 

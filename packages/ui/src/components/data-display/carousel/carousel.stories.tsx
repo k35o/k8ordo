@@ -2,6 +2,7 @@ import { expect, waitFor } from 'storybook/test';
 
 import { Carousel } from '.';
 import preview from '../../../../.storybook/preview';
+import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 
 import styles from './carousel.stories.module.css';
 
@@ -49,18 +50,18 @@ export const Default = meta.story({
     await waitFor(() => {
       expect(positionOf(canvasElement)).toHaveTextContent('1/4');
     });
-    await expect(previous).toBeDisabled();
+    await expect(previous).toHaveAttribute('aria-disabled', 'true');
 
     await userEvent.click(next);
     await waitFor(() => {
       expect(positionOf(canvasElement)).toHaveTextContent('2/4');
     });
-    await expect(previous).toBeEnabled();
+    await expect(previous).not.toHaveAttribute('aria-disabled');
 
     await userEvent.click(next);
     await userEvent.click(next);
     await waitFor(() => {
-      expect(next).toBeDisabled();
+      expect(next).toHaveAttribute('aria-disabled', 'true');
     });
     await expect(positionOf(canvasElement)).toHaveTextContent('4/4');
 
@@ -68,6 +69,36 @@ export const Default = meta.story({
     await waitFor(() => {
       expect(positionOf(canvasElement)).toHaveTextContent('3/4');
     });
+  },
+});
+
+export const KeepsFocusAtTheEnd = meta.story({
+  render: () => (
+    <div className={styles.frame}>
+      <Carousel.Root label="四季">
+        <SeasonSlides />
+      </Carousel.Root>
+    </div>
+  ),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const next = canvas.getByRole('button', { name: '次のスライド' });
+    await waitFor(() => {
+      expect(next).not.toHaveAttribute('aria-disabled');
+    });
+    next.focus();
+
+    for (const position of ['2/4', '3/4', '4/4']) {
+      await userEvent.keyboard('{Enter}');
+      await waitFor(() => {
+        expect(positionOf(canvasElement)).toHaveTextContent(position);
+      });
+    }
+    await waitFor(() => {
+      expect(next).toHaveAttribute('aria-disabled', 'true');
+    });
+    await afterRenderingUpdate();
+
+    await expect(next).toHaveFocus();
   },
 });
 
@@ -107,12 +138,12 @@ export const SeveralPerView = meta.story({
 
     await expect(positionOf(canvasElement)).toBeNull();
     await waitFor(() => {
-      expect(next).toBeEnabled();
+      expect(next).not.toHaveAttribute('aria-disabled');
     });
 
     await userEvent.click(next);
     await waitFor(() => {
-      expect(next).toBeDisabled();
+      expect(next).toHaveAttribute('aria-disabled', 'true');
     });
   },
 });
@@ -147,7 +178,7 @@ export const RapidClicks = meta.story({
     const next = canvas.getByRole('button', { name: '次のスライド' });
 
     await waitFor(() => {
-      expect(next).toBeEnabled();
+      expect(next).not.toHaveAttribute('aria-disabled');
     });
     await userEvent.dblClick(next);
 
@@ -172,7 +203,7 @@ export const Vertical = meta.story({
     const next = canvas.getByRole('button', { name: '次のスライド' });
 
     await waitFor(() => {
-      expect(next).toBeEnabled();
+      expect(next).not.toHaveAttribute('aria-disabled');
     });
     await userEvent.click(next);
     await waitFor(() => {

@@ -23,7 +23,7 @@ pnpm test --project=print                    # Tokens and color-scheme under pri
 pnpm test --project=print-contrast-more      # The same under prefers-contrast: more
 pnpm test --project=tokens-css               # The built tokens.css alone on a page, with the OS set to dark (src/styles/tokens-css.test.tsx)
 pnpm test --project=form                     # Checks a story's play cannot make (real input, real :hover, the browser's Escape and light dismiss), FormValue included (Playwright)
-pnpm test --project=no-js                    # Server-rendered markup left unhydrated: what opens and closes before JavaScript runs (Playwright)
+pnpm test --project=no-js                    # Server-rendered markup left unhydrated: what opens and closes before JavaScript runs, and what a reload hands back before hydration (Playwright)
 pnpm test --project=hooks src/internal/popover-focus.test.tsx # Single test file (needs its project)
 TEST_BROWSER=webkit pnpm test --project=hooks # One engine only (chromium / firefox / webkit)
 pnpm build                                   # vp pack + the DTCG tokens
@@ -450,7 +450,14 @@ only when `changeAction` returns a promise, so a plain `setState` never
 flashes the pending look. Chromium
 moves focus to `body` once the focused element is disabled, so a keyboard user
 who pressed the button would lose their place. Native `disabled` is kept for a
-`disabled` the caller passed. The click handler covers implicit submission too:
+`disabled` the caller passed. A button the component's own state disables —
+Previous on `Pagination`'s first page, either end of a `Carousel`, `Send` with
+an empty `PromptInput`, a `Calendar` month beyond `min` / `max` — takes
+`aria-disabled` (`Button` / `IconButton`'s `aria-disabled` prop) and never
+native `disabled`, for the same reason and one more: when the page reloads,
+Firefox puts a control whose `disabled` was removed after the page loaded back
+to enabled before hydration, and React does not correct an attribute it
+hydrates, so the server's `disabled` would be lost. The click handler covers implicit submission too:
 Enter in a field fires a click at the default button, and `preventDefault()`
 there cancels the submission. `PendingKeepsFocus` in `button.stories.tsx` shows
 how to test it — keyboard focus, a promise the play function resolves, and two
@@ -540,7 +547,7 @@ The stylesheet follows `prefers-contrast: more` and `forced-colors: active`; `@k
 - **Hook tests** use `vitest-browser-react` for rendering hooks in a real browser.
 - **Form wiring** is a story too: every form field has a `WithForm` story that spreads a field's `props` from `@k8ordo/form` onto it inside `ActionForm` (`.storybook/action-form.tsx`), whose action calls `parseForm` the way a Server Action would. Its play submits, fails on the server (the action refuses `却下` in `MemoField`, a check no declaration can carry), resets, and reads `isDirty` from the `変更あり` / `変更なし` line. `parseForm` echoes the submitted values on success as well, so after any submission they are the fields' defaults and a reset goes back to them. `storybook/test`'s `userEvent` remembers what it typed and a form reset restores only the DOM, so type into a field with `fill` from the same file, which clears it first. `@k8ordo/form` is a devDependency and resolves from its `dist/`, so build it first on a fresh checkout.
 - A play's typing is a script's assignment, not a user edit, and the browser flags `tooShort` / `tooLong` only for a user edit; a play's pointer is synthetic, so it never puts an element under `:hover`. Those checks — the length flags, and a pressed `Toolbar` item keeping its ground under a real `:hover` — live with `FormValue`'s own tests in the `form` project (`src/components/form/**/*.test.tsx`, `src/components/_internal/**/*.test.tsx`, `src/components/buttons/**/*.test.tsx`): plain Vitest browser tests with Playwright's real input and pointer, one file at a time (`fileParallelism: false`), since Firefox hands focus between pages that run side by side. `styles.css` is not loaded there, so a visually hidden input (`srOnly`) cannot be clicked: press its label, as a user does; a test that reads the look imports `src/styles/index.css` itself.
-- **Before JavaScript runs** is a test of its own, since a story always hydrates. A part that opens and closes does it with the platform's own markup — `<details>`, a `command` / `commandfor` button, a `popovertarget` — so a server-rendered page works before hydration and without JavaScript, and its `*.no-js.test.tsx` holds it to that in the `no-js` project: it renders with `react-dom/server`'s `renderToString`, puts the markup on the page without handing it to React, and opens and closes it with Playwright's real input. The behaviour React adds once it hydrates (moving and returning focus, controlled `isOpen`, the animations) stays in the stories.
+- **Before JavaScript runs** is a test of its own, since a story always hydrates. A part that opens and closes does it with the platform's own markup — `<details>`, a `command` / `commandfor` button, a `popovertarget` — so a server-rendered page works before hydration and without JavaScript, and its `*.no-js.test.tsx` holds it to that in the `no-js` project: it renders with `react-dom/server`'s `renderToString`, puts the markup on the page without handing it to React, and opens and closes it with Playwright's real input. The behaviour React adds once it hydrates (moving and returning focus, controlled `isOpen`, the animations) stays in the stories. A reload is checked there too: `src/components/reload.no-js.test.tsx` loads the server's markup as a page of its own in an iframe (markup set through `innerHTML` is neither reloaded nor restored), hydrates it, changes it the way a visitor would, reloads, and compares the markup before hydration with what the server sent. A component whose own state changes a control's `disabled` after hydration belongs there, since Firefox restores that state on reload.
 - **Helper tests** are standard unit tests, no browser needed.
 - **There is no jsdom project, and components are not written to survive one.** They call `ResizeObserver`, `matchMedia`, `dialog.showModal`, and the Popover API directly — no support checks, no null branches. Consumers are told to test in a real browser (`docs/GUIDE.md`); do not reintroduce a guard layer to make a synthetic DOM work.
 - Storybook preview wraps all stories in `ToastProvider` with light/dark theme toggle, and defines a `@k8ordo/i18n` locale set (`.storybook/locales.ts`, default `ja`) so the built-in wording is Japanese; a story renders in English with `beforeEach: inEnglish` from the same file.

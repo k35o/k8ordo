@@ -62,11 +62,19 @@ type ButtonProps = Look & {
    * `onClick` が `preventDefault` したら `action` は呼ばない。
    */
   action?: () => void | Promise<void>;
+  /**
+   * 押せないことを `aria-disabled` で伝え、押されても何もしない。`disabled` と違い
+   * ネイティブの disabled は付けず、ボタンはフォーカスを受ける。部品の状態で
+   * 押せなくなるボタン（最後のページへの「次へ」）に使う。押したボタンが押せなく
+   * なってもフォーカスを持ち続け、Firefox が再読み込みのときにネイティブの
+   * disabled を読み込み前の値へ戻すこともない。
+   */
+  'aria-disabled'?: boolean;
   openInNewTab?: never;
   renderAnchor?: never;
 } & Omit<
     ComponentPropsWithRef<'button'>,
-    'children' | 'className' | 'disabled' | 'style' | 'type'
+    'aria-disabled' | 'children' | 'className' | 'disabled' | 'style' | 'type'
   >;
 
 type LinkProps<T extends string> = Look & {
@@ -74,6 +82,7 @@ type LinkProps<T extends string> = Look & {
   href: T;
   type?: never;
   action?: never;
+  'aria-disabled'?: never;
   /**
    * Opens the link in a new tab (`target="_blank"`, `rel="noopener noreferrer"`)
    * and adds the hidden wording that says so to its name.
@@ -91,10 +100,13 @@ type ButtonComponent = {
   (props: ButtonProps): ReactNode;
 };
 
-type ButtonRest = Omit<ButtonProps, keyof Look | 'type' | 'action'>;
+type ButtonRest = Omit<
+  ButtonProps,
+  keyof Look | 'type' | 'action' | 'aria-disabled'
+>;
 type LinkRest<T extends string> = Omit<
   LinkProps<T>,
-  keyof Look | 'type' | 'action'
+  keyof Look | 'type' | 'action' | 'aria-disabled'
 >;
 
 const isLink = <T extends string>(
@@ -136,12 +148,13 @@ export const Button: ButtonComponent = <T extends string>({
   children,
   type = 'button',
   action,
+  'aria-disabled': ariaDisabled = false,
   ...rest
 }: ButtonProps | LinkProps<T>): ReactNode => {
   const [transitionPending, startTransition] = useTransition();
   const { pending: formPending } = useFormStatus();
   const isPending = transitionPending || (type === 'submit' && formPending);
-  const isDisabled = disabled || isPending;
+  const isDisabled = disabled || ariaDisabled || isPending;
 
   const spinnerSize = size === 'lg' ? 'md' : 'sm';
   const resolvedStartIcon = isPending ? (
@@ -204,8 +217,8 @@ export const Button: ButtonComponent = <T extends string>({
   }
 
   const { href: _href, onClick, ...buttonRest } = rest;
-  // 無効なときもハンドラを付けるのは、保留中の <button> にはネイティブの
-  // disabled が付かず、押せば click が届くため。
+  // 無効なときもハンドラを付けるのは、保留中と aria-disabled の <button> には
+  // ネイティブの disabled が付かず、押せば click が届くため。
   const handleClick =
     onClick || action || isDisabled
       ? (event: MouseEvent<HTMLButtonElement>) => {

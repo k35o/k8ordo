@@ -3,6 +3,7 @@ import { expect, fireEvent, fn, spyOn, waitFor } from 'storybook/test';
 
 import { PromptInput } from '.';
 import preview from '../../../../.storybook/preview';
+import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 
 const meta = preview.meta({
   title: 'components/ai/prompt-input',
@@ -76,6 +77,26 @@ export const EmptyDoesNotSubmit = meta.story({
     await userEvent.keyboard('{Enter}');
 
     await expect(args.onSubmit).not.toHaveBeenCalled();
+  },
+});
+
+export const SendKeepsFocus = meta.story({
+  play: async ({ canvas, userEvent, args }) => {
+    const textarea = canvas.getByRole('textbox');
+    const send = canvas.getByRole('button', { name: '送信' });
+    await userEvent.type(textarea, 'こんにちは');
+    send.focus();
+
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => {
+      expect(textarea).toHaveValue('');
+    });
+    await afterRenderingUpdate();
+    await expect(send).toHaveFocus();
+    await expect(send).toHaveAttribute('aria-disabled', 'true');
+
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onSubmit).toHaveBeenCalledOnce();
   },
 });
 

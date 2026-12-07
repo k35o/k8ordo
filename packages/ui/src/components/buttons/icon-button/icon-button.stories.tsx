@@ -45,6 +45,25 @@ export const Disabled = meta.story({
   },
 });
 
+export const AriaDisabled = meta.story({
+  args: {
+    'aria-disabled': true,
+    onClick: fn(),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: 'コピー' });
+
+    await userEvent.tab();
+    await expect(button).toHaveFocus();
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+    await expect(button).toBeEnabled();
+
+    await userEvent.keyboard('{Enter}');
+    await userEvent.click(button);
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
+});
+
 // 返した Promise は play が finishAction を呼ぶまで解決しない。保留のあいだを
 // 好きなだけ延ばして、その間の振る舞いを見る
 let finishAction = (): void => {};
