@@ -1,13 +1,20 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Heading, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { inheritsOf, propsOf } from '../../../../../data/component-props';
-import * as m from '../../../../../messages';
+import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/separator.module.css';
@@ -19,14 +26,14 @@ export default function SeparatorPage() {
       <div className={page.stack}>
         <Heading level="h1">Separator</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.separator.description()}</Rich>
+          <Rich>{pages.Separator.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-layout-separator--block`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -34,7 +41,7 @@ export default function SeparatorPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { Separator } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -43,7 +50,7 @@ export default function SeparatorPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <ComponentPreview code='<Separator color="mute" />'>
             <div className={styles.frame}>
@@ -54,7 +61,7 @@ export default function SeparatorPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.separator.orientationsTitle()}</Rich>
+            <Rich>{text({ ja: '方向', en: 'Orientation' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Separator orientation="horizontal" />
@@ -73,7 +80,7 @@ export default function SeparatorPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.separator.colorsTitle()}</Rich>
+            <Rich>{text({ ja: '色', en: 'Colors' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Separator color="base" />
@@ -98,7 +105,7 @@ export default function SeparatorPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <PropsTable
           inherits={inheritsOf('Separator')}

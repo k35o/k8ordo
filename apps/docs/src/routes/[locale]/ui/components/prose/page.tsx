@@ -1,13 +1,20 @@
+import { text } from '@k8ordo/i18n';
 import { Alert, Anchor, Heading, Prose, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { inheritsOf, propsOf } from '../../../../../data/component-props';
-import * as m from '../../../../../messages';
+import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/prose.module.css';
@@ -19,14 +26,14 @@ export default function ProsePage() {
       <div className={page.stack}>
         <Heading level="h1">Prose</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.prose.description()}</Rich>
+          <Rich>{pages.Prose.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-data-display-prose--default`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -34,7 +41,7 @@ export default function ProsePage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { Prose } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -43,10 +50,15 @@ export default function ProsePage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.prose.basicDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: 'ベースのスタイルは見出しとリスト、余白、強調をリセットします。`Prose`の中でだけ、本文の組版が戻ります。行間は広め（`leading-loose`）で、見出しは詰め組み（`palt`）です。日本語の`em`は傍点で示します。',
+                en: 'The base styles reset headings, lists, margins and emphasis. Inside `Prose`, the typesetting of body text comes back: loose leading (`leading-loose`), proportional kana in headings (`palt`), and emphasis dots for Japanese `em`.',
+              })}
+            </Rich>
           </p>
           <ComponentPreview
             code={`<article>
@@ -77,10 +89,17 @@ export default function ProsePage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.prose.componentsTitle()}</Rich>
+            <Rich>
+              {text({ ja: 'コンポーネントの配置', en: 'Components inside' })}
+            </Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.prose.componentsDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '組版が効くのは、クラスの無い素の要素だけです。コンポーネントはどれもクラスを持つので、自分の見た目のままです。前後の間隔だけが本文と同じになります。MDXで要素をコンポーネントに対応づければその見た目に、素のままなら本文の見た目になります。',
+                en: 'Only bare elements, without a class, are typeset. Every component has a class, so it keeps its own look, and only the space around it follows the text. Map an MDX element to a component to give it the component’s look, or leave it bare to give it the text’s.',
+              })}
+            </Rich>
           </p>
           <ComponentPreview
             code={`<Prose>
@@ -101,10 +120,15 @@ export default function ProsePage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.prose.verticalTitle()}</Rich>
+            <Rich>{text({ ja: '縦書き', en: 'Vertical writing' })}</Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.prose.verticalDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '`.writing-v`の中では、本の組み方にならって段落の頭を1字下げます。',
+                en: 'Under `.writing-v`, each paragraph’s first line is indented one character, as a book is set.',
+              })}
+            </Rich>
           </p>
           <ComponentPreview
             code={`<div className="writing-v">
@@ -127,7 +151,7 @@ export default function ProsePage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <PropsTable inherits={inheritsOf('Prose')} items={propsOf('Prose')} />
       </section>

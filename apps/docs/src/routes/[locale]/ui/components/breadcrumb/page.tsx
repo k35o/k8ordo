@@ -1,18 +1,25 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Heading, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { propsOf } from '../../../../../data/component-props';
+import { pages } from '../../../../../data/components-nav';
 import {
   BreadcrumbBasicPreview,
   BreadcrumbCurrentPagePreview,
   BreadcrumbSizesPreview,
 } from '../../../../../demos/ui/components/breadcrumb-previews';
-import * as m from '../../../../../messages';
 
 import page from '../../../../../styles/page.module.css';
 
@@ -23,14 +30,14 @@ export default function BreadcrumbPage() {
       <div className={page.stack}>
         <Heading level="h1">Breadcrumb</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.breadcrumb.description()}</Rich>
+          <Rich>{pages.Breadcrumb.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-navigation-breadcrumb--medium`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -38,7 +45,7 @@ export default function BreadcrumbPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { Breadcrumb } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -47,7 +54,7 @@ export default function BreadcrumbPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Breadcrumb.List>
@@ -72,7 +79,7 @@ export default function BreadcrumbPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.breadcrumb.currentPageTitle()}</Rich>
+            <Rich>{text({ ja: '現在のページ', en: 'Current page' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Breadcrumb.List>
@@ -97,7 +104,7 @@ export default function BreadcrumbPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.breadcrumb.sizesTitle()}</Rich>
+            <Rich>{text({ ja: 'サイズ', en: 'Sizes' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Breadcrumb.List size="sm">
@@ -138,7 +145,7 @@ export default function BreadcrumbPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <Heading level="h3">Breadcrumb.List</Heading>
         <PropsTable items={propsOf('Breadcrumb.List')} />

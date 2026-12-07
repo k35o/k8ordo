@@ -3,7 +3,7 @@ import type { FC } from 'react';
 
 /**
  * 文言中の `code` をインラインコードとして描画する（奇数番目が code 部分）。
- * 文言そのものは呼ぶ側が `m.x.y()` で引いて渡す。Server Component からも
+ * 文言そのものは呼ぶ側が `text()` で引いて渡す。Server Component からも
  * Client Component からも同じに使える。
  */
 export const Rich: FC<{ children: string }> = ({ children: text }) => {

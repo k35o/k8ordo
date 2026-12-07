@@ -1,13 +1,20 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Callout, Code, Heading, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { inheritsOf, propsOf } from '../../../../../data/component-props';
-import * as m from '../../../../../messages';
+import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/callout.module.css';
@@ -19,14 +26,14 @@ export default function CalloutPage() {
       <div className={page.stack}>
         <Heading level="h1">Callout</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.callout.description()}</Rich>
+          <Rich>{pages.Callout.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-feedback-callout--info`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -34,7 +41,7 @@ export default function CalloutPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { Callout } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -43,7 +50,7 @@ export default function CalloutPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Callout label="Note" tone="info">
@@ -58,7 +65,7 @@ export default function CalloutPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.callout.tonesTitle()}</Rich>
+            <Rich>{text({ ja: 'トーン', en: 'Tones' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Callout label="Supported" tone="success">…</Callout>
@@ -85,10 +92,20 @@ export default function CalloutPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.callout.richTitle()}</Rich>
+            <Rich>
+              {text({
+                ja: '本文のコードとリンク',
+                en: 'Code and links in the body',
+              })}
+            </Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.callout.richDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '本文は`children`なので、段落を重ねたり`Code`や`Anchor`を入れたりできます。`label`を省くと、アイコンと本文だけになります。',
+                en: 'The body is `children`, so it can hold several paragraphs, `Code` and `Anchor`. Leave out `label` and only the icon and the body remain.',
+              })}
+            </Rich>
           </p>
           <ComponentPreview
             code={`<Callout label="Pitfall" tone="warning">
@@ -132,10 +149,17 @@ export default function CalloutPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.callout.versusAlertTitle()}</Rich>
+            <Rich>
+              {text({ ja: '`Alert`との使い分け', en: '`Callout` or `Alert`' })}
+            </Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.callout.versusAlertDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '`Alert`は操作の結果やアプリの状態を知らせ、表示されるとスクリーンリーダーが読み上げます。記事やガイドの本文に置く補足には`Callout`を使います。`role="note"`なので、ページの読み込みやクライアントでの遷移で差し込まれても読み上げられません。',
+                en: '`Alert` reports the result of an action or the state of the application, and a screen reader announces it when it appears. For a note in an article or a guide, use `Callout`. It has `role="note"`, so it is not announced when the page loads or a client navigation brings it in.',
+              })}
+            </Rich>
           </p>
         </div>
       </section>
@@ -143,7 +167,7 @@ export default function CalloutPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <PropsTable
           inherits={inheritsOf('Callout')}

@@ -1,14 +1,13 @@
-import type { Message } from '@k8ordo/i18n';
+import { text } from '@k8ordo/i18n';
 import { Code, Prose } from '@k8ordo/ui';
 import type { ReactNode } from 'react';
 
-import * as m from '../messages';
 import { CodeBlock } from './code-block';
 import { Rich } from './rich';
 
 import styles from './api-entry.module.css';
 
-type Param = { name: string; type: string; description: Message };
+type Param = { name: string; type: string; description: string };
 
 /** One named thing with a type: a parameter, or a field of what is returned. */
 const NamedList = ({ items }: { items: readonly Param[] }) => (
@@ -20,7 +19,7 @@ const NamedList = ({ items }: { items: readonly Param[] }) => (
           <span className={styles.type}>{item.type}</span>
         </dt>
         <dd className={styles.description}>
-          <Rich>{item.description()}</Rich>
+          <Rich>{item.description}</Rich>
         </dd>
       </div>
     ))}
@@ -34,13 +33,13 @@ export type ApiEntryProps = {
   name: string;
   /** The entry point it is imported from. */
   from: string;
-  summary: Message;
+  summary: string;
   signature: string;
   params?: readonly Param[];
-  returns?: { type: string; description: Message };
+  returns?: { type: string; description: string };
   /** The fields of a type, or of the object a function returns. */
   fields?: readonly Param[];
-  caveats?: readonly Message[];
+  caveats?: readonly string[];
   /** An example, or anything else that belongs to this entry. */
   children?: ReactNode;
 };
@@ -72,42 +71,42 @@ export function ApiEntry({
           {name}
         </h2>
         <p className={styles.from}>
-          {m.reference.importFrom()} <Code>{from}</Code>
+          {text({ ja: 'import元', en: 'Import from' })} <Code>{from}</Code>
         </p>
       </div>
       <Prose>
         <p>
-          <Rich>{summary()}</Rich>
+          <Rich>{summary}</Rich>
         </p>
       </Prose>
       <CodeBlock code={signature} lang="ts" />
       {params !== undefined && params.length > 0 && (
         <div className={styles.block}>
-          <Label>{m.reference.parameters()}</Label>
+          <Label>{text({ ja: '引数', en: 'Parameters' })}</Label>
           <NamedList items={params} />
         </div>
       )}
       {returns !== undefined && (
         <div className={styles.block}>
-          <Label>{m.reference.returns()}</Label>
+          <Label>{text({ ja: '戻り値', en: 'Returns' })}</Label>
           <p className={styles.returns}>
-            <Code>{returns.type}</Code> — <Rich>{returns.description()}</Rich>
+            <Code>{returns.type}</Code> — <Rich>{returns.description}</Rich>
           </p>
         </div>
       )}
       {fields !== undefined && fields.length > 0 && (
         <div className={styles.block}>
-          <Label>{m.reference.fields()}</Label>
+          <Label>{text({ ja: 'フィールド', en: 'Fields' })}</Label>
           <NamedList items={fields} />
         </div>
       )}
       {caveats !== undefined && caveats.length > 0 && (
         <div className={styles.block}>
-          <Label>{m.reference.caveats()}</Label>
+          <Label>{text({ ja: '注意', en: 'Caveats' })}</Label>
           <ul className={styles.caveats}>
             {caveats.map((caveat) => (
-              <li key={caveat()}>
-                <Rich>{caveat()}</Rich>
+              <li key={caveat}>
+                <Rich>{caveat}</Rich>
               </li>
             ))}
           </ul>

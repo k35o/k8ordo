@@ -2,10 +2,10 @@
 
 import { useForm } from '@k8ordo/form';
 import type { PreparedForm } from '@k8ordo/form';
+import { text } from '@k8ordo/i18n';
 import { Button, FormControl, TextField } from '@k8ordo/ui';
 import { useRef, useState, useSyncExternalStore } from 'react';
 
-import * as m from '../../../messages';
 import type { entryForm } from './entry-definition';
 
 import styles from './entry-demo.module.css';
@@ -52,7 +52,10 @@ export function EntryDemo({ fields }: Props) {
       }}
     >
       <p className={styles.progress}>
-        {m.formMultiStep.demoProgress(step + 1)}
+        {text({
+          ja: `ステップ${String(step + 1)} / 2`,
+          en: `Step ${String(step + 1)} of 2`,
+        })}
       </p>
       <fieldset
         className={styles.step}
@@ -60,11 +63,11 @@ export function EntryDemo({ fields }: Props) {
         ref={stepOne}
       >
         <legend className={styles.legend}>
-          {m.formMultiStep.demoStepOne()}
+          {text({ ja: '連絡先', en: 'Contact' })}
         </legend>
         <FormControl
           errorText={name.error}
-          label={m.formMultiStep.demoLabelName()}
+          label={text({ ja: '名前', en: 'Name' })}
           renderInput={(props) => (
             <TextField {...props} {...name.props} autoComplete="off" />
           )}
@@ -72,7 +75,7 @@ export function EntryDemo({ fields }: Props) {
         />
         <FormControl
           errorText={email.error}
-          label={m.formMultiStep.demoLabelEmail()}
+          label={text({ ja: 'メールアドレス', en: 'Email' })}
           renderInput={(props) => (
             <TextField {...props} {...email.props} autoComplete="off" />
           )}
@@ -91,18 +94,18 @@ export function EntryDemo({ fields }: Props) {
               }}
               variant="solid"
             >
-              {m.formMultiStep.demoNext()}
+              {text({ ja: '次へ', en: 'Next' })}
             </Button>
           </div>
         )}
       </fieldset>
       <fieldset className={styles.step} hidden={hydrated && step !== 1}>
         <legend className={styles.legend}>
-          {m.formMultiStep.demoStepTwo()}
+          {text({ ja: '登壇の内容', en: 'The talk' })}
         </legend>
         <FormControl
           errorText={title.error}
-          label={m.formMultiStep.demoLabelTitle()}
+          label={text({ ja: 'タイトル', en: 'Title' })}
           renderInput={(props) => (
             <TextField {...props} {...title.props} autoComplete="off" />
           )}
@@ -110,7 +113,7 @@ export function EntryDemo({ fields }: Props) {
         />
         <FormControl
           errorText={minutes.error}
-          label={m.formMultiStep.demoLabelMinutes()}
+          label={text({ ja: '長さ（分）', en: 'Length (minutes)' })}
           renderInput={(props) => <TextField {...props} {...minutes.props} />}
           required={minutes.required}
         />
@@ -123,16 +126,21 @@ export function EntryDemo({ fields }: Props) {
               }}
               variant="outline"
             >
-              {m.formMultiStep.demoBack()}
+              {text({ ja: '戻る', en: 'Back' })}
             </Button>
           )}
           {(!hydrated || step === 1) && (
             <Button type="submit" variant="solid">
-              {m.formMultiStep.demoSubmit()}
+              {text({ ja: '申し込む', en: 'Submit' })}
             </Button>
           )}
           <p aria-live="polite" className={styles.sent}>
-            {sent ? m.formMultiStep.demoSent() : ''}
+            {sent
+              ? text({
+                  ja: 'この値なら送信できます。',
+                  en: 'These values can be sent.',
+                })
+              : ''}
           </p>
         </div>
       </fieldset>

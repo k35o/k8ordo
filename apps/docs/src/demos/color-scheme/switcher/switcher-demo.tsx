@@ -2,15 +2,12 @@
 
 import { useColorScheme } from '@k8ordo/color-scheme';
 import type { ColorSchemePreference } from '@k8ordo/color-scheme';
+import { text } from '@k8ordo/i18n';
 import { Button, Code, Radio, Skeleton } from '@k8ordo/ui';
 import { Suspense, use, useId } from 'react';
 import { browser } from 'react-dom';
 
-import * as m from '../../../messages';
-
 import styles from './switcher-demo.module.css';
-
-const t = m.colorSchemeSwitcher;
 
 const isPreference = (value: string): value is ColorSchemePreference =>
   value === 'system' || value === 'light' || value === 'dark';
@@ -28,8 +25,12 @@ function Toggle() {
       }}
       variant="outline"
     >
-      <span className={styles.toDark}>{t.demoToDark()}</span>
-      <span className={styles.toLight}>{t.demoToLight()}</span>
+      <span className={styles.toDark}>
+        {text({ ja: 'ダークにする', en: 'Switch to dark' })}
+      </span>
+      <span className={styles.toLight}>
+        {text({ ja: 'ライトにする', en: 'Switch to light' })}
+      </span>
     </Button>
   );
 }
@@ -45,7 +46,7 @@ function Choice() {
     <div className={styles.choice}>
       <div className={styles.field}>
         <p className={styles.fieldLabel} id={labelId}>
-          {t.demoChoiceLabel()}
+          {text({ ja: '配色', en: 'Color scheme' })}
         </p>
         <Radio
           aria-labelledby={labelId}
@@ -56,9 +57,18 @@ function Choice() {
             }
           }}
           options={[
-            { value: 'system', label: t.demoSystem() },
-            { value: 'light', label: t.demoLight() },
-            { value: 'dark', label: t.demoDark() },
+            {
+              value: 'system',
+              label: text({ ja: 'システム', en: 'System' }),
+            },
+            {
+              value: 'light',
+              label: text({ ja: 'ライト', en: 'Light' }),
+            },
+            {
+              value: 'dark',
+              label: text({ ja: 'ダーク', en: 'Dark' }),
+            },
           ]}
           value={preference}
         />

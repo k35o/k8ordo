@@ -1,17 +1,24 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, ColorPicker, Heading, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { inheritsOf, propsOf } from '../../../../../data/component-props';
+import { pages } from '../../../../../data/components-nav';
 import {
   ColorPickerControlledPreview,
   SWATCHES,
 } from '../../../../../demos/ui/components/color-picker-previews';
-import * as m from '../../../../../messages';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/color-picker.module.css';
@@ -48,14 +55,14 @@ export default function ColorPickerPage() {
       <div className={page.stack}>
         <Heading level="h1">ColorPicker</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.colorPicker.description()}</Rich>
+          <Rich>{pages.ColorPicker.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-form-color-picker--default`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -63,7 +70,7 @@ export default function ColorPickerPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { ColorPicker } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -72,10 +79,15 @@ export default function ColorPickerPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.colorPicker.usageDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '`name`はテキストの入力欄に付きます。つまみや見本で選んだ色はこの入力欄に書き込まれ、`input`イベントが発火します。入力欄の横の色を押すと、ブラウザの色の選択が開きます。そこで選んだ色も同じように入力欄に入ります。入力している間は、6桁そろうまで色として扱いません。フォーカスを外したときと`Enter`で、小文字の`#rrggbb`にそろえます。3桁の`#f80`もそこで6桁に広げます。',
+                en: '`name` goes on a text input. A color picked with the sliders or a swatch is written into it, and an `input` event fires. Pressing the color chip beside the input opens the browser’s own color picker, and a color chosen there goes into the input the same way. While typing, the text counts as a color only once it has six digits. On blur and on `Enter` it is tidied to lowercase `#rrggbb`, and a three-digit `#f80` is expanded.',
+              })}
+            </Rich>
           </p>
           <ComponentPreview code='<ColorPicker aria-label="Accent color" defaultValue="#0d9488" name="accent" />'>
             <div className={styles.frame}>
@@ -90,10 +102,15 @@ export default function ColorPickerPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.colorPicker.swatchesTitle()}</Rich>
+            <Rich>{text({ ja: '見本', en: 'Swatches' })}</Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.colorPicker.swatchesDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '見本はそれぞれ`label`を名前に持つトグルボタンです。今の色と同じ見本が押された状態になります。',
+                en: 'Each swatch is a toggle button named by its `label`. The one matching the current color is pressed.',
+              })}
+            </Rich>
           </p>
           <ComponentPreview
             code={`${SWATCHES_CODE}
@@ -116,10 +133,15 @@ export default function ColorPickerPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.colorPicker.controlledTitle()}</Rich>
+            <Rich>{text({ ja: '制御モード', en: 'Controlled' })}</Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.colorPicker.controlledDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: "`onChange`は`#rrggbb`を受け取ります。入力欄を空にしたときは`''`です。",
+                en: "`onChange` receives `#rrggbb`, or `''` when the field is emptied.",
+              })}
+            </Rich>
           </p>
           <ComponentPreview
             code={`const [color, setColor] = useState('#2563eb');
@@ -137,7 +159,7 @@ export default function ColorPickerPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.colorPicker.disabledTitle()}</Rich>
+            <Rich>{text({ ja: '無効', en: 'Disabled' })}</Rich>
           </Heading>
           <ComponentPreview code='<ColorPicker aria-label="Accent color" defaultValue="#0d9488" disabled />'>
             <div className={styles.frame}>
@@ -152,10 +174,20 @@ export default function ColorPickerPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.colorPicker.formTitle()}</Rich>
+            <Rich>
+              {text({
+                ja: '`@k8ordo/form`との組み合わせ',
+                en: 'With `@k8ordo/form`',
+              })}
+            </Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.colorPicker.formDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '`prepareForm`が作った`props`をそのまま展開できます。宣言の`pattern`はそのまま渡り、組み込みの`#[0-9a-fA-F]{6}`を置き換えます。変更の有無とルール、エラーの解除、リセットもそのまま働きます。',
+                en: 'Spread the `props` that `prepareForm` derives as it is. A `pattern` in the declaration arrives as it is and replaces the built-in `#[0-9a-fA-F]{6}`. Dirty state, rules, clearing an error and reset all work as they are.',
+              })}
+            </Rich>
           </p>
           <CodeBlock code={FORM_EXAMPLE} lang="tsx" />
         </div>
@@ -164,7 +196,7 @@ export default function ColorPickerPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <PropsTable
           inherits={inheritsOf('ColorPicker')}

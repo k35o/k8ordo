@@ -1,17 +1,24 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Heading, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { propsOf } from '../../../../../data/component-props';
+import { pages } from '../../../../../data/components-nav';
 import {
   TooltipBasicPreview,
   TooltipPlacementPreview,
 } from '../../../../../demos/ui/components/tooltip-previews';
-import * as m from '../../../../../messages';
 
 import page from '../../../../../styles/page.module.css';
 
@@ -22,14 +29,14 @@ export default function TooltipPage() {
       <div className={page.stack}>
         <Heading level="h1">Tooltip</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.tooltip.description()}</Rich>
+          <Rich>{pages.Tooltip.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-overlays-tooltip--default`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -37,7 +44,7 @@ export default function TooltipPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { Tooltip } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -46,7 +53,7 @@ export default function TooltipPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Tooltip.Root placement="bottom-start">
@@ -68,7 +75,7 @@ export default function TooltipPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.tooltip.placementTitle()}</Rich>
+            <Rich>{text({ ja: '配置', en: 'Placement' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Tooltip.Root placement="top">
@@ -123,7 +130,7 @@ export default function TooltipPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <Heading level="h3">Tooltip.Root</Heading>
         <PropsTable items={propsOf('Tooltip.Root')} />

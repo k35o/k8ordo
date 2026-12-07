@@ -1,14 +1,21 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Heading, IconButton, Separator } from '@k8ordo/ui';
 import { XIcon } from '@k8ordo/ui/icons';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { inheritsOf, propsOf } from '../../../../../data/component-props';
-import * as m from '../../../../../messages';
+import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 
@@ -19,14 +26,14 @@ export default function IconButtonPage() {
       <div className={page.stack}>
         <Heading level="h1">IconButton</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.iconButton.description()}</Rich>
+          <Rich>{pages.IconButton.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-buttons-icon-button--large`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -34,7 +41,7 @@ export default function IconButtonPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { IconButton } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -43,7 +50,7 @@ export default function IconButtonPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <ComponentPreview
             code={`import { XIcon } from '@k8ordo/ui/icons';
@@ -60,7 +67,7 @@ export default function IconButtonPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.iconButton.sizesTitle()}</Rich>
+            <Rich>{text({ ja: 'サイズ', en: 'Sizes' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<IconButton label="Close" size="sm">
@@ -87,7 +94,9 @@ export default function IconButtonPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.iconButton.backgroundsTitle()}</Rich>
+            <Rich>
+              {text({ ja: 'バリアントと色', en: 'Variants and colors' })}
+            </Rich>
           </Heading>
           <ComponentPreview
             code={`<IconButton label="Close">
@@ -120,7 +129,7 @@ export default function IconButtonPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.iconButton.disabledTitle()}</Rich>
+            <Rich>{text({ ja: '無効', en: 'Disabled' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<IconButton disabled label="Close">
@@ -135,7 +144,7 @@ export default function IconButtonPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.iconButton.linkTitle()}</Rich>
+            <Rich>{text({ ja: 'リンク', en: 'As a link' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<IconButton href="https://example.com" label="Close">
@@ -152,7 +161,7 @@ export default function IconButtonPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <PropsTable
           inherits={inheritsOf('IconButton')}

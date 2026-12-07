@@ -1,13 +1,20 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Heading, Separator, TextField } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { inheritsOf, propsOf } from '../../../../../data/component-props';
-import * as m from '../../../../../messages';
+import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 
@@ -33,14 +40,14 @@ export default function TextFieldPage() {
       <div className={page.stack}>
         <Heading level="h1">TextField</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.textField.description()}</Rich>
+          <Rich>{pages.TextField.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-form-text-field--default`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -48,7 +55,7 @@ export default function TextFieldPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { TextField } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -57,7 +64,7 @@ export default function TextFieldPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <ComponentPreview
             code={`<TextField
@@ -72,7 +79,7 @@ export default function TextFieldPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.textField.placeholderTitle()}</Rich>
+            <Rich>{text({ ja: 'プレースホルダー', en: 'Placeholder' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<TextField
@@ -104,10 +111,15 @@ export default function TextFieldPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.textField.dateTimeTitle()}</Rich>
+            <Rich>{text({ ja: '日付と時刻', en: 'Date and time' })}</Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.textField.dateTimeDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '`type`が`date`や`time`のときは、ブラウザの日付や時刻の入力欄になります。値はネイティブの文字列で、日付なら`YYYY-MM-DD`です。範囲はブラウザが検証します。数字の幅をそろえるので、値が変わっても桁は横にずれません。',
+                en: 'With a `type` of `date`, `time` and the like, it is the browser’s own date or time input. The value is the native string, `YYYY-MM-DD` for a date, and the browser checks the range. The digits are tabular, so they do not shift sideways as the value changes.',
+              })}
+            </Rich>
           </p>
           <ComponentPreview
             code={`<TextField
@@ -132,17 +144,27 @@ export default function TextFieldPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.textField.formTitle()}</Rich>
+            <Rich>
+              {text({
+                ja: '`@k8ordo/form`との組み合わせ',
+                en: 'With `@k8ordo/form`',
+              })}
+            </Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.textField.formDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '`field.date()`から作った`props`をそのまま展開できます。導いた`type`も、取り除かずに渡せます。',
+                en: 'Spread the `props` derived from `field.date()` as it is. The derived `type` goes with it.',
+              })}
+            </Rich>
           </p>
           <CodeBlock code={FORM_EXAMPLE} lang="tsx" />
         </div>
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.textField.disabledTitle()}</Rich>
+            <Rich>{text({ ja: '無効', en: 'Disabled' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<TextField
@@ -163,7 +185,7 @@ export default function TextFieldPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.textField.invalidTitle()}</Rich>
+            <Rich>{text({ ja: 'エラー', en: 'Invalid' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<TextField
@@ -186,7 +208,7 @@ export default function TextFieldPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <PropsTable
           inherits={inheritsOf('TextField')}

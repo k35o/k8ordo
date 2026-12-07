@@ -1,6 +1,7 @@
 'use client';
 
 import { matchPath, usePathname } from '@k8ordo/framework';
+import { text } from '@k8ordo/i18n';
 import { Drawer, IconButton } from '@k8ordo/ui';
 import { ListIcon } from '@k8ordo/ui/icons';
 import { useEffect, useRef, useState, ViewTransition } from 'react';
@@ -12,7 +13,6 @@ import type { ComponentGroups } from '../data/components-nav';
 import { PACKAGES } from '../data/packages';
 import type { PackageEntry } from '../data/packages';
 import { locales } from '../i18n';
-import * as m from '../messages';
 import { WritingModeProvider } from '../theme/writing-mode-context';
 import { Footer } from './footer';
 import { FRAME } from './frame';
@@ -93,7 +93,10 @@ function LayoutContent({
           <div className={styles.drawerBar}>
             <div className={`${FRAME} ${styles.drawerBarInner}`}>
               <IconButton
-                label={m.sideNav.openNavigation()}
+                label={text({
+                  ja: 'ナビゲーションを開く',
+                  en: 'Open navigation',
+                })}
                 onClick={() => {
                   setIsDrawerOpen(true);
                 }}
@@ -120,7 +123,7 @@ function LayoutContent({
         <>
           <div className={`${FRAME} ${styles.docs}`}>
             <aside
-              aria-label={m.nav.packageNavigation()}
+              aria-label={text({ ja: 'ドキュメント', en: 'Documentation' })}
               className={styles.sidebar}
               style={{
                 top: `${String(headerHeight)}px`,

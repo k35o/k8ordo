@@ -1,18 +1,26 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Heading, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  basicUsageTitle,
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { propsOf } from '../../../../../data/component-props';
+import { pages } from '../../../../../data/components-nav';
 import {
   DrawerBasicPreview,
   DrawerCustomContentPreview,
   DrawerLeftPreview,
 } from '../../../../../demos/ui/components/drawer-previews';
-import * as m from '../../../../../messages';
 
 import page from '../../../../../styles/page.module.css';
 
@@ -23,14 +31,14 @@ export default function DrawerPage() {
       <div className={page.stack}>
         <Heading level="h1">Drawer</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.drawer.description()}</Rich>
+          <Rich>{pages.Drawer.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-overlays-drawer--default`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -38,7 +46,7 @@ export default function DrawerPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { Drawer } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -47,13 +55,13 @@ export default function DrawerPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
         </div>
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.common.basicUsageTitle()}</Rich>
+            <Rich>{basicUsageTitle()}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Drawer
@@ -75,10 +83,15 @@ export default function DrawerPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.drawer.sideTitle()}</Rich>
+            <Rich>{text({ ja: '左から出す', en: 'From the left' })}</Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.drawer.sideDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '`side="left"`で左の端から出ます。`title`は閉じるボタンの付いた見出しになり、`description`は子の上に描かれて説明として読み上げられます。',
+                en: '`side="left"` slides it in from the left edge. `title` becomes a heading with a close button, and `description` is drawn above the children and read out as the description.',
+              })}
+            </Rich>
           </p>
           <ComponentPreview
             code={`<Drawer
@@ -98,7 +111,7 @@ export default function DrawerPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.drawer.customContentTitle()}</Rich>
+            <Rich>{text({ ja: '独自の中身', en: 'Custom content' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Drawer
@@ -135,7 +148,7 @@ export default function DrawerPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <PropsTable items={propsOf('Drawer')} />
       </section>

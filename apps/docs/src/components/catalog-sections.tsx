@@ -1,11 +1,11 @@
 'use client';
 
+import { text } from '@k8ordo/i18n';
 import { Heading, TextField } from '@k8ordo/ui';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 
 import type { NavCategory } from '../data/nav-types';
-import * as m from '../messages';
 import { CatalogCard } from './catalog-card';
 import { Rich } from './rich';
 
@@ -20,6 +20,11 @@ type Props = {
 };
 
 export function CatalogSections({ categories, previews }: Props) {
+  const searchPlaceholder = text({
+    ja: '名前や説明で絞り込む',
+    en: 'Filter by name or description',
+  });
+
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
 
@@ -39,16 +44,21 @@ export function CatalogSections({ categories, previews }: Props) {
     <>
       <search className={styles.search}>
         <TextField
-          aria-label={m.catalog.searchPlaceholder()}
+          aria-label={searchPlaceholder}
           onChange={(e) => {
             setQuery(e.target.value);
           }}
-          placeholder={m.catalog.searchPlaceholder()}
+          placeholder={searchPlaceholder}
           value={query}
         />
       </search>
       {filtered.length === 0 ? (
-        <p className={styles.empty}>{m.catalog.noResults()}</p>
+        <p className={styles.empty}>
+          {text({
+            ja: '一致するコンポーネントはありません。',
+            en: 'No matching components.',
+          })}
+        </p>
       ) : (
         filtered.map((category) => (
           <section className={styles.category} key={category.title()}>

@@ -1,9 +1,9 @@
 'use client';
 
+import { text } from '@k8ordo/i18n';
 import { IconButton } from '@k8ordo/ui';
 import { TextHorizontalIcon, TextVerticalIcon } from '@k8ordo/ui/icons';
 
-import * as m from '../messages';
 import { useWritingMode } from '../theme/writing-mode-context';
 
 export function WritingModeSwitcher() {
@@ -15,8 +15,14 @@ export function WritingModeSwitcher() {
       aria-pressed={isVertical}
       label={
         isVertical
-          ? m.common.switchToHorizontalWriting()
-          : m.common.switchToVerticalWriting()
+          ? text({
+              ja: '横書きプレビューに切り替え',
+              en: 'Switch to horizontal preview',
+            })
+          : text({
+              ja: '縦書きプレビューに切り替え',
+              en: 'Switch to vertical preview',
+            })
       }
       onClick={toggleWritingMode}
     >

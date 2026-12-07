@@ -1,12 +1,12 @@
 'use client';
 
+import { text } from '@k8ordo/i18n';
 import { Badge, Button, Code, FormControl, TextField } from '@k8ordo/ui';
 import { useId, useState } from 'react';
 
 import { Rich } from '../../../components/rich';
 import { locales } from '../../../i18n';
 import type { Locale } from '../../../i18n';
-import * as m from '../../../messages';
 
 import styles from './negotiation-demo.module.css';
 
@@ -75,30 +75,58 @@ const decides = (step: Step): boolean =>
   step.kind === 'exact' || step.kind === 'language';
 
 function StepBadge({ step, consulted }: { step: Step; consulted: boolean }) {
-  const text = m.i18nNegotiate;
   if (!consulted) {
     return (
-      <Badge label={text.demoNotConsulted()} size="sm" variant="outline" />
+      <Badge
+        label={text({
+          ja: '見ない（すでに決まった）',
+          en: 'not looked at (already settled)',
+        })}
+        size="sm"
+        variant="outline"
+      />
     );
   }
   if (step.kind === 'exact') {
     return (
-      <Badge label={text.demoExact(step.locale)} size="sm" tone="success" />
+      <Badge
+        label={text({
+          ja: `同じタグ → ${step.locale}`,
+          en: `same tag → ${step.locale}`,
+        })}
+        size="sm"
+        tone="success"
+      />
     );
   }
   if (step.kind === 'language') {
     return (
-      <Badge label={text.demoLanguage(step.locale)} size="sm" tone="info" />
+      <Badge
+        label={text({
+          ja: `同じ言語 → ${step.locale}`,
+          en: `same language → ${step.locale}`,
+        })}
+        size="sm"
+        tone="info"
+      />
     );
   }
   if (step.kind === 'invalid') {
-    return <Badge label={text.demoInvalid()} size="sm" tone="warning" />;
+    return (
+      <Badge
+        label={text({
+          ja: 'BCP 47ではないので飛ばす',
+          en: 'not BCP 47, skipped',
+        })}
+        size="sm"
+        tone="warning"
+      />
+    );
   }
-  return <Badge label={text.demoNone()} size="sm" />;
+  return <Badge label={text({ ja: '一致なし', en: 'no match' })} size="sm" />;
 }
 
 export function NegotiationDemo() {
-  const text = m.i18nNegotiate;
   const presetsId = useId();
   const [header, setHeader] = useState<string>(PRESETS[0]);
   const steps = preferencesOf(header).map((tag) => ({
@@ -128,7 +156,7 @@ export function NegotiationDemo() {
       />
       <div className={styles.group}>
         <span className={styles.label} id={presetsId}>
-          {text.demoPresets()}
+          {text({ ja: '例', en: 'Examples' })}
         </span>
         <div
           aria-labelledby={presetsId}
@@ -156,16 +184,26 @@ export function NegotiationDemo() {
             size="sm"
             variant="outline"
           >
-            {text.demoBrowser()}
+            {text({
+              ja: 'このブラウザのnavigator.languages',
+              en: 'This browser’s navigator.languages',
+            })}
           </Button>
         </div>
       </div>
       <div className={styles.group}>
         <span className={styles.label}>
-          <Rich>{text.demoParsed()}</Rich>
+          <Rich>
+            {text({
+              ja: '`negotiateRequest`が読むタグの並び',
+              en: 'The tags `negotiateRequest` reads, in order',
+            })}
+          </Rich>
         </span>
         {steps.length === 0 ? (
-          <p className={styles.empty}>{text.demoEmpty()}</p>
+          <p className={styles.empty}>
+            {text({ ja: '空の並びです。', en: 'An empty list.' })}
+          </p>
         ) : (
           <ol className={styles.steps}>
             {steps.map(({ tag, step }, index) => (
@@ -188,12 +226,19 @@ export function NegotiationDemo() {
       </div>
       <div aria-live="polite" className={styles.answer}>
         <span className={styles.label}>
-          <Rich>{text.demoAnswer()}</Rich>
+          <Rich>
+            {text({ ja: '`negotiate`の答え', en: 'What `negotiate` returns' })}
+          </Rich>
         </span>
         <p className={styles.answerValue}>
           <Code>{answer}</Code>
           {decidedAt === -1 && (
-            <span className={styles.fellBack}>{text.demoFellBack()}</span>
+            <span className={styles.fellBack}>
+              {text({
+                ja: 'どのタグも一致しなかったので、既定のロケールです。',
+                en: 'No tag matched, so this is the default.',
+              })}
+            </span>
           )}
         </p>
       </div>

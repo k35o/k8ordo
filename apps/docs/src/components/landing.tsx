@@ -1,10 +1,8 @@
 import { href } from '@k8ordo/framework';
-import type { Message } from '@k8ordo/i18n';
 import { Button, Heading } from '@k8ordo/ui';
 import type { ReactNode } from 'react';
 
 import { PACKAGES } from '../data/packages';
-import * as m from '../messages';
 import { CodeBlock } from './code-block';
 import { GitHubIcon } from './github-icon';
 import { InstallTabs } from './install-tabs';
@@ -19,7 +17,7 @@ type LandingHeroProps = {
   /** The directory under `packages/`. */
   directory: string;
   /** One sentence: what the package is for. */
-  tagline: Message;
+  tagline: string;
   /** What to install, after the package manager's own command. */
   install: string;
   /** The smallest code that shows the point, beside the name. */
@@ -44,7 +42,7 @@ export function LandingHero({
       <div className={styles.intro}>
         <Heading level="h1">{name}</Heading>
         <p className={styles.tagline}>
-          <Rich>{tagline()}</Rich>
+          <Rich>{tagline}</Rich>
         </p>
         <InstallTabs
           npm={<CodeBlock code={`npm install ${install}`} lang="bash" />}
@@ -60,7 +58,7 @@ export function LandingHero({
             startIcon={<GitHubIcon />}
             variant="skeleton"
           >
-            {m.common.github()}
+            GitHub
           </Button>
           <Button
             color="base"
@@ -78,9 +76,9 @@ export function LandingHero({
 }
 
 type LandingClaimProps = {
-  title: Message;
+  title: string;
   /** Two or three sentences, one message each. */
-  body: readonly Message[];
+  body: readonly string[];
   /** The code or demo that backs the claim. */
   children: ReactNode;
 };
@@ -91,11 +89,11 @@ export function LandingClaim({ title, body, children }: LandingClaimProps) {
     <section className={styles.claim}>
       <div className={styles.claimText}>
         <Heading level="h2">
-          <Rich>{title()}</Rich>
+          <Rich>{title}</Rich>
         </Heading>
         {body.map((sentence) => (
-          <p className={styles.sentence} key={sentence()}>
-            <Rich>{sentence()}</Rich>
+          <p className={styles.sentence} key={sentence}>
+            <Rich>{sentence}</Rich>
           </p>
         ))}
       </div>

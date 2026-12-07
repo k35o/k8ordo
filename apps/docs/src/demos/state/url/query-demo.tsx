@@ -1,16 +1,14 @@
 'use client';
 
 import { field } from '@k8ordo/field';
+import { text } from '@k8ordo/i18n';
 import { definePageState } from '@k8ordo/state';
 import { Code, FormControl, TextField } from '@k8ordo/ui';
 import { useState } from 'react';
 
 import { jsLiteral } from '../../../components/js-literal';
-import * as m from '../../../messages';
 
 import styles from './query-demo.module.css';
-
-const t = m.stateUrl;
 
 // ページに載せる catalogState と同じ形。parseUrl と href は純粋なので、
 // ストアは作らず、このページの URL にも触れない
@@ -31,7 +29,7 @@ export function QueryDemo() {
   return (
     <div className={styles.root}>
       <FormControl
-        label={t.demoLabel()}
+        label={text({ ja: 'クエリ', en: 'Query' })}
         renderInput={(props) => (
           <TextField
             {...props}
@@ -57,9 +55,15 @@ export function QueryDemo() {
         ))}
       </dl>
       <dl className={styles.canonical}>
-        <dt className={styles.term}>{t.demoCanonical()}</dt>
+        <dt className={styles.term}>
+          {text({ ja: '作り直したクエリ', en: 'Rebuilt query' })}
+        </dt>
         <dd className={styles.value}>
-          <Code>{canonical === '' ? t.demoEmpty() : canonical}</Code>
+          <Code>
+            {canonical === ''
+              ? text({ ja: '空（すべて既定値）', en: 'empty (all defaults)' })
+              : canonical}
+          </Code>
         </dd>
       </dl>
     </div>

@@ -1,17 +1,24 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Heading, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { inheritsOf, propsOf } from '../../../../../data/component-props';
+import { pages } from '../../../../../data/components-nav';
 import {
   FormActionStatePreview,
   FormBasicPreview,
 } from '../../../../../demos/ui/components/form-previews';
-import * as m from '../../../../../messages';
 
 import page from '../../../../../styles/page.module.css';
 
@@ -22,14 +29,14 @@ export default function FormPage() {
       <div className={page.stack}>
         <Heading level="h1">Form</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.form.description()}</Rich>
+          <Rich>{pages.Form.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-form-form--with-action`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -37,7 +44,7 @@ export default function FormPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { Form } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -46,7 +53,7 @@ export default function FormPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Form
@@ -68,7 +75,12 @@ export default function FormPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.form.actionStateTitle()}</Rich>
+            <Rich>
+              {text({
+                ja: '`useActionState`との組み合わせ',
+                en: 'With `useActionState`',
+              })}
+            </Rich>
           </Heading>
           <ComponentPreview
             code={`const [message, formAction] = useActionState(
@@ -99,7 +111,7 @@ return (
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <PropsTable inherits={inheritsOf('Form')} items={propsOf('Form')} />
       </section>

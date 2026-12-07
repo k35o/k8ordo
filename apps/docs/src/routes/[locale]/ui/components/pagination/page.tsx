@@ -1,17 +1,24 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Heading, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { inheritsOf, propsOf } from '../../../../../data/component-props';
+import { pages } from '../../../../../data/components-nav';
 import {
   PaginationDisabledPreview,
   PaginationPreview,
 } from '../../../../../demos/ui/components/pagination-previews';
-import * as m from '../../../../../messages';
 
 import page from '../../../../../styles/page.module.css';
 
@@ -22,14 +29,14 @@ export default function PaginationPage() {
       <div className={page.stack}>
         <Heading level="h1">Pagination</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.pagination.description()}</Rich>
+          <Rich>{pages.Pagination.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-navigation-pagination--default`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -37,7 +44,7 @@ export default function PaginationPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { Pagination } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -46,7 +53,7 @@ export default function PaginationPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <ComponentPreview
             code={`const [page, setPage] = useState(1);
@@ -63,7 +70,7 @@ export default function PaginationPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.pagination.disabledTitle()}</Rich>
+            <Rich>{text({ ja: '無効', en: 'Disabled' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Pagination
@@ -80,7 +87,7 @@ export default function PaginationPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <PropsTable
           inherits={inheritsOf('Pagination')}

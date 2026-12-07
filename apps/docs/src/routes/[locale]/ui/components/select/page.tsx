@@ -1,13 +1,20 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Heading, Select, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { inheritsOf, propsOf } from '../../../../../data/component-props';
-import * as m from '../../../../../messages';
+import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 
@@ -24,14 +31,14 @@ export default function SelectPage() {
       <div className={page.stack}>
         <Heading level="h1">Select</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.select.description()}</Rich>
+          <Rich>{pages.Select.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-form-select--default`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -39,7 +46,7 @@ export default function SelectPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { Select } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -48,7 +55,7 @@ export default function SelectPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <ComponentPreview
             code={`const options = [
@@ -79,10 +86,15 @@ export default function SelectPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.select.requiredTitle()}</Rich>
+            <Rich>{text({ ja: '必須', en: 'Required' })}</Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.select.requiredDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '`placeholder`を渡すと、値が空文字の選択肢を先頭に置きます。空の選択肢が無い`<select>`はいつもどれかが選ばれているので、`required`はこの選択肢があるときだけ働きます。この選択肢も選べるので、任意の欄は未選択に戻せます。',
+                en: '`placeholder` puts an option whose value is the empty string first. A `<select>` without one always has a choice selected, so `required` takes effect only with it. The option stays selectable, so an optional field can go back to no choice.',
+              })}
+            </Rich>
           </p>
           <ComponentPreview
             code={`<Select
@@ -109,7 +121,7 @@ export default function SelectPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.select.defaultValueTitle()}</Rich>
+            <Rich>{text({ ja: '既定値', en: 'Default value' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Select
@@ -136,7 +148,7 @@ export default function SelectPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.select.disabledTitle()}</Rich>
+            <Rich>{text({ ja: '無効', en: 'Disabled' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Select
@@ -161,7 +173,7 @@ export default function SelectPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.select.invalidTitle()}</Rich>
+            <Rich>{text({ ja: 'エラー', en: 'Invalid' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Select
@@ -188,7 +200,7 @@ export default function SelectPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <PropsTable inherits={inheritsOf('Select')} items={propsOf('Select')} />
       </section>

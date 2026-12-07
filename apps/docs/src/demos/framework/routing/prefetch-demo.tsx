@@ -1,10 +1,10 @@
 'use client';
 
+import { text } from '@k8ordo/i18n';
 import { Code } from '@k8ordo/ui';
 import { useEffect, useState } from 'react';
 
 import { LocaleAnchor } from '../../../components/locale-anchor';
-import * as m from '../../../messages';
 
 import styles from './prefetch-demo.module.css';
 
@@ -35,25 +35,32 @@ export function PrefetchDemo() {
       observer.disconnect();
     };
   }, []);
-
-  const t = m.frameworkRouting;
   return (
     <div className={styles.root}>
       <div className={styles.links}>
         <LocaleAnchor path="/:locale/framework/params">
-          {t.demoLinkFetched()}
+          {text({ ja: 'パラメータのページ', en: 'The parameters page' })}
         </LocaleAnchor>
         <div className={styles.optedOut} data-k8ordo-prefetch={false}>
-          <span className={styles.optedOutLabel}>{t.demoOptedOut()}</span>
+          <span className={styles.optedOutLabel}>
+            {text({
+              ja: 'この中のリンクは先読みしません',
+              en: 'Links in here are not prefetched',
+            })}
+          </span>
           <LocaleAnchor path="/:locale/framework/deploy">
-            {t.demoLinkSkipped()}
+            {text({ ja: 'デプロイのページ', en: 'The deploy page' })}
           </LocaleAnchor>
         </div>
       </div>
       <div className={styles.fetched}>
-        <p className={styles.fetchedLabel}>{t.demoFetched()}</p>
+        <p className={styles.fetchedLabel}>
+          {text({ ja: '取りに行ったペイロード', en: 'Payloads fetched' })}
+        </p>
         {fetched.length === 0 ? (
-          <p className={styles.none}>{t.demoNone()}</p>
+          <p className={styles.none}>
+            {text({ ja: 'まだありません', en: 'None yet' })}
+          </p>
         ) : (
           <ol className={styles.fetchedList}>
             {fetched.map((entry) => (

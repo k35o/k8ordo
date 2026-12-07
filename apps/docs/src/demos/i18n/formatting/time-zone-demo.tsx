@@ -1,11 +1,11 @@
 'use client';
 
+import { text } from '@k8ordo/i18n';
 import { Code } from '@k8ordo/ui';
 import { Suspense, use } from 'react';
 import { browser } from 'react-dom';
 
 import { locales } from '../../../i18n';
-import * as m from '../../../messages';
 
 import styles from './time-zone-demo.module.css';
 
@@ -65,7 +65,10 @@ export function TimeZoneDemo() {
         fallback={
           <Row
             call={BROWSER_CALL}
-            value={m.i18nFormatting.demoPending()}
+            value={text({
+              ja: 'ブラウザで描画したあとに表示します',
+              en: 'Shown once the browser renders',
+            })}
             zone=""
           />
         }
