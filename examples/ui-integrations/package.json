@@ -15,8 +15,8 @@
   "dependencies": {
     "@a2ui/react": "0.16.1",
     "@a2ui/web_core": "0.16.1",
-    "@ai-sdk/mcp": "2.0.104",
-    "@ai-sdk/react": "4.0.186",
+    "@ai-sdk/mcp": "2.0.107",
+    "@ai-sdk/react": "4.0.190",
     "@json-render/core": "catalog:",
     "@json-render/react": "catalog:",
     "@k8ordo/ui": "workspace:^",
@@ -31,7 +31,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@ai-sdk/anthropic": "4.0.108",
+    "@ai-sdk/anthropic": "4.0.112",
     "@anthropic-ai/sdk": "1.14.0",
     "@modelcontextprotocol/node": "2.1.2",
     "@modelcontextprotocol/server": "2.4.0",

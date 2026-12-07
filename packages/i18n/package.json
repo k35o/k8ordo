@@ -61,7 +61,7 @@
     "@k8ordo/field": "workspace:^",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@vitejs/plugin-rsc": "0.5.39",
+    "@vitejs/plugin-rsc": "0.5.40",
     "@vitest/browser-playwright": "catalog:",
     "next": "16.4.6",
     "publint": "catalog:",
