@@ -1,9 +1,8 @@
 'use client';
 
 import { useColorScheme } from '@k8ordo/color-scheme';
+import { text } from '@k8ordo/i18n';
 import { Button } from '@k8ordo/ui';
-
-import { toDark, toLight } from '../messages/nav';
 
 export function SchemeToggle() {
   const [{ scheme }, update] = useColorScheme();
@@ -15,7 +14,9 @@ export function SchemeToggle() {
       size="sm"
       variant="outline"
     >
-      {scheme === 'dark' ? toLight() : toDark()}
+      {scheme === 'dark'
+        ? text({ ja: 'ライトにする', en: 'Go light' })
+        : text({ ja: 'ダークにする', en: 'Go dark' })}
     </Button>
   );
 }
