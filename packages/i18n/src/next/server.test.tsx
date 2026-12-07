@@ -38,7 +38,7 @@ vi.mock('./client', () => ({
 }));
 
 const { defineLocales } = await import('../locales');
-const { message } = await import('../message');
+const { text } = await import('../text');
 const { LocaleProvider, accept } = await import('./server');
 
 const locales = defineLocales({
@@ -47,7 +47,7 @@ const locales = defineLocales({
     en: { timeZone: 'UTC', dir: 'ltr' },
   },
 });
-const home = message({ ja: 'ホーム', en: 'Home' });
+const home = () => text({ ja: 'ホーム', en: 'Home' });
 
 const later = (): Promise<void> =>
   new Promise((resolve) => {
@@ -92,14 +92,14 @@ describe('a synchronous Server Component', () => {
     ['ja', 'ホーム'],
   ])(
     'renders its text in the root layout’s [locale] (%s) with nothing written',
-    async (locale, text) => {
+    async (locale, expected) => {
       at(locale);
       function Page() {
         return <h1>{home()}</h1>;
       }
       const { payload, errors } = await render(<Page />);
       expect(errors).toStrictEqual([]);
-      expect(payload).toContain(JSON.stringify(text));
+      expect(payload).toContain(JSON.stringify(expected));
     },
   );
 
@@ -133,7 +133,7 @@ describe('an async Server Component', () => {
     ['ja', 'ホーム'],
   ])(
     'renders text after an await in the [locale] (%s) that accept() read first',
-    async (locale, text) => {
+    async (locale, expected) => {
       at(locale);
       async function Page() {
         await accept();
@@ -142,7 +142,7 @@ describe('an async Server Component', () => {
       }
       const { payload, errors } = await render(<Page />);
       expect(errors).toStrictEqual([]);
-      expect(payload).toContain(JSON.stringify(text));
+      expect(payload).toContain(JSON.stringify(expected));
     },
   );
 

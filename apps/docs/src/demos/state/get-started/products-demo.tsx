@@ -1,29 +1,51 @@
 'use client';
 
+import { text } from '@k8ordo/i18n';
 import { useAppState } from '@k8ordo/state';
 import { Button, Checkbox, Code } from '@k8ordo/ui';
 
-import * as m from '../../../messages';
 import { listState } from './list-state';
 
 import styles from './products-demo.module.css';
 
-const t = m.stateGetStarted;
-
 const PAGE_SIZE = 2;
 
-const PRODUCTS = [
-  { id: 'lamp', name: t.tryProductLamp, inStock: true },
-  { id: 'chair', name: t.tryProductChair, inStock: false },
-  { id: 'shelf', name: t.tryProductShelf, inStock: true },
-  { id: 'rug', name: t.tryProductRug, inStock: true },
-  { id: 'plant', name: t.tryProductPlant, inStock: false },
-  { id: 'clock', name: t.tryProductClock, inStock: true },
-] as const;
-
 export function ProductsDemo() {
+  const products = [
+    {
+      id: 'lamp',
+      name: text({ ja: 'デスクライト', en: 'Desk lamp' }),
+      inStock: true,
+    },
+    {
+      id: 'chair',
+      name: text({ ja: '木の椅子', en: 'Wooden chair' }),
+      inStock: false,
+    },
+    {
+      id: 'shelf',
+      name: text({ ja: '本棚', en: 'Bookshelf' }),
+      inStock: true,
+    },
+    {
+      id: 'rug',
+      name: text({ ja: 'ラグ', en: 'Rug' }),
+      inStock: true,
+    },
+    {
+      id: 'plant',
+      name: text({ ja: '鉢植え', en: 'Potted plant' }),
+      inStock: false,
+    },
+    {
+      id: 'clock',
+      name: text({ ja: '掛け時計', en: 'Wall clock' }),
+      inStock: true,
+    },
+  ] as const;
+
   const [current, update] = useAppState(listState);
-  const matching = PRODUCTS.filter(
+  const matching = products.filter(
     (product) => !current.inStock || product.inStock,
   );
   const pages = Math.ceil(matching.length / PAGE_SIZE);
@@ -36,7 +58,7 @@ export function ProductsDemo() {
     <div className={styles.root}>
       <Checkbox
         checked={current.inStock}
-        label={t.tryInStock()}
+        label={text({ ja: '在庫があるものだけ', en: 'In stock only' })}
         changeAction={(checked) => {
           update({ inStock: checked, page: 1 });
         }}
@@ -44,9 +66,11 @@ export function ProductsDemo() {
       <ul className={styles.list}>
         {visible.map((product) => (
           <li className={styles.product} key={product.id}>
-            <span>{product.name()}</span>
+            <span>{product.name}</span>
             <span className={styles.stock}>
-              {product.inStock ? t.tryAvailable() : t.trySoldOut()}
+              {product.inStock
+                ? text({ ja: '在庫あり', en: 'In stock' })
+                : text({ ja: '売り切れ', en: 'Sold out' })}
             </span>
           </li>
         ))}
@@ -61,7 +85,7 @@ export function ProductsDemo() {
           size="sm"
           variant="outline"
         >
-          {t.tryPrevious()}
+          {text({ ja: '前のページ', en: 'Previous page' })}
         </Button>
         <span className={styles.page}>
           {page} / {pages}
@@ -75,13 +99,20 @@ export function ProductsDemo() {
           size="sm"
           variant="outline"
         >
-          {t.tryNext()}
+          {text({ ja: '次のページ', en: 'Next page' })}
         </Button>
       </div>
       <dl className={styles.values}>
-        <dt className={styles.term}>{t.tryQuery()}</dt>
+        <dt className={styles.term}>{text({ ja: 'クエリ', en: 'Query' })}</dt>
         <dd className={styles.value}>
-          <Code>{search === '' ? t.tryQueryEmpty() : search}</Code>
+          <Code>
+            {search === ''
+              ? text({
+                  ja: 'クエリなし（すべて既定値）',
+                  en: 'no query (all defaults)',
+                })
+              : search}
+          </Code>
         </dd>
       </dl>
     </div>

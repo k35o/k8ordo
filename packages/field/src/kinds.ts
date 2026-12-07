@@ -19,8 +19,8 @@ export type Flag =
 
 /**
  * A field's own words for a refusal, by flag, ahead of the built-in ones: the
- * text, or a function that returns it where it is shown (a message of
- * `@k8ordo/i18n`, which reads the current locale).
+ * text, or a function that returns it where it is shown (a
+ * `() => text({ … })` of `@k8ordo/i18n`, which reads the current locale).
  */
 export type FieldMessages = Partial<
   Readonly<Record<Flag, string | (() => string)>>

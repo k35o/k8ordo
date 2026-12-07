@@ -1,11 +1,10 @@
 'use client';
 
 import { useColorScheme } from '@k8ordo/color-scheme';
+import { text } from '@k8ordo/i18n';
 import { Button, Code } from '@k8ordo/ui';
 import { Suspense, use, useSyncExternalStore } from 'react';
 import { browser } from 'react-dom';
-
-import * as m from '../../../messages';
 
 import styles from './scheme-inspector.module.css';
 
@@ -91,12 +90,12 @@ function Panel({
     <>
       <Group
         labels={INPUT_LABELS}
-        title={m.colorSchemeHowItWorks.inspectorInputs()}
+        title={text({ ja: '材料', en: 'Inputs' })}
         values={inputs}
       />
       <Group
         labels={RESULT_LABELS}
-        title={m.colorSchemeHowItWorks.inspectorResult()}
+        title={text({ ja: '結果', en: 'Result' })}
         values={result}
       />
     </>
@@ -127,7 +126,7 @@ function LivePanel() {
           size="sm"
           variant="outline"
         >
-          {m.colorSchemeHowItWorks.inspectorReset()}
+          {text({ ja: 'システムに戻す', en: 'Back to system' })}
         </Button>
       </div>
     </>
@@ -135,7 +134,7 @@ function LivePanel() {
 }
 
 export function SchemeInspector() {
-  const unknown = m.colorSchemeHowItWorks.inspectorUnknown();
+  const unknown = text({ ja: 'ブラウザで読みます', en: 'read in the browser' });
 
   return (
     <div className={styles.root}>

@@ -1,13 +1,22 @@
-import type { Message } from '@k8ordo/i18n';
+import { text } from '@k8ordo/i18n';
 
 import type { SitePath } from '../links';
-import * as m from '../messages';
 
-export type PackageSection = { path: SitePath; label: Message };
+const groupStart = () => text({ ja: 'はじめに', en: 'Getting started' });
+
+const getStarted = () => text({ ja: 'はじめる', en: 'Get Started' });
+
+const groupGuides = () => text({ ja: 'ガイド', en: 'Guides' });
+
+const groupConcepts = () => text({ ja: '仕組み', en: 'Concepts' });
+
+const groupReference = () => text({ ja: 'リファレンス', en: 'Reference' });
+
+export type PackageSection = { path: SitePath; label: () => string };
 
 /** A heading in the package's sidebar, with its pages in reading order. */
 export type PackageGroup = {
-  label: Message;
+  label: () => string;
   sections: [PackageSection, ...PackageSection[]];
 };
 
@@ -18,7 +27,7 @@ export type PackageEntry = {
   label: string;
   path: SitePath;
   /** What the home page says about it. */
-  description: Message;
+  description: () => string;
   /** In reading order: the sidebar and the pager both follow it. */
   groups: [PackageGroup, ...PackageGroup[]];
 };
@@ -32,27 +41,44 @@ export const PACKAGES: PackageEntry[] = [
     name: '@k8ordo/ui',
     label: 'UI',
     path: '/:locale/ui',
-    description: m.home.memberUiDescription,
+    description: () =>
+      text({
+        ja: 'ボタンもダイアログもServer Componentに置けるReactのコンポーネント集です。メニューやツールチップはPopover APIで最前面に開くので、`z-index`を調整する必要はありません。',
+        en: 'React components, buttons and dialogs included, that you can place in a Server Component. Menus and tooltips open in the top layer through the Popover API, with no `z-index` to tune.',
+      }),
     groups: [
       {
-        label: m.nav.groupStart,
+        label: groupStart,
+        sections: [{ path: '/:locale/ui/get-started', label: getStarted }],
+      },
+      {
+        label: groupGuides,
         sections: [
-          { path: '/:locale/ui/get-started', label: m.nav.getStarted },
+          {
+            path: '/:locale/ui/theming',
+            label: () => text({ ja: 'テーマ', en: 'Theming' }),
+          },
+          {
+            path: '/:locale/ui/i18n',
+            label: () => text({ ja: 'コンポーネントの文言', en: 'i18n' }),
+          },
+          {
+            path: '/:locale/ui/form',
+            label: () => text({ ja: 'フォーム', en: 'Forms' }),
+          },
         ],
       },
       {
-        label: m.nav.groupGuides,
+        label: () => text({ ja: 'カタログ', en: 'Catalog' }),
         sections: [
-          { path: '/:locale/ui/theming', label: m.nav.theming },
-          { path: '/:locale/ui/i18n', label: m.nav.i18n },
-          { path: '/:locale/ui/form', label: m.nav.uiForm },
-        ],
-      },
-      {
-        label: m.nav.groupCatalog,
-        sections: [
-          { path: '/:locale/ui/components', label: m.nav.components },
-          { path: '/:locale/ui/ai', label: m.nav.ai },
+          {
+            path: '/:locale/ui/components',
+            label: () => text({ ja: 'コンポーネント', en: 'Components' }),
+          },
+          {
+            path: '/:locale/ui/ai',
+            label: () => text({ ja: 'AI', en: 'AI' }),
+          },
         ],
       },
     ],
@@ -61,58 +87,92 @@ export const PACKAGES: PackageEntry[] = [
     name: '@k8ordo/form',
     label: 'Form',
     path: '/:locale/form',
-    description: m.home.memberFormDescription,
+    description: () =>
+      text({
+        ja: '`field`で入力欄を宣言した`defineForm`の定義1つから、HTMLの制約属性とサーバーでの読み取りを作るReactのフォームライブラリです。制約はHTMLの属性に入るので、JavaScriptの読み込み前からブラウザが入力を確かめます。',
+        en: 'A React form library that derives HTML constraint attributes and the server’s reading of a submission from one `defineForm` definition, its fields declared with `field`. The constraints are HTML attributes, so the browser checks input before JavaScript loads.',
+      }),
     groups: [
       {
-        label: m.nav.groupStart,
-        sections: [
-          { path: '/:locale/form/get-started', label: m.nav.getStarted },
-        ],
+        label: groupStart,
+        sections: [{ path: '/:locale/form/get-started', label: getStarted }],
       },
       {
-        label: m.nav.groupGuides,
+        label: groupGuides,
         sections: [
-          { path: '/:locale/form/field-types', label: m.form.navFieldTypes },
-          { path: '/:locale/form/nested', label: m.form.navNested },
-          { path: '/:locale/form/errors', label: m.form.navErrors },
-          { path: '/:locale/form/rules', label: m.form.navRules },
-          { path: '/:locale/form/edit', label: m.form.navEdit },
+          {
+            path: '/:locale/form/field-types',
+            label: () => text({ ja: '入力欄の種類', en: 'Field types' }),
+          },
+          {
+            path: '/:locale/form/nested',
+            label: () =>
+              text({
+                ja: '入れ子と繰り返し行',
+                en: 'Nested and repeated rows',
+              }),
+          },
+          {
+            path: '/:locale/form/errors',
+            label: () => text({ ja: 'エラーの表示', en: 'Errors' }),
+          },
+          {
+            path: '/:locale/form/rules',
+            label: () =>
+              text({ ja: '複数の入力欄の検証', en: 'Cross-field rules' }),
+          },
+          {
+            path: '/:locale/form/edit',
+            label: () => text({ ja: '既存データの編集', en: 'Editing' }),
+          },
           {
             path: '/:locale/form/async-check',
-            label: m.form.navAsyncCheck,
+            label: () =>
+              text({ ja: 'サーバーへの問い合わせ', en: 'Async checks' }),
           },
           {
             path: '/:locale/form/custom-inputs',
-            label: m.form.navCustomInputs,
+            label: () => text({ ja: '独自の入力部品', en: 'Custom inputs' }),
           },
-          { path: '/:locale/form/multi-step', label: m.form.navMultiStep },
-          { path: '/:locale/form/search', label: m.form.navSearch },
+          {
+            path: '/:locale/form/multi-step',
+            label: () =>
+              text({ ja: '複数ステップのフォーム', en: 'Multi-step forms' }),
+          },
+          {
+            path: '/:locale/form/search',
+            label: () => text({ ja: '検索フォーム', en: 'Search forms' }),
+          },
         ],
       },
       {
-        label: m.nav.groupConcepts,
+        label: groupConcepts,
         sections: [
-          { path: '/:locale/form/how-it-works', label: m.form.navHowItWorks },
+          {
+            path: '/:locale/form/how-it-works',
+            label: () => text({ ja: '仕組み', en: 'How it works' }),
+          },
         ],
       },
       {
-        label: m.nav.groupReference,
+        label: groupReference,
         sections: [
           {
             path: '/:locale/form/reference/server',
-            label: m.form.navReferenceServer,
+            label: () => text({ ja: 'サーバーAPI', en: 'Server API' }),
           },
           {
             path: '/:locale/form/reference/client',
-            label: m.form.navReferenceClient,
+            label: () => text({ ja: 'クライアントAPI', en: 'Client API' }),
           },
           {
             path: '/:locale/form/reference/schema',
-            label: m.form.navReferenceSchema,
+            label: () => text({ ja: '入力欄の宣言', en: 'Field declarations' }),
           },
           {
             path: '/:locale/form/troubleshooting',
-            label: m.form.navTroubleshooting,
+            label: () =>
+              text({ ja: 'トラブルシューティング', en: 'Troubleshooting' }),
           },
         ],
       },
@@ -122,50 +182,91 @@ export const PACKAGES: PackageEntry[] = [
     name: '@k8ordo/state',
     label: 'State',
     path: '/:locale/state',
-    description: m.home.memberStateDescription,
+    description: () =>
+      text({
+        ja: 'URLや履歴エントリ、localStorage、Cookieの値を`useState`のように読み書きします。どこに置いた値も`field`で宣言して型付けし、同じフックで扱えます。',
+        en: 'Reads and writes values in the URL, the history entry, localStorage and cookies like `useState`. Wherever a value lives, `field` declares and types it, and one hook handles it.',
+      }),
     groups: [
       {
-        label: m.nav.groupStart,
-        sections: [
-          { path: '/:locale/state/get-started', label: m.nav.getStarted },
-        ],
+        label: groupStart,
+        sections: [{ path: '/:locale/state/get-started', label: getStarted }],
       },
       {
-        label: m.nav.groupGuides,
+        label: groupGuides,
         sections: [
-          { path: '/:locale/state/places', label: m.state.navPlaces },
-          { path: '/:locale/state/url', label: m.state.navUrl },
-          { path: '/:locale/state/entry', label: m.state.navEntry },
-          { path: '/:locale/state/hash', label: m.state.navHash },
-          { path: '/:locale/state/storage', label: m.state.navStorage },
-          { path: '/:locale/state/cookie', label: m.state.navCookie },
-          { path: '/:locale/state/updates', label: m.state.navUpdates },
-          { path: '/:locale/state/links', label: m.state.navLinks },
-          { path: '/:locale/state/nextjs', label: m.state.navNextjs },
-          { path: '/:locale/state/migrate', label: m.state.navMigrate },
+          {
+            path: '/:locale/state/places',
+            label: () => text({ ja: '置き場所', en: 'Places' }),
+          },
+          {
+            path: '/:locale/state/url',
+            label: () => text({ ja: 'URL', en: 'URL' }),
+          },
+          {
+            path: '/:locale/state/entry',
+            label: () => text({ ja: '履歴エントリ', en: 'History entry' }),
+          },
+          {
+            path: '/:locale/state/hash',
+            label: () => text({ ja: 'フラグメント', en: 'Fragment' }),
+          },
+          {
+            path: '/:locale/state/storage',
+            label: () =>
+              text({ ja: 'ストレージとメモリ', en: 'Storage and memory' }),
+          },
+          {
+            path: '/:locale/state/cookie',
+            label: () => text({ ja: 'Cookie', en: 'Cookie' }),
+          },
+          {
+            path: '/:locale/state/updates',
+            label: () => text({ ja: '更新', en: 'Updates' }),
+          },
+          {
+            path: '/:locale/state/links',
+            label: () => text({ ja: 'リンク', en: 'Links' }),
+          },
+          {
+            path: '/:locale/state/nextjs',
+            label: () => text({ ja: 'Next.js', en: 'Next.js' }),
+          },
+          {
+            path: '/:locale/state/migrate',
+            label: () => text({ ja: 'マイグレーション', en: 'Migration' }),
+          },
           {
             path: '/:locale/state/before-hydration',
-            label: m.state.navBeforeHydration,
+            label: () =>
+              text({ ja: 'ハイドレーション前', en: 'Before hydration' }),
           },
-          { path: '/:locale/state/testing', label: m.state.navTesting },
+          {
+            path: '/:locale/state/testing',
+            label: () => text({ ja: 'テスト', en: 'Testing' }),
+          },
         ],
       },
       {
-        label: m.nav.groupConcepts,
+        label: groupConcepts,
         sections: [
           {
             path: '/:locale/state/how-it-works',
-            label: m.state.navHowItWorks,
+            label: () => text({ ja: '仕組み', en: 'How it works' }),
           },
         ],
       },
       {
-        label: m.nav.groupReference,
+        label: groupReference,
         sections: [
-          { path: '/:locale/state/reference', label: m.state.navReference },
+          {
+            path: '/:locale/state/reference',
+            label: () => text({ ja: 'API', en: 'API' }),
+          },
           {
             path: '/:locale/state/troubleshooting',
-            label: m.state.navTroubleshooting,
+            label: () =>
+              text({ ja: 'トラブルシューティング', en: 'Troubleshooting' }),
           },
         ],
       },
@@ -175,50 +276,80 @@ export const PACKAGES: PackageEntry[] = [
     name: '@k8ordo/router',
     label: 'Router',
     path: '/:locale/router',
-    description: m.router.description,
+    description: () =>
+      text({
+        ja: 'Navigation APIでページを切り替えるReactのルーターです。`href`はルート表の型で検査され、リンクは`<a>`のまま、コードからの遷移は`navigation.navigate()`のまま書けます。',
+        en: 'A React router that switches pages through the Navigation API. `href` is typed by the route table, links stay plain `<a>` elements, and a page change from code stays `navigation.navigate()`.',
+      }),
     groups: [
       {
-        label: m.nav.groupStart,
-        sections: [
-          { path: '/:locale/router/get-started', label: m.nav.getStarted },
-        ],
+        label: groupStart,
+        sections: [{ path: '/:locale/router/get-started', label: getStarted }],
       },
       {
-        label: m.nav.groupGuides,
+        label: groupGuides,
         sections: [
-          { path: '/:locale/router/routes', label: m.router.navRoutes },
-          { path: '/:locale/router/boundaries', label: m.router.navBoundaries },
-          { path: '/:locale/router/links', label: m.router.navLinks },
-          { path: '/:locale/router/location', label: m.router.navLocation },
+          {
+            path: '/:locale/router/routes',
+            label: () => text({ ja: 'ルート表', en: 'Route table' }),
+          },
+          {
+            path: '/:locale/router/boundaries',
+            label: () =>
+              text({ ja: 'エラーと読み込み中', en: 'Errors and loading' }),
+          },
+          {
+            path: '/:locale/router/links',
+            label: () =>
+              text({ ja: 'リンクと遷移', en: 'Links and navigation' }),
+          },
+          {
+            path: '/:locale/router/location',
+            label: () => text({ ja: '現在地', en: 'Location' }),
+          },
           {
             path: '/:locale/router/bind-params',
-            label: m.router.navBindParams,
+            label: () => text({ ja: '共通のparam', en: 'Bound params' }),
           },
           {
             path: '/:locale/router/typed-paths',
-            label: m.router.navTypedPaths,
+            label: () => text({ ja: 'パスの型検査', en: 'Typed paths' }),
           },
-          { path: '/:locale/router/base', label: m.router.navBase },
-          { path: '/:locale/router/animate', label: m.router.navAnimate },
-          { path: '/:locale/router/testing', label: m.router.navTesting },
+          {
+            path: '/:locale/router/base',
+            label: () => text({ ja: 'ベースパス', en: 'Base path' }),
+          },
+          {
+            path: '/:locale/router/animate',
+            label: () =>
+              text({ ja: '切り替えのアニメーション', en: 'Transitions' }),
+          },
+          {
+            path: '/:locale/router/testing',
+            label: () => text({ ja: 'テスト', en: 'Testing' }),
+          },
         ],
       },
       {
-        label: m.nav.groupConcepts,
+        label: groupConcepts,
         sections: [
           {
             path: '/:locale/router/how-it-works',
-            label: m.router.navHowItWorks,
+            label: () => text({ ja: '仕組み', en: 'How it works' }),
           },
         ],
       },
       {
-        label: m.nav.groupReference,
+        label: groupReference,
         sections: [
-          { path: '/:locale/router/reference', label: m.router.navReference },
+          {
+            path: '/:locale/router/reference',
+            label: () => text({ ja: 'API', en: 'API' }),
+          },
           {
             path: '/:locale/router/troubleshooting',
-            label: m.router.navTroubleshooting,
+            label: () =>
+              text({ ja: 'トラブルシューティング', en: 'Troubleshooting' }),
           },
         ],
       },
@@ -228,52 +359,94 @@ export const PACKAGES: PackageEntry[] = [
     name: '@k8ordo/framework',
     label: 'Framework',
     path: '/:locale/framework',
-    description: m.framework.description,
+    description: () =>
+      text({
+        ja: "React Server ComponentsのアプリをViteでビルドするフレームワークです。同じ書き方のまま、`mode: 'static'`でサーバーなしのアプリに、`mode: 'server'`でサーバーありのアプリにできます。`src/routes/`のディレクトリが、そのままURLになります。",
+        en: "A framework that builds a React Server Components app with Vite. The same code becomes an app with no server under `mode: 'static'`, or one with a server under `mode: 'server'`. The directories under `src/routes/` are the URLs.",
+      }),
     groups: [
       {
-        label: m.nav.groupStart,
+        label: groupStart,
         sections: [
-          { path: '/:locale/framework/get-started', label: m.nav.getStarted },
-          { path: '/:locale/framework/modes', label: m.framework.navModes },
+          { path: '/:locale/framework/get-started', label: getStarted },
+          {
+            path: '/:locale/framework/modes',
+            label: () => text({ ja: 'モードの選び方', en: 'Choosing a mode' }),
+          },
         ],
       },
       {
-        label: m.nav.groupGuides,
+        label: groupGuides,
         sections: [
-          { path: '/:locale/framework/routing', label: m.framework.navRouting },
-          { path: '/:locale/framework/params', label: m.framework.navParams },
-          { path: '/:locale/framework/errors', label: m.framework.navErrors },
+          {
+            path: '/:locale/framework/routing',
+            label: () => text({ ja: 'ルーティング', en: 'Routing' }),
+          },
+          {
+            path: '/:locale/framework/params',
+            label: () => text({ ja: 'パラメータ', en: 'Parameters' }),
+          },
+          {
+            path: '/:locale/framework/errors',
+            label: () =>
+              text({ ja: 'エラーとリダイレクト', en: 'Errors and redirects' }),
+          },
           {
             path: '/:locale/framework/boundaries',
-            label: m.framework.navBoundaries,
+            label: () =>
+              text({
+                ja: 'サーバーとブラウザの境界',
+                en: 'Server and browser',
+              }),
           },
-          { path: '/:locale/framework/actions', label: m.framework.navActions },
-          { path: '/:locale/framework/guards', label: m.framework.navGuards },
-          { path: '/:locale/framework/request', label: m.framework.navRequest },
-          { path: '/:locale/framework/csp', label: m.framework.navCsp },
-          { path: '/:locale/framework/env', label: m.framework.navEnv },
-          { path: '/:locale/framework/deploy', label: m.framework.navDeploy },
+          {
+            path: '/:locale/framework/actions',
+            label: () => text({ ja: 'Server Action', en: 'Server Actions' }),
+          },
+          {
+            path: '/:locale/framework/guards',
+            label: () => text({ ja: 'guard.ts', en: 'Guards' }),
+          },
+          {
+            path: '/:locale/framework/request',
+            label: () =>
+              text({ ja: 'リクエストとCookie', en: 'Request and cookies' }),
+          },
+          {
+            path: '/:locale/framework/csp',
+            label: () => text({ ja: 'CSP', en: 'CSP' }),
+          },
+          {
+            path: '/:locale/framework/env',
+            label: () => text({ ja: '環境変数', en: 'Environment' }),
+          },
+          {
+            path: '/:locale/framework/deploy',
+            label: () => text({ ja: 'デプロイ', en: 'Deployment' }),
+          },
         ],
       },
       {
-        label: m.nav.groupConcepts,
+        label: groupConcepts,
         sections: [
           {
             path: '/:locale/framework/how-it-works',
-            label: m.framework.navHowItWorks,
+            label: () => text({ ja: '仕組み', en: 'How it works' }),
           },
         ],
       },
       {
-        label: m.nav.groupReference,
+        label: groupReference,
         sections: [
           {
             path: '/:locale/framework/reference',
-            label: m.framework.navReference,
+            label: () =>
+              text({ ja: '設定とファイル', en: 'Options and files' }),
           },
           {
             path: '/:locale/framework/troubleshooting',
-            label: m.framework.navTroubleshooting,
+            label: () =>
+              text({ ja: 'トラブルシューティング', en: 'Troubleshooting' }),
           },
         ],
       },
@@ -283,40 +456,73 @@ export const PACKAGES: PackageEntry[] = [
     name: '@k8ordo/i18n',
     label: 'i18n',
     path: '/:locale/i18n',
-    description: m.i18n.description,
+    description: () =>
+      text({
+        ja: '文言を関数として書き、Server ComponentでもClient Componentでも同じ1行で呼ぶReactの国際化です。`defineLocales`に書いたロケールの一覧で、訳し忘れを型で検査します。言語の選択とURLのロケールの付け外しも、この一覧を使います。',
+        en: 'React i18n with messages written as functions, called the same way in Server and Client Components. The locale list in `defineLocales` lets the types catch a missing translation. Choosing a language, and adding or removing the locale in a URL, use the same list.',
+      }),
     groups: [
       {
-        label: m.nav.groupStart,
+        label: groupStart,
+        sections: [{ path: '/:locale/i18n/get-started', label: getStarted }],
+      },
+      {
+        label: groupGuides,
         sections: [
-          { path: '/:locale/i18n/get-started', label: m.nav.getStarted },
+          {
+            path: '/:locale/i18n/locales',
+            label: () => text({ ja: 'ロケール', en: 'Locales' }),
+          },
+          {
+            path: '/:locale/i18n/messages',
+            label: () => text({ ja: '文言', en: 'Messages' }),
+          },
+          {
+            path: '/:locale/i18n/formatting',
+            label: () => text({ ja: '日付と数値の書式', en: 'Formatting' }),
+          },
+          {
+            path: '/:locale/i18n/routing',
+            label: () => text({ ja: '今のロケール', en: 'Current locale' }),
+          },
+          {
+            path: '/:locale/i18n/switch',
+            label: () => text({ ja: '言語の切り替え', en: 'Switching' }),
+          },
+          {
+            path: '/:locale/i18n/negotiate',
+            label: () => text({ ja: '最初の言語', en: 'Negotiation' }),
+          },
+          {
+            path: '/:locale/i18n/nextjs',
+            label: () => text({ ja: 'Next.js', en: 'Next.js' }),
+          },
+          {
+            path: '/:locale/i18n/testing',
+            label: () => text({ ja: 'テスト', en: 'Testing' }),
+          },
         ],
       },
       {
-        label: m.nav.groupGuides,
+        label: groupConcepts,
         sections: [
-          { path: '/:locale/i18n/locales', label: m.i18n.navLocales },
-          { path: '/:locale/i18n/messages', label: m.i18n.navMessages },
-          { path: '/:locale/i18n/formatting', label: m.i18n.navFormatting },
-          { path: '/:locale/i18n/routing', label: m.i18n.navRouting },
-          { path: '/:locale/i18n/switch', label: m.i18n.navSwitch },
-          { path: '/:locale/i18n/negotiate', label: m.i18n.navNegotiate },
-          { path: '/:locale/i18n/nextjs', label: m.i18n.navNextjs },
-          { path: '/:locale/i18n/testing', label: m.i18n.navTesting },
+          {
+            path: '/:locale/i18n/how-it-works',
+            label: () => text({ ja: '仕組み', en: 'How it works' }),
+          },
         ],
       },
       {
-        label: m.nav.groupConcepts,
+        label: groupReference,
         sections: [
-          { path: '/:locale/i18n/how-it-works', label: m.i18n.navHowItWorks },
-        ],
-      },
-      {
-        label: m.nav.groupReference,
-        sections: [
-          { path: '/:locale/i18n/reference', label: m.i18n.navReference },
+          {
+            path: '/:locale/i18n/reference',
+            label: () => text({ ja: 'API', en: 'API' }),
+          },
           {
             path: '/:locale/i18n/troubleshooting',
-            label: m.i18n.navTroubleshooting,
+            label: () =>
+              text({ ja: 'トラブルシューティング', en: 'Troubleshooting' }),
           },
         ],
       },
@@ -326,58 +532,66 @@ export const PACKAGES: PackageEntry[] = [
     name: '@k8ordo/color-scheme',
     label: 'Color scheme',
     path: '/:locale/color-scheme',
-    description: m.colorScheme.description,
+    description: () =>
+      text({
+        ja: '訪問者が選んだ配色をlocalStorageに保存し、OSの設定と合わせて`<html>`の`dark`クラスに反映するReactのダークモードです。`<head>`に置くスクリプトが、最初の描画の前に`dark`クラスを付けます。そのあとはプロバイダが、OSの設定や保存した選択の変化に合わせてクラスを更新します。',
+        en: 'React dark mode that stores the visitor’s choice in localStorage, resolves it against the OS setting, and puts the `dark` class on `<html>`. A script in `<head>` sets the `dark` class before the first paint, and a provider updates it when the OS setting or the saved preference changes.',
+      }),
     groups: [
       {
-        label: m.nav.groupStart,
+        label: groupStart,
         sections: [
           {
             path: '/:locale/color-scheme/get-started',
-            label: m.nav.getStarted,
+            label: getStarted,
           },
         ],
       },
       {
-        label: m.nav.groupGuides,
+        label: groupGuides,
         sections: [
           {
             path: '/:locale/color-scheme/styling',
-            label: m.colorScheme.navStyling,
+            label: () => text({ ja: 'darkクラスのスタイル', en: 'Styling' }),
           },
           {
             path: '/:locale/color-scheme/switcher',
-            label: m.colorScheme.navSwitcher,
+            label: () => text({ ja: '切り替えボタン', en: 'Switch' }),
           },
           {
             path: '/:locale/color-scheme/storage',
-            label: m.colorScheme.navStorage,
+            label: () => text({ ja: '設定の保存先', en: 'Storage' }),
           },
-          { path: '/:locale/color-scheme/csp', label: m.colorScheme.navCsp },
+          {
+            path: '/:locale/color-scheme/csp',
+            label: () => text({ ja: 'CSP', en: 'CSP' }),
+          },
           {
             path: '/:locale/color-scheme/testing',
-            label: m.colorScheme.navTesting,
+            label: () => text({ ja: 'テスト', en: 'Testing' }),
           },
         ],
       },
       {
-        label: m.nav.groupConcepts,
+        label: groupConcepts,
         sections: [
           {
             path: '/:locale/color-scheme/how-it-works',
-            label: m.colorScheme.navHowItWorks,
+            label: () => text({ ja: '仕組み', en: 'How it works' }),
           },
         ],
       },
       {
-        label: m.nav.groupReference,
+        label: groupReference,
         sections: [
           {
             path: '/:locale/color-scheme/reference',
-            label: m.colorScheme.navReference,
+            label: () => text({ ja: 'API', en: 'API' }),
           },
           {
             path: '/:locale/color-scheme/troubleshooting',
-            label: m.colorScheme.navTroubleshooting,
+            label: () =>
+              text({ ja: 'トラブルシューティング', en: 'Troubleshooting' }),
           },
         ],
       },
@@ -387,48 +601,69 @@ export const PACKAGES: PackageEntry[] = [
     name: '@k8ordo/effects',
     label: 'Effects',
     path: '/:locale/effects',
-    description: m.effects.description,
+    description: () =>
+      text({
+        ja: 'ブラウザの状態やイベント、ほかのタブ、タイマーとの同期を`useEffect`なしで書けるReactのフック集です。値を返すフックはハイドレーションの描画でサーバーと同じ値を返すので、食い違いが起きません。',
+        en: 'React hooks that synchronize with the browser’s state and events, other tabs and timers, so components write no `useEffect`. Value hooks return the server’s value while hydrating, so hydration never mismatches.',
+      }),
     groups: [
       {
-        label: m.nav.groupStart,
-        sections: [
-          { path: '/:locale/effects/get-started', label: m.nav.getStarted },
-        ],
+        label: groupStart,
+        sections: [{ path: '/:locale/effects/get-started', label: getStarted }],
       },
       {
-        label: m.nav.groupGuides,
+        label: groupGuides,
         sections: [
           {
             path: '/:locale/effects/browser-state',
-            label: m.effects.navBrowserState,
+            label: () => text({ ja: 'ブラウザの状態', en: 'Browser state' }),
           },
-          { path: '/:locale/effects/events', label: m.effects.navEvents },
-          { path: '/:locale/effects/tabs', label: m.effects.navTabs },
-          { path: '/:locale/effects/timers', label: m.effects.navTimers },
-          { path: '/:locale/effects/polling', label: m.effects.navPolling },
+          {
+            path: '/:locale/effects/events',
+            label: () => text({ ja: 'イベント', en: 'Events' }),
+          },
+          {
+            path: '/:locale/effects/tabs',
+            label: () => text({ ja: 'ほかのタブ', en: 'Other tabs' }),
+          },
+          {
+            path: '/:locale/effects/timers',
+            label: () => text({ ja: 'タイマー', en: 'Timers' }),
+          },
+          {
+            path: '/:locale/effects/polling',
+            label: () => text({ ja: 'ポーリング', en: 'Polling' }),
+          },
           {
             path: '/:locale/effects/resources',
-            label: m.effects.navResources,
+            label: () => text({ ja: 'リソース', en: 'Resources' }),
           },
-          { path: '/:locale/effects/instead', label: m.effects.navInstead },
-          { path: '/:locale/effects/testing', label: m.effects.navTesting },
+          {
+            path: '/:locale/effects/instead',
+            label: () =>
+              text({ ja: 'Effectの代わり', en: 'Instead of Effects' }),
+          },
+          {
+            path: '/:locale/effects/testing',
+            label: () => text({ ja: 'テスト', en: 'Testing' }),
+          },
         ],
       },
       {
-        label: m.nav.groupConcepts,
+        label: groupConcepts,
         sections: [
           {
             path: '/:locale/effects/how-it-works',
-            label: m.effects.navHowItWorks,
+            label: () => text({ ja: '仕組み', en: 'How it works' }),
           },
         ],
       },
       {
-        label: m.nav.groupReference,
+        label: groupReference,
         sections: [
           {
             path: '/:locale/effects/reference',
-            label: m.effects.navReference,
+            label: () => text({ ja: 'API', en: 'API' }),
           },
         ],
       },
@@ -438,25 +673,36 @@ export const PACKAGES: PackageEntry[] = [
     name: '@k8ordo/field',
     label: 'Field',
     path: '/:locale/field',
-    description: m.field.description,
+    description: () =>
+      text({
+        ja: '値の種類と制約、既定値、フォームに出す文言を1回だけ宣言します。宣言はただのデータで、`@k8ordo/state`はURLやストレージの値として、`@k8ordo/form`は入力欄として、`@k8ordo/framework`はパラメータや環境変数として読みます。',
+        en: 'Declare a value once: its kind, its constraints, its default, and the words a form shows. The declaration is plain data, which `@k8ordo/state` reads as a URL or stored value, `@k8ordo/form` as a field, and `@k8ordo/framework` as a parameter or an environment variable.',
+      }),
     groups: [
       {
-        label: m.nav.groupStart,
+        label: groupStart,
+        sections: [{ path: '/:locale/field/get-started', label: getStarted }],
+      },
+      {
+        label: groupGuides,
         sections: [
-          { path: '/:locale/field/get-started', label: m.nav.getStarted },
+          {
+            path: '/:locale/field/kinds',
+            label: () => text({ ja: '種類', en: 'Kinds' }),
+          },
+          {
+            path: '/:locale/field/reading',
+            label: () => text({ ja: '読み取り', en: 'Reading' }),
+          },
         ],
       },
       {
-        label: m.nav.groupGuides,
+        label: groupReference,
         sections: [
-          { path: '/:locale/field/kinds', label: m.field.navKinds },
-          { path: '/:locale/field/reading', label: m.field.navReading },
-        ],
-      },
-      {
-        label: m.nav.groupReference,
-        sections: [
-          { path: '/:locale/field/reference', label: m.field.navReference },
+          {
+            path: '/:locale/field/reference',
+            label: () => text({ ja: 'API', en: 'API' }),
+          },
         ],
       },
     ],
@@ -501,3 +747,7 @@ export const locateSection = (
   }
   throw new Error(`${path} is not a section of any package in PACKAGES`);
 };
+
+/** What `PACKAGES` names the page at `path`, in the current locale. */
+export const labelOf = (path: SitePath): string =>
+  locateSection(path).section.label();

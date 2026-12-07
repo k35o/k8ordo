@@ -2,10 +2,10 @@
 
 import { useForm } from '@k8ordo/form';
 import type { PreparedForm } from '@k8ordo/form';
+import { text } from '@k8ordo/i18n';
 import { Button, Code, FormControl, TextField } from '@k8ordo/ui';
 import { useState } from 'react';
 
-import * as m from '../../../messages';
 import type { orderForm } from './order-definition';
 
 import styles from './order-demo.module.css';
@@ -46,12 +46,15 @@ export function OrderDemo({ fields }: Props) {
         return (
           <fieldset className={styles.row} key={row.key}>
             <legend className={styles.legend}>
-              {m.formNested.demoRow(row.index + 1)}
+              {text({
+                ja: `${String(row.index + 1)}行目`,
+                en: `Row ${String(row.index + 1)}`,
+              })}
             </legend>
             <div className={styles.name}>
               <FormControl
                 errorText={name.error}
-                label={m.formNested.demoLabelName()}
+                label={text({ ja: '品名', en: 'Item' })}
                 renderInput={(props) => (
                   <TextField {...props} {...name.props} autoComplete="off" />
                 )}
@@ -61,7 +64,7 @@ export function OrderDemo({ fields }: Props) {
             <div className={styles.quantity}>
               <FormControl
                 errorText={quantity.error}
-                label={m.formNested.demoLabelQuantity()}
+                label={text({ ja: '数量', en: 'Quantity' })}
                 renderInput={(props) => (
                   <TextField {...props} {...quantity.props} />
                 )}
@@ -70,7 +73,7 @@ export function OrderDemo({ fields }: Props) {
             </div>
             {items.canRemove && (
               <Button color="base" onClick={row.remove} variant="outline">
-                {m.formNested.demoRemove()}
+                {text({ ja: '消す', en: 'Remove' })}
               </Button>
             )}
           </fieldset>
@@ -79,11 +82,11 @@ export function OrderDemo({ fields }: Props) {
       <div className={styles.actions}>
         {items.canAdd && (
           <Button color="base" onClick={items.add} variant="outline">
-            {m.formNested.demoAdd()}
+            {text({ ja: '行を足す', en: 'Add a row' })}
           </Button>
         )}
         <Button type="submit" variant="solid">
-          {m.formNested.demoSubmit()}
+          {text({ ja: '送信', en: 'Submit' })}
         </Button>
       </div>
       {sent !== null && (

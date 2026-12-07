@@ -1,7 +1,6 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
-
-import * as m from '../../../messages';
+import { text } from '@k8ordo/i18n';
 
 // 編集する前の値。実際のアプリならデータベースから読んだ 1 件にあたる
 export const TALK = { title: 'Navigation API入門', public: true };
@@ -14,8 +13,13 @@ export const talkForm = defineForm({
       required: true,
       maxLength: 60,
       messages: {
-        valueMissing: m.formEdit.demoTitleMissing,
-        tooLong: m.formEdit.demoTitleTooLong,
+        valueMissing: () =>
+          text({ ja: 'タイトルを入力してください', en: 'Enter a title' }),
+        tooLong: () =>
+          text({
+            ja: 'タイトルは60文字までです',
+            en: 'Keep the title to 60 characters',
+          }),
       },
     }),
     public: field.boolean(),

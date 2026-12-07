@@ -1,14 +1,21 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Heading, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { inheritsOf, propsOf } from '../../../../../data/component-props';
+import { pages } from '../../../../../data/components-nav';
 import { ToolbarPreview } from '../../../../../demos/ui/components/toolbar-previews';
-import * as m from '../../../../../messages';
 
 import page from '../../../../../styles/page.module.css';
 
@@ -49,14 +56,14 @@ export default function ToolbarPage() {
       <div className={page.stack}>
         <Heading level="h1">Toolbar</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.toolbar.description()}</Rich>
+          <Rich>{pages.Toolbar.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-buttons-toolbar--default`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -64,7 +71,7 @@ export default function ToolbarPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { Toolbar } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -73,10 +80,15 @@ export default function ToolbarPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.toolbar.keyboardDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '`Tab`キーで止まるのは、ツールバーの中の1か所だけです。中は矢印キーで移動します。`Home`と`End`で端へ移り、無効な項目は飛ばします。外に出てから戻ると、最後にフォーカスのあった項目に戻ります。各項目は`Toolbar.Item`の`renderItem`で作ります。受け取った`ref`と`tabIndex`、`onFocus`を`Button`や`IconButton`に展開します。',
+                en: 'It takes one Tab stop, and the arrow keys move inside it. `Home` and `End` jump to the ends, skipping disabled items. Returning focuses the item that was focused last. Each item is built in `Toolbar.Item`’s `renderItem`: spread the `ref`, `tabIndex` and `onFocus` it receives onto a `Button` or an `IconButton`.',
+              })}
+            </Rich>
           </p>
           <ComponentPreview code={CODE}>
             <ToolbarPreview />
@@ -85,16 +97,21 @@ export default function ToolbarPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.toolbar.toggleTitle()}</Rich>
+            <Rich>{text({ ja: 'トグル', en: 'Toggles' })}</Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.toolbar.toggleDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '押した状態は`aria-pressed`で渡します。押された項目は背景色が濃くなります。',
+                en: 'Pass the pressed state as `aria-pressed`. A pressed item gets a darker background.',
+              })}
+            </Rich>
           </p>
         </div>
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.toolbar.verticalTitle()}</Rich>
+            <Rich>{text({ ja: '縦並び', en: 'Vertical' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Toolbar.Root aria-label="Formatting" orientation="vertical">
@@ -109,7 +126,7 @@ export default function ToolbarPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <Heading level="h3">Toolbar.Root</Heading>
         <PropsTable

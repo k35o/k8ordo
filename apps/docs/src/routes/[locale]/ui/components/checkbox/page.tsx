@@ -1,14 +1,21 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Checkbox, Heading, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { inheritsOf, propsOf } from '../../../../../data/component-props';
+import { pages } from '../../../../../data/components-nav';
 import { CheckboxControlledPreview } from '../../../../../demos/ui/components/checkbox-previews';
-import * as m from '../../../../../messages';
 
 import page from '../../../../../styles/page.module.css';
 
@@ -19,14 +26,14 @@ export default function CheckboxPage() {
       <div className={page.stack}>
         <Heading level="h1">Checkbox</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.checkbox.description()}</Rich>
+          <Rich>{pages.Checkbox.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-form-checkbox--default`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -34,7 +41,7 @@ export default function CheckboxPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { Checkbox } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -43,7 +50,7 @@ export default function CheckboxPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <ComponentPreview code='<Checkbox label="I agree to the terms" />'>
             <Checkbox label="I agree to the terms" />
@@ -52,7 +59,9 @@ export default function CheckboxPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.checkbox.defaultCheckedTitle()}</Rich>
+            <Rich>
+              {text({ ja: '既定でチェック', en: 'Checked by default' })}
+            </Rich>
           </Heading>
           <ComponentPreview code='<Checkbox defaultChecked label="Checked by default" />'>
             <Checkbox defaultChecked label="Checked by default" />
@@ -61,7 +70,7 @@ export default function CheckboxPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.checkbox.controlledTitle()}</Rich>
+            <Rich>{text({ ja: '制御モード', en: 'Controlled' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`const [checked, setChecked] = useState(false);
@@ -78,7 +87,7 @@ export default function CheckboxPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.checkbox.disabledTitle()}</Rich>
+            <Rich>{text({ ja: '無効', en: 'Disabled' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Checkbox disabled label="Unchecked disabled" />
@@ -91,7 +100,7 @@ export default function CheckboxPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.checkbox.requiredTitle()}</Rich>
+            <Rich>{text({ ja: '必須', en: 'Required' })}</Rich>
           </Heading>
           <ComponentPreview code='<Checkbox label="I agree to the terms" required />'>
             <Checkbox label="I agree to the terms" required />
@@ -100,7 +109,7 @@ export default function CheckboxPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.checkbox.helpTextTitle()}</Rich>
+            <Rich>{text({ ja: 'ヘルプテキスト', en: 'Help text' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Checkbox
@@ -117,7 +126,7 @@ export default function CheckboxPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.checkbox.errorTextTitle()}</Rich>
+            <Rich>{text({ ja: 'エラーテキスト', en: 'Error text' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Checkbox
@@ -136,7 +145,7 @@ export default function CheckboxPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <PropsTable
           inherits={inheritsOf('Checkbox')}

@@ -1,14 +1,21 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Card, Heading, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { inheritsOf, propsOf } from '../../../../../data/component-props';
+import { pages } from '../../../../../data/components-nav';
 import { CardActionPreview } from '../../../../../demos/ui/components/card-previews';
-import * as m from '../../../../../messages';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/card.module.css';
@@ -20,14 +27,14 @@ export default function CardPage() {
       <div className={page.stack}>
         <Heading level="h1">Card</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.card.description()}</Rich>
+          <Rich>{pages.Card.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-data-display-card--primary`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -35,7 +42,7 @@ export default function CardPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { Card } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -44,7 +51,7 @@ export default function CardPage() {
       <section className={page.stackLg}>
         <div className={page.stack}>
           <Heading level="h2">
-            <Rich>{m.components.common.usageTitle()}</Rich>
+            <Rich>{usageTitle()}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Card>
@@ -59,7 +66,7 @@ export default function CardPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.card.widthTitle()}</Rich>
+            <Rich>{text({ ja: '幅', en: 'Width' })}</Rich>
           </Heading>
           <ComponentPreview
             code={`<Card width="full">
@@ -82,10 +89,15 @@ export default function CardPage() {
 
         <div className={page.stack}>
           <Heading level="h3">
-            <Rich>{m.components.card.wholeTitle()}</Rich>
+            <Rich>{text({ ja: 'リンクとボタン', en: 'Link and button' })}</Rich>
           </Heading>
           <p className={page.mute}>
-            <Rich>{m.components.card.wholeDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '`href`を渡すとカード全体が1つのリンクに、`action`を渡すと1つのボタンになります。キーボードでも押せて、読み上げではカードの中の文字が名前になります。中のリンクやボタンは、その上で別に押せます。',
+                en: 'With `href` the whole card is one link, and with `action` one button. A keyboard reaches it, and a screen reader names it by the text in the card. Links and buttons inside the card stay pressable on their own.',
+              })}
+            </Rich>
           </p>
           <ComponentPreview
             code={`<Card href="/articles/1">
@@ -113,7 +125,12 @@ export default function CardPage() {
         <div className={page.stack}>
           <Heading level="h3">Interactive</Heading>
           <p className={page.mute}>
-            <Rich>{m.components.card.interactiveDescription()}</Rich>
+            <Rich>
+              {text({
+                ja: '`interactive`は見た目だけを付けます。ホバーで少し大きく、押すと少し小さくなります。中身を自分のリンクで包むときに使います。',
+                en: '`interactive` gives the look alone: the card grows a little on hover and shrinks a little when pressed. Use it when you wrap the content in a link of your own.',
+              })}
+            </Rich>
           </p>
           <ComponentPreview
             code={`<Card interactive>
@@ -153,7 +170,7 @@ export default function CardPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <PropsTable inherits={inheritsOf('Card')} items={propsOf('Card')} />
       </section>

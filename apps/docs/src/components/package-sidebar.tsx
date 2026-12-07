@@ -1,13 +1,13 @@
 'use client';
 
 import { href, matchPath, usePathname } from '@k8ordo/framework';
+import { text } from '@k8ordo/i18n';
 import { SideNav } from '@k8ordo/ui';
 import { useState } from 'react';
 
 import type { NavCategory } from '../data/nav-types';
 import type { PackageEntry, PackageSection } from '../data/packages';
 import type { SitePath } from '../links';
-import * as m from '../messages';
 
 // 開閉の状態を覚えるための、分類の鍵
 const keyOf = (path: SitePath, category: NavCategory) =>
@@ -83,7 +83,7 @@ export function PackageSidebar({ pkg, catalogs, onNavigate }: Props) {
                 href={href(section.path)}
                 onClick={onNavigate}
               >
-                {m.sideNav.overview()}
+                {text({ ja: '一覧', en: 'Overview' })}
               </SideNav.Link>
               {categories.length === 1
                 ? categories[0]?.items.map((item) => (

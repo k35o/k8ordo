@@ -2,10 +2,10 @@
 
 import { useForm } from '@k8ordo/form';
 import type { PreparedForm } from '@k8ordo/form';
+import { text } from '@k8ordo/i18n';
 import { Button, FormControl, TextField } from '@k8ordo/ui';
 import { useState } from 'react';
 
-import * as m from '../../../messages';
 import type { talkForm } from './talk-definition';
 
 import styles from './talk-demo.module.css';
@@ -37,7 +37,7 @@ export function TalkDemo({ fields }: Props) {
     >
       <FormControl
         errorText={title.error}
-        label={m.formGetStarted.tryLabelTitle()}
+        label={text({ ja: 'タイトル', en: 'Title' })}
         renderInput={(props) => (
           <TextField {...props} {...title.props} autoComplete="off" />
         )}
@@ -45,7 +45,7 @@ export function TalkDemo({ fields }: Props) {
       />
       <FormControl
         errorText={eventUrl.error}
-        label={m.formGetStarted.tryLabelEventUrl()}
+        label={text({ ja: 'イベントのURL', en: 'Event URL' })}
         renderInput={(props) => (
           <TextField {...props} {...eventUrl.props} autoComplete="off" />
         )}
@@ -53,16 +53,21 @@ export function TalkDemo({ fields }: Props) {
       />
       <FormControl
         errorText={minutes.error}
-        label={m.formGetStarted.tryLabelMinutes()}
+        label={text({ ja: '長さ（分）', en: 'Length (minutes)' })}
         renderInput={(props) => <TextField {...props} {...minutes.props} />}
         required={minutes.required}
       />
       <div className={styles.actions}>
         <Button type="submit" variant="solid">
-          {m.formGetStarted.trySubmit()}
+          {text({ ja: '申し込む', en: 'Submit' })}
         </Button>
         <p aria-live="polite" className={styles.sent}>
-          {sent ? m.formGetStarted.trySent() : ''}
+          {sent
+            ? text({
+                ja: 'この値なら送信できます。',
+                en: 'These values can be sent.',
+              })
+            : ''}
         </p>
       </div>
     </form>

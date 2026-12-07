@@ -1,6 +1,7 @@
+import { text } from '@k8ordo/i18n';
+
 import { CodeBlock } from '../../../components/code-block';
 import { LandingClaim, LandingHero } from '../../../components/landing';
-import * as m from '../../../messages';
 
 import styles from '../../../styles/pages/framework.module.css';
 
@@ -53,17 +54,44 @@ export default function FrameworkPage() {
         directory="framework"
         install="-D @k8ordo/framework @k8ordo/router @k8ordo/field"
         name="@k8ordo/framework"
-        tagline={m.framework.tagline}
+        tagline={text({
+          ja: '同じ書き方のまま、サーバーなしかサーバーありかを選べるReact Server Componentsのフレームワーク',
+          en: 'A React Server Components framework that lets the same code run with or without a server',
+        })}
       />
       <LandingClaim
-        body={m.framework.claimRoutesBody}
-        title={m.framework.claimRoutesTitle}
+        body={[
+          text({
+            ja: '`src/routes/`の下のディレクトリがURLの階層になり、`page.tsx`がそのURLのページになります。`[id]`はパラメータです。',
+            en: 'Under `src/routes/`, a directory is a URL segment and `page.tsx` is the page at that URL. `[id]` is a parameter.',
+          }),
+          text({
+            ja: 'ほかのルートが先に一致して表示されないページや、同じURLになるファイルが2つあると、ビルドできません。エラーにはファイル名が出ます。',
+            en: 'A page another route always answers first, or two files for the same URL, fail the build, and the error names the files.',
+          }),
+        ]}
+        title={text({
+          ja: 'ディレクトリ構成で決まるURL',
+          en: 'URLs from the directory tree',
+        })}
       >
         <CodeBlock code={CLAIM_ROUTES} lang="text" />
       </LandingClaim>
       <LandingClaim
-        body={m.framework.claimModeBody}
-        title={m.framework.claimModeTitle}
+        body={[
+          text({
+            ja: "`mode: 'static'`はページをビルド時に描画し、サーバーなしで静的ホスティングに置けるアプリにします。`mode: 'server'`はリクエストごとにサーバーで描画し、Server ActionやCookieも使えるアプリにします。",
+            en: "`mode: 'static'` renders the pages at build time, into an app that goes on a static host with no server. `mode: 'server'` renders on a server per request, into an app that can also use Server Actions and cookies.",
+          }),
+          text({
+            ja: 'ページやレイアウトの書き方は、どちらのモードでも同じです。',
+            en: 'Pages and layouts are written the same way in both modes.',
+          }),
+        ]}
+        title={text({
+          ja: 'アプリごとに選ぶ2つのモード',
+          en: 'Two modes, chosen per app',
+        })}
       >
         <div className={styles.codes}>
           <CodeBlock code={CLAIM_STATIC} lang="ts" title="vite.config.ts" />

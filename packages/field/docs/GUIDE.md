@@ -62,8 +62,8 @@ Two options mean the same on every kind:
   type.
 - `messages` gives a refusal the words to show, by flag, ahead of the ones a
   form has built in: `{ tooShort: 'At least 8 characters' }`. A word may be a
-  function, called where it is shown, so a message of `@k8ordo/i18n` follows
-  the current locale.
+  function, called where it is shown, so a `() => text({ … })` of
+  `@k8ordo/i18n` follows the current locale.
 
 A builder refuses, by name, what it cannot make sense of: an option the kind
 does not take (in a file that was never type-checked), `min` above `max`, an

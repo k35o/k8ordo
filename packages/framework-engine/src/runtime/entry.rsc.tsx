@@ -516,7 +516,7 @@ const respond = async (request: Request): Promise<Response> => {
   // An action answers the request as much as a guard does: it reads and
   // writes the cookies, and what it writes goes on the answer. It runs in the
   // context the declarations of the page it was posted to left, as the guards and
-  // the render do — a message it builds is in the locale that page's URL
+  // the render do — the text() it calls is in the locale that page's URL
   // names.
   const action: ActionResult = isAction
     ? await parsed.enter(() =>

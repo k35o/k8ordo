@@ -6,10 +6,12 @@ import {
 } from '@k8ordo/contracts';
 import { read } from '@k8ordo/field';
 import type { ValueOf } from '@k8ordo/field';
+import { createElement } from 'react';
+import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
 import { defineLocales } from './locales';
-import { message } from './message';
+import { text } from './text';
 
 declare module './register' {
   // oxlint-disable-next-line typescript/consistent-type-definitions -- augmentation needs a merge-open interface
@@ -252,49 +254,63 @@ describe('params', () => {
   });
 });
 
-describe('message', () => {
+describe('text', () => {
   // 登録は後勝ちで、上の describe が別の集合を inline で定義しているので、
-  // 文言が読む集合をここで戻す。
+  // text() が読む集合をここで戻す。
   beforeEach(() => {
     defineLocales({ locales: { ja, en } });
   });
 
-  const nav = {
-    home: message({ ja: 'ホーム', en: 'Home' }),
-    greeting: message({
-      ja: (name: string) => `こんにちは、${name}`,
-      en: (name) => `Hello, ${name}`,
-    }),
-  };
+  const home = () => text({ ja: 'ホーム', en: 'Home' });
 
-  it('renders in the current locale, which is the default when nothing names one', () => {
-    expect(nav.home()).toBe('ホーム');
-    expect(nav.greeting('k8o')).toBe('こんにちは、k8o');
-    expectTypeOf(nav.home).toEqualTypeOf<() => string>();
-    expectTypeOf(nav.greeting).toEqualTypeOf<(name: string) => string>();
+  it('returns the variant of the current locale, which is the default when nothing names one', () => {
+    expect(home()).toBe('ホーム');
+    expect(locales.run('en', home)).toBe('Home');
   });
 
-  it('types the arguments from the annotated variant and holds the others to them', () => {
-    expectTypeOf(nav.greeting).parameters.toEqualTypeOf<[name: string]>();
-    // @ts-expect-error -- a plain message takes no arguments
-    nav.home('x');
-    // @ts-expect-error -- the argument is a string
-    nav.greeting(1);
-    message({
-      // @ts-expect-error -- every locale takes the same arguments
-      ja: (count: number) => `${String(count)} 件`,
-      en: (count: string) => `${count} items`,
-    });
+  it('reads the locale at each call, so a variant kept from an earlier call stays in that call’s locale', () => {
+    const kept = home();
+    expect(locales.run('en', home)).toBe('Home');
+    expect(kept).toBe('ホーム');
   });
 
-  it('refuses a message that lacks a locale where it is read, not where it is declared', () => {
-    // 宣言時に throw すると、バンドラが宣言を副作用と見なして使われない文言を
-    // 落とせなくなる。だから欠けは描画の瞬間に言う。
-    // @ts-expect-error -- every locale needs a text
-    const partial = message({ ja: 'x' });
-    expect(locales.run('ja', () => partial())).toBe('x');
-    expect(() => locales.run('en', () => partial())).toThrow(
-      /no text for "en"/u,
+  it('takes one React element as a variant, for text that holds markup', () => {
+    const element = locales.run('en', () =>
+      text({
+        ja: createElement('b', null, 'ホーム'),
+        en: createElement('b', null, 'Home'),
+      }),
+    );
+    expect(element).toMatchObject({ type: 'b', props: { children: 'Home' } });
+  });
+
+  it('types the variant it returns, and refuses a locale missing or extra and a variant that is neither text nor an element', () => {
+    expectTypeOf(home).returns.toEqualTypeOf<'ホーム' | 'Home'>();
+    expectTypeOf(
+      text({ ja: createElement('b'), en: createElement('b') }),
+    ).toExtend<ReactElement>();
+    const refused = () => [
+      // @ts-expect-error -- every registered locale needs a variant
+      text({ ja: 'ホーム' }),
+      // @ts-expect-error -- a locale the set does not have
+      text({ ja: 'ホーム', en: 'Home', fr: 'Accueil' }),
+      // @ts-expect-error -- one call per text: an object of a component's words is refused
+      text({ ja: { title: '注文' }, en: { title: 'Order' } }),
+      // @ts-expect-error -- a number is not text; write it into a template literal
+      text({ ja: 1, en: 1 }),
+      // @ts-expect-error -- a variant is the text itself, not a function returning it
+      text({ ja: (name: string) => name, en: (name: string) => name }),
+    ];
+    expectTypeOf(refused).toBeFunction();
+  });
+
+  it('throws when the current locale has no variant, listing those present', () => {
+    const partial = () =>
+      // @ts-expect-error -- every locale needs a variant
+      text({ ja: 'x' });
+    expect(locales.run('ja', partial)).toBe('x');
+    expect(() => locales.run('en', partial)).toThrow(
+      /^text: no text for "en" in \["ja"\]$/u,
     );
   });
 
@@ -302,10 +318,10 @@ describe('message', () => {
     const saved = localeSetSlot.get();
     try {
       localeSetSlot.set(undefined);
-      expect(() => nav.home()).toThrow(
-        /^message: no locale set is defined on this server — import the module that calls defineLocales from the root layout/u,
+      expect(home).toThrow(
+        /^text: no locale set is defined on this server — import the module that calls defineLocales from the root layout/u,
       );
-      expect(() => locales.run('en', () => nav.home())).toThrow(
+      expect(() => locales.run('en', home)).toThrow(
         /no locale set is defined on this server/u,
       );
     } finally {

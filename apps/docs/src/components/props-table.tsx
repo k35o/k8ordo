@@ -1,8 +1,8 @@
+import { text } from '@k8ordo/i18n';
 import { Code } from '@k8ordo/ui';
 import type { FC } from 'react';
 
-import * as m from '../messages';
-import { LocaleAnchor } from './locale-anchor';
+import { PageLink } from './page-link';
 import { Rich } from './rich';
 
 import styles from './props-table.module.css';
@@ -77,16 +77,24 @@ export const PropsTable: FC<{
     </table>
     {inherits !== undefined && inherits !== '' ? (
       <p className={styles.note}>
-        <Rich>{m.components.common.inheritsLabel()}</Rich>{' '}
+        <Rich>
+          {text({
+            ja: '継承する属性（内部で固定するものを除く）：',
+            en: 'Inherited attributes (except the ones set internally):',
+          })}
+        </Rich>{' '}
         <Code>{inherits}</Code>
       </p>
     ) : null}
     {messagesNote ? (
       <p className={styles.note}>
-        <Rich>{m.components.common.messagesNote()}</Rich>{' '}
-        <LocaleAnchor path="/:locale/ui/i18n">
-          <Rich>{m.nav.i18n()}</Rich>
-        </LocaleAnchor>
+        <Rich>
+          {text({
+            ja: 'ラベルやプレースホルダーなど、このコンポーネントが描く文言は、propsで指定しないと文言辞書から読まれます。差し替え方は次を見てください：',
+            en: 'The wording this component draws (labels, placeholders, and so on) comes from the message dictionary unless a prop sets it. To replace it, see:',
+          })}
+        </Rich>{' '}
+        <PageLink path="/:locale/ui/i18n" />
       </p>
     ) : null}
   </div>

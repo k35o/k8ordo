@@ -72,18 +72,16 @@ const NOT_LITERAL =
   '"@k8ordo/i18n: Register.locale is not a literal union; register LocaleOf<typeof locales>"';
 
 describe('an application that registers no locale', () => {
-  it('is told why at a message and where a locale is compared', async () => {
+  it('is told why at a text() call and where a locale is compared', async () => {
     const output = await diagnosticsOf(`
-import { message } from '@k8ordo/i18n';
+import { text } from '@k8ordo/i18n';
 import type { RegisteredLocale } from '@k8ordo/i18n';
 
-export const home = message({ ja: 'ホーム', en: 'Home' });
+export const home = () => text({ ja: 'ホーム', en: 'Home' });
 export const isJa = (locale: RegisteredLocale): boolean => locale === 'ja';
 `);
     expect(output).toStrictEqual([
-      `app.ts(5,31): error TS2769: No overload matches this call.`,
-      `  The last overload gave the following error.`,
-      `    Object literal may only specify known properties, and 'ja' does not exist in type 'Readonly<Record<${UNREGISTERED}, (...args: readonly unknown[]) => string>>'.`,
+      `app.ts(5,34): error TS2353: Object literal may only specify known properties, and 'ja' does not exist in type 'Readonly<Record<${UNREGISTERED}, string | ReactElement<unknown, string | JSXElementConstructor<...>>>>'.`,
       `app.ts(6,60): error TS2367: This comparison appears to be unintentional because the types '${UNREGISTERED}' and '"ja"' have no overlap.`,
     ]);
   }, 60_000);
@@ -94,18 +92,16 @@ describe('a registered locale that is not a union of literals', () => {
     'is refused, as %s',
     async (locale) => {
       const output = await diagnosticsOf(`
-import { message } from '@k8ordo/i18n';
+import { text } from '@k8ordo/i18n';
 
 declare module '@k8ordo/i18n' {
   interface Register { locale: ${locale} }
 }
 
-export const home = message({ ja: 'ホーム' });
+export const home = () => text({ ja: 'ホーム' });
 `);
       expect(output).toStrictEqual([
-        `app.ts(8,31): error TS2769: No overload matches this call.`,
-        `  The last overload gave the following error.`,
-        `    Object literal may only specify known properties, and 'ja' does not exist in type 'Readonly<Record<${NOT_LITERAL}, (...args: readonly unknown[]) => string>>'.`,
+        `app.ts(8,34): error TS2353: Object literal may only specify known properties, and 'ja' does not exist in type 'Readonly<Record<${NOT_LITERAL}, string | ReactElement<unknown, string | JSXElementConstructor<any>>>>'.`,
       ]);
     },
     60_000,

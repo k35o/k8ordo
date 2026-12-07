@@ -4,7 +4,7 @@
 
 ロケールの型を`Register`に登録していないとき、`RegisteredLocale`を理由を書いた型にしました。これまでは`string`に戻り、`message`がどのロケールの組み合わせでも通っていました。`@k8ordo/framework`で`.k8ordo/`を生成し忘れたときや、tsconfigの`include`から漏れたときも、ロケールの欠けが型エラーにならないまま型検査が通っていました。
 
-いまは、すべての`message`が次の型エラーになります。`RegisteredLocale`も同じ型になるので、ロケールと比べたところも型エラーになります。
+いまは、すべての`text()`の呼び出しが次の型エラーになります。`RegisteredLocale`も同じ型になるので、ロケールと比べたところも型エラーになります。
 
 ```
 Object literal may only specify known properties, and 'ja' does not exist in type 'Readonly<Record<"@k8ordo/i18n: no locale set is registered; declare Register.locale, or under @k8ordo/framework generate .k8ordo/ and include it in tsconfig", …>>'.
@@ -22,4 +22,4 @@ declare module '@k8ordo/i18n' {
 }
 ```
 
-`@k8ordo/framework`のアプリは、`k8ordo generate`か`vite dev`、ビルドで`.k8ordo/`を生成し、tsconfigの`include`に`.k8ordo/**/*.ts`を書きます。未登録のまま`message`を呼んでいたテストは、テストが使うロケールの和集合を登録します。
+`@k8ordo/framework`のアプリは、`k8ordo generate`か`vite dev`、ビルドで`.k8ordo/`を生成し、tsconfigの`include`に`.k8ordo/**/*.ts`を書きます。未登録のまま文言を書いていたテストは、テストが使うロケールの和集合を登録します。

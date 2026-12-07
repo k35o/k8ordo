@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { defineLocales } from '../locales';
-import { message } from '../message';
+import { text } from '../text';
 import { LocaleScope } from './client';
 
 defineLocales({
@@ -12,7 +12,7 @@ defineLocales({
     en: { timeZone: 'UTC', dir: 'ltr' },
   },
 });
-const home = message({ ja: 'ホーム', en: 'Home' });
+const home = () => text({ ja: 'ホーム', en: 'Home' });
 
 const original = location.pathname;
 

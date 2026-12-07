@@ -2,10 +2,10 @@
 
 import { useForm } from '@k8ordo/form';
 import type { PreparedForm } from '@k8ordo/form';
+import { text } from '@k8ordo/i18n';
 import { Button, FormControl, TextField } from '@k8ordo/ui';
 import { useState } from 'react';
 
-import * as m from '../../../messages';
 import type { handleForm } from './handle-definition';
 
 import styles from './handle-demo.module.css';
@@ -23,7 +23,12 @@ const checkHandle = async (value: string): Promise<string | undefined> => {
   await new Promise((resolve) => {
     setTimeout(resolve, 800);
   });
-  return TAKEN.has(value) ? m.formAsyncCheck.demoTaken() : undefined;
+  return TAKEN.has(value)
+    ? text({
+        ja: 'このユーザー名はすでに使われています',
+        en: 'This username is already taken',
+      })
+    : undefined;
 };
 
 export function HandleDemo({ fields }: Props) {
@@ -48,9 +53,11 @@ export function HandleDemo({ fields }: Props) {
       <FormControl
         errorText={handle.error}
         helpText={
-          handle.isChecking ? m.formAsyncCheck.demoChecking() : undefined
+          handle.isChecking
+            ? text({ ja: '確認しています…', en: 'Checking…' })
+            : undefined
         }
-        label={m.formAsyncCheck.demoLabelHandle()}
+        label={text({ ja: 'ユーザー名', en: 'Username' })}
         renderInput={(props) => (
           <TextField {...props} {...handle.props} autoComplete="off" />
         )}
@@ -58,10 +65,15 @@ export function HandleDemo({ fields }: Props) {
       />
       <div className={styles.actions}>
         <Button disabled={handle.isChecking} type="submit" variant="solid">
-          {m.formAsyncCheck.demoSubmit()}
+          {text({ ja: '登録', en: 'Sign up' })}
         </Button>
         <p aria-live="polite" className={styles.sent}>
-          {sent ? m.formAsyncCheck.demoSent() : ''}
+          {sent
+            ? text({
+                ja: 'この値なら送信できます。',
+                en: 'These values can be sent.',
+              })
+            : ''}
         </p>
       </div>
     </form>

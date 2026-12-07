@@ -2,11 +2,11 @@
 
 import { useForm } from '@k8ordo/form';
 import type { PreparedForm } from '@k8ordo/form';
+import { text } from '@k8ordo/i18n';
 import { useAppState } from '@k8ordo/state';
 import { Button, Checkbox, Code, FormControl, TextField } from '@k8ordo/ui';
 
 import { jsLiteral } from '../../components/js-literal';
-import * as m from '../../messages';
 import { demoState } from './demo-state';
 import type { searchForm } from './demo-state';
 
@@ -30,7 +30,7 @@ export function FormDemo({ fields }: Props) {
       <form className={styles.form} method="get" {...form.props}>
         <FormControl
           errorText={q.error}
-          label={m.form.demoLabelQ()}
+          label={text({ ja: 'キーワード', en: 'Keyword' })}
           renderInput={(props) => (
             <TextField
               {...props}
@@ -45,7 +45,7 @@ export function FormDemo({ fields }: Props) {
           <div className={styles.min}>
             <FormControl
               errorText={min.error}
-              label={m.form.demoLabelMin()}
+              label={text({ ja: '最小値', en: 'Minimum' })}
               renderInput={(props) => (
                 // NumberField は type="text" で描くので、JavaScript が無いと
                 // ブラウザが min を検査しない。このデモはその検査も見せる
@@ -62,18 +62,27 @@ export function FormDemo({ fields }: Props) {
             <Checkbox
               {...inStock.props}
               defaultChecked={current.inStock}
-              label={m.form.demoLabelInStock()}
+              label={text({ ja: '在庫ありのみ', en: 'In stock only' })}
             />
           </div>
           <Button type="submit" variant="solid">
-            {m.form.demoSubmit()}
+            {text({ ja: '絞り込む', en: 'Filter' })}
           </Button>
         </div>
       </form>
       <dl className={styles.values}>
-        <dt className={styles.term}>{m.form.demoUrlTerm()}</dt>
+        <dt className={styles.term}>
+          {text({ ja: '正規のURL', en: 'Canonical URL' })}
+        </dt>
         <dd className={styles.value}>
-          <Code>{search === '' ? m.form.demoUrlEmpty() : search}</Code>
+          <Code>
+            {search === ''
+              ? text({
+                  ja: 'クエリなし（すべて既定値）',
+                  en: 'No query (all defaults)',
+                })
+              : search}
+          </Code>
         </dd>
         <dt className={styles.term}>state</dt>
         <dd className={styles.value}>

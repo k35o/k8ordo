@@ -1,9 +1,9 @@
 'use client';
 
 import { href } from '@k8ordo/framework';
+import { text } from '@k8ordo/i18n';
 
 import { locales } from '../i18n';
-import { language } from '../messages/about';
 
 const NAMES = { en: 'English', ja: '日本語' } as const;
 
@@ -12,7 +12,7 @@ const NAMES = { en: 'English', ja: '日本語' } as const;
 export function LocaleSelect() {
   return (
     <label>
-      {language()}{' '}
+      {text({ en: 'language', ja: '言語' })}{' '}
       <select
         onChange={(event) => {
           const locale = event.currentTarget.value;

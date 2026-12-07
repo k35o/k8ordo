@@ -1,11 +1,11 @@
 'use client';
 
+import { text } from '@k8ordo/i18n';
 import { useAppState } from '@k8ordo/state';
 import { Button, Code, IconButton } from '@k8ordo/ui';
 import { MinusIcon, PlusIcon } from '@k8ordo/ui/icons';
 
 import { jsLiteral } from '../../components/js-literal';
-import * as m from '../../messages';
 import { TABS, demoState } from './demo-state';
 
 import styles from './state-demo.module.css';
@@ -42,7 +42,7 @@ export function StateDemo() {
           <IconButton
             color="base"
             variant="solid"
-            label={m.state.demoPrevious()}
+            label={text({ ja: 'pageを減らす', en: 'Decrease page' })}
             onClick={() => {
               update({ page: current.page - 1 }, { history: 'push' });
             }}
@@ -54,7 +54,7 @@ export function StateDemo() {
           <IconButton
             color="base"
             variant="solid"
-            label={m.state.demoNext()}
+            label={text({ ja: 'pageを増やす', en: 'Increase page' })}
             onClick={() => {
               update({ page: current.page + 1 }, { history: 'push' });
             }}
@@ -67,7 +67,14 @@ export function StateDemo() {
       <dl className={styles.values}>
         <dt className={styles.term}>URL</dt>
         <dd className={styles.value}>
-          <Code>{search === '' ? m.state.demoUrlEmpty() : search}</Code>
+          <Code>
+            {search === ''
+              ? text({
+                  ja: 'クエリなし（すべて既定値）',
+                  en: 'no query (all defaults)',
+                })
+              : search}
+          </Code>
         </dd>
         <dt className={styles.term}>state</dt>
         <dd className={styles.value}>

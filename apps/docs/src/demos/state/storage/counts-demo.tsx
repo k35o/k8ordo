@@ -1,6 +1,7 @@
 'use client';
 
 import { field } from '@k8ordo/field';
+import { text } from '@k8ordo/i18n';
 import {
   defineLocalState,
   defineMemoryState,
@@ -9,11 +10,7 @@ import {
 } from '@k8ordo/state';
 import { Button, Code } from '@k8ordo/ui';
 
-import * as m from '../../../messages';
-
 import styles from './counts-demo.module.css';
-
-const t = m.stateStorage;
 
 const count = { count: field.integer({ min: 0, default: 0 }) };
 
@@ -39,13 +36,20 @@ function Row({ place, storageKey, value, onIncrement }: RowProps) {
       <div className={styles.place}>
         <span className={styles.placeName}>{place}</span>
         <span className={styles.key}>
-          {storageKey === undefined ? t.demoNoKey() : <Code>{storageKey}</Code>}
+          {storageKey === undefined ? (
+            text({ ja: '保存しない', en: 'not stored' })
+          ) : (
+            <Code>{storageKey}</Code>
+          )}
         </span>
       </div>
       <div className={styles.counter}>
         <span className={styles.count}>{value}</span>
         <Button
-          aria-label={t.demoIncrement(place)}
+          aria-label={text({
+            ja: `${place}の数を1増やす`,
+            en: `Add 1 to the ${place} count`,
+          })}
           color="base"
           onClick={onIncrement}
           size="sm"
@@ -86,7 +90,7 @@ export function CountsDemo() {
           onIncrement={() => {
             updateMemory((current) => ({ count: current.count + 1 }));
           }}
-          place={t.demoMemory()}
+          place={text({ ja: 'メモリ', en: 'Memory' })}
           storageKey={undefined}
           value={memory.count}
         />
@@ -102,7 +106,7 @@ export function CountsDemo() {
           size="sm"
           variant="skeleton"
         >
-          {t.demoReset()}
+          {text({ ja: 'すべて0に戻す', en: 'Reset all to 0' })}
         </Button>
       </div>
     </div>

@@ -1,14 +1,21 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Heading, Separator } from '@k8ordo/ui';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { inheritsOf, propsOf } from '../../../../../data/component-props';
+import { pages } from '../../../../../data/components-nav';
 import { ContextMenuPreview } from '../../../../../demos/ui/components/context-menu-previews';
-import * as m from '../../../../../messages';
 
 import page from '../../../../../styles/page.module.css';
 
@@ -37,14 +44,14 @@ export default function ContextMenuPage() {
       <div className={page.stack}>
         <Heading level="h1">ContextMenu</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.contextMenu.description()}</Rich>
+          <Rich>{pages.ContextMenu.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-overlays-context-menu--opens-at-the-pointer`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -52,7 +59,7 @@ export default function ContextMenuPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock code="import { ContextMenu } from '@k8ordo/ui';" lang="ts" />
       </section>
@@ -60,10 +67,15 @@ export default function ContextMenuPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.usageTitle()}</Rich>
+          <Rich>{usageTitle()}</Rich>
         </Heading>
         <p className={page.mute}>
-          <Rich>{m.components.contextMenu.usageDescription()}</Rich>
+          <Rich>
+            {text({
+              ja: '中身は`DropdownMenu`と同じ`Content`、`Item`、`SubMenu`です。違うのは開き方と出る位置だけです。キーボードでは、フォーカスのある領域で`Shift+F10`かコンテキストメニューキーで開きます。項目を選ぶか`Escape`で閉じると、開く前にフォーカスのあった要素に戻ります。',
+              en: 'The inside is `DropdownMenu`’s: `Content`, `Item` and `SubMenu`. Only how it opens and where it appears differ. From the keyboard, press `Shift+F10` or the context-menu key on the focused area. When it closes from inside, with an item or `Escape`, focus returns to the element that had it before.',
+            })}
+          </Rich>
         </p>
         <ComponentPreview code={CODE}>
           <ContextMenuPreview />
@@ -73,7 +85,7 @@ export default function ContextMenuPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <Heading level="h3">ContextMenu.Root</Heading>
         <PropsTable

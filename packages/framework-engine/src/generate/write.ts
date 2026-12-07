@@ -262,7 +262,7 @@ const ENV_UNEXPORTED = `${ENV_MODULE} exports neither server nor client by name 
  * Without the generated `Register`, every message is a type error that names
  * the missing registration, and nothing else would name this export.
  */
-const LOCALES_UNEXPORTED = `${LOCALES_MODULE} does not export \`locales\` by name (\`export *\` and a type-only export do not count), so @k8ordo/i18n's Register is not generated and no message compiles — export the locale set from it as \`locales\``;
+const LOCALES_UNEXPORTED = `${LOCALES_MODULE} does not export \`locales\` by name (\`export *\` and a type-only export do not count), so @k8ordo/i18n's Register is not generated and no text() call compiles — export the locale set from it as \`locales\``;
 
 /**
  * Writes what the application would otherwise hand-write: the route table

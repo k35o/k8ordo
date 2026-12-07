@@ -1,56 +1,62 @@
 'use client';
 
+import { text } from '@k8ordo/i18n';
 import { Code, DropdownMenu, IconButton } from '@k8ordo/ui';
 import { MailIcon } from '@k8ordo/ui/icons';
 import { useState } from 'react';
-
-import * as m from '../../messages';
 
 import page from '../../styles/page.module.css';
 import styles from './overlay-demo.module.css';
 
 export function OverlayDemo() {
+  const demoRename = text({ ja: '名前を変える', en: 'Rename' });
+  const demoDuplicate = text({ ja: '複製する', en: 'Duplicate' });
+  const demoArchive = text({ ja: 'アーカイブする', en: 'Archive' });
+  const demoShare = text({ ja: 'メールで共有', en: 'Share by email' });
+
   const [last, setLast] = useState<string | null>(null);
 
   return (
     <div className={styles.root}>
       <div className={styles.actions}>
         <DropdownMenu.Root>
-          <DropdownMenu.Trigger label={m.ui.demoMenu()} />
+          <DropdownMenu.Trigger label={text({ ja: '操作', en: 'Actions' })} />
           <DropdownMenu.Content>
             <DropdownMenu.Item
-              label={m.ui.demoRename()}
+              label={demoRename}
               onAction={() => {
-                setLast(m.ui.demoRename());
+                setLast(demoRename);
               }}
             />
             <DropdownMenu.Item
-              label={m.ui.demoDuplicate()}
+              label={demoDuplicate}
               onAction={() => {
-                setLast(m.ui.demoDuplicate());
+                setLast(demoDuplicate);
               }}
             />
             <DropdownMenu.Item
-              label={m.ui.demoArchive()}
+              label={demoArchive}
               onAction={() => {
-                setLast(m.ui.demoArchive());
+                setLast(demoArchive);
               }}
             />
           </DropdownMenu.Content>
         </DropdownMenu.Root>
         <IconButton
           color="base"
-          label={m.ui.demoShare()}
+          label={demoShare}
           variant="solid"
           onClick={() => {
-            setLast(m.ui.demoShare());
+            setLast(demoShare);
           }}
         >
           <MailIcon />
         </IconButton>
       </div>
       <dl className={styles.result}>
-        <dt className={page.mute}>{m.ui.demoLast()}</dt>
+        <dt className={page.mute}>
+          {text({ ja: '最後に選んだ操作', en: 'Last action' })}
+        </dt>
         <dd>
           <Code>{last ?? '—'}</Code>
         </dd>

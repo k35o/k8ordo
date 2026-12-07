@@ -16,7 +16,7 @@ Next.jsのApp Routerのための入口`@k8ordo/i18n/next`を足しました。�
 export default async function NewsPage() {
   await accept();
   const news = await loadNews();
-  return <h1>{title()}</h1>;
+  return <h1>{text({ ja: 'お知らせ', en: 'News' })}</h1>;
 }
 ```
 

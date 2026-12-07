@@ -2,10 +2,10 @@
 
 import { useForm } from '@k8ordo/form';
 import type { PreparedForm } from '@k8ordo/form';
+import { text } from '@k8ordo/i18n';
 import { Button, FormControl, PasswordInput, TextField } from '@k8ordo/ui';
 import { useState } from 'react';
 
-import * as m from '../../../messages';
 import type { signupForm } from './signup-definition';
 
 import styles from './signup-demo.module.css';
@@ -38,7 +38,7 @@ export function SignupDemo({ fields }: Props) {
     >
       <FormControl
         errorText={handle.error}
-        label={m.formErrors.demoLabelHandle()}
+        label={text({ ja: 'ハンドル', en: 'Handle' })}
         renderInput={(props) => (
           <TextField {...props} {...handle.props} autoComplete="off" />
         )}
@@ -46,7 +46,7 @@ export function SignupDemo({ fields }: Props) {
       />
       <FormControl
         errorText={password.error}
-        label={m.formErrors.demoLabelPassword()}
+        label={text({ ja: 'パスワード', en: 'Password' })}
         renderInput={(props) => (
           <PasswordInput
             {...props}
@@ -58,7 +58,7 @@ export function SignupDemo({ fields }: Props) {
       />
       <FormControl
         errorText={confirm.error}
-        label={m.formErrors.demoLabelConfirm()}
+        label={text({ ja: 'パスワード（確認）', en: 'Confirm password' })}
         renderInput={(props) => (
           <PasswordInput
             {...props}
@@ -70,10 +70,15 @@ export function SignupDemo({ fields }: Props) {
       />
       <div className={styles.actions}>
         <Button type="submit" variant="solid">
-          {m.formErrors.demoSubmit()}
+          {text({ ja: '登録', en: 'Sign up' })}
         </Button>
         <p aria-live="polite" className={styles.sent}>
-          {sent ? m.formErrors.demoSent() : ''}
+          {sent
+            ? text({
+                ja: 'この値なら送信できます。',
+                en: 'These values can be sent.',
+              })
+            : ''}
         </p>
       </div>
     </form>

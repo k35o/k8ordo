@@ -1,14 +1,21 @@
+import { text } from '@k8ordo/i18n';
 import { Anchor, Heading, Separator } from '@k8ordo/ui';
 import * as icons from '@k8ordo/ui/icons';
 import type { ReactNode } from 'react';
 
 import { CodeBlock } from '../../../../../components/code-block';
+import {
+  importTitle,
+  propsTitle,
+  storybookLink,
+  usageTitle,
+} from '../../../../../components/component-page';
 import { PageTitle } from '../../../../../components/page-title';
 import { PropsTable } from '../../../../../components/props-table';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 import { propsOf } from '../../../../../data/component-props';
-import * as m from '../../../../../messages';
+import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/icons.module.css';
@@ -36,14 +43,14 @@ export default function IconsPage() {
       <div className={page.stack}>
         <Heading level="h1">Icons</Heading>
         <p className={page.lead}>
-          <Rich>{m.components.icons.description()}</Rich>
+          <Rich>{pages.Icons.description()}</Rich>
         </p>
         <div>
           <Anchor
             href={`${STORYBOOK_URL}/?path=/story/components-icons--sizes`}
             openInNewTab
           >
-            <Rich>{m.components.common.storybookLink()}</Rich>
+            <Rich>{storybookLink()}</Rich>
           </Anchor>
         </div>
       </div>
@@ -51,7 +58,7 @@ export default function IconsPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.importTitle()}</Rich>
+          <Rich>{importTitle()}</Rich>
         </Heading>
         <CodeBlock
           code="import { CheckIcon, XIcon } from '@k8ordo/ui/icons';"
@@ -62,7 +69,7 @@ export default function IconsPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.icons.sizesTitle()}</Rich>
+          <Rich>{text({ ja: 'サイズ', en: 'Sizes' })}</Rich>
         </Heading>
         <div className={styles.sizes}>
           {(['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'] as const).map(
@@ -89,7 +96,7 @@ export default function IconsPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.usageTitle()}</Rich>
+          <Rich>{usageTitle()}</Rich>
         </Heading>
         <div className={styles.grid}>
           {Object.entries(shapes).map(([name, Icon]) => (
@@ -103,10 +110,15 @@ export default function IconsPage() {
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.icons.ownTitle()}</Rich>
+          <Rich>{text({ ja: '自分のアイコン', en: 'Your own icons' })}</Rich>
         </Heading>
         <p>
-          <Rich>{m.components.icons.ownDescription()}</Rich>
+          <Rich>
+            {text({
+              ja: 'ロゴはここにありません。ロゴや、ここに無い絵は`BaseIcon`の上に描きます。`size`の刻みと`aria-hidden`が、ほかのアイコンと同じになります。',
+              en: 'There are no logos here. Draw a logo, or any shape this set lacks, on `BaseIcon`. It gets the same `size` steps and the same `aria-hidden` as the other icons.',
+            })}
+          </Rich>
         </p>
         <div className={styles.sizes}>
           {(['sm', 'md', 'lg'] as const).map((size) => (
@@ -142,10 +154,15 @@ export const DotIcon = ({ size = 'md' }: Partial<BaseIconProps>) => (
 
       <section className={page.stack}>
         <Heading level="h2">
-          <Rich>{m.components.common.propsTitle()}</Rich>
+          <Rich>{propsTitle()}</Rich>
         </Heading>
         <p className={styles.note}>
-          <Rich>{m.components.icons.propsDescription()}</Rich>
+          <Rich>
+            {text({
+              ja: 'アイコンが受け取るのは`size`だけです。向きや状態で形を変えたいときは、`ChevronDownIcon`や`TriangleAlertIcon`のように、その形のアイコンを選びます。`BaseIcon`は`renderItem`に渡した`<svg>`へ、大きさのクラスと`aria-hidden`を渡します。',
+              en: 'Every icon takes `size` and nothing else. To change the shape with a direction or a status, pick the icon of that shape, such as `ChevronDownIcon` or `TriangleAlertIcon`. `BaseIcon` hands the size class and `aria-hidden` to the `<svg>` you return from `renderItem`.',
+            })}
+          </Rich>
         </p>
         <PropsTable items={propsOf('CheckIcon')} />
         <Heading level="h3">BaseIcon</Heading>
