@@ -553,7 +553,7 @@ it ([What the build refuses](routing.md#what-the-build-refuses)).
 page's `params` to read, so it is never read for a shell; the
 declarations of the layouts above are, over the parameters the location
 fills. A declaration whose work has to reach the shell belongs on a layout.
-`[locale]`'s is read as a layout's is, so the shell's messages render in
+`[locale]`'s is read as a layout's is, so the shell's text renders in
 the locale the location fills. A
 layout declaration that refuses a value a `paths.ts` above the shell returned
 stops the build:

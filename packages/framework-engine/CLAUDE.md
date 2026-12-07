@@ -180,8 +180,8 @@ pnpm check         # check:write to auto-fix
   reading, `plugin/env.test.ts` the defines, and `runtime/env-handler.test.ts`
   builds `fixtures/env/` in both modes and serves it under `vite dev`.
 - **Every environment loads `src/i18n.ts` before the application.** A
-  locale set registers itself as it is evaluated, and a message of
-  `@k8ordo/i18n` needs one registered where it is called
+  locale set registers itself as it is evaluated, and `@k8ordo/i18n`'s
+  `text()` needs one registered where it is called
   (`packages/i18n/CLAUDE.md`), so all three entries — `entry.browser.tsx`,
   `entry.rsc.tsx` and `entry.ssr.tsx` — import `virtual:k8ordo/locales`:
   the file when the root has one, an empty module when not. In the RSC
@@ -741,7 +741,7 @@ pnpm check         # check:write to auto-fix
   rendered where the browser is.** That is `404.html`, rendered once under
   the build's sentinel, and a fallback.tsx's shell, rendered for
   `/ja/posts/!fallback` and served at `/ja/posts/3`. A component that reads
-  the URL as it renders (`@k8ordo/i18n`'s messages) cannot agree with such
+  the URL as it renders (`@k8ordo/i18n`'s `text()`) cannot agree with such
   HTML at the visitor's URL, and a failed hydration regenerates the page,
   reported as an error, with the server's `<title>` left behind in
   `<head>`; rendering it afresh instead (`createRoot`) replaces every

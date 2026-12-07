@@ -807,7 +807,7 @@ it:
 
 ```ts
 // src/lib/signup-form.ts
-import { companyRequired, mismatch } from '../messages/signup'; // @k8ordo/i18n
+import { text } from '@k8ordo/i18n';
 
 export const signup = defineForm({
   fields: {
@@ -817,8 +817,12 @@ export const signup = defineForm({
     company: field.string(),
   },
   rules: [
-    sameAs('confirm', 'password', mismatch),
-    requiredWhen('company', 'plan', 'business', companyRequired),
+    sameAs('confirm', 'password', () =>
+      text({ ja: 'パスワードが一致しません', en: 'The passwords differ' }),
+    ),
+    requiredWhen('company', 'plan', 'business', () =>
+      text({ ja: '会社名を入力してください', en: 'Enter the company name' }),
+    ),
   ],
 });
 ```

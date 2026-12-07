@@ -76,7 +76,7 @@ must treat any parameter under `mode: 'server'`, where `/:locale/*` matches
 `usePathname()` in a client component. The browser hydrates this file as it
 was written, keeping every element in it. While it hydrates, what a component
 reads from the URL as it renders — `usePathname()`, and `@k8ordo/i18n`'s
-messages, which read the locale segment — is the pathname the file was
+`text()`, which reads the locale segment — is the pathname the file was
 rendered for, so it agrees with what is written there. Once the file is
 hydrated, the page is rendered again where the visitor is, and a client
 component reads their URL from then on: an effect that runs on the first

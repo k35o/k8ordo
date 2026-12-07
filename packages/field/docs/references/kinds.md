@@ -44,7 +44,7 @@ field.string({
 ```
 
 A word is a string, or a function that returns one where it is shown — a
-message of `@k8ordo/i18n` follows the current locale that way. The flags are
+`() => text({ … })` of `@k8ordo/i18n` follows the current locale that way. The flags are
 listed in [reading.md](reading.md).
 
 ## Text
