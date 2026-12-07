@@ -3,8 +3,8 @@
 `@k8ordo/i18n` — the locale axis, owned. `defineLocales({ locales, default? })`
 is the set (the list with each locale's `timeZone` and `dir`, the default,
 membership, negotiation, the URL segment, the `[locale]` params declaration,
-the current locale); `message` is one message
-as a function that reads the current locale where it is called. No hook, and
+the current locale); `text` returns the variant of one piece of text for
+the locale current where it is called. No hook, and
 no provider outside `@k8ordo/i18n/next`, whose `LocaleProvider` exists
 because Next.js renders a layout and its page side by side. The shared discipline
 (React 19 / RSC assumed, Baseline newly available only, no polyfills) and
@@ -17,7 +17,7 @@ inside the npm package.
 ## Commands
 
 ```bash
-pnpm test          # unit (locales, messages, request scope, formats, Accept-Language, Request negotiation; node) + rsc (/next under the react-server condition, rendered with React's Flight; node) + browser (URL locale, /next's LocaleScope; chromium, firefox, webkit)
+pnpm test          # unit (locales, text, request scope, formats, Accept-Language, Request negotiation; node) + rsc (/next under the react-server condition, rendered with React's Flight; node) + browser (URL locale, /next's LocaleScope; chromium, firefox, webkit)
 pnpm build         # vp pack
 pnpm typecheck
 pnpm check         # check:write to auto-fix
@@ -25,14 +25,20 @@ pnpm check         # check:write to auto-fix
 
 ## The invariants
 
-- **`message()` has no side effect at the declaration.** It returns a
-  closure and touches nothing else — no registry, no validation, no
-  `throw`. This is what lets a bundler drop an unreferenced message, which
-  is the whole reason messages are functions rather than dictionary
-  entries. Measured: a top-level function with a `throw` in its body is
-  treated as side-effectful and nothing is dropped; a closure returned from
-  another call (`locales.message`) is not analysed at all. Keep `message` a
-  module-level function; validate where the message is read.
+- **`text()` reads the locale where it is called, and keeps nothing.** It
+  is a plain function of its variants — no registry, no cache, no closure
+  handed back — and being called during the render is what makes it follow
+  the request on a server and the URL in the browser. A call at module scope
+  runs once and keeps the locale current as the module loaded. It cannot be
+  refused at run time — an application with one locale and no `[locale]`
+  reads the default the same way — so "call it inside a function" is the
+  docs' rule now and a lint rule later (issue #1161), never a throw.
+- **One call is one piece of text.** A variant is a string or one React
+  element (`V extends string | ReactElement`): an object gathering a
+  component's words, or a function of values, is refused by type, so the
+  values in a text are the component's own variables. Do not add a second
+  form — a `texts()` over an object, a curried `text(variants)(…)`, a
+  `Message` type to pass around: one way to write a text is the point.
 - **The locale is read, never carried.** On a server it lives in an
   `AsyncLocalStorage` reached through `process.getBuiltinModule` (so the
   same build runs in a browser) and stored on `globalThis`
@@ -55,8 +61,8 @@ pnpm check         # check:write to auto-fix
   `AsyncLocalStorage` makes `acceptLocale` throw, as `run` does — accepting
   a locale `getLocale()` cannot see would silently render the default. In the browser
   `location.pathname`'s first segment below Vite's `base`
-  (`browserPathname` in `@k8ordo/contracts`) is the locale, read as a message
-  renders. That agrees with the server's HTML only where the HTML was
+  (`browserPathname` in `@k8ordo/contracts`) is the locale, read as `text()`
+  is called. That agrees with the server's HTML only where the HTML was
   rendered for the same URL. A document drawn for another one (`404.html`,
   a shell) is hydrated with `hydratingPathnameSlot` on `globalThis` naming
   the pathname it was drawn for, in the table's terms, which
@@ -77,30 +83,31 @@ pnpm check         # check:write to auto-fix
   (`cacheSignal()` is `null` outside a render, where the source names
   nothing and `locales.run` decides); in SSR `LocaleProvider`'s context;
   in the browser the locale `LocaleScope` last rendered, written during its
-  render because a message is read outside one too. `use()` after an
+  render because `text()` is called outside one too (an event handler, a
+  `() => text(…)` a form calls). `use()` after an
   `await` is React's `TypeError`, rethrown with the
   `@k8ordo/i18n/next:` name. `LocaleProvider` is the one provider this
   package has, and it only hands a value down: keep it the only one.
-- **The last set to define itself is the one messages read.**
+- **The last set to define itself is the one `text()` reads.**
   `defineLocales` registers `{ default, is }` on `globalThis` (last wins, so
-  a dev server re-evaluating `i18n.ts` under HMR is what messages see next)
-  so `message()` can tell an unknown segment (`/fr/…` on a 404 page) from a
-  locale, and can render the default when nothing names one. An application
-  has one set; a test that defines others re-defines the one its messages
-  read. Before any set registers, a message throws, naming the module that
+  a dev server re-evaluating `i18n.ts` under HMR is what `text()` sees next)
+  so `text()` can tell an unknown segment (`/fr/…` on a 404 page) from a
+  locale, and can return the default's variant when nothing names one. An
+  application has one set; a test that defines others re-defines the one
+  `text()` reads. Before any set registers, `text()` throws, naming the module that
   has to run: there is nothing to tell a locale from a path by and no
   default to fall back on, and picking a variant would be a wrong language
   rendered without a word. `currentLocale()` in `@k8ordo/contracts`
   answers `null` there instead, for a library such as `@k8ordo/ui` that
   renders in applications with no set at all; this package exports no
   `currentLocale` of its own (`locales.getLocale()` is the application's).
-  The message's error names where to import the set, on the side it is
+  `text()`'s error names where to import the set, on the side it is
   missing from (browser or server). `@k8ordo/framework`'s three entries (browser, RSC, SSR)
   import `src/i18n.ts` (`virtual:k8ordo/locales`) before any route file, so
   under the framework the throw means there is no `src/i18n.ts`; a test or
   a Storybook preview imports it itself.
-- **Refuse where it is read, name what is missing.** A message read where
-  no set is defined throws, and so does one lacking the named locale,
+- **Refuse where it is read, name what is missing.** `text()` called where
+  no set is defined throws, and so does a call lacking the named locale,
   listing the variants present. An empty
   set, a tag that is not BCP 47, a default outside the list, a time zone
   `Intl.DateTimeFormat` refuses (or a missing one, which it would quietly
@@ -110,9 +117,9 @@ pnpm check         # check:write to auto-fix
   runtime's time zone is the server's on one side and the visitor's on the
   other, so anything formatted in it disagrees across hydration; and
   `Intl.Locale#getTextInfo` is not Baseline. Do not default either.
-- **No grammar.** A message is text in every locale or a function in every
-  locale; interpolation is the function's own template literal; plurals and
-  formats are `Intl`. The set's `dateTimeFormat` / `numberFormat` /
+- **No grammar.** A variant is text or an element; interpolation is a
+  template literal over the component's own values; plurals and formats are
+  `Intl`. The set's `dateTimeFormat` / `numberFormat` /
   `relativeTimeFormat` / `pluralRules` / `listFormat` only pick the locale
   (and, for a date, its `timeZone`), cache, and return the `Intl` object
   itself. Do not wrap their output, add placeholder syntax, ICU parsing, a
@@ -141,8 +148,8 @@ pnpm check         # check:write to auto-fix
 - **`delocalize` says `null`, never the default.** It reports what a
   pathname spells and nothing else. The fallback is `getLocale()`'s, and
   that is what the docs have the root layout's `<html lang dir>` read: the
-  locale the declarations accepted, which is the one every message under it
-  renders in, a 404 included. Do not document a second way to write
+  locale the declarations accepted, which is the one every `text()` under it
+  reads, a 404 included. Do not document a second way to write
   `<html lang>` from the pathname; on a 404 whose `not-found.tsx` sits above
   `[locale]` the two disagree.
 - **`localize` replaces a leading locale segment, and only one of the
@@ -156,7 +163,7 @@ src/
   locales.ts          defineLocales(): the set; negotiate; localize/delocalize;
                       the params declaration for [locale] (@k8ordo/field);
                       getLocale / run
-  message.ts          message(): one message as a function; Message, Variants
+  text.ts             text(): the current locale's variant of one text
   next/               @k8ordo/i18n/next: server.tsx (react-server: accept,
                       LocaleProvider, the RSC source), client.tsx ('use client':
                       LocaleScope, the SSR and browser sources), index.ts (any

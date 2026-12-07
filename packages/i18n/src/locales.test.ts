@@ -11,7 +11,6 @@ import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
 import { defineLocales } from './locales';
-import { message } from './message';
 import { text } from './text';
 
 declare module './register' {
@@ -252,68 +251,6 @@ describe('params', () => {
     expectTypeOf<ValueOf<typeof locales.params>>().toEqualTypeOf<{
       locale: 'ja' | 'en';
     }>();
-  });
-});
-
-describe('message', () => {
-  // 登録は後勝ちで、上の describe が別の集合を inline で定義しているので、
-  // 文言が読む集合をここで戻す。
-  beforeEach(() => {
-    defineLocales({ locales: { ja, en } });
-  });
-
-  const nav = {
-    home: message({ ja: 'ホーム', en: 'Home' }),
-    greeting: message({
-      ja: (name: string) => `こんにちは、${name}`,
-      en: (name) => `Hello, ${name}`,
-    }),
-  };
-
-  it('renders in the current locale, which is the default when nothing names one', () => {
-    expect(nav.home()).toBe('ホーム');
-    expect(nav.greeting('k8o')).toBe('こんにちは、k8o');
-    expectTypeOf(nav.home).toEqualTypeOf<() => string>();
-    expectTypeOf(nav.greeting).toEqualTypeOf<(name: string) => string>();
-  });
-
-  it('types the arguments from the annotated variant and holds the others to them', () => {
-    expectTypeOf(nav.greeting).parameters.toEqualTypeOf<[name: string]>();
-    // @ts-expect-error -- a plain message takes no arguments
-    nav.home('x');
-    // @ts-expect-error -- the argument is a string
-    nav.greeting(1);
-    message({
-      // @ts-expect-error -- every locale takes the same arguments
-      ja: (count: number) => `${String(count)} 件`,
-      en: (count: string) => `${count} items`,
-    });
-  });
-
-  it('refuses a message that lacks a locale where it is read, not where it is declared', () => {
-    // 宣言時に throw すると、バンドラが宣言を副作用と見なして使われない文言を
-    // 落とせなくなる。だから欠けは描画の瞬間に言う。
-    // @ts-expect-error -- every locale needs a text
-    const partial = message({ ja: 'x' });
-    expect(locales.run('ja', () => partial())).toBe('x');
-    expect(() => locales.run('en', () => partial())).toThrow(
-      /no text for "en"/u,
-    );
-  });
-
-  it('throws where no set is defined rather than picking a variant, even while a locale is named', () => {
-    const saved = localeSetSlot.get();
-    try {
-      localeSetSlot.set(undefined);
-      expect(() => nav.home()).toThrow(
-        /^message: no locale set is defined on this server — import the module that calls defineLocales from the root layout/u,
-      );
-      expect(() => locales.run('en', () => nav.home())).toThrow(
-        /no locale set is defined on this server/u,
-      );
-    } finally {
-      localeSetSlot.set(saved);
-    }
   });
 });
 
