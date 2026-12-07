@@ -6,10 +6,13 @@ import {
 } from '@k8ordo/contracts';
 import { read } from '@k8ordo/field';
 import type { ValueOf } from '@k8ordo/field';
+import { createElement } from 'react';
+import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
 import { defineLocales } from './locales';
 import { message } from './message';
+import { text } from './text';
 
 declare module './register' {
   // oxlint-disable-next-line typescript/consistent-type-definitions -- augmentation needs a merge-open interface
@@ -306,6 +309,82 @@ describe('message', () => {
         /^message: no locale set is defined on this server — import the module that calls defineLocales from the root layout/u,
       );
       expect(() => locales.run('en', () => nav.home())).toThrow(
+        /no locale set is defined on this server/u,
+      );
+    } finally {
+      localeSetSlot.set(saved);
+    }
+  });
+});
+
+describe('text', () => {
+  // 登録は後勝ちで、上の describe が別の集合を inline で定義しているので、
+  // text() が読む集合をここで戻す。
+  beforeEach(() => {
+    defineLocales({ locales: { ja, en } });
+  });
+
+  const home = () => text({ ja: 'ホーム', en: 'Home' });
+
+  it('returns the variant of the current locale, which is the default when nothing names one', () => {
+    expect(home()).toBe('ホーム');
+    expect(locales.run('en', home)).toBe('Home');
+  });
+
+  it('reads the locale at each call, so a variant kept from an earlier call stays in that call’s locale', () => {
+    const kept = home();
+    expect(locales.run('en', home)).toBe('Home');
+    expect(kept).toBe('ホーム');
+  });
+
+  it('takes one React element as a variant, for text that holds markup', () => {
+    const element = locales.run('en', () =>
+      text({
+        ja: createElement('b', null, 'ホーム'),
+        en: createElement('b', null, 'Home'),
+      }),
+    );
+    expect(element).toMatchObject({ type: 'b', props: { children: 'Home' } });
+  });
+
+  it('types the variant it returns, and refuses a locale missing or extra and a variant that is neither text nor an element', () => {
+    expectTypeOf(home).returns.toEqualTypeOf<'ホーム' | 'Home'>();
+    expectTypeOf(
+      text({ ja: createElement('b'), en: createElement('b') }),
+    ).toExtend<ReactElement>();
+    const refused = () => [
+      // @ts-expect-error -- every registered locale needs a variant
+      text({ ja: 'ホーム' }),
+      // @ts-expect-error -- a locale the set does not have
+      text({ ja: 'ホーム', en: 'Home', fr: 'Accueil' }),
+      // @ts-expect-error -- one call per text: an object of a component's words is refused
+      text({ ja: { title: '注文' }, en: { title: 'Order' } }),
+      // @ts-expect-error -- a number is not text; write it into a template literal
+      text({ ja: 1, en: 1 }),
+      // @ts-expect-error -- a variant is the text itself, not a function returning it
+      text({ ja: (name: string) => name, en: (name: string) => name }),
+    ];
+    expectTypeOf(refused).toBeFunction();
+  });
+
+  it('throws when the current locale has no variant, listing those present', () => {
+    const partial = () =>
+      // @ts-expect-error -- every locale needs a variant
+      text({ ja: 'x' });
+    expect(locales.run('ja', partial)).toBe('x');
+    expect(() => locales.run('en', partial)).toThrow(
+      /^text: no text for "en" in \["ja"\]$/u,
+    );
+  });
+
+  it('throws where no set is defined rather than picking a variant, even while a locale is named', () => {
+    const saved = localeSetSlot.get();
+    try {
+      localeSetSlot.set(undefined);
+      expect(home).toThrow(
+        /^text: no locale set is defined on this server — import the module that calls defineLocales from the root layout/u,
+      );
+      expect(() => locales.run('en', home)).toThrow(
         /no locale set is defined on this server/u,
       );
     } finally {
