@@ -83,7 +83,7 @@ it('required を書いた欄は、必須の印を出して入力を必須にす�
   await expect
     .element(screen.getByRole('textbox', { name: 'ニックネーム' }))
     .toBeRequired();
-  await expect.element(screen.getByText('Required')).toBeInTheDocument();
+  await expect.element(screen.getByText('必須')).toBeInTheDocument();
 });
 
 it('placeholder を書いた Select は、データモデルが値を持たなければ未選択から始まる', async () => {

@@ -29,7 +29,7 @@ const ask = async (
   text: string,
 ) => {
   await screen.getByRole('textbox').fill(text);
-  await screen.getByRole('button', { name: 'Send' }).click();
+  await screen.getByRole('button', { name: '送信' }).click();
 };
 
 it('許可すると検索が走り、出典付きで答える', async () => {
@@ -41,7 +41,7 @@ it('許可すると検索が走り、出典付きで答える', async () => {
     .element(decision.getByText('ordo.k8o.me と ai-sdk.dev を検索します。'))
     .toBeVisible();
 
-  await screen.getByRole('button', { name: 'Allow' }).click();
+  await screen.getByRole('button', { name: '許可' }).click();
 
   await expect
     .element(screen.getByRole('link', { name: SOURCES[0].title }))
@@ -53,13 +53,13 @@ it('拒否すると検索せずに答える', async () => {
   const screen = await renderDemo();
   await ask(screen, '何から始めればいい？');
 
-  await screen.getByRole('button', { name: 'Deny' }).click();
+  await screen.getByRole('button', { name: '拒否' }).click();
 
   await expect
     .element(screen.getByText(/^検索せずに答えます。/u))
     .toBeVisible();
   await expect
-    .element(screen.getByRole('list', { name: 'Sources' }))
+    .element(screen.getByRole('list', { name: '出典' }))
     .not.toBeInTheDocument();
 });
 
@@ -72,11 +72,11 @@ it('添付したファイルが吹き出しに出て、モデルにも届く', a
     }),
   );
   await expect
-    .element(screen.getByRole('list', { name: 'Attachments' }))
+    .element(screen.getByRole('list', { name: '添付ファイル' }))
     .toBeVisible();
 
   // 本文なしで、添付だけを送る
-  await screen.getByRole('button', { name: 'Send' }).click();
+  await screen.getByRole('button', { name: '送信' }).click();
 
   await expect
     .element(screen.getByRole('img', { name: 'diagram.svg' }))
@@ -89,23 +89,23 @@ it('添付したファイルが吹き出しに出て、モデルにも届く', a
 it('再生成すると同じ質問にもう一度答え直す', async () => {
   const screen = await renderDemo();
   await ask(screen, '何から始めればいい？');
-  await screen.getByRole('button', { name: 'Allow' }).click();
+  await screen.getByRole('button', { name: '許可' }).click();
   await expect
-    .element(screen.getByRole('list', { name: 'Sources' }))
+    .element(screen.getByRole('list', { name: '出典' }))
     .toBeVisible();
 
-  await screen.getByRole('button', { name: 'Good response' }).click();
+  await screen.getByRole('button', { name: '良い回答' }).click();
   await expect
-    .element(screen.getByRole('button', { name: 'Good response' }))
+    .element(screen.getByRole('button', { name: '良い回答' }))
     .toHaveAttribute('aria-pressed', 'true');
 
-  await screen.getByRole('button', { name: 'Regenerate' }).click();
+  await screen.getByRole('button', { name: '再生成' }).click();
 
   // 答え直しは最初の返事からやり直すので、また許可を求める
   await expect
     .element(screen.getByRole('group', { name: SEARCH_TOOL }))
     .toBeVisible();
   await expect
-    .element(screen.getByRole('list', { name: 'Sources' }))
+    .element(screen.getByRole('list', { name: '出典' }))
     .not.toBeInTheDocument();
 });

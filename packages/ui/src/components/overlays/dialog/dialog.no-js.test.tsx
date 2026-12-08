@@ -35,7 +35,7 @@ describe('JavaScript が動く前の Dialog', () => {
     await expect.element(dialog).toBeVisible();
     expect(dialog.element().matches(':modal')).toBe(true);
 
-    await userEvent.click(page.getByRole('button', { name: 'Close' }));
+    await userEvent.click(page.getByRole('button', { name: '閉じる' }));
     await expect.element(dialog).not.toBeInTheDocument();
   });
 
@@ -77,7 +77,7 @@ describe('JavaScript が動く前の Drawer', () => {
     await expect.element(drawer).toBeVisible();
     expect(drawer.element().matches(':modal')).toBe(true);
 
-    await userEvent.click(page.getByRole('button', { name: 'Close' }));
+    await userEvent.click(page.getByRole('button', { name: '閉じる' }));
     await expect.element(drawer).not.toBeInTheDocument();
   });
 });

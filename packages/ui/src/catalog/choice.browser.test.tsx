@@ -100,13 +100,13 @@ it('ListBox は、値が空のあいだ選ぶよう促す文言を見せる', as
   await render(<SortListBox />);
 
   await expect
-    .element(page.getByRole('combobox', { name: '並び順 Select an option' }))
+    .element(page.getByRole('combobox', { name: '並び順 選択してください' }))
     .toBeVisible();
 });
 
 it('ListBox は、選んだあとで値が空に戻ると、選ぶよう促す文言に戻る', async () => {
   await render(<SortListBox />);
-  await page.getByRole('combobox', { name: '並び順 Select an option' }).click();
+  await page.getByRole('combobox', { name: '並び順 選択してください' }).click();
   await page.getByRole('option', { name: 'M' }).click();
   await expect
     .element(page.getByRole('combobox', { name: '並び順 M' }))
@@ -115,7 +115,7 @@ it('ListBox は、選んだあとで値が空に戻ると、選ぶよう促す�
   await page.getByRole('button', { name: '選び直す' }).click();
 
   await expect
-    .element(page.getByRole('combobox', { name: '並び順 Select an option' }))
+    .element(page.getByRole('combobox', { name: '並び順 選択してください' }))
     .toBeVisible();
 });
 

@@ -46,7 +46,7 @@ it('最後の引数に書いた required は、必須の印を出して入力を
   await expect
     .element(screen.getByRole('textbox', { name: 'メール' }))
     .toBeRequired();
-  await expect.element(screen.getByText('Required')).toBeInTheDocument();
+  await expect.element(screen.getByText('必須')).toBeInTheDocument();
 });
 
 it('最後の引数に書いた placeholder で、Select は未選択から始まる', async () => {

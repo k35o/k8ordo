@@ -23,9 +23,9 @@ describe('JavaScript が動く前の折りたたみ', () => {
     const text = page.getByText('入力欄から作る。');
 
     await expect.element(text).not.toBeVisible();
-    await userEvent.click(page.getByText('Reasoning'));
+    await userEvent.click(page.getByText('思考の過程'));
     await expect.element(text).toBeVisible();
-    await userEvent.click(page.getByText('Reasoning'));
+    await userEvent.click(page.getByText('思考の過程'));
     await expect.element(text).not.toBeVisible();
   });
 

@@ -37,7 +37,7 @@ export const resetMessages = (): void => {
  * registration for a locale wins. The locale is one of the set
  * `@k8ordo/i18n`'s `Register` declares, written as the set spells it, so a
  * tag the application does not serve is a type error. Without
- * `@k8ordo/i18n` the components speak `en`, so that is the one locale worth
+ * `@k8ordo/i18n` the components speak `ja`, so that is the one locale worth
  * registering, and any tag type-checks. A tag that is not BCP 47 is refused.
  */
 export const registerMessages = (
@@ -55,11 +55,11 @@ export const registerMessages = (
 };
 
 /**
- * The locale the components speak: `@k8ordo/i18n`'s current locale, or `en`
+ * The locale the components speak: `@k8ordo/i18n`'s current locale, or `ja`
  * when the application has defined no locale set or does not use
  * `@k8ordo/i18n` at all. Not a hook.
  */
-export const getLocale = (): string => currentLocale() ?? 'en';
+export const getLocale = (): string => currentLocale() ?? 'ja';
 
 const find = (tag: string): Messages | undefined =>
   registry().get(tag) ?? BUILT_IN[tag];

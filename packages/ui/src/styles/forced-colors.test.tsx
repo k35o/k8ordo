@@ -46,8 +46,8 @@ describe('強制カラーでのフォーカスの印', () => {
 
   it('RangeSlider は、どちらのつまみにフォーカスがあるかが絵で分かる', async () => {
     await render(<RangeSlider aria-label="価格" defaultValue={[20, 80]} />);
-    const start = page.getByRole('slider', { name: '価格 minimum' }).element();
-    const end = page.getByRole('slider', { name: '価格 maximum' }).element();
+    const start = page.getByRole('slider', { name: '価格 最小' }).element();
+    const end = page.getByRole('slider', { name: '価格 最大' }).element();
     const blurred = await pictureAround(start);
 
     focusVisibly(start);
@@ -60,7 +60,7 @@ describe('強制カラーでのフォーカスの印', () => {
 
   it('ColorPicker は、色の段のつまみにフォーカスがあると絵が変わる', async () => {
     await render(<ColorPicker aria-label="色" defaultValue="#3366cc" />);
-    const hue = page.getByRole('slider', { name: 'Hue' }).element();
+    const hue = page.getByRole('slider', { name: '色相' }).element();
     const blurred = await pictureAround(hue);
 
     focusVisibly(hue);

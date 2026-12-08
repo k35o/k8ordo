@@ -18,7 +18,7 @@ describe('DatePicker のカレンダー', () => {
         changeAction={changeAction}
       />,
     );
-    const trigger = page.getByRole('button', { name: 'Choose from calendar' });
+    const trigger = page.getByRole('button', { name: 'カレンダーから選ぶ' });
 
     await userEvent.click(trigger);
     const dialog = page.getByRole('dialog');

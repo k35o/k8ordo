@@ -61,7 +61,7 @@ it.each([
     await render(field(true));
 
     await expect
-      .element(page.getByRole('group', { name: 'Size Required', exact: true }))
+      .element(page.getByRole('group', { name: 'Size 必須', exact: true }))
       .toBeVisible();
     await expect
       .element(page.getByRole('checkbox', { name: 'S' }))
