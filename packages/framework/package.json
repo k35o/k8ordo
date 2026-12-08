@@ -81,7 +81,7 @@
   },
   "dependencies": {
     "@vitejs/plugin-react": "catalog:",
-    "@vitejs/plugin-rsc": "0.5.40",
+    "@vitejs/plugin-rsc": "0.5.41",
     "baseline-browser-mapping": "2.11.41",
     "compressible": "2.0.18",
     "fresh": "2.0.0",
