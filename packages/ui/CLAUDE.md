@@ -533,7 +533,7 @@ at `:root`, and is dark under a nested `.dark` too.
 
 Dark mode is class-based (`.dark` on `html`, put there by `@k8ordo/color-scheme`; the library never adds it). `tokens.css` sets `color-scheme` from the class (`light` on `:root`, `dark` on `.dark`), not `light dark`, so the OS setting alone changes nothing. The color tokens' `light-dark()` follows `color-scheme`, so it follows `.dark`, and components never branch on it. A page that should follow the OS setting instead sets `color-scheme: light dark` on `:root` in its own CSS.
 
-Under `@media print` a `.dark` that contains no `.print-as-shown` goes back to light: `tokens.css` sets `color-scheme: light` on it, so every `light-dark()` gives its light value (the light `prefers-contrast: more` values included), and the bridge's `dark:` / `light:` variants split on the same condition.
+Under `@media print` every `.dark` goes back to light: `tokens.css` sets `color-scheme: light` on it in `@layer base`, so every `light-dark()` gives its light value (the light `prefers-contrast: more` values included). A page that prints in the screen scheme sets `color-scheme: dark` on `.dark` under `@media print` in its own unlayered CSS, as it sets `light dark` on `:root` to follow the OS; the library has no class for it. The bridge's `dark:` applies only `not print` and `light:` applies everywhere in print, so neither follows that override.
 
 ### High Contrast and Forced Colors
 

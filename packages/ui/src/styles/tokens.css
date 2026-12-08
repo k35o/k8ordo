@@ -361,7 +361,7 @@
 
   /* ブラウザは既定で背景を刷らないので、印刷ではトークンもネイティブ部品もライトに戻す */
   @media print {
-    .dark:where(:not(:has(.print-as-shown))) {
+    .dark {
       color-scheme: light;
     }
   }
