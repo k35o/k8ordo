@@ -296,8 +296,6 @@ export const Root = ({
           required={required}
           tabIndex={-1}
           type="file"
-          // @ts-expect-error -- webkitdirectoryがReactのHTMLInputElementのPropsに存在しないため
-          // Baseline 2025の機能なので、利用に問題はない
           webkitdirectory={webkitDirectory ? 'true' : undefined}
         />
         {children}
