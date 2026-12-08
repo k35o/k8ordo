@@ -3094,30 +3094,7 @@ A component with a wording prop of its own — `Spinner`'s `label`, `Alert`'s `c
 ### Exports
 
 ```tsx
-import {
-  en,
-  getMessages,
-  ja,
-  registerMessages,
-  type Messages,
-} from '@k8ordo/ui/i18n';
-```
-
-### Reading the wording in your own elements
-
-`getMessages` returns the wording in effect: the dictionary for the current locale, a registered one before a built-in one. Read from it in an element you draw through `renderItem`, or in a component of your own that sits beside the library, and it follows the same language and replacements as the components do. It is not a hook, so a Server Component calls it too.
-
-```tsx
-import { getMessages } from '@k8ordo/ui/i18n';
-
-function DismissButton({ onDismiss }) {
-  const { close } = getMessages();
-  return (
-    <button aria-label={close} onClick={onDismiss} type="button">
-      ×
-    </button>
-  );
-}
+import { en, ja, registerMessages, type Messages } from '@k8ordo/ui/i18n';
 ```
 
 ### Key list

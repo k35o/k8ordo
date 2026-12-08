@@ -82,17 +82,6 @@ const OVERRIDE = `import { en, ja, registerMessages } from '@k8ordo/ui/i18n';
 registerMessages('ja', { ...ja, close: '閉じる (Esc)' });
 registerMessages('en', { ...en, autocompleteEmpty: 'No matches' });`;
 
-const READ = `import { getMessages } from '@k8ordo/ui/i18n';
-
-export function DismissButton({ onDismiss }) {
-  const { close } = getMessages();
-  return (
-    <button aria-label={close} onClick={onDismiss} type="button">
-      ×
-    </button>
-  );
-}`;
-
 const PROPS = `import { text } from '@k8ordo/i18n';
 import { Button } from '@k8ordo/ui';
 
@@ -116,8 +105,8 @@ export default function UiI18nPage() {
   return (
     <DocPage
       introduction={text({
-        ja: '閉じるボタンのラベルや必須の印のように、コンポーネントが自分で表示する文言は、`@k8ordo/i18n`の現在のロケールに従います。ほかの言語の登録や一部の差し替えをして、自作の要素からも同じ文言を読めるようになります。',
-        en: 'The wording a component renders by itself, such as a close button’s label or the required marker, follows `@k8ordo/i18n`’s current locale. Here you register another language, replace a few entries, and read the same wording from your own elements.',
+        ja: '閉じるボタンのラベルや必須の印のように、コンポーネントが自分で表示する文言は、`@k8ordo/i18n`の現在のロケールに従います。ほかの言語の登録や一部の差し替えもできます。',
+        en: 'The wording a component renders by itself, such as a close button’s label or the required marker, follows `@k8ordo/i18n`’s current locale. Here you register another language and replace a few entries.',
       })}
       path="/:locale/ui/i18n"
     >
@@ -270,32 +259,6 @@ export default function UiI18nPage() {
             {text({
               ja: '1か所だけ変えるときは、propsを使います。',
               en: 'To change the wording in one place only, use the prop.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <DocSection
-        id="read"
-        title={text({
-          ja: '自作の要素の文言',
-          en: 'Wording in your own elements',
-        })}
-      >
-        <CodeBlock code={READ} lang="tsx" title="dismiss-button.tsx" />
-        <p>
-          <Rich>
-            {text({
-              ja: '`@k8ordo/ui/i18n`の`getMessages()`は、現在のロケールの文言を返します。フックではないので、Server ComponentからもClient Componentからも呼べます。',
-              en: '`getMessages()` from `@k8ordo/ui/i18n` returns the wording for the current locale. It is not a hook, so you can call it from Server and Client Components alike.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '`renderItem`で返す要素や自作のコンポーネントで`getMessages()`から読めば、言語も差し替えもコンポーネントとそろいます。',
-              en: 'Read from `getMessages()` in an element returned from `renderItem` or in a component of your own, and the language and any replacements match the components.',
             })}
           </Rich>
         </p>

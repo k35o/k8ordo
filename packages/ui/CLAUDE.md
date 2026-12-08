@@ -593,7 +593,7 @@ The authoritative list is the `exports` map in `package.json`.
 ```
 @k8ordo/ui                     core UI components and public types (AI chat is under /ai, icons under /icons)
 @k8ordo/ui/icons               line icons (one module each) and BaseIcon
-@k8ordo/ui/i18n                ja / en, registerMessages, getMessages, and the Messages type
+@k8ordo/ui/i18n                ja / en, registerMessages, and the Messages type
 @k8ordo/ui/testing             resetMessages, for tests
 @k8ordo/ui/ai                  AI chat components
 @k8ordo/ui/ai/response         Response renderer only

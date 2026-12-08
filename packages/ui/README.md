@@ -132,7 +132,7 @@ import { ja, registerMessages } from '@k8ordo/ui/i18n';
 registerMessages('ja', { ...ja, close: '閉じる（Esc）' });
 ```
 
-Resolution order is **component prop > registered dictionary > built-in dictionary**. Components that expose a wording prop of their own — `Spinner`'s `label`, `Alert`'s `closeLabel`, `PasswordInput`'s `showLabel` / `hideLabel`, `Pagination`'s `prevLabel` / `nextLabel` — take it over the dictionary. `getMessages()` returns the wording in effect for elements you draw yourself; it is not a hook, so a Server Component calls it too. See [docs/references/components.md](docs/references/components.md) for the full key list.
+Resolution order is **component prop > registered dictionary > built-in dictionary**. Components that expose a wording prop of their own — `Spinner`'s `label`, `Alert`'s `closeLabel`, `PasswordInput`'s `showLabel` / `hideLabel`, `Pagination`'s `prevLabel` / `nextLabel` — take it over the dictionary. See [docs/references/components.md](docs/references/components.md) for the full key list.
 
 ## AI Agent Documentation
 
@@ -359,7 +359,7 @@ Optional features live behind dedicated subpath exports:
 | `@k8ordo/ui/icons`          | Line icons, one module each, and `BaseIcon` for drawing your own                                  |
 | `@k8ordo/ui/tokens`         | Design tokens as a DTCG resolver document                                                         |
 | `@k8ordo/ui/props.json`     | Every component's props, and the components each wording key is drawn by, as JSON                 |
-| `@k8ordo/ui/i18n`           | `ja` / `en`, `registerMessages`, `getMessages`, and the `Messages` type                           |
+| `@k8ordo/ui/i18n`           | `ja` / `en`, `registerMessages`, and the `Messages` type                                          |
 | `@k8ordo/ui/testing`        | `resetMessages`, for tests                                                                        |
 | `@k8ordo/ui/ai`             | AI chat components                                                                                |
 | `@k8ordo/ui/ai/response`    | `Response` Markdown renderer (needs optional peer `streamdown`)                                   |
