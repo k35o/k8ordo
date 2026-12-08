@@ -11,6 +11,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import { newlyAvailableTargets } from '@k8ordo/contracts';
 import { createFilter, parseSync, resolveConfig } from 'vite';
 import type {
   ConfigEnv,
@@ -25,7 +26,6 @@ import { describe, expect, it } from 'vite-plus/test';
 import type { EngineOptions } from '../host';
 import { engine } from './core';
 import type { EngineApi } from './core';
-import { newlyAvailableTargets } from './targets';
 
 const enginePlugin = (): Plugin | undefined =>
   engine({}, { mode: 'static', runtimeDir: '/runtime' })

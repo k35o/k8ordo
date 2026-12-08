@@ -69,44 +69,37 @@ and the rewrites change what they do:
   so the rule beats classes it was written to lose to.
 
 Both tools target older browsers by default, so aim the CSS at the browsers
-this library is built for. In Vite, set `build.cssTarget`, and
-`css.lightningcss.targets` too when `css.transformer` is `'lightningcss'`:
-the transform reads that one, and only the minifier reads `build.cssTarget`.
+this library is written for: the ones that ship every feature Baseline has
+newly available, as browserslist's `baseline newly available` query names
+them. `@k8ordo/ui/css-target` gives them in the two forms Vite takes, worked
+out from `baseline-browser-mapping` when the config loads. Set
+`build.cssTarget` to `cssTarget`, and `css.lightningcss.targets` to
+`lightningcssTargets` too when `css.transformer` is `'lightningcss'`: the
+transform reads that one, and only the minifier reads `build.cssTarget`.
 
 ```ts
 // vite.config.ts
+import { cssTarget, lightningcssTargets } from '@k8ordo/ui/css-target';
+
 export default defineConfig({
-  build: { cssTarget: ['chrome146', 'edge146', 'firefox151', 'safari26'] },
+  build: { cssTarget },
   css: {
     transformer: 'lightningcss',
-    lightningcss: {
-      targets: {
-        chrome: 146 << 16,
-        edge: 146 << 16,
-        firefox: 151 << 16,
-        safari: 26 << 16,
-      },
-    },
+    lightningcss: { targets: lightningcssTargets },
   },
 });
 ```
 
-In Next.js, set `browserslist` in `package.json`:
+In Next.js, set `browserslist` in `package.json` to the query itself:
 
 ```json
 {
-  "browserslist": [
-    "chrome >= 146",
-    "edge >= 146",
-    "firefox >= 151",
-    "safari >= 26"
-  ]
+  "browserslist": ["baseline newly available"]
 }
 ```
 
 A k8ordo application sets neither: `@k8ordo/framework` aims its build at the
-browsers Baseline has newly available unless the config sets its own
-targets.
+same browsers unless the config sets its own targets.
 
 Components take no `className`. To change how one looks, change the tokens. A
 link component of your own (a framework's `<Link>`) goes in through

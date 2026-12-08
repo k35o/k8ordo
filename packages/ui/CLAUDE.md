@@ -582,7 +582,7 @@ The stylesheet follows `prefers-contrast: more` and `forced-colors: active`; `@k
 
 `src/styles/dist.test.ts` holds the output to the contract: every component CSS file is in `@layer components` after the full layer statement, every `.module.css.mjs` imports its CSS, `styles.css` puts nothing but tokens outside a layer, and `tokens.mjs` is the DTCG document. It reads `dist/`, so build first.
 
-The CSS is compiled for the browsers in `css-target.ts` — by `vp pack`, and by Vite under Storybook and the tests, through both `build.cssTarget` and `css.lightningcss.targets` — so Lightning CSS rewrites none of `light-dark()`, `:dir()` and nesting. `docs/GUIDE.md` asks a consumer's bundler for the same browsers, and `src/styles/css-target.test.ts` fails when the versions it names drift from `CSS_TARGET`.
+The CSS is compiled for the browsers `src/styles/css-target.ts` exports (`./css-target`: `newlyAvailableTargets` from `@k8ordo/contracts`, the ones `@k8ordo/framework` aims an application at) — by `vp pack`, and by Vite under Storybook and the tests, through both `build.cssTarget` and `css.lightningcss.targets` — so Lightning CSS rewrites none of `light-dark()`, `:dir()` and nesting. An application without the framework passes the same values to its own Vite config (`docs/GUIDE.md`), and `src/styles/css-target.test.ts` builds `dist/`'s CSS with them under `transformer: 'lightningcss'` and reads `light-dark()`, `:dir()` and the `&` inside `@scope` back as written.
 
 The types of the CSS modules are written by `better-css-modules generate` into `__generated__/` (git-ignored; `rootDirs` in `tsconfig.json`). `typecheck` and `check` run it first; the Vite plugin writes them when Storybook, vitest or `vp pack` start.
 
@@ -605,5 +605,6 @@ The authoritative list is the `exports` map in `package.json`.
 @k8ordo/ui/styles.css          layer order, tokens, reset and base (each component imports its own CSS)
 @k8ordo/ui/tokens.css          the tokens and the color-scheme rules of styles.css alone (no reset, no base)
 @k8ordo/ui/tailwind.css        Tailwind CSS 4 bridge, imported after tailwindcss (styles.css + utilities for the tokens)
+@k8ordo/ui/css-target          cssTarget and lightningcssTargets: the browsers the CSS is written for, for a Vite config
 @k8ordo/ui/package.json        the manifest, for tools that read it
 ```

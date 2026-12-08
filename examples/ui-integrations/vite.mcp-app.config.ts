@@ -1,3 +1,4 @@
+import { cssTarget } from '@k8ordo/ui/css-target';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { defineConfig } from 'vite-plus';
@@ -8,7 +9,7 @@ export default defineConfig({
   plugins: [react(), viteSingleFile()],
   publicDir: false,
   build: {
-    cssTarget: ['chrome146', 'edge146', 'firefox151', 'safari26'],
+    cssTarget,
     outDir: 'dist/mcp-app',
     rollupOptions: { input: 'mcp-app.html' },
   },

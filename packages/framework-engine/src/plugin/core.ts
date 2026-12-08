@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { newlyAvailableTargets } from '@k8ordo/contracts';
 import react from '@vitejs/plugin-react';
 import rsc, { getPluginApi } from '@vitejs/plugin-rsc';
 import { resolveEnvPrefix } from 'vite';
@@ -32,7 +33,6 @@ import {
 } from './env';
 import { mdxCss } from './mdx-css';
 import { sharedDir } from './shared-dir';
-import { newlyAvailableTargets } from './targets';
 
 /** What the framework tells the engine about the application it is building. */
 export type EngineHost = {
