@@ -167,8 +167,8 @@ describe('cross-field rules', () => {
     );
 
     expect(rules.map((rule) => rule.message)).toStrictEqual([
-      'Choose at least 1.',
-      'Choose no more than 2.',
+      '1個以上選んでください',
+      '2個以内で選んでください',
     ]);
   });
 
@@ -210,7 +210,7 @@ describe('cross-field rules', () => {
 
     expect(result.success).toBe(false);
     expect(result.state.errors).toStrictEqual({
-      'people[0].tags': 'Choose at least 1.',
+      'people[0].tags': '1個以上選んでください',
     });
   });
 

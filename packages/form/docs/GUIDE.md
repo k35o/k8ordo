@@ -436,9 +436,10 @@ ones a field's declaration can meet — `tooLong` only with a `maxLength`,
 The built-in words come in English and Japanese and name the bound they
 refuse (`Use 5 characters or fewer.`, `5文字以内で入力してください`). They are
 read in the current locale: `@k8ordo/i18n`'s, when the application defines
-its locales with it, and `en` when it does not. `@k8ordo/form` reads that
+its locales with it, and `ja` when it does not. `@k8ordo/form` reads that
 locale without importing `@k8ordo/i18n`, so it is not a dependency. A regional
-tag with no words of its own reads its language's (`en-US` reads `en`).
+tag with no words of its own reads its language's (`en-US` reads `en`). An
+English-only application defines a set of `en` alone with `@k8ordo/i18n`.
 
 A field replaces any of them with `messages`, a string or a function:
 

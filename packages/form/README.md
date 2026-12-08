@@ -25,14 +25,14 @@ pnpm add @k8ordo/form
 
 <!-- peers -->
 
-| Package         | Version | Required | Needed for                                                        |
-| --------------- | ------- | -------- | ----------------------------------------------------------------- |
-| `@k8ordo/field` | ^5.0.0  | yes      | the declarations of a form's fields                               |
-| `@k8ordo/i18n`  | ^5.0.0  | optional | the words a form shows in the current locale (English without it) |
-| `react`         | ≥19.3.0 | yes      | `useForm` and Server Actions                                      |
-| `react-dom`     | ≥19.3.0 | yes      | rendering                                                         |
-| `typescript`    | ≥7.0.0  | optional | the shipped type declarations                                     |
-| `@types/react`  | ≥19.3.0 | optional | the shipped type declarations                                     |
+| Package         | Version | Required | Needed for                                                         |
+| --------------- | ------- | -------- | ------------------------------------------------------------------ |
+| `@k8ordo/field` | ^5.0.0  | yes      | the declarations of a form's fields                                |
+| `@k8ordo/i18n`  | ^5.0.0  | optional | the words a form shows in the current locale (Japanese without it) |
+| `react`         | ≥19.3.0 | yes      | `useForm` and Server Actions                                       |
+| `react-dom`     | ≥19.3.0 | yes      | rendering                                                          |
+| `typescript`    | ≥7.0.0  | optional | the shipped type declarations                                      |
+| `@types/react`  | ≥19.3.0 | optional | the shipped type declarations                                      |
 
 <!-- /peers -->
 
@@ -123,8 +123,8 @@ browser's own checks, native validation kept without JavaScript, secrets never
 echoed).
 
 Every refusal has built-in words in English and Japanese, read in the current
-locale of `@k8ordo/i18n` when the application uses it and in English
-otherwise. A field's `messages` replace any of them, and `registerMessages`
+locale of `@k8ordo/i18n` when the application uses it and in Japanese
+otherwise; an English-only application defines a set of `en` alone. A field's `messages` replace any of them, and `registerMessages`
 from `@k8ordo/form/i18n` adds a locale.
 
 ## AI Agent Documentation

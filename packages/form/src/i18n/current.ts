@@ -37,7 +37,7 @@ export const resetMessages = (): void => {
  * `defineLocales` when the application has one; the last registration for a
  * locale wins. The locale is one of the set `@k8ordo/i18n`'s `Register`
  * declares, so a tag the application does not serve is a type error; without
- * `@k8ordo/i18n` a form speaks `en`, and any tag type-checks. A tag that is
+ * `@k8ordo/i18n` a form speaks `ja`, and any tag type-checks. A tag that is
  * not BCP 47 is refused.
  */
 export const registerMessages = (
@@ -59,12 +59,12 @@ const find = (tag: string): Messages | undefined =>
 
 /**
  * The words in the locale the form speaks: `@k8ordo/i18n`'s current locale,
- * or `en` when the application has none. A registered dictionary wins over a
+ * or `ja` when the application has none. A registered dictionary wins over a
  * built-in one; a regional tag without one of its own (`en-US`) reads its
  * language's (`en`).
  */
 export const getMessages = (api: string): Messages => {
-  const locale = currentLocale() ?? 'en';
+  const locale = currentLocale() ?? 'ja';
   const messages = find(locale) ?? find(new Intl.Locale(locale).language);
   if (messages === undefined) {
     throw new TypeError(
