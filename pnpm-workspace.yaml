@@ -41,7 +41,7 @@ catalog:
   '@vitest/utils': 5.1.2
   # @ai-sdk/react は ai を exact で持つので、上げるときは同じ ai を持つ
   # @ai-sdk/react と揃えて 1 コピーに保つ。
-  ai: 7.0.185
+  ai: 7.0.186
   # @k8ordo/framework の reactCompiler が使う、@vitejs/plugin-react の任意の peer。
   # 版は plugin-react の peer の範囲から選ぶので、plugin-react と揃えて手で上げる (renovate.json)
   oxc-transform-react: 0.156.0
