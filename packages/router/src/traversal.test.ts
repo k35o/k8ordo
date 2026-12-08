@@ -203,8 +203,7 @@ describe.each(browserTypes)(
         await traverse('back');
 
         await heading(to.slice(1));
-        // Firefox はスクロールを finished の 1 フレーム後に戻す
-        await expect.poll(scrollY).toBe(left);
+        expect(await scrollY()).toBe(left);
       },
       30_000,
     );
