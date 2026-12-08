@@ -266,7 +266,8 @@ pnpm check         # check:write to auto-fix
   Lightning CSS rewrites `light-dark()` into variables resolved where a
   token is declared — a `.dark` below the root no longer darkens what it
   holds — and `:dir(rtl)` into `:lang()` selectors, which no longer follow
-  `dir`. `newlyAvailableTargets` (`@k8ordo/contracts`) asks
+  `dir`. `newlyAvailableTargets` (`@k8ordo/contracts`, which
+  `@k8ordo/ui/css-target` reads too) asks
   `baseline-browser-mapping` for the versions as browserslist's `baseline
   newly available` does (widely available 30 months from now), and the
   plugin sets them only where the

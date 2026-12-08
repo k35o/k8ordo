@@ -58,8 +58,10 @@ pnpm check         # check:write to auto-fix
   leaves the question to the URL and the storage. And the browsers an
   application is built for (`newlyAvailableTargets`: the versions
   browserslist's `baseline newly available` names, in Vite's two forms):
-  the framework aims an application's build at them, so Lightning CSS
-  leaves ui's `light-dark()`, `:dir()` and nesting as written. Plus every name the family keeps on `globalThis`, even
+  the framework aims an application's build at them, and
+  `@k8ordo/ui/css-target` hands them to an application built without the
+  framework, so either way Lightning CSS leaves ui's `light-dark()`,
+  `:dir()` and nesting as written. Plus every name the family keeps on `globalThis`, even
   one only its owner reads (`uiMessagesSlot`, `formMessagesSlot`,
   `envSourcesSlot`), so the
   list is whole. Anything else stays in its package.

@@ -28,6 +28,10 @@ Start with GUIDE.md, then follow the reference most relevant to the task.
   that read the tokens.
 - `@k8ordo/ui/tokens.css` — the tokens and the `color-scheme` rules alone, for
   a page that reads the variables and nothing else.
+- `@k8ordo/ui/css-target` — `cssTarget` and `lightningcssTargets`, the
+  browsers the CSS is written for as Vite's `build.cssTarget` and
+  `css.lightningcss.targets` take them, so Lightning CSS keeps `light-dark()`,
+  `:dir()` and nesting as written. For a Vite config; it imports no component.
 - `@k8ordo/ui` — the components, `ToastProvider` and `useToast`, and the
   shared types (`Status`, `Placement`, `DialogSide`, `Option`, …).
 - `@k8ordo/ui/icons` — the line icons, one module each, and `BaseIcon` for

@@ -367,6 +367,7 @@ Optional features live behind dedicated subpath exports:
 | `@k8ordo/ui/styles.css`     | Layer order, tokens, reset and base (required)                                                    |
 | `@k8ordo/ui/tokens.css`     | The tokens and the `color-scheme` rules of `styles.css` alone, with no reset and no base          |
 | `@k8ordo/ui/tailwind.css`   | Tailwind CSS 4 bridge, imported after Tailwind: `styles.css` and utilities for the tokens         |
+| `@k8ordo/ui/css-target`     | `cssTarget` and `lightningcssTargets`: the browsers the CSS is written for, for a Vite config     |
 
 ## AI Chat Components
 
@@ -536,8 +537,8 @@ pnpm check:write
 ## Browser Support
 
 The browsers that ship what Baseline has newly available. The CSS is compiled
-for them, and [docs/GUIDE.md](docs/GUIDE.md) lists the versions to give your
-bundler as its CSS target.
+for them, and `@k8ordo/ui/css-target` gives them as Vite's CSS targets;
+[docs/GUIDE.md](docs/GUIDE.md) shows how to aim Vite and Next.js at them.
 
 ## License
 
