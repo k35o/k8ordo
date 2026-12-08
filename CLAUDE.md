@@ -21,7 +21,7 @@ Below both layers sits `@k8ordo/field`, the vocabulary a value is declared in: i
 
 - A package **requires** another only when it is built on that one's capability (`@k8ordo/color-scheme` keeps the preference through `@k8ordo/state`). A package that only works better beside another takes it as an **optional** peer and works without it.
 - What two packages agree on only when they are combined — a name on `globalThis`, a shared context, how a pathname is normalized — is a promise between them. It is declared (the optional peer) and written once, in `@k8ordo/contracts` (`packages/contracts`), which the members bundle at pack time; it is never spelled again in each package.
-- **`@k8ordo/i18n` is added, never assumed.** No package requires it, and nothing is arranged as if every application had it. Without it, the wording a package shows the visitor is English; adding it is what makes that wording follow the current locale.
+- **`@k8ordo/i18n` is added, never assumed.** No package requires it, and nothing is arranged as if every application had it. Without it, the wording a package shows the visitor is Japanese; adding it is what makes that wording follow the current locale, and an English-only application adds it with a set of `en` alone.
 - An entry point for one environment (`@k8ordo/ui/tailwind.css` for a Tailwind project) is allowed. Within one environment there is still one way to do each thing.
 
 ## Principles
