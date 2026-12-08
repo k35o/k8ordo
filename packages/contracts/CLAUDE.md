@@ -55,7 +55,11 @@ pnpm check         # check:write to auto-fix
   (`@k8ordo/i18n/next`), one per React module graph, keyed by that graph's
   `use` from `react` — the one object every copy in a graph sees, while RSC,
   SSR and the browser are separate graphs; a source that names nothing
-  leaves the question to the URL and the storage. Plus every name the family keeps on `globalThis`, even
+  leaves the question to the URL and the storage. And the browsers an
+  application is built for (`newlyAvailableTargets`: the versions
+  browserslist's `baseline newly available` names, in Vite's two forms):
+  the framework aims an application's build at them, so Lightning CSS
+  leaves ui's `light-dark()`, `:dir()` and nesting as written. Plus every name the family keeps on `globalThis`, even
   one only its owner reads (`uiMessagesSlot`, `formMessagesSlot`,
   `envSourcesSlot`), so the
   list is whole. Anything else stays in its package.
@@ -78,6 +82,7 @@ src/
   pathname.ts       normalizePathname
   navigation.ts     routerIntercepts, NavigationFacts
   not-found.ts      NOT_FOUND_BRAND
+  targets.ts        newlyAvailableTargets, Targets: the browsers Baseline has newly available, as Vite's targets
   index.ts
 ```
 

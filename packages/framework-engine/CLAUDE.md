@@ -266,9 +266,10 @@ pnpm check         # check:write to auto-fix
   Lightning CSS rewrites `light-dark()` into variables resolved where a
   token is declared — a `.dark` below the root no longer darkens what it
   holds — and `:dir(rtl)` into `:lang()` selectors, which no longer follow
-  `dir`. `plugin/targets.ts` asks `baseline-browser-mapping` for the
-  versions as browserslist's `baseline newly available` does (widely
-  available 30 months from now), and the plugin sets them only where the
+  `dir`. `newlyAvailableTargets` (`@k8ordo/contracts`) asks
+  `baseline-browser-mapping` for the versions as browserslist's `baseline
+  newly available` does (widely available 30 months from now), and the
+  plugin sets them only where the
   application set nothing, since a `config` hook's return overrides what
   the application wrote: the top-level `build.cssTarget` (when neither
   `build.target` nor `build.cssTarget` is set), `css.lightningcss.targets`,
@@ -1183,7 +1184,6 @@ src/
   generate/write.ts          the filesystem edge: scan, generate, write
   plugin/core.ts             the Vite plugins: RSC pipeline, virtual routes
   plugin/mdx-css.ts          the RSC plugin's CSS wrapper, applied to a compiled .mdx
-  plugin/targets.ts          the browsers Baseline has newly available, as Vite's targets
   plugin/server-actions.ts   which modules declared 'use server'
   runtime/entry.{rsc,ssr,browser}.tsx  the three environments
   runtime/app-router.tsx     the client half: navigation + payloads, and whether this document can render one
