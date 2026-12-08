@@ -1,3 +1,4 @@
+import { cssTarget } from '@k8ordo/ui/css-target';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite-plus';
 
@@ -8,7 +9,7 @@ export default defineConfig({
   plugins: [react()],
   // 既定の target では Lightning CSS が ui の light-dark() と :dir() を
   // 書き換え、意味が変わる。ui の GUIDE のとおり、ui が組まれている版に向ける
-  build: { cssTarget: ['chrome146', 'edge146', 'firefox151', 'safari26'] },
+  build: { cssTarget },
   test: {
     fsModuleCache: true,
   },

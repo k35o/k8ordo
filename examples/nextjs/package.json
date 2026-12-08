@@ -35,9 +35,6 @@
     "vite-plus": "catalog:"
   },
   "browserslist": [
-    "chrome >= 146",
-    "edge >= 146",
-    "firefox >= 151",
-    "safari >= 26"
+    "baseline newly available"
   ]
 }

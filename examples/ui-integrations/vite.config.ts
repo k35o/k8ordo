@@ -3,6 +3,7 @@ import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 
+import { cssTarget } from '@k8ordo/ui/css-target';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
@@ -156,7 +157,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), claudeEndpoints(), mcpApps()],
   // 既定の target では Lightning CSS が ui の light-dark() と :dir() を
   // 書き換え、意味が変わる。ui の GUIDE のとおり、ui が組まれている版に向ける
-  build: { cssTarget: ['chrome146', 'edge146', 'firefox151', 'safari26'] },
+  build: { cssTarget },
   test: {
     fsModuleCache: true,
     projects: [
