@@ -720,7 +720,7 @@ describe('useForm in a browser', () => {
 
     await expect
       .element(screen.getByTestId('email-error'))
-      .toHaveTextContent('Fill in this field.');
+      .toHaveTextContent('入力してください');
   });
 
   it('does not raise an error mid-word, only refreshes one already shown', async () => {
@@ -1349,10 +1349,10 @@ describe('useForm in a browser', () => {
 
     await expect
       .element(screen.getByTestId('email-error'))
-      .toHaveTextContent('Fill in this field.');
+      .toHaveTextContent('入力してください');
     await expect
       .element(screen.getByTestId('password-error'))
-      .toHaveTextContent('Fill in this field.');
+      .toHaveTextContent('入力してください');
     expect(action).not.toHaveBeenCalled();
   });
 
@@ -1401,7 +1401,7 @@ describe('useForm in a browser', () => {
 
     await expect
       .element(screen.getByTestId('email-error'))
-      .toHaveTextContent('Fill in this field.');
+      .toHaveTextContent('入力してください');
     await expect.element(screen.getByLabelText('email')).toHaveFocus();
     expect(reported).not.toHaveBeenCalled();
   });

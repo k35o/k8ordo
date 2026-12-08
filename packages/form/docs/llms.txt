@@ -118,7 +118,7 @@ the server only.
   `@k8ordo/i18n`'s `Register` declares (a registered dictionary wins over
   a built-in one), and `en` and `ja` are the built-in dictionaries, one
   function per flag, to start from. The locale is `@k8ordo/i18n`'s current
-  one when the application has it, `en` otherwise; a regional tag with no
+  one when the application has it, `ja` otherwise; a regional tag with no
   words of its own reads its language's. Type: `Messages`.
 - `@k8ordo/form/testing` — `resetMessages()`, which forgets every dictionary
   `registerMessages` registered, for tests.

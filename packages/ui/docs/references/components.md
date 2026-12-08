@@ -3063,19 +3063,19 @@ export const BrandIcon = ({ size = 'md' }: Partial<BaseIconProps>) => (
 The wording components own internally (close, required, loading, …) comes from a dictionary, picked by `@k8ordo/i18n`'s current locale when the application has it — an optional peer this package never imports. There is no provider and nothing to pass.
 
 - An application that defines its locale set with `defineLocales` gets the locale its messages render in: the one the URL names, or the set's default.
-- An application without `@k8ordo/i18n`, or that defines no set, gets **English**, whatever its URL starts with, so the server and the browser agree.
-- The module defining the set has to be loaded in the browser as well; where no set is defined the components speak English.
+- An application without `@k8ordo/i18n`, or that defines no set, gets **Japanese**, whatever its URL starts with, so the server and the browser agree. An English-only application defines a set of `en` alone.
+- The module defining the set has to be loaded in the browser as well; where no set is defined the components speak Japanese.
 
-`ja` and `en` ship with the library. Register any other locale — or replace a built-in one — with `registerMessages`, next to where the set is defined (with no set, `en` is the one the components read). It takes the tag as the set spells it, typed as `@k8ordo/i18n`'s `RegisteredLocale` (a locale the application does not serve is a type error), and refuses one that is not BCP 47:
+`ja` and `en` ship with the library. Register any other locale — or replace a built-in one — with `registerMessages`, next to where the set is defined (with no set, `ja` is the one the components read). It takes the tag as the set spells it, typed as `@k8ordo/i18n`'s `RegisteredLocale` (a locale the application does not serve is a type error), and refuses one that is not BCP 47:
 
 ```tsx
-import { en, registerMessages } from '@k8ordo/ui/i18n';
+import { ja, registerMessages } from '@k8ordo/ui/i18n';
 import type { Messages } from '@k8ordo/ui/i18n';
 
 const fr: Messages = { close: 'Fermer' /* …every key */ };
 registerMessages('fr', fr);
 
-registerMessages('en', { ...en, close: 'Dismiss' });
+registerMessages('ja', { ...ja, close: '閉じる（Esc）' });
 ```
 
 A regional tag without a dictionary of its own (`en-US`) reads its language's (`en`). Rendering in a locale nothing has text for throws, naming the locale and `registerMessages`.

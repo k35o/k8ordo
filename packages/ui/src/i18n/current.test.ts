@@ -27,9 +27,9 @@ const tokyo = { timeZone: 'Asia/Tokyo', dir: 'ltr' } as const;
 const utc = { timeZone: 'UTC', dir: 'ltr' } as const;
 
 describe('getMessages', () => {
-  it('speaks English where the application has defined no locale set', () => {
-    expect(getLocale()).toBe('en');
-    expect(getMessages()).toBe(en);
+  it('speaks Japanese where the application has defined no locale set', () => {
+    expect(getLocale()).toBe('ja');
+    expect(getMessages()).toBe(ja);
   });
 
   it("follows @k8ordo/i18n's current locale, which is the set's default when nothing names one", () => {
@@ -76,9 +76,9 @@ describe('getMessages', () => {
   });
 
   it('goes back to the built-in text once the registered dictionaries are reset', () => {
-    registerMessages('en', { ...en, close: 'Dismiss' });
-    expect(getMessages().close).toBe('Dismiss');
+    registerMessages('ja', { ...ja, close: '閉じる（Esc）' });
+    expect(getMessages().close).toBe('閉じる（Esc）');
     resetMessages();
-    expect(getMessages()).toBe(en);
+    expect(getMessages()).toBe(ja);
   });
 });

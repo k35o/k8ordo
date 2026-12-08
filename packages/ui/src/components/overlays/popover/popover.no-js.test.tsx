@@ -70,7 +70,7 @@ describe('JavaScript が無いと選べない中身は開かない', () => {
     drawWithoutScript(<DatePicker aria-label="日付" />);
 
     await userEvent.click(
-      page.getByRole('button', { name: 'Choose from calendar' }),
+      page.getByRole('button', { name: 'カレンダーから選ぶ' }),
     );
     expect(document.querySelector(':popover-open')).toBeNull();
   });

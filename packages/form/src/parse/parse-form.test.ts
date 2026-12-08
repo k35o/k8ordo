@@ -84,11 +84,11 @@ describe('parseForm', () => {
     );
     expect(result.success).toBe(false);
     expect(result.state.errors).toStrictEqual({
-      title: 'Use 10 characters or fewer.',
-      attendees: 'Enter 1 or more.',
-      track: 'Choose one of the options.',
-      agree: 'Check this box.',
-      day: 'Enter a date.',
+      title: '10文字以内で入力してください',
+      attendees: '1以上の値を入力してください',
+      track: '選択肢から選んでください',
+      agree: 'チェックを入れてください',
+      day: '日付を入力してください',
     });
   });
 
@@ -166,7 +166,9 @@ describe('parseForm', () => {
       fields: { slides: field.file({ required: true }) },
     });
     const empty = parseForm(upload, form([['slides', new File([], '')]]));
-    expect(empty.state.errors).toStrictEqual({ slides: 'Choose a file.' });
+    expect(empty.state.errors).toStrictEqual({
+      slides: 'ファイルを選んでください',
+    });
     const deck = new File(['x'], 'deck.pdf');
     expect(parseForm(upload, form([['slides', deck]])).data).toStrictEqual({
       slides: deck,
@@ -196,11 +198,11 @@ describe('parseForm', () => {
       ]),
     );
     expect(tooMany.state.errors).toStrictEqual({
-      tags: 'Choose no more than 2.',
+      tags: '2個以内で選んでください',
     });
     expect(tooMany.state.values).toStrictEqual({ tags: ['a', 'b', 'c'] });
     expect(parseForm(picks, form([['tags', 'z']])).state.errors).toStrictEqual({
-      tags: 'Choose one of the options.',
+      tags: '選択肢から選んでください',
     });
   });
 
@@ -215,7 +217,7 @@ describe('parseForm', () => {
     ).toStrictEqual({ address: { city: 'Tokyo' } });
     expect(
       parseForm(address, form([['address.city', '']])).state.errors,
-    ).toStrictEqual({ 'address.city': 'Fill in this field.' });
+    ).toStrictEqual({ 'address.city': '入力してください' });
   });
 
   it('reads repeated rows by their index, an error under the row’s own name', () => {
@@ -242,7 +244,7 @@ describe('parseForm', () => {
       ]),
     );
     expect(result.state.errors).toStrictEqual({
-      'items[1].name': 'Fill in this field.',
+      'items[1].name': '入力してください',
     });
     expect(result.state.rows).toStrictEqual({ items: 2, links: 1 });
     expect(
@@ -267,7 +269,7 @@ describe('parseForm', () => {
       },
     });
     expect(parseForm(order, form([])).state.errors).toStrictEqual({
-      items: 'Add at least 1.',
+      items: '1件以上入力してください',
     });
   });
 

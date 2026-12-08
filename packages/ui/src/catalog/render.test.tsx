@@ -403,7 +403,7 @@ describe('入力欄の描画', () => {
     (_, node, required) => {
       const html = renderToStaticMarkup(node);
 
-      expect(markOf(html, '名前')).toBe('Required');
+      expect(markOf(html, '名前')).toBe('必須');
       expect(controlOf(html, '名前')).toMatch(required);
     },
   );
@@ -446,7 +446,7 @@ describe('入力欄の描画', () => {
       }),
     ],
   ])('%s に required を書くと、グループの見出しに必須の印が出る', (_, node) => {
-    expect(markOf(renderToStaticMarkup(node), '名前')).toBe('Required');
+    expect(markOf(renderToStaticMarkup(node), '名前')).toBe('必須');
   });
 
   it.each([
@@ -503,7 +503,7 @@ describe('入力欄の描画', () => {
     (_, node) => {
       const html = renderToStaticMarkup(node);
 
-      expect(markOf(html, '名前')).toBe('Required');
+      expect(markOf(html, '名前')).toBe('必須');
       expect(html).toMatch(/<input (?:[^>]* )?required=""/u);
     },
   );
@@ -617,7 +617,7 @@ describe('入力欄の描画', () => {
       }),
     );
 
-    expect(html).toMatch(/<button [^>]*>.*Select an option/u);
+    expect(html).toMatch(/<button [^>]*>.*選択してください/u);
   });
 
   it('ListBox の label は、リストを開くボタンの名前になる', () => {

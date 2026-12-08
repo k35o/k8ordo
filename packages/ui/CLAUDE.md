@@ -428,7 +428,7 @@ field that puts the `id` on a text input (`ColorPicker`, `DatePicker`,
 
 A component reads its own wording with `getMessages()` (`src/i18n/current.ts`),
 which looks the dictionary up in the current locale `@k8ordo/i18n`'s set
-resolves — English when the application has no `@k8ordo/i18n` or has defined
+resolves — Japanese when the application has no `@k8ordo/i18n` or has defined
 no set. `@k8ordo/i18n` is an optional peer whose values are never imported:
 the locale is read through `@k8ordo/contracts`' `currentLocale()`, which both
 bundle. `registerMessages` takes the tag as `@k8ordo/i18n`'s

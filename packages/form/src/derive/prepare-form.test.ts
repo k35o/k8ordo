@@ -5,6 +5,7 @@ import { afterEach, describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
 import { en } from '../i18n/en';
 import { registerMessages } from '../i18n/index';
+import { ja } from '../i18n/ja';
 import { defineForm } from '../rules/define-form';
 import { sameAs } from '../rules/rules';
 import { resetMessages } from '../testing';
@@ -15,7 +16,7 @@ afterEach(() => {
   resetMessages();
 });
 
-const tokyo = { timeZone: 'Asia/Tokyo', dir: 'ltr' } as const;
+const utc = { timeZone: 'UTC', dir: 'ltr' } as const;
 
 describe('prepareForm', () => {
   it('derives the attributes HTML spells each kind with', () => {
@@ -114,7 +115,7 @@ describe('prepareForm', () => {
     expect(fields.note.secret).toBe(false);
   });
 
-  it('words every refusal the browser can report for the field, in English without a locale set', () => {
+  it('words every refusal the browser can report for the field, in Japanese without a locale set', () => {
     const { fields } = prepareForm(
       defineForm({
         fields: {
@@ -127,22 +128,22 @@ describe('prepareForm', () => {
     );
 
     expect(fields.title.messages).toStrictEqual({
-      valueMissing: 'Fill in this field.',
-      tooLong: 'Use 5 characters or fewer.',
+      valueMissing: '入力してください',
+      tooLong: '5文字以内で入力してください',
     });
     expect(fields.count.messages).toStrictEqual({
-      valueMissing: 'Fill in this field.',
-      badInput: 'Enter a number.',
-      stepMismatch: 'Enter a whole number.',
-      rangeUnderflow: 'Enter 1 or more.',
-      rangeOverflow: 'Enter 9 or less.',
+      valueMissing: '入力してください',
+      badInput: '数値を入力してください',
+      stepMismatch: '整数を入力してください',
+      rangeUnderflow: '1以上の値を入力してください',
+      rangeOverflow: '9以下の値を入力してください',
     });
     expect(fields.email.messages).toStrictEqual({
-      typeMismatch: 'Enter an email address.',
+      typeMismatch: 'メールアドレスを入力してください',
     });
     expect(fields.day.messages).toStrictEqual({
-      badInput: 'Enter a date.',
-      rangeUnderflow: 'Choose 2026-01-01 or later.',
+      badInput: '日付を入力してください',
+      rangeUnderflow: '2026-01-01以降を選んでください',
     });
   });
 
@@ -173,21 +174,21 @@ describe('prepareForm', () => {
   });
 
   it('words a refusal in the current locale of @k8ordo/i18n', () => {
-    defineLocales({ locales: { ja: tokyo } });
+    defineLocales({ locales: { en: utc } });
     const { fields } = prepareForm(
       defineForm({ fields: { title: field.string({ required: true }) } }),
     );
     expect(fields.title.messages).toStrictEqual({
-      valueMissing: '入力してください',
+      valueMissing: 'Fill in this field.',
     });
   });
 
   it('reads a registered dictionary ahead of the built-in one', () => {
-    registerMessages('en', { ...en, valueMissing: () => 'Required.' });
+    registerMessages('ja', { ...ja, valueMissing: () => '必須です' });
     const { fields } = prepareForm(
       defineForm({ fields: { title: field.string({ required: true }) } }),
     );
-    expect(fields.title.messages).toStrictEqual({ valueMissing: 'Required.' });
+    expect(fields.title.messages).toStrictEqual({ valueMissing: '必須です' });
   });
 
   it('refuses a locale with no words, naming where to register them', () => {
@@ -323,7 +324,7 @@ describe('prepareForm', () => {
         kind: 'minChecked',
         field: 'tags',
         min: 1,
-        message: 'Choose at least 1.',
+        message: '1個以上選んでください',
       },
       { kind: 'maxChecked', field: 'tags', max: 2, message: 'Two at most.' },
     ]);

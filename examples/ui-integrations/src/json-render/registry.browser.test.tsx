@@ -76,7 +76,7 @@ it('required を書いた欄は、必須の印を出して入力を必須にす�
   await expect
     .element(screen.getByRole('textbox', { name: 'メール' }))
     .toBeRequired();
-  await expect.element(screen.getByText('Required')).toBeInTheDocument();
+  await expect.element(screen.getByText('必須')).toBeInTheDocument();
 });
 
 it('placeholder を書いた Select は未選択から始まり、press は空文字を伝える', async () => {

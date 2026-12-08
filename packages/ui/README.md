@@ -1,7 +1,7 @@
 # @k8ordo/ui
 
 React components from [k8ordo](https://ordo.k8o.me) — semantic design
-tokens, built-in wording in English that follows `@k8ordo/i18n` when you add it (Japanese and English included), and a catalog of these components
+tokens, built-in wording in Japanese that follows `@k8ordo/i18n` when you add it (Japanese and English included), and a catalog of these components
 that lets an LLM compose on-brand UIs through any generative-UI format.
 
 Like every k8ordo package it assumes React 19 and Server Components, uses only
@@ -31,21 +31,21 @@ npm install react react-dom
 
 Everything else is an optional peer, needed only for what uses it. Install one
 when you import the entry it belongs to, or, for `@k8ordo/i18n`, when the
-components' own wording should speak something other than English.
+components' own wording should speak something other than Japanese.
 
 <!-- peers -->
 
-| Package            | Version | Required | Needed for                                                             |
-| ------------------ | ------- | -------- | ---------------------------------------------------------------------- |
-| `react`            | ≥19.3.0 | yes      | the components and hooks                                               |
-| `react-dom`        | ≥19.3.0 | yes      | portals and `useFormStatus`                                            |
-| `@k8ordo/i18n`     | ^5.0.0  | optional | the components' own wording in the current locale (English without it) |
-| `typescript`       | ≥7.0.0  | optional | the shipped type declarations                                          |
-| `@types/react`     | ≥19.3.0 | optional | the shipped type declarations                                          |
-| `@types/react-dom` | ≥19.3.0 | optional | the shipped type declarations                                          |
-| `zod`              | ^4.6.6  | optional | generative-UI schemas                                                  |
-| `streamdown`       | ≥2.5.0  | optional | `@k8ordo/ui/ai/response`                                               |
-| `shiki`            | ≥4.6.0  | optional | `@k8ordo/ui/code-block`                                                |
+| Package            | Version | Required | Needed for                                                              |
+| ------------------ | ------- | -------- | ----------------------------------------------------------------------- |
+| `react`            | ≥19.3.0 | yes      | the components and hooks                                                |
+| `react-dom`        | ≥19.3.0 | yes      | portals and `useFormStatus`                                             |
+| `@k8ordo/i18n`     | ^5.0.0  | optional | the components' own wording in the current locale (Japanese without it) |
+| `typescript`       | ≥7.0.0  | optional | the shipped type declarations                                           |
+| `@types/react`     | ≥19.3.0 | optional | the shipped type declarations                                           |
+| `@types/react-dom` | ≥19.3.0 | optional | the shipped type declarations                                           |
+| `zod`              | ^4.6.6  | optional | generative-UI schemas                                                   |
+| `streamdown`       | ≥2.5.0  | optional | `@k8ordo/ui/ai/response`                                                |
+| `shiki`            | ≥4.6.0  | optional | `@k8ordo/ui/code-block`                                                 |
 
 <!-- /peers -->
 
@@ -117,17 +117,19 @@ function MyPage() {
 
 ## Internationalization (i18n)
 
-The wording that components own internally — "close", "required", "loading", and so on — is **English** until the application adds [`@k8ordo/i18n`](https://ordo.k8o.me/i18n), and then follows its current locale. There is no provider and nothing to pass:
+The wording that components own internally — "close", "required", "loading", and so on — is **Japanese** until the application adds [`@k8ordo/i18n`](https://ordo.k8o.me/i18n), and then follows its current locale. There is no provider and nothing to pass:
 
 - an application that defines its locale set with `defineLocales` gets the locale its `text()` calls read;
-- an application without `@k8ordo/i18n`, or that defines no set, gets **English**, whatever its URL starts with.
+- an application without `@k8ordo/i18n`, or that defines no set, gets **Japanese**, whatever its URL starts with.
 
-`ja` and `en` ship with the library. Register any other locale, or replace a built-in one, next to where the set is defined (with no set, `en` is the one the components read):
+An English-only application installs `@k8ordo/i18n` and defines a set of `en` alone.
+
+`ja` and `en` ship with the library. Register any other locale, or replace a built-in one, next to where the set is defined (with no set, `ja` is the one the components read):
 
 ```ts
-import { en, registerMessages } from '@k8ordo/ui/i18n';
+import { ja, registerMessages } from '@k8ordo/ui/i18n';
 
-registerMessages('en', { ...en, close: 'Dismiss' });
+registerMessages('ja', { ...ja, close: '閉じる（Esc）' });
 ```
 
 Resolution order is **component prop > registered dictionary > built-in dictionary**. Components that expose a wording prop of their own — `Spinner`'s `label`, `Alert`'s `closeLabel`, `PasswordInput`'s `showLabel` / `hideLabel`, `Pagination`'s `prevLabel` / `nextLabel` — take it over the dictionary. `getMessages()` returns the wording in effect for elements you draw yourself; it is not a hook, so a Server Component calls it too. See [docs/references/components.md](docs/references/components.md) for the full key list.

@@ -46,7 +46,7 @@ describe('PasswordInput と prepareForm', () => {
     await render(<LoginForm />);
 
     await userEvent.fill(
-      page.getByLabelText('パスワード', { exact: false }),
+      page.getByRole('textbox', { name: 'パスワード', exact: true }),
       'abc',
     );
     await userEvent.tab();

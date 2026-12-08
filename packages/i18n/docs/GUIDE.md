@@ -808,12 +808,12 @@ anything.
 
 - **`@k8ordo/ui`**: its built-in strings read the current locale the way
   `text()` does, through what the two packages agree on (neither imports the
-  other) — the locale `text()` reads, or none (English there) when no set
+  other) — the locale `text()` reads, or none (Japanese there) when no set
   is defined in that environment — so they follow the app's locale with
   nothing passed. `ja` and `en` ship with it; another locale is registered
   next to the set with `registerMessages` from `@k8ordo/ui/i18n`. The module
   that defines the set has to be loaded in the browser too, or the components
-  there speak English.
+  there speak Japanese.
 - **`@k8ordo/form`**: its built-in words for a refusal come in `ja` and
   `en` and follow the locale `text()` reads, as `@k8ordo/ui`'s do, with
   nothing passed; a regional tag reads its language's (`en-US` reads
@@ -975,7 +975,7 @@ The set and the server's storage of the locale live on `globalThis`, so
 they outlast a test. `resetLocales()` from `@k8ordo/i18n/testing`, an
 entry of its own, forgets both: what runs next reads as an application that
 defines no set — `text()` throws, and `@k8ordo/ui` and `@k8ordo/form` speak
-English — until a test defines one again, and a locale a route's params
+Japanese — until a test defines one again, and a locale a route's params
 entered is gone with the storage.
 
 ```ts

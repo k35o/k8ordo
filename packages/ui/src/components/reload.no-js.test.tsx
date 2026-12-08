@@ -136,7 +136,7 @@ describe('再読み込みしたページを hydrate する前', () => {
     const sent = page.root().innerHTML;
     await page.hydrate();
     await expect
-      .poll(() => isUnavailable(buttonOf(page.root(), 'Next slide')))
+      .poll(() => isUnavailable(buttonOf(page.root(), '次のスライド')))
       .toBe(false);
 
     await page.reload();
@@ -148,9 +148,9 @@ describe('再読み込みしたページを hydrate する前', () => {
     const page = await servePage(<Pagination totalPages={3} />);
     const sent = page.root().innerHTML;
     await page.hydrate();
-    buttonOf(page.root(), 'Next').click();
+    buttonOf(page.root(), '次へ').click();
     await expect
-      .poll(() => isUnavailable(buttonOf(page.root(), 'Previous')))
+      .poll(() => isUnavailable(buttonOf(page.root(), '前へ')))
       .toBe(false);
 
     await page.reload();
@@ -169,7 +169,7 @@ describe('再読み込みしたページを hydrate する前', () => {
     await page.hydrate();
     enter(fieldOf(page.root(), 'textarea'), 'hello');
     await expect
-      .poll(() => isUnavailable(buttonOf(page.root(), 'Send')))
+      .poll(() => isUnavailable(buttonOf(page.root(), '送信')))
       .toBe(false);
 
     await page.reload();
@@ -224,7 +224,7 @@ describe('hydrate の前に欄の値が変わったページ', () => {
     await page.hydrate();
     const shown = fieldOf(page.root(), 'textarea').value;
 
-    buttonOf(page.root(), 'Send').click();
+    buttonOf(page.root(), '送信').click();
 
     expect(sent.join('')).toBe(shown);
   });
@@ -235,7 +235,7 @@ describe('hydrate の前に欄の値が変わったページ', () => {
     enter(fieldOf(page.root(), 'textarea'), 'hello');
     await page.hydrate();
 
-    buttonOf(page.root(), 'Send').click();
+    buttonOf(page.root(), '送信').click();
 
     expect(sent).toStrictEqual(['hello']);
   });
