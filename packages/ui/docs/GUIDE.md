@@ -189,14 +189,25 @@ Printing puts the light values back. Browsers leave a page's backgrounds out
 of a printout by default, so the dark values would print light text on white
 paper. Under `@media print`, a `.dark` element takes `color-scheme: light`, so
 the color tokens give their light values (the light high-contrast ones under
-`prefers-contrast: more`), and the `dark:` and `light:` variants of
-`tailwind.css` switch with them.
+`prefers-contrast: more`). With `tailwind.css`, `light:` applies everywhere in
+print and `dark:` nowhere.
 
 To print in the scheme on screen, such as a slide deck printed with its
-backgrounds (`print-color-adjust: exact`), put the `print-as-shown` class on an
-element inside the `.dark` one. A `.dark` element that contains it keeps its
-dark values in print. With `dark` on `<html>`, that is the whole page, so hide
-what you do not print.
+backgrounds, set `color-scheme` back in your own CSS, outside any layer — the
+same override a page that follows the OS setting makes on `:root`:
+
+```css
+@media print {
+  .dark {
+    color-scheme: dark;
+    print-color-adjust: exact;
+  }
+}
+```
+
+`print-color-adjust: exact` asks the browser to print the backgrounds. The
+`dark:` and `light:` variants of `tailwind.css` do not follow this override:
+in print they stay on the light side.
 
 ### Wording language (i18n)
 

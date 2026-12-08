@@ -279,7 +279,7 @@ describe('dist', () => {
         '@layer base {',
         ':root { color-scheme: light }',
         '.dark { color-scheme: dark }',
-        '@media print { .dark:where(:not(:has(.print-as-shown))) { color-scheme: light } }',
+        '@media print { .dark { color-scheme: light } }',
         '}',
       ].join(' '),
     ]);

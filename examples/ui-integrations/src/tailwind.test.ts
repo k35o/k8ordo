@@ -48,11 +48,23 @@ const ruleOf = (css: string, selector: string): string => {
   return css.slice(start, css.indexOf('}', start) + 1);
 };
 
-// 1 つの規則を囲む @media の条件
+// 1 つの規則を囲む @media の条件。Tailwind は同じ条件の規則を 1 つの @media に
+// まとめるので、すぐ前ではなく、中括弧をさかのぼって囲んでいるものを読む
 const mediaOf = (css: string, selector: string) => {
   const start = css.indexOf(`${selector} {`);
   if (start === -1) throw new Error(`${selector} was not generated`);
-  return /@media ([^{]+) \{\s*$/.exec(css.slice(0, start))?.[1];
+  let siblings = 0;
+  for (let at = start - 1; at >= 0; at -= 1) {
+    if (css[at] === '}') {
+      siblings += 1;
+    } else if (css[at] === '{' && siblings > 0) {
+      siblings -= 1;
+    } else if (css[at] === '{') {
+      const media = /@media ([^{};]+) \{$/.exec(css.slice(0, at + 1));
+      if (media) return media[1];
+    }
+  }
+  return undefined;
 };
 
 describe('@k8ordo/ui/tailwind.css', () => {
@@ -165,27 +177,17 @@ describe('@k8ordo/ui/tailwind.css', () => {
     ).toStrictEqual([]);
   });
 
-  it('dark・light の変種は、画面では .dark で、印刷では print-as-shown を含む .dark で分かれる', () => {
+  it('dark・light の変種は、画面では .dark で分かれ、印刷では .dark の中も light の側になる', () => {
     const css = build(['dark:hidden', 'light:hidden']);
 
     expect(mediaOf(css, '.dark\\:hidden:where(.dark, .dark *)')).toBe(
       'not print',
     );
-    expect(
-      mediaOf(
-        css,
-        '.dark\\:hidden:where(.dark:has(.print-as-shown), .dark:has(.print-as-shown) *)',
-      ),
-    ).toBe('print');
+    expect(css.match(/\.dark\\:hidden/g)).toHaveLength(1);
     expect(mediaOf(css, '.light\\:hidden:where(:not(.dark, .dark *))')).toBe(
       'not print',
     );
-    expect(
-      mediaOf(
-        css,
-        '.light\\:hidden:where(:not(.dark:has(.print-as-shown), .dark:has(.print-as-shown) *))',
-      ),
-    ).toBe('print');
+    expect(mediaOf(css, '.light\\:hidden')).toBe('print');
   });
 
   it('vertical の変種を持つ', () => {

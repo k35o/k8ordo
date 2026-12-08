@@ -43,18 +43,21 @@ const colorsOf = (names: string[]) => {
   return colors;
 };
 
-const keepShownInPrint = () => {
-  const marker = document.createElement('div');
-  marker.className = 'print-as-shown';
-  document.body.append(marker);
-};
+const keepDarkInPrint = document.createElement('style');
+keepDarkInPrint.textContent = `
+  @media print {
+    .dark {
+      color-scheme: dark;
+      print-color-adjust: exact;
+    }
+  }
+`;
 
 afterEach(async () => {
+  // .dark より先に外す。.dark を外してから外すと、Firefox は次の試験が .dark を
+  // 付けたとき、外した規則を当てたままにする
+  keepDarkInPrint.remove();
   await commands.emulateMedia({ media: null });
-  // 印を .dark より先に外す。.dark を外してから印を消し、次の試験が .dark を
-  // 付けるまでスタイルが計算されないと、Firefox は :has(.print-as-shown) の
-  // 変化を取りこぼし、印があるときのスタイルのまま残す
-  document.querySelector('.print-as-shown')?.remove();
   root.classList.remove('dark');
 });
 
@@ -75,12 +78,12 @@ describe(`${contrast} で刷る`, () => {
     expect(colorsOf(names)).toStrictEqual(light);
   });
 
-  it('print-as-shown を含む .dark は、ダークの色のまま刷る', async () => {
+  it('レイヤーの外で印刷の .dark を color-scheme: dark に戻すと、ダークの色のまま刷る', async () => {
     const names = darkTokenNames();
     const light = colorsOf(names);
     root.classList.add('dark');
     const dark = colorsOf(names);
-    keepShownInPrint();
+    document.head.append(keepDarkInPrint);
 
     await commands.emulateMedia({ media: 'print' });
 
@@ -96,14 +99,5 @@ describe('刷るときの color-scheme', () => {
     await commands.emulateMedia({ media: 'print' });
 
     expect(getComputedStyle(root).colorScheme).toBe('light');
-  });
-
-  it('print-as-shown を含む .dark では dark のまま', async () => {
-    root.classList.add('dark');
-    keepShownInPrint();
-
-    await commands.emulateMedia({ media: 'print' });
-
-    expect(getComputedStyle(root).colorScheme).toBe('dark');
   });
 });
