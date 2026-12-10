@@ -15,7 +15,7 @@ import type {
   ValueOf,
   ValuesOf,
 } from './kinds';
-import { patternOf, read } from './read';
+import { isTimeText, patternOf, read } from './read';
 
 // 型には required と messages を、渡されたときだけ印として残す。種類の data
 // 型のまま（required?: boolean）だと、宣言を受け取るパッケージが「required で
@@ -206,6 +206,87 @@ const OPTIONS: Readonly<Record<FieldData['~kind'], readonly string[]>> = {
   object: [],
 };
 
+const isCount = (value: number): boolean =>
+  Number.isInteger(value) && value >= 0;
+
+const refuseCounts = (
+  counts: Readonly<Record<string, number | undefined>>,
+  refuse: (problem: string) => never,
+): void => {
+  for (const [key, value] of Object.entries(counts)) {
+    if (value !== undefined && !isCount(value)) {
+      refuse(`${key} ${String(value)} is not a non-negative integer`);
+    }
+  }
+};
+
+const refuseBounds = (
+  declared: FieldData,
+  refuse: (problem: string) => never,
+): void => {
+  switch (declared['~kind']) {
+    case 'number':
+    case 'integer': {
+      for (const key of ['min', 'max', 'step'] as const) {
+        const value = declared[key];
+        if (value === undefined) continue;
+        if (!Number.isFinite(value)) {
+          refuse(`${key} ${String(value)} is not a finite number`);
+        }
+        if (declared['~kind'] === 'integer' && !Number.isInteger(value)) {
+          refuse(`${key} ${String(value)} is not an integer`);
+        }
+      }
+      if (declared.step !== undefined && declared.step <= 0) {
+        refuse(`step ${String(declared.step)} is not above 0`);
+      }
+      break;
+    }
+    case 'date':
+    case 'time':
+    case 'datetime':
+      for (const key of ['min', 'max'] as const) {
+        const value = declared[key];
+        if (value !== undefined && !isTimeText(declared, value)) {
+          refuse(
+            `${key} ${JSON.stringify(value)} is not a ${declared['~kind']} the input submits`,
+          );
+        }
+      }
+      break;
+    case 'string':
+    case 'email':
+    case 'url':
+    case 'tel':
+    case 'password': {
+      const { minLength, maxLength } = declared;
+      refuseCounts({ minLength, maxLength }, refuse);
+      if (
+        minLength !== undefined &&
+        maxLength !== undefined &&
+        minLength > maxLength
+      ) {
+        refuse(
+          `minLength ${String(minLength)} is above maxLength ${String(maxLength)}`,
+        );
+      }
+      break;
+    }
+    case 'list':
+      refuseCounts({ min: declared.min, max: declared.max }, refuse);
+      break;
+    case 'boolean':
+    case 'enum':
+    case 'file':
+    case 'object':
+      break;
+    default: {
+      const unexpected: never = declared;
+      throw new TypeError(`field: unknown kind ${JSON.stringify(unexpected)}`);
+    }
+  }
+};
+
 const define = <Data extends FieldData>(
   options: Readonly<Record<string, unknown>> | undefined,
   data: Data,
@@ -220,6 +301,7 @@ const define = <Data extends FieldData>(
   if (unknown.length > 0) {
     refuse(`takes no ${unknown.map((key) => JSON.stringify(key)).join(', ')}`);
   }
+  refuseBounds(data, refuse);
   const { min, max } = options ?? {};
   if (
     min !== undefined &&

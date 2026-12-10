@@ -36,6 +36,7 @@ A frozen object holding the options and `'~kind'`. `field.integer({ min: 1, defa
 - Enum values and defaults are typed as literals without `as const`.
 - The type of the declaration keeps `required: true`, `messages`, and a boolean's `default: true` only when they are written as literals. A package that refuses one of them does it by type, and by name at run time for a non-literal.
 - The default is read through the declaration itself, so a default the constraints refuse throws where the builder is called.
+- A bound, step or length the browser would ignore as an attribute throws where the builder is called, since `read` would still apply it and the two sides would disagree.
 
 ### Errors
 
@@ -44,7 +45,13 @@ Every builder throws a `TypeError` that starts with `field.<kind>:`, for the fir
 | Message                                                                       | When                                                               |
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `field.string: takes no "min"`                                                | An option the kind does not take. All of them are listed.          |
+| `field.date: min "tomorrow" is not a date the input submits`                  | A date, time or datetime bound the input could not submit.         |
+| `field.number: step NaN is not a finite number`                               | A number's `min`, `max` or `step` that is not finite.              |
+| `field.integer: min 1.5 is not an integer`                                    | An integer's `min`, `max` or `step` that is not whole.             |
+| `field.number: step 0 is not above 0`                                         | A `step` of 0 or below.                                            |
+| `field.string: minLength -1 is not a non-negative integer`                    | A length, or a list's `min` or `max`, below 0 or not whole.        |
 | `field.integer: min 2 is above max 1`                                         | `min` is above `max`.                                              |
+| `field.string: minLength 5 is above maxLength 3`                              | `minLength` is above `maxLength`.                                  |
 | `field.enum: needs at least one value`                                        | An enum with no values.                                            |
 | `field.enum: lists a value twice: ["a","b","a"]`                              | An enum with a repeated value.                                     |
 | `field.string: pattern "(" is not a regular expression the v flag accepts`    | A `pattern` the `v` flag refuses.                                  |

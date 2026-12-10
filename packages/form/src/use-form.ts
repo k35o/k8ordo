@@ -38,9 +38,9 @@ const INDEX = '{index}';
 const FLAGS: Array<Exclude<Flag, 'tooFew' | 'tooMany'>> = [
   'valueMissing',
   'typeMismatch',
-  'patternMismatch',
   'tooShort',
   'tooLong',
+  'patternMismatch',
   'rangeUnderflow',
   'rangeOverflow',
   'stepMismatch',

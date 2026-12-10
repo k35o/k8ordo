@@ -59,7 +59,7 @@ const isDate = (text: string): boolean => {
   );
 };
 
-const isTimeText = (field: TimeData, text: string): boolean => {
+export const isTimeText = (field: TimeData, text: string): boolean => {
   if (field['~kind'] === 'date') return isDate(text);
   if (field['~kind'] === 'time') return TIME.test(text);
   const [date = '', time = '', ...rest] = text.split('T');

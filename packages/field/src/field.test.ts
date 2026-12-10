@@ -118,6 +118,60 @@ describe('what a builder refuses as it is called', () => {
     );
   });
 
+  it('refuses a date, time or datetime bound the input could not submit', () => {
+    expect(() => field.date({ min: 'tomorrow' })).toThrow(
+      /^field\.date: min "tomorrow" is not a date the input submits$/u,
+    );
+    expect(() => field.time({ max: '25:00' })).toThrow(
+      /^field\.time: max "25:00" is not a time the input submits$/u,
+    );
+    expect(() => field.datetime({ min: '2026-12-10' })).toThrow(
+      /^field\.datetime: min "2026-12-10" is not a datetime the input submits$/u,
+    );
+  });
+
+  it('refuses a number bound or step that is not finite', () => {
+    expect(() => field.number({ min: Number.POSITIVE_INFINITY })).toThrow(
+      /^field\.number: min Infinity is not a finite number$/u,
+    );
+    expect(() => field.number({ step: Number.NaN })).toThrow(
+      /^field\.number: step NaN is not a finite number$/u,
+    );
+  });
+
+  it('refuses a step that is not above 0', () => {
+    expect(() => field.number({ step: 0 })).toThrow(
+      /^field\.number: step 0 is not above 0$/u,
+    );
+  });
+
+  it('refuses an integer bound or step that is not whole', () => {
+    expect(() => field.integer({ min: 1.5 })).toThrow(
+      /^field\.integer: min 1\.5 is not an integer$/u,
+    );
+    expect(() => field.integer({ step: 0.5 })).toThrow(
+      /^field\.integer: step 0\.5 is not an integer$/u,
+    );
+  });
+
+  it('refuses a length or a count that is not a whole number from 0', () => {
+    expect(() => field.string({ minLength: -1 })).toThrow(
+      /^field\.string: minLength -1 is not a non-negative integer$/u,
+    );
+    expect(() => field.string({ maxLength: 2.5 })).toThrow(
+      /^field\.string: maxLength 2\.5 is not a non-negative integer$/u,
+    );
+    expect(() => field.list(field.string(), { min: -1 })).toThrow(
+      /^field\.list: min -1 is not a non-negative integer$/u,
+    );
+  });
+
+  it('refuses minLength above maxLength', () => {
+    expect(() => field.string({ minLength: 5, maxLength: 3 })).toThrow(
+      /^field\.string: minLength 5 is above maxLength 3$/u,
+    );
+  });
+
   it('refuses an enum with no values or a value listed twice', () => {
     // @ts-expect-error an enum has a value
     expect(() => field.enum([])).toThrow(/needs at least one value/u);

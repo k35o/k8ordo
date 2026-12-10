@@ -71,6 +71,33 @@ const Signup: FC<{
   );
 };
 
+const codeForm = defineForm({
+  fields: {
+    code: field.string({
+      minLength: 3,
+      pattern: '[0-9]+',
+      messages: {
+        tooShort: '3文字以上で入力してください',
+        patternMismatch: '数字で入力してください',
+      },
+    }),
+  },
+});
+
+const codeDerived = prepareForm(codeForm);
+
+const Code: FC = () => {
+  const form = useForm(codeDerived, { state: NO_STATE });
+  const { code } = form.fields;
+  return (
+    <form {...form.props}>
+      <input aria-label="code" {...code.props} />
+      <p data-testid="code-error">{code.error ?? ''}</p>
+      <input aria-label="other" />
+    </form>
+  );
+};
+
 const listForm = defineForm({
   fields: {
     items: field.list(
@@ -710,6 +737,22 @@ describe('useForm in a browser', () => {
     await expect
       .element(screen.getByTestId('email-error'))
       .toHaveTextContent('メールアドレスの形式で入力してください');
+  });
+
+  it('refuses a value that breaks two checks in the words parseForm gives', async () => {
+    const screen = await render(<Code />);
+
+    await screen.getByLabelText('code').fill('ab');
+    await screen.getByLabelText('other').click();
+
+    await expect
+      .element(screen.getByTestId('code-error'))
+      .toHaveTextContent('3文字以上で入力してください');
+    const submitted = new FormData();
+    submitted.append('code', 'ab');
+    expect(parseForm(codeForm, submitted).state.errors).toStrictEqual({
+      code: '3文字以上で入力してください',
+    });
   });
 
   it('falls back to the built-in words for a refusal the field gives none for', async () => {
