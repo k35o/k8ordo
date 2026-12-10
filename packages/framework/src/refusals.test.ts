@@ -44,13 +44,15 @@ describe('a static build that cannot be written', () => {
 
   it('stops, naming the page, when a page throws while rendering', () => {
     // error.tsx はブラウザでの失敗のためのもので、ビルド時の失敗は失敗のまま
-    expect(said('page-throws')).toContain('static build could not render /');
+    expect(said('page-throws')).toContain(
+      'framework: static build could not render /',
+    );
     expect(said('page-throws')).toContain('broken on purpose');
   });
 
   it('stops, naming 404.html, when not-found.tsx throws while rendering', () => {
     expect(said('not-found-throws')).toContain(
-      'static build could not render 404.html',
+      'framework: static build could not render 404.html',
     );
     expect(said('not-found-throws')).toContain('not-found broken on purpose');
   });
@@ -58,13 +60,15 @@ describe('a static build that cannot be written', () => {
   it('stops, naming the page, when a page throws with no boundary above it', () => {
     // 境界が無いと HTML の描画そのものが reject する。それでも境界があるときと
     // 同じく、ページ名を挙げて止まる
-    expect(said('no-boundary')).toContain('static build could not render /');
+    expect(said('no-boundary')).toContain(
+      'framework: static build could not render /',
+    );
     expect(said('no-boundary')).toContain('broken with no boundary above it');
   });
 
   it('stops, naming the page, when a client component throws in the HTML render with no boundary above it', () => {
     expect(said('no-boundary')).toMatch(
-      /static build could not render .*\/client\b/u,
+      /framework: static build could not render .*\/client\b/u,
     );
     // React 自身もこのエラーをログに出すので、ページの URL と並んだ行で
     // ハンドラが答えたメッセージだと確かめる
@@ -75,7 +79,7 @@ describe('a static build that cannot be written', () => {
 
   it('stops, naming 404.html, when not-found.tsx throws with no boundary above it', () => {
     expect(said('no-boundary')).toMatch(
-      /static build could not render .*404\.html/u,
+      /framework: static build could not render .*404\.html/u,
     );
     expect(said('no-boundary')).toContain(
       'not-found broken with no boundary above it',
@@ -84,13 +88,13 @@ describe('a static build that cannot be written', () => {
 
   it('refuses guard.ts, naming every one and the mode that runs them', () => {
     expect(said('guard')).toContain(
-      "static build cannot run guard.ts — a file has no request to guard, and these are guards:\n  src/routes/admin/guard.ts\n  src/routes/guard.ts\nthis application wants mode: 'server'",
+      "framework: static build cannot run guard.ts — a file has no request to guard, and these are guards:\n  src/routes/admin/guard.ts\n  src/routes/guard.ts\nthis application wants mode: 'server'",
     );
   });
 
   it('refuses a [...name] directory, naming every one and the mode that answers them', () => {
     expect(said('rest')).toContain(
-      "static build cannot write a [...name] directory — it answers a pathname of any depth, which only a request names, and these are:\n  src/routes/api/[...rest]\n  src/routes/files/[...path]\nthis application wants mode: 'server'",
+      "framework: static build cannot write a [...name] directory — it answers a pathname of any depth, which only a request names, and these are:\n  src/routes/api/[...rest]\n  src/routes/files/[...path]\nthis application wants mode: 'server'",
     );
   });
 
@@ -100,31 +104,31 @@ describe('a static build that cannot be written', () => {
 
   it('refuses a route.ts that answers a method a file cannot, naming it and the method', () => {
     expect(said('route-methods')).toContain(
-      'static build writes a route.ts as the file its GET answers, and a file cannot answer another method — these export one:\n  src/routes/api/route.ts (POST)',
+      'framework: static build writes a route.ts as the file its GET answers, and a file cannot answer another method — these export one:\n  src/routes/api/route.ts (POST)',
     );
   });
 
   it('refuses a route.ts that re-exports with export *, whose methods it cannot read', () => {
     expect(said('route-methods')).toContain(
-      "static build reads a route.ts's methods and a page's search by name, and export * names none of them — this re-exports another module whole:\n  src/routes/feed/route.ts\n",
+      "framework: static build reads a route.ts's methods and a page's search by name, and export * names none of them — this re-exports another module whole:\n  src/routes/feed/route.ts\n",
     );
   });
 
   it('refuses a page that reads the search, naming it', () => {
     expect(said('search')).toContain(
-      "static build cannot hand a page the search — a file is the same for every search, and these pages export search:\n  src/routes/products/page.tsx\nthis application wants mode: 'server'",
+      "framework: static build cannot hand a page the search — a file is the same for every search, and these pages export search:\n  src/routes/products/page.tsx\nthis application wants mode: 'server'",
     );
   });
 
   it('refuses the request API, waitUntil() included, naming every module that imports it', () => {
     expect(said('request')).toContain(
-      "static build cannot answer a request — a file is written once for every visitor, and these import @k8ordo/framework/server:\n  src/home.ts\n  src/later.ts\n  src/routes/page.tsx\n  src/visits.ts\nthis application wants mode: 'server'",
+      "framework: static build cannot answer a request — a file is written once for every visitor, and these import @k8ordo/framework/server:\n  src/home.ts\n  src/later.ts\n  src/routes/page.tsx\n  src/visits.ts\nthis application wants mode: 'server'",
     );
   });
 
   it('refuses the request API a dependency that names the framework imports, naming its module', () => {
     expect(said('dependent')).toContain(
-      "static build cannot answer a request — a file is written once for every visitor, and these import @k8ordo/framework/server:\n  node_modules/reads-visits/index.js\nthis application wants mode: 'server'",
+      "framework: static build cannot answer a request — a file is written once for every visitor, and these import @k8ordo/framework/server:\n  node_modules/reads-visits/index.js\nthis application wants mode: 'server'",
     );
   });
 
@@ -142,7 +146,7 @@ describe('a static build that cannot be written', () => {
 
   it('names a pathname a declaration refused in the same error as one whose page said notFound()', () => {
     expect(said('not-pages')).toContain(
-      'a paths.ts returned values a params declaration refused: /products/x\n\na paths.ts returned values whose page called notFound(): /products/3',
+      'framework: a paths.ts returned values a params declaration refused: /products/x\n\nframework: a paths.ts returned values whose page called notFound(): /products/3',
     );
   });
 
@@ -155,7 +159,7 @@ describe('a static build that cannot be written', () => {
 
   it('stops before rendering, naming each pattern whose parameter no paths.ts gives values to, and each shell a layout needs one for', () => {
     expect(said('paths')).toContain(
-      "static build needs the values of /products/:id, /:locale/about, /:locale/posts/first — a paths.ts in each parameter's directory returns them, and a fallback.tsx beside a page answers the ones the build does not write",
+      "framework: static build needs the values of /products/:id, /:locale/about, /:locale/posts/first — a paths.ts in each parameter's directory returns them, and a fallback.tsx beside a page answers the ones the build does not write",
     );
     expect(said('paths')).toContain(
       'these shells leave out a parameter a layout above their fallback.tsx receives, so its directory needs a paths.ts: /:locale/posts/:id (:locale, received by [locale]/layout.tsx)',
@@ -195,21 +199,21 @@ describe('vite dev in static mode', () => {
     await expect(
       transform('server-only', 'rsc', '/src/action.ts'),
     ).rejects.toThrow(
-      /static build cannot ship Server Actions[\s\S]*src\/action\.ts/u,
+      /framework: static build cannot ship Server Actions[\s\S]*src\/action\.ts/u,
     );
   });
 
   it('refuses it in the browser environment too, where a form would import it', async () => {
     await expect(
       transform('server-only', 'client', '/src/action.ts'),
-    ).rejects.toThrow(/static build cannot ship Server Actions/u);
+    ).rejects.toThrow(/framework: static build cannot ship Server Actions/u);
   });
 
   it('refuses a module that imports the request API, naming it', async () => {
     await expect(
       transform('server-only', 'rsc', '/src/request.ts'),
     ).rejects.toThrow(
-      /static build cannot answer a request[\s\S]*src\/request\.ts/u,
+      /framework: static build cannot answer a request[\s\S]*src\/request\.ts/u,
     );
   });
 
@@ -217,7 +221,7 @@ describe('vite dev in static mode', () => {
     await expect(
       transform('server-only', 'rsc', '/src/later.ts'),
     ).rejects.toThrow(
-      /static build cannot answer a request[\s\S]*src\/later\.ts/u,
+      /framework: static build cannot answer a request[\s\S]*src\/later\.ts/u,
     );
   });
 
@@ -231,7 +235,7 @@ describe('vite dev in static mode', () => {
     await expect(
       transform('guard', 'rsc', '/src/routes/admin/guard.ts'),
     ).rejects.toThrow(
-      /static build cannot run guard\.ts[\s\S]*src\/routes\/admin\/guard\.ts/u,
+      /framework: static build cannot run guard\.ts[\s\S]*src\/routes\/admin\/guard\.ts/u,
     );
   });
 
@@ -239,7 +243,7 @@ describe('vite dev in static mode', () => {
     await expect(
       transform('rest', 'rsc', '/src/routes/files/[...path]/page.tsx'),
     ).rejects.toThrow(
-      "static build cannot write a [...name] directory — it answers a pathname of any depth, which only a request names, and this is one:\n  src/routes/files/[...path]\nthis application wants mode: 'server'",
+      "framework: static build cannot write a [...name] directory — it answers a pathname of any depth, which only a request names, and this is one:\n  src/routes/files/[...path]\nthis application wants mode: 'server'",
     );
   });
 

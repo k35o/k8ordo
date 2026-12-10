@@ -19,7 +19,7 @@ const generate = async (): Promise<void> => {
   const engine = config.plugins.find(({ name }) => name === 'k8ordo:engine');
   if (engine === undefined) {
     throw new Error(
-      `the Vite config in ${config.root} does not use framework() from @k8ordo/framework/vite, so there is nothing to generate`,
+      `k8ordo generate: the Vite config in ${config.root} does not use framework() from @k8ordo/framework/vite, so there is nothing to generate`,
     );
   }
   // Vite の型では api は any なので、エンジンが渡す形をここで言う
