@@ -104,7 +104,7 @@ function redirect(to: string): never;
 
 Ends the request with a redirect. The lines after it never run, and the cookies and headers written before it go out with it.
 
-- `to` is a URL sent as given. Build it with `href()`, or `withBase()` for a path outside the table.
+- `to` is a URL sent as given. Build it with `href()`, or `withBase()` for a path outside the table. `@k8ordo/lint`'s `router` preset reports a path written here as a string.
 - From a guard or a `route.ts`, the answer is `303`.
 - From a Server Action, a form posted without JavaScript gets `303`, and the client runtime navigates for one it posted.
 

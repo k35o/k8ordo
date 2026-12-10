@@ -35,6 +35,7 @@ The URL as a `string`, with Vite's base in front.
 - With `base: '/docs/'`, `href('/products')` is `/docs/products` and `href('/')` is `/docs/`.
 - The result is a URL, so it goes as it is to an `<a href>`, to `navigation.navigate()` and to `@k8ordo/state`'s `def.href()`.
 - Whether the pattern is in the table is checked by the types only. Extra keys are ignored.
+- A path written as a string instead, `<a href="/products">`, is checked by nothing. `@k8ordo/lint`'s `router` preset reports one.
 
 ### Errors
 

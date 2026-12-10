@@ -541,6 +541,52 @@ export const PACKAGES: PackageEntry[] = [
       topic: '/:locale/field/reference/:topic',
     },
   },
+  {
+    name: '@k8ordo/lint',
+    label: 'Lint',
+    path: '/:locale/lint',
+    description: () =>
+      text({
+        ja: '型では見つけられない書き方を、oxlintのルールで見つけます。',
+        en: 'Oxlint rules for what no type can catch in an application.',
+      }),
+    groups: [
+      {
+        label: gettingStarted,
+        sections: [{ path: '/:locale/lint/get-started', label: getStarted }],
+      },
+      {
+        label: learn,
+        sections: [
+          {
+            path: '/:locale/lint/links',
+            label: () =>
+              text({ ja: 'リンクとリダイレクト', en: 'Links and redirects' }),
+          },
+          {
+            path: '/:locale/lint/outside-table',
+            label: () =>
+              text({
+                ja: '対応表に無いパス',
+                en: 'Paths outside the table',
+              }),
+          },
+          {
+            path: '/:locale/lint/text',
+            label: () =>
+              text({
+                ja: 'モジュールのトップレベルの文言',
+                en: 'Text at module scope',
+              }),
+          },
+        ],
+      },
+    ],
+    reference: {
+      path: '/:locale/lint/reference',
+      topic: '/:locale/lint/reference/:topic',
+    },
+  },
 ];
 
 /** A package's pages in reading order, across its groups. */

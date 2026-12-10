@@ -1,5 +1,6 @@
 import path from 'node:path';
 
+import { href } from '@k8ordo/framework';
 import { serve } from '@k8ordo/framework/serve';
 import type { Server } from '@k8ordo/framework/serve';
 import { chromium, firefox, webkit } from 'playwright';
@@ -129,9 +130,12 @@ describe.each(browserTypes)('the built application in $name', ({ type }) => {
       });
     });
 
-    await page.evaluate(async () => {
-      await navigation.navigate('/products/99').committed;
-    });
+    await page.evaluate(
+      async (to) => {
+        await navigation.navigate(to).committed;
+      },
+      href('/products/:id', { id: 99 }),
+    );
 
     await page.getByRole('heading', { name: 'not found' }).waitFor();
     expect(new URL(page.url()).pathname).toBe('/products/99');
@@ -274,7 +278,10 @@ describe.each(browserTypes)('the built application in $name', ({ type }) => {
       Object.assign(window, { stayed: true });
     });
     // リンクは無いので、ルーターに渡すナビゲーションで入る
-    await page.evaluate(() => navigation.navigate('/ja/greeting').finished);
+    await page.evaluate(
+      (to) => navigation.navigate(to).finished,
+      href('/:locale/greeting', { locale: 'ja' }),
+    );
     await page.getByTestId('title').getByText('greeting (ja)').waitFor();
 
     await page.getByLabel('your name').fill('k8o');

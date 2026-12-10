@@ -1,7 +1,7 @@
 # Agent guide — apps/docs
 
 Documentation site for the `@k8ordo/*` packages (`ui`, `form`, `state`,
-`router`, `framework`, `i18n`, `color-scheme`, `effects`, `field`), built with
+`router`, `framework`, `i18n`, `color-scheme`, `effects`, `field`, `lint`), built with
 `@k8ordo/framework` in `mode: 'static'` — the site runs on the family's own
 framework, so a change to it is felt here first. The `framework-engine` is
 internal and has no page: an application installs `@k8ordo/framework`, never
@@ -206,7 +206,9 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   `@k8ordo/framework`, which fills `[locale]` with the current locale, so a
   path is a `/:locale/…` pattern of the generated table (`SitePath` in
   `src/links.ts` for the ones navigation data may name) and a typo fails to
-  compile. `locales.localize` remains only for the language
+  compile; a path written as a string instead is what `@k8ordo/lint`'s
+  `router` preset, which the root `vite.config.ts` turns on here, reports.
+  `locales.localize` remains only for the language
   switcher, which takes the pathname in hand to another locale;
   `delocalize` also reads the locale off the URL where no accepted param
   is in hand — the root layout's `<html lang>` and the 404 shell. The `/` page negotiates with

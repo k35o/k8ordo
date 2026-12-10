@@ -3,8 +3,9 @@ import { text } from '@k8ordo/i18n';
 import { Caution } from '../../../../components/aside';
 import { CodeCard } from '../../../../components/code-card';
 import { LearnPage, LearnSection } from '../../../../components/learn-page';
+import { LocaleAnchor } from '../../../../components/locale-anchor';
 import { PageLink } from '../../../../components/page-link';
-import { Rich } from '../../../../components/rich';
+import { InlineCode, Rich } from '../../../../components/rich';
 
 const VALUES = `import { text } from '@k8ordo/i18n';
 
@@ -172,6 +173,17 @@ export default function I18nTextPage() {
               {text({
                 ja: 'トップレベルで`text`を直接呼ぶと、モジュールを読み込んだときに1回だけ動きます。文言はその時点のロケールのまま変わらず、サーバーではデフォルトのロケールになります。実行時のエラーにはなりません。',
                 en: 'Calling `text` directly at the top level runs it once, as the module loads. The text stays in that moment’s locale, which on a server is the default. Nothing throws at run time.',
+              })}
+            </Rich>
+          </p>
+          <p>
+            <LocaleAnchor path="/:locale/lint">
+              <InlineCode>@k8ordo/lint</InlineCode>
+            </LocaleAnchor>
+            <Rich>
+              {text({
+                ja: 'の`i18n`プリセットを入れると、この呼び出しはlintのエラーになります。',
+                en: '’s `i18n` preset reports such a call as a lint error.',
               })}
             </Rich>
           </p>

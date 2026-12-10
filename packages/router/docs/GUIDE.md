@@ -80,6 +80,7 @@ On `/products/42`, `id` is `'42'`. Clicking the link changes the page without lo
 - A URL the table does not match is the browser's: a document load, and the server's 404.
 - A page change is `navigation.navigate(href(…))` or a plain `<a>`. There is no `<Link>` and no `navigate` wrapper.
 - A link is built with `href`. Never compare a pathname with `href(…)`; ask `matchPath` or `useMatch`.
+- A path written as a string, `<a href="/products">`, is checked by nothing. `@k8ordo/lint`'s `router` preset reports one.
 - `<Router>` renders in the browser only, once per document. Mount it with `createRoot`.
 
 ## What it does not own

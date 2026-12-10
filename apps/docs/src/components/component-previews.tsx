@@ -1,5 +1,6 @@
 'use client';
 
+import { href } from '@k8ordo/framework';
 import {
   Accordion,
   Alert,
@@ -186,19 +187,7 @@ export const componentPreviews = {
       </Tabs.Root>
     </div>
   ),
-  Breadcrumb: (
-    <Breadcrumb.List>
-      <Breadcrumb.Item>
-        <Breadcrumb.Link href="/">Home</Breadcrumb.Link>
-      </Breadcrumb.Item>
-      <Breadcrumb.Separator />
-      <Breadcrumb.Item>
-        <Breadcrumb.Link current href="/components">
-          Components
-        </Breadcrumb.Link>
-      </Breadcrumb.Item>
-    </Breadcrumb.List>
-  ),
+  Breadcrumb: <BreadcrumbPreview />,
   Pagination: <PaginationPreview />,
   Stepper: (
     <div className={styles.stepper}>
@@ -209,18 +198,7 @@ export const componentPreviews = {
       />
     </div>
   ),
-  SideNav: (
-    <div className={styles.sideNav}>
-      <SideNav.Root label="SideNav">
-        <SideNav.Group title="Guide">
-          <SideNav.Link current href="/">
-            Get started
-          </SideNav.Link>
-          <SideNav.Link href="/">Theming</SideNav.Link>
-        </SideNav.Group>
-      </SideNav.Root>
-    </div>
-  ),
+  SideNav: <SideNavPreview />,
   TableOfContents: (
     <div className={styles.tableOfContents}>
       <TableOfContents
@@ -598,6 +576,39 @@ export const componentPreviews = {
     </div>
   ),
 } satisfies Record<Exclude<ComponentNavName, ServerPreviewName>, ReactNode>;
+
+function BreadcrumbPreview(): ReactNode {
+  return (
+    <Breadcrumb.List>
+      <Breadcrumb.Item>
+        <Breadcrumb.Link href={href('/:locale')}>Home</Breadcrumb.Link>
+      </Breadcrumb.Item>
+      <Breadcrumb.Separator />
+      <Breadcrumb.Item>
+        <Breadcrumb.Link current href={href('/:locale/ui/components')}>
+          Components
+        </Breadcrumb.Link>
+      </Breadcrumb.Item>
+    </Breadcrumb.List>
+  );
+}
+
+function SideNavPreview(): ReactNode {
+  return (
+    <div className={styles.sideNav}>
+      <SideNav.Root label="SideNav">
+        <SideNav.Group title="Guide">
+          <SideNav.Link current href={href('/:locale/ui/get-started')}>
+            Get started
+          </SideNav.Link>
+          <SideNav.Link href={href('/:locale/ui/styling')}>
+            Theming
+          </SideNav.Link>
+        </SideNav.Group>
+      </SideNav.Root>
+    </div>
+  );
+}
 
 function PaginationPreview(): ReactNode {
   const [page, setPage] = useState(1);

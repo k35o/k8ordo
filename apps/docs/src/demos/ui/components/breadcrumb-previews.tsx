@@ -57,33 +57,33 @@ export function BreadcrumbSizesPreview() {
     <div className={styles.sizes}>
       <Breadcrumb.List size="sm">
         <Breadcrumb.Item>
-          <Breadcrumb.Link href="/">Home</Breadcrumb.Link>
+          <Breadcrumb.Link href={href('/:locale')}>Home</Breadcrumb.Link>
         </Breadcrumb.Item>
         <Breadcrumb.Separator />
         <Breadcrumb.Item>
-          <Breadcrumb.Link current href="/docs">
+          <Breadcrumb.Link current href={href('/:locale/ui')}>
             Docs
           </Breadcrumb.Link>
         </Breadcrumb.Item>
       </Breadcrumb.List>
       <Breadcrumb.List size="md">
         <Breadcrumb.Item>
-          <Breadcrumb.Link href="/">Home</Breadcrumb.Link>
+          <Breadcrumb.Link href={href('/:locale')}>Home</Breadcrumb.Link>
         </Breadcrumb.Item>
         <Breadcrumb.Separator />
         <Breadcrumb.Item>
-          <Breadcrumb.Link current href="/docs">
+          <Breadcrumb.Link current href={href('/:locale/ui')}>
             Docs
           </Breadcrumb.Link>
         </Breadcrumb.Item>
       </Breadcrumb.List>
       <Breadcrumb.List size="lg">
         <Breadcrumb.Item>
-          <Breadcrumb.Link href="/">Home</Breadcrumb.Link>
+          <Breadcrumb.Link href={href('/:locale')}>Home</Breadcrumb.Link>
         </Breadcrumb.Item>
         <Breadcrumb.Separator />
         <Breadcrumb.Item>
-          <Breadcrumb.Link current href="/docs">
+          <Breadcrumb.Link current href={href('/:locale/ui')}>
             Docs
           </Breadcrumb.Link>
         </Breadcrumb.Item>
