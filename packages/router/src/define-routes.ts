@@ -67,7 +67,6 @@ export type Match = {
 };
 
 export type Routes<R extends RoutesRecord = RoutesRecord> = {
-  kind: 'routes';
   /** The table as passed. */
   record: R;
   /**
@@ -255,5 +254,5 @@ export function defineRoutes<R extends RoutesRecord>(record: R): Routes<R> {
   const match = (pathname: string): Match | null =>
     matchAll(pathname).next().value ?? null;
 
-  return { kind: 'routes', record, match, matchAll };
+  return { record, match, matchAll };
 }

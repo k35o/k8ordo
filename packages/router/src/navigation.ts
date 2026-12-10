@@ -20,7 +20,7 @@ import { DOCUMENT_LOAD } from './page-view';
 import type { Shown } from './page-view';
 import { decodeOrKeep } from './paths';
 
-export type NavigationHandler<T> = {
+type NavigationHandler<T> = {
   /**
    * Whether this navigation is the application's to handle. Answered
    * synchronously, because that is the only moment the platform lets anyone

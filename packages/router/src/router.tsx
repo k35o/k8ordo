@@ -13,12 +13,7 @@ import { ShownPage } from './page-view';
 import type { ParamsOf } from './paths';
 import type { RegisteredPattern } from './register';
 
-type RouterValue = {
-  routes: Routes;
-  match: Match | null;
-};
-
-const RouterContext = createContext<RouterValue | null>(null);
+const RouterContext = createContext<Match | null>(null);
 
 /** The table's match for a URL's pathname; a URL outside the base has none. */
 const matchUrl = (routes: Routes, pathname: string): Match | null => {
@@ -59,7 +54,6 @@ export function Router({ routes }: { routes: Routes }): ReactNode {
   // values only once its own tree is the one on screen.
   const current = useDeferredValue(latest);
   const { match } = current;
-  const value = useMemo(() => ({ routes, match }), [routes, match]);
   // The same element while the deferred match stands still, so the urgent
   // render a navigation starts with does not render the old page again.
   const stack = useMemo(
@@ -72,7 +66,7 @@ export function Router({ routes }: { routes: Routes }): ReactNode {
       <NavigationGeneration value={generation}>
         <ShownPage value={shown}>
           <TreePathname value={current.pathname}>
-            <RouterContext value={value}>{stack}</RouterContext>
+            <RouterContext value={match}>{stack}</RouterContext>
           </TreePathname>
         </ShownPage>
       </NavigationGeneration>
@@ -92,7 +86,7 @@ export function Router({ routes }: { routes: Routes }): ReactNode {
 export function useParams<P extends RegisteredPattern>(
   pattern: P,
 ): ParamsOf<P> {
-  const match = use(RouterContext)?.match ?? null;
+  const match = use(RouterContext);
   if (match === null) {
     throw new Error(
       'useParams: no matched <Router> above it — under @k8ordo/framework a page receives params as a prop, and useMatch reads them below it',
