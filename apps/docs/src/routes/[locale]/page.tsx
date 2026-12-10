@@ -78,6 +78,15 @@ const LAYERS: ReadonlyArray<{
       }),
     names: ['@k8ordo/field'],
   },
+  {
+    id: 'lint',
+    title: () =>
+      text({
+        ja: 'lintのルール',
+        en: 'Lint rules',
+      }),
+    names: ['@k8ordo/lint'],
+  },
 ];
 
 const packageOf = (name: string) => {

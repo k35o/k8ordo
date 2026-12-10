@@ -27,7 +27,7 @@ export function InstallCommand({
 }
 
 // アプリがすでに持っているもの。インストールのコマンドには並べず、動く環境に書く
-const HOST = new Set(['react', 'react-dom', 'vite']);
+const HOST = new Set(['react', 'react-dom', 'vite', 'vite-plus']);
 
 // README の範囲（`≥19.3.0`）と engines（`>=24.0.0`）から下限だけを取り出し、
 // 末尾の `.0` を落として `19.3`、`24` のように人が書く形にする。上限のある
@@ -92,7 +92,7 @@ export const getStartedIntroduction = (name: string) =>
   });
 
 /**
- * What a `@k8ordo/*` package runs with: React, Vite, Node.js and TypeScript,
+ * What a `@k8ordo/*` package runs with: React, Vite, Vite+, Node.js and TypeScript,
  * as far as it declares them. The versions are read from its README's peer
  * table and its `engines`, never written on the site. `react-dom` goes with
  * React, and the `@types/*` peers with TypeScript, so neither gets a line.
@@ -116,6 +116,12 @@ export function Requirements({ name }: { name: string }) {
       versionOf('vite'),
       (version: string) =>
         text({ ja: `Vite ${version}以上`, en: `Vite ${version} or later` }),
+    ],
+    [
+      'vite-plus',
+      versionOf('vite-plus'),
+      (version: string) =>
+        text({ ja: `Vite+ ${version}以上`, en: `Vite+ ${version} or later` }),
     ],
     [
       'node',

@@ -13,6 +13,8 @@
 //    2 か所で綴ると、片方だけ直したときに型もテストも通ったまま協調が壊れる。
 // 4. @k8ordo/field は @k8ordo/* を import しない。関心のパッケージも土台も
 //    宣言をこれで書くので、これが何かに依ると循環か、使わないものへの依存になる。
+//    @k8ordo/lint も import しない。ルールが読むのはアプリが書いたソースで、
+//    パッケージを読み込むと、lint を走らせるだけでそのパッケージが要る。
 // 5. framework が生成するコードは、framework 自身とその peer しか import
 //    しない。peer に無いものを import すると、合わない版を入れても
 //    パッケージマネージャーが警告しない。生成コードは、ビルド済みの
@@ -36,7 +38,10 @@ const CONCERNS = new Set([
   'effects',
 ]);
 const FOUNDATION = ['@k8ordo/router', '@k8ordo/framework'];
-const VOCABULARY = 'field';
+const INDEPENDENT = new Map([
+  ['field', '宣言の語彙はどのパッケージにも依らない'],
+  ['lint', 'ルールはアプリのソースを読むだけで、どのパッケージにも依らない'],
+]);
 const CONTRACTS_SRC = join(ROOT, 'packages/contracts/src');
 
 const SKIP_DIRS = new Set([
@@ -116,9 +121,10 @@ for (const { dir, name, manifest } of packages) {
   for (const file of walk(join(dir, 'src')).filter(isShipped)) {
     const values = new Set(valueImportsOf(file));
     for (const specifier of new Set(importsOf(file))) {
-      if (name === VOCABULARY && specifier.startsWith('@k8ordo/')) {
+      const independent = INDEPENDENT.get(name);
+      if (independent !== undefined && specifier.startsWith('@k8ordo/')) {
         findings.push(
-          `${relative(ROOT, file)}: ${manifest.name} が ${specifier} を import している（宣言の語彙はどのパッケージにも依らない）`,
+          `${relative(ROOT, file)}: ${manifest.name} が ${specifier} を import している（${independent}）`,
         );
         continue;
       }

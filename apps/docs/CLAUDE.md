@@ -1,7 +1,7 @@
 # Agent guide — apps/docs
 
 Documentation site for the `@k8ordo/*` packages (`ui`, `form`, `state`,
-`router`, `framework`, `i18n`, `color-scheme`, `effects`, `field`), built with
+`router`, `framework`, `i18n`, `color-scheme`, `effects`, `field`, `lint`), built with
 `@k8ordo/framework` in `mode: 'static'` — the site runs on the family's own
 framework, so a change to it is felt here first. The `framework-engine` is
 internal and has no page: an application installs `@k8ordo/framework`, never

@@ -114,6 +114,7 @@ versioning:
       - '@k8ordo/form'
       - '@k8ordo/framework'
       - '@k8ordo/i18n'
+      - '@k8ordo/lint'
       - '@k8ordo/router'
       - '@k8ordo/state'
       - '@k8ordo/ui'

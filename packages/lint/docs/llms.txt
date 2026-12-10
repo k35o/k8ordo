@@ -1,0 +1,13 @@
+# @k8ordo/lint
+
+> Oxlint rules for what an application writes with the `@k8ordo/*` packages and no type can refuse: a path on this origin written as a string instead of `href()`, and `text()` called at module scope. Turn them on with the `router` and `i18n` presets in the `lint` field of `vite.config.ts`.
+
+When installed via npm, these docs live under `node_modules/@k8ordo/lint/docs/`.
+
+Start with the [guide](GUIDE.md), then open the reference for the rule a diagnostic names.
+
+## Docs
+
+- [Guide](GUIDE.md): what the package owns, install, a quick start and the rules
+- [Presets](references/presets.md): `router`, `i18n`, the plugin, `Preset`
+- [Rules](references/rules.md): `k8ordo/no-literal-path`, `k8ordo/no-module-level-text`
