@@ -23,20 +23,27 @@ const MAX_ROWS = 1000;
 
 let parseSeq = 0;
 
-const rowCount = (
+const rowsOf = (
   formData: FormData,
   path: string,
   max: number | undefined,
-): number => {
+): { count: number; submitted: Set<number> } => {
   let highest = -1;
+  const submitted = new Set<number>();
   for (const key of formData.keys()) {
     if (!key.startsWith(`${path}[`)) continue;
     const index = Number(
       key.slice(path.length + 1, key.indexOf(']', path.length)),
     );
-    if (Number.isInteger(index) && index > highest) highest = index;
+    if (!Number.isInteger(index)) continue;
+    if (index > highest) highest = index;
+    const prefix = `${path}[${String(index)}]`;
+    if (key === prefix || key.startsWith(`${prefix}.`)) submitted.add(index);
   }
-  return Math.min(highest + 1, Math.min(max ?? MAX_ROWS, MAX_ROWS));
+  return {
+    count: Math.min(highest + 1, Math.min(max ?? MAX_ROWS, MAX_ROWS)),
+    submitted,
+  };
 };
 
 // 何も選ばないことを送らずに表す欄。チェックの無い checkbox と、どれも
@@ -95,16 +102,13 @@ export const parseForm = <Definition extends FormDefinition>(
 
   for (const [name, control] of controls) take(raw, name, name, control);
   for (const [path, { list, item }] of repeated) {
-    const count = rowCount(formData, path, list.max);
+    const { count, submitted } = rowsOf(formData, path, list.max);
     rows[path] = count;
     const list_: unknown[] = Array.from({ length: count });
     for (let index = 0; index < count; index += 1) {
       const prefix = `${path}[${String(index)}]`;
-      const submitted = [...formData.keys()].some(
-        (key) => key === prefix || key.startsWith(`${prefix}.`),
-      );
       // 消した行の穴は詰めない。詰めると、後ろの行のエラーが 1 行ずつずれる
-      if (!submitted) continue;
+      if (!submitted.has(index)) continue;
       const one = item.get('');
       if (one !== undefined) {
         const row: Record<string, unknown> = {};

@@ -273,6 +273,21 @@ describe('parseForm', () => {
     });
   });
 
+  it('keeps the rows after a removed one at their own index', () => {
+    const order = defineForm({
+      fields: { items: field.list(field.object({ name: field.string() })) },
+    });
+    const result = parseForm(
+      order,
+      form([
+        ['items[0].name', 'Pen'],
+        ['items[2].name', 'Ink'],
+      ]),
+    );
+    expect(result.state.rows).toStrictEqual({ items: 3 });
+    expect(result.data?.items[2]).toStrictEqual({ name: 'Ink' });
+  });
+
   it('caps reconstructed rows instead of allocating what a forged key claims', () => {
     const order = defineForm({
       fields: { items: field.list(field.string(), { max: 3 }) },
