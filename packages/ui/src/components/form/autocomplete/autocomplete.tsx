@@ -24,6 +24,7 @@ import { useClickAway, useWritingMode } from '../../../hooks';
 import { getMessages } from '../../../i18n/current';
 import type { Option } from '../../../types/variables';
 import { useChangeAction } from '../../_internal/change-action';
+import { isComposing } from '../../_internal/composing';
 import { FormValue } from '../../_internal/form-value';
 import { IconButton } from '../../buttons/icon-button';
 import { XIcon } from '../../icons/x';
@@ -191,7 +192,7 @@ export const Autocomplete: FC<Props> = ({
 
   const handleKeyDown: KeyboardEventHandler<HTMLInputElement> = (e) => {
     // IME の変換を確定する Enter や、変換候補を選ぶ矢印キーは欄のもの
-    if (e.nativeEvent.isComposing || locked) {
+    if (isComposing(e) || locked) {
       return;
     }
     if (e.key === 'Backspace' && text.length === 0) {

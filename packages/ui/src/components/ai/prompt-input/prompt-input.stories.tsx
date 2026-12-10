@@ -64,6 +64,7 @@ export const ImeCompositionDoesNotSubmit = meta.story({
         cancelable: true,
       }),
     );
+    await fireEvent.keyDown(textarea, { key: 'Enter', keyCode: 229 });
 
     await expect(args.onSubmit).not.toHaveBeenCalled();
     await expect(textarea).toHaveValue('にほんご');

@@ -3,7 +3,7 @@ import { defineForm } from '@k8ordo/form';
 import { prepareForm } from '@k8ordo/form/server';
 import { useState } from 'react';
 import type { FC } from 'react';
-import { expect, fn, waitFor } from 'storybook/test';
+import { expect, fireEvent, fn, waitFor } from 'storybook/test';
 
 import { ActionForm } from '../../../../.storybook/action-form';
 import {
@@ -133,9 +133,28 @@ export const Composition = meta.story({
         isComposing: true,
       }),
     );
+    await fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 });
 
     await expect(args.changeAction).not.toHaveBeenCalled();
     await expect(input).toHaveAttribute('aria-expanded', 'true');
+  },
+});
+
+// スマートフォンの仮想キーボードは、変換中でなくても keyCode を 229 にする。
+// それを変換中の印とみなすのは Enter だけで、矢印キーは一覧の中を動かす
+export const VirtualKeyboard = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole('combobox', { name: '都道府県' });
+    await userEvent.type(input, '京');
+
+    await fireEvent.keyDown(input, { key: 'ArrowDown', keyCode: 229 });
+
+    await waitFor(async () => {
+      await expect(input).toHaveAttribute(
+        'aria-activedescendant',
+        canvas.getByRole('option', { name: '東京都' }).id,
+      );
+    });
   },
 });
 

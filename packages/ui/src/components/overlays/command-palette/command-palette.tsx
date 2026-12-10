@@ -6,6 +6,7 @@ import type { FC, KeyboardEvent, Ref } from 'react';
 
 import { mergeRefs } from '../../../helpers/merge-refs';
 import { getLocale, getMessages } from '../../../i18n/current';
+import { isComposing } from '../../_internal/composing';
 import { Kbd } from '../../data-display/kbd';
 import { Modal } from '../modal';
 
@@ -112,7 +113,7 @@ export const CommandPalette: FC<Props> = ({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.nativeEvent.isComposing || active === undefined) {
+    if (isComposing(event) || active === undefined) {
       return;
     }
     const last = ordered.length - 1;
