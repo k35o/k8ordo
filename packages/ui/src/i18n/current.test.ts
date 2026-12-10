@@ -23,8 +23,8 @@ const reset = (): void => {
 beforeEach(reset);
 afterEach(reset);
 
-const tokyo = { timeZone: 'Asia/Tokyo', dir: 'ltr' } as const;
-const utc = { timeZone: 'UTC', dir: 'ltr' } as const;
+const tokyo = { timeZone: 'Asia/Tokyo' } as const;
+const utc = { timeZone: 'UTC' } as const;
 
 describe('getMessages', () => {
   it('speaks Japanese where the application has defined no locale set', () => {

@@ -16,8 +16,8 @@ const DEFINE = `import { defineLocales } from '@k8ordo/i18n';
 
 export const locales = defineLocales({
   locales: {
-    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
-    en: { timeZone: 'UTC', dir: 'ltr' },
+    ja: { timeZone: 'Asia/Tokyo' },
+    en: { timeZone: 'UTC' },
   },
 });`;
 
@@ -69,8 +69,8 @@ export default function I18nGetStartedPage() {
         <p>
           <Rich>
             {text({
-              ja: '`timeZone`は、そのロケールで日付を書く時間帯です。`dir`は`<html dir>`に入れる値です。どちらも省けません。',
-              en: '`timeZone` is the zone that locale’s dates are written in, and `dir` is the value for `<html dir>`. Neither can be left out.',
+              ja: '`timeZone`は、そのロケールで日付を書く時間帯で、省けません。文字の向きはタグから決まるので、書きません。',
+              en: '`timeZone` is the zone that locale’s dates are written in, and cannot be left out. The text direction follows from the tag, so it is not written.',
             })}
           </Rich>
         </p>

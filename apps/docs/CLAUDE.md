@@ -171,7 +171,7 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   module so a Server Component could read it.
 - **i18n**: `@k8ordo/i18n`. `src/i18n.ts` is `defineLocales({ locales: { ja: …, en: … } })`
   — the one place the list is spelled, with each locale's `timeZone`
-  (`Asia/Tokyo`, `UTC`) and `dir` — exported as `locales`, from which the
+  (`Asia/Tokyo`, `UTC`) — exported as `locales`, from which the
   framework generates the `Register` augmentation that types every
   `text()` call against it (`.k8ordo/register.gen.ts`; never write one
   here), and `getLocale`. Every word is a `text({ ja, en })` call in the

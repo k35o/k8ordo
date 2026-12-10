@@ -6,8 +6,8 @@ import type { LocaleOf } from '@k8ordo/i18n';
 // text()（フレームワークが生成する Register 経由で型が付く）は、この値を読む。
 export const locales = defineLocales({
   locales: {
-    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
-    en: { timeZone: 'UTC', dir: 'ltr' },
+    ja: { timeZone: 'Asia/Tokyo' },
+    en: { timeZone: 'UTC' },
   },
 });
 

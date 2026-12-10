@@ -4,7 +4,7 @@ import { defineLocales } from '@k8ordo/i18n';
 // 日付はロケールの timeZone で書くので、同じ時刻でも en と ja で日が変わりうる
 export const locales = defineLocales({
   locales: {
-    en: { timeZone: 'UTC', dir: 'ltr' },
-    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+    en: { timeZone: 'UTC' },
+    ja: { timeZone: 'Asia/Tokyo' },
   },
 });
