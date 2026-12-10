@@ -2,6 +2,8 @@
 "@k8ordo/i18n": major
 ---
 
-`locales.paramsSchema`を`locales.params`に名前を変えました。中身は`field.object({ locale: field.enum(…) })`の宣言のままです。宣言はもうスキーマではないので、名前から外しました。
+`locales.paramsSchema`を`locales.params`に名前を変え、Standard Schemaのスキーマから`@k8ordo/field`の宣言（`field.object({ locale: field.enum(…) })`のデータ）にしました。宣言はもうスキーマではないので、名前から外しました。型の`LocaleParamsSchema`はなくなりました。
 
-移行: `[locale]`のレイアウトの`export const { paramsSchema } = locales;`は、`export const { params } = locales;`と書きます。
+宣言は、集合に無いロケールの値を拒むだけです。受け付けたロケールをサーバーの今のロケールにするのは、宣言を読む`@k8ordo/framework`です。
+
+移行: `locales.paramsSchema`を読んでいたところは、`locales.params`を読みます。`@k8ordo/framework`の`[locale]`のレイアウトは、この宣言をexportしなくなりました。

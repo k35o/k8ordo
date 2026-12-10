@@ -2,7 +2,7 @@
 
 React components drawn in one visual language: soft where you touch, precise where you read.
 
-Every component renders from a Server Component, and the ones that open and close — dialogs, popovers, menus, accordions — work before JavaScript runs, through the platform's own markup. They are styled by semantic tokens that follow dark mode, high contrast and forced colors, take no `className`, and draw their own wording in English, or in the current locale once you add `@k8ordo/i18n`.
+Every component renders from a Server Component, and the ones that open and close — dialogs, popovers, menus, accordions — work before JavaScript runs, through the platform's own markup. They are styled by semantic tokens that follow dark mode, high contrast and forced colors, take no `className`, and draw their own wording in Japanese, or in the current locale once you add `@k8ordo/i18n`.
 
 Like every [k8ordo](https://ordo.k8o.me) package it assumes React 19 and Server Components, uses only what has reached Baseline newly available, and ships no polyfills.
 
