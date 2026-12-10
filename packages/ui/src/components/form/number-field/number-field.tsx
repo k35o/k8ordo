@@ -6,6 +6,7 @@ import type { ChangeEvent, FC, InputHTMLAttributes, Ref } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { getMessages } from '../../../i18n/current';
+import { isComposing } from '../../_internal/composing';
 import { ChevronDownIcon } from '../../icons/chevron-down';
 import { ChevronUpIcon } from '../../icons/chevron-up';
 import { chain, mergeRefs } from './../../../helpers';
@@ -212,7 +213,7 @@ export const NumberField: FC<Props> = ({
           commitTyped(e.currentTarget);
         })}
         onKeyDown={chain(onKeyDown, (e) => {
-          if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+          if (e.key === 'Enter' && !isComposing(e)) {
             commitTyped(e.currentTarget);
           }
           if (e.key === 'ArrowUp') {

@@ -23,6 +23,7 @@ import { useWritingMode } from '../../../hooks';
 import { getLocale, getMessages } from '../../../i18n/current';
 import type { Option } from '../../../types/variables';
 import { useChangeAction } from '../../_internal/change-action';
+import { isComposing } from '../../_internal/composing';
 import { FormValue } from '../../_internal/form-value';
 import { ChevronDownIcon } from '../../icons/chevron-down';
 import { ChevronUpIcon } from '../../icons/chevron-up';
@@ -247,7 +248,7 @@ export const Combobox: FC<Props> = ({
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
     // IME の変換を確定する Enter や、変換候補を選ぶ矢印キーは欄のもの
-    if (event.defaultPrevented || event.nativeEvent.isComposing) {
+    if (event.defaultPrevented || isComposing(event)) {
       return;
     }
     const last = candidates.length - 1;

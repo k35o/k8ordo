@@ -1,5 +1,5 @@
 import { Activity, useEffect, useState } from 'react';
-import { expect, fn, waitFor } from 'storybook/test';
+import { expect, fireEvent, fn, waitFor } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
 import { Button } from '../../buttons/button';
@@ -136,6 +136,22 @@ export const Mouse = meta.story({
     await userEvent.click(option);
 
     await expect(toggleTheme).toHaveBeenCalledOnce();
+  },
+});
+
+export const Composition = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const dialog = await waitFor(() =>
+      canvas.getByRole('dialog', { name: 'コマンド' }),
+    );
+    const input = canvas.getByRole('combobox', { name: 'コマンドを検索' });
+    await userEvent.type(input, 'テーマ');
+
+    await fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    await fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 });
+
+    await expect(toggleTheme).not.toHaveBeenCalled();
+    await expect(dialog).toHaveAttribute('open');
   },
 });
 

@@ -601,6 +601,7 @@ export const EnterWhileComposingKeepsTheText = meta.story({
     const input = canvas.getByRole<HTMLInputElement>('spinbutton');
     await userEvent.type(input, '15');
     fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 });
 
     await expect(input).toHaveValue('15');
 

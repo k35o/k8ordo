@@ -357,6 +357,7 @@ export const Composition = meta.story({
 
     await fireEvent.keyDown(input, { key: 'ArrowDown', isComposing: true });
     await fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    await fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 });
 
     await expect(input).toHaveAttribute('aria-activedescendant', hovered.id);
     await expect(canvas.getByRole('listbox')).toBeVisible();

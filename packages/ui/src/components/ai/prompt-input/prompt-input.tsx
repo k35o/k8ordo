@@ -24,6 +24,7 @@ import { getMessages } from '../../../i18n/current';
 import { acceptsFile } from '../../../internal/accepts-file';
 import { carriesFiles } from '../../../internal/carries-files';
 import { droppedFiles } from '../../../internal/dropped-files';
+import { isComposing } from '../../_internal/composing';
 import { PaperclipIcon } from '../../icons/paperclip';
 import { SendIcon } from '../../icons/send';
 import {
@@ -252,7 +253,7 @@ export const Textarea: FC<TextareaProps> = ({
       return;
     }
     // IME変換確定のEnterでは送信しない（日本語入力の確定と送信の衝突を防ぐ）。
-    if (event.nativeEvent.isComposing) {
+    if (isComposing(event)) {
       return;
     }
     // 送信中はEnterで改行のみ許可。ready / error では送信（error は再送）。
