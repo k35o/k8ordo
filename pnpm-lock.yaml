@@ -291,6 +291,9 @@ importers:
       '@k8o/oxc-config':
         specifier: 1.1.1
         version: 1.1.1(oxlint-tailwindcss@1.17.2)(vite-plus@1.9.0(@arethetypeswrong/core@0.18.5)(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(typescript@7.0.2))
+      '@k8ordo/lint':
+        specifier: workspace:*
+        version: link:packages/lint
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11

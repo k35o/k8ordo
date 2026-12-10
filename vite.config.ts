@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 
 import { fmt, react, tailwind, test } from '@k8o/oxc-config';
+import { i18n, router } from '@k8ordo/lint';
 import { defineConfig } from 'vite-plus';
 
 // oxlint-tailwindcss v1 resolves `entryPoint` relative to oxlint's working
@@ -20,7 +21,7 @@ export default defineConfig({
     ],
   },
   lint: {
-    extends: [react, tailwind],
+    extends: [react, tailwind, i18n],
     ignorePatterns: [
       'CHANGELOG.md',
       '.claude/**',
@@ -82,6 +83,14 @@ export default defineConfig({
       },
     },
     overrides: [
+      {
+        files: [
+          'apps/docs/**',
+          'examples/static-basic/**',
+          'examples/server-basic/**',
+        ],
+        ...router,
+      },
       {
         // ui と docs は CSS Modules で書き、Tailwind のクラスを持たない。残る
         // 文字列のクラス（writing-v、Markdown の task-list-item、コードの例の
