@@ -85,7 +85,7 @@ Returns which way the page last scrolled.
 
 ### Errors
 
-A `threshold` that is negative or not finite throws `useScrollDirection: threshold must be a non-negative number of pixels, got -1` (`RangeError`).
+A `threshold` that is negative or not finite throws `useScrollDirection: threshold must be a non-negative number of pixels, got -1` (`TypeError`).
 
 ### Example
 
