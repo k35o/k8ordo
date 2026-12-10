@@ -203,8 +203,7 @@ describe.each(browserTypes)(
         await traverse('back');
 
         await heading(to.slice(1));
-        // Firefox はスクロールを finished の 1 フレーム後に戻す
-        await expect.poll(scrollY).toBe(left);
+        expect(await scrollY()).toBe(left);
       },
       30_000,
     );
@@ -222,7 +221,7 @@ describe.each(browserTypes)(
         await traverse('forward');
 
         await heading(to.slice(1));
-        await expect.poll(scrollY).toBe(left);
+        expect(await scrollY()).toBe(left);
       },
       30_000,
     );
@@ -238,7 +237,7 @@ describe.each(browserTypes)(
       await traverse('back');
 
       await heading('short');
-      await expect.poll(scrollY).toBe(left);
+      expect(await scrollY()).toBe(left);
     }, 30_000);
 
     // 別の origin から戻ると、about の文書は bfcache から戻らなければ読み直される。
@@ -662,7 +661,7 @@ describe.each(browserTypes)(
       await traverse('back');
 
       await heading('tall');
-      await expect.poll(scrollY).toBe(left);
+      expect(await scrollY()).toBe(left);
     }, 60_000);
 
     // 一覧は絞り込みを useDeferredValue で遅らせて描く。急ぎの描画のあとで
@@ -692,7 +691,7 @@ describe.each(browserTypes)(
         await scrollTo(otherAt);
 
         expect(await traverse('back')).toBe('30');
-        await expect.poll(scrollY).toBe(left);
+        expect(await scrollY()).toBe(left);
       },
       30_000,
     );
@@ -708,7 +707,7 @@ describe.each(browserTypes)(
       await scrollTo(1500);
 
       expect(await traverse('forward')).toBe('90');
-      await expect.poll(scrollY).toBe(left);
+      expect(await scrollY()).toBe(left);
     }, 30_000);
 
     it('settles a push within the same page as soon as it commits, without waiting for what the page renders behind it', async () => {
@@ -850,7 +849,7 @@ describe.each(browserTypes)(
       await traverse('forward');
 
       await heading('elsewhere');
-      await expect.poll(scrollY).toBe(0);
+      expect(await scrollY()).toBe(0);
     }, 30_000);
 
     // 読み込みのあいだ、URL はもう行き先の entry を指し、画面には前のページが
@@ -870,7 +869,7 @@ describe.each(browserTypes)(
       await traverse('forward');
 
       await heading('p1');
-      await expect.poll(scrollY).toBe(left);
+      expect(await scrollY()).toBe(left);
     }, 30_000);
 
     const pageViews = (): Promise<string[]> =>
@@ -919,7 +918,7 @@ describe.each(browserTypes)(
       await traverse('back');
 
       await heading('host.html');
-      await expect.poll(scrollY).toBe(left);
+      expect(await scrollY()).toBe(left);
     }, 30_000);
   },
 );
