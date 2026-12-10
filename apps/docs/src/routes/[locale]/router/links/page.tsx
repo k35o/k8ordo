@@ -87,6 +87,23 @@ export default function RouterLinksPage() {
             })}
           </Rich>
         </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '`<a href="/products">`のように文字列で書いたパスは、型で確かめられません。',
+              en: 'A path written as a string, such as `<a href="/products">`, is checked by no type. ',
+            })}
+          </Rich>
+          <LocaleAnchor path="/:locale/lint">
+            <InlineCode>@k8ordo/lint</InlineCode>
+          </LocaleAnchor>
+          <Rich>
+            {text({
+              ja: 'の`router`プリセットが、lintのエラーにします。',
+              en: '’s `router` preset reports it.',
+            })}
+          </Rich>
+        </p>
       </LearnSection>
       <LearnSection id="bind" title={sharedParam}>
         <CodeCard code={BIND} lang="ts" marks={[5]} title="src/links.ts" />

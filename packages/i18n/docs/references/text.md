@@ -24,7 +24,7 @@ The variant for the current locale, typed as the union of the variants given.
 
 - It reads the current locale each time it is called: on a server the request's, in the browser the URL's first segment, and the default's when nothing names one. See [Current locale](current-locale.md).
 - Call it inside a function that runs as the text is shown: a component, a function it calls, or a `() => text(…)` handed to whatever calls it then. Data at module scope holds `() => text(…)`.
-- Called at module scope, it runs once, as the module loads, and keeps the variant of that moment's locale: the default on a server, where no request is in progress yet. Nothing refuses it at run time, since an application with one locale and no `[locale]` reads the default the same way.
+- Called at module scope, it runs once, as the module loads, and keeps the variant of that moment's locale: the default on a server, where no request is in progress yet. Nothing refuses it at run time, since an application with one locale and no `[locale]` reads the default the same way. `@k8ordo/lint`'s `i18n` preset reports it in the source.
 - A value goes into each variant as into any template literal. A date or a number is formatted first with the set's [formatters](formatting.md), and a plural is a condition in the variant that needs one. There is no placeholder syntax.
 - A text that holds markup, such as a link, is one element in every locale, and the call returns that element.
 - The same call works in a Server Component, a Client Component and an event handler. Under Next.js, an async Server Component awaits `accept()` first; see [Next.js](nextjs.md).
