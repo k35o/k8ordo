@@ -1,0 +1,63 @@
+# defineForm
+
+The one definition of a form: its fields, declared with `@k8ordo/field`, and the rules across them.
+
+## `defineForm`
+
+```ts
+function defineForm<const Fields extends FormFieldsDeclaration>(definition: {
+  readonly fields: Fields;
+  readonly rules?: ReadonlyArray<Rule<FieldPathsOf<Fields>>>;
+}): FormDefinition<Fields>;
+```
+
+### Parameters
+
+| Name                | Type                         | Description                                                                                       |
+| ------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------- |
+| `definition.fields` | `@k8ordo/field` declarations | The form's fields. A page state's `url` declaration is accepted as it is.                         |
+| `definition.rules`  | `Rule[]`                     | Checks across fields. See [Rules](rules.md). Their paths are typed, so a typo is a compile error. |
+
+### Returns
+
+`{ fields, rules }`, with `rules` defaulting to `[]`.
+
+### Behavior
+
+- It takes no id: a form has no store and no key.
+- Put it in a module without a directive, which the server imports and the client imports as a type only.
+- Nested objects become dotted names (`address.city`) and nest in `form.fields`, a list of objects becomes repeated rows, and a list of an enum becomes a checkbox group. See [Fields](fields.md).
+
+### Errors
+
+A shape no form can submit throws a `TypeError` naming the field:
+
+| Message                                                                                                                                                     | When                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `defineForm: field "a.b" has a name with . [ or ], which a control name cannot carry`                                                                       | A key holds `.`, `[` or `]`.                            |
+| `defineForm: field "agree" is a boolean that defaults to true — an unchecked box submits nothing, which reads as the default, so false could never be sent` | A boolean with `default: true`. It is a type error too. |
+| `defineForm: field "tags" is a list inside a repeated row, which no form can submit`                                                                        | A list inside a row (a checkbox group is allowed).      |
+| `defineForm: field "grid" is a list of lists, which no form can submit`                                                                                     | A list of lists.                                        |
+
+### Example
+
+```ts
+import { field } from '@k8ordo/field';
+import { defineForm, sameAs } from '@k8ordo/form';
+
+export const signupForm = defineForm({
+  fields: {
+    email: field.email({ required: true }),
+    password: field.password({ required: true, minLength: 12 }),
+    confirm: field.password({ required: true }),
+  },
+  rules: [sameAs('confirm', 'password', 'Enter the same password')],
+});
+```
+
+## Types
+
+| Type                    | What it is                       |
+| ----------------------- | -------------------------------- |
+| `FormDefinition`        | What `defineForm` returns.       |
+| `FormFieldsDeclaration` | The declarations a form accepts. |
