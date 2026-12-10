@@ -23,11 +23,11 @@ its own.
 
 1. **Read first**: `packages/ui/docs/GUIDE.md`
    (outside this repository: `node_modules/@k8ordo/ui/docs/GUIDE.md`)
-2. From the "Detailed reference" list at the end of GUIDE.md, follow **only what
-   the task actually needs**. Token values, component props, hooks, and
-   generative UI all live there.
-3. When unsure, check the work against GUIDE.md's "Anti-patterns: avoiding AI
-   slop".
+2. From the "Reference" list at the end of GUIDE.md, follow **only what the
+   task actually needs**. Token values, component props, hooks, and generative
+   UI all live there.
+3. When unsure, check the work against "Anti-patterns: avoiding AI slop" in
+   `references/design.md`.
 
 ## What this skill adds
 

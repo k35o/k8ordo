@@ -3065,7 +3065,7 @@ export const BrandIcon = ({ size = 'md' }: Partial<BaseIconProps>) => (
 
 The wording components own internally (close, required, loading, …) comes from a dictionary, picked by `@k8ordo/i18n`'s current locale when the application has it — an optional peer this package never imports. There is no provider and nothing to pass.
 
-- An application that defines its locale set with `defineLocales` gets the locale its messages render in: the one the URL names, or the set's default.
+- An application that defines its locale set with `defineLocales` gets the locale its `text()` calls read: the one the URL names, or the set's default.
 - An application without `@k8ordo/i18n`, or that defines no set, gets **Japanese**, whatever its URL starts with, so the server and the browser agree. An English-only application defines a set of `en` alone.
 - The module defining the set has to be loaded in the browser as well; where no set is defined the components speak Japanese.
 

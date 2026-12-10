@@ -47,7 +47,7 @@ import 'streamdown/styles.css';
 
 The `useChat` used in the examples below comes from the AI SDK's React bindings (`pnpm add @ai-sdk/react`).
 
-The "default" shown for `label`, `sendLabel`, and similar props below is the built-in Japanese dictionary's. The text actually used follows `@k8ordo/i18n`'s current locale (see [i18n](components.md)). Passing the prop directly wins over the dictionary.
+The "default" shown for `label`, `sendLabel`, and similar props below is the built-in English dictionary's. The text actually used follows `@k8ordo/i18n`'s current locale, and is Japanese without a locale set (see [Wording](wording.md)). Passing the prop directly wins over the dictionary.
 
 ## The whole picture
 
@@ -130,12 +130,12 @@ import { Conversation } from '@k8ordo/ui/ai';
 
 Props (Conversation.Messages):
 
-- `label`: string (default: `'チャット'`, used as the aria-label)
+- `label`: string (default: `'Chat'`, used as the aria-label)
 - `isStreaming`: boolean (reflected in `aria-busy`)
 
 Props (Conversation.ScrollButton):
 
-- `label`: string (default: `'最新のメッセージへ移動'`)
+- `label`: string (default: `'Scroll to latest message'`)
 
 ## Message
 
@@ -187,13 +187,13 @@ Props (Message.Content):
 </Message.Root>
 ```
 
-- `Copy` is an icon-only, `sm` [`CopyButton`](components.md#copybutton): it writes `value` to the clipboard, shows a check icon — or an error icon when the clipboard refuses — for two seconds, and announces 「コピーしました」 or 「コピーできませんでした」 through a `status` region. Nothing is thrown either way.
+- `Copy` is an icon-only, `sm` [`CopyButton`](components.md#copybutton): it writes `value` to the clipboard, shows a check icon — or an error icon when the clipboard refuses — for two seconds, and announces "Copied" or "Could not copy" through a `status` region. Nothing is thrown either way.
 - `Regenerate` and `Action` take `action`, which runs in a transition: a returned promise keeps the button busy (`aria-busy`, `aria-disabled`, presses ignored) until it settles, so `() => regenerate(...)` does not need its own pending state. The button keeps focus meanwhile.
 - `Feedback` is a pair of toggle buttons (`aria-pressed`). Pressing the pressed one again clears it, so `changeAction` receives `null`. The rating shows at once; while a returned promise is pending, the pressed button shows a spinner and ignores presses, and the other one is disabled.
 
 Props (Message.Actions):
 
-- `label`: string (default: `'メッセージの操作'`, used as the group's aria-label)
+- `label`: string (default: `'Message actions'`, used as the group's aria-label)
 
 Props (Message.Action):
 
@@ -205,12 +205,12 @@ Props (Message.Action):
 Props (Message.Copy):
 
 - `value`: string (required; the text to copy)
-- `label`: string (default: `'コピー'`)
+- `label`: string (default: `'Copy'`)
 
 Props (Message.Regenerate):
 
 - `action`: `() => void | Promise<void>` (required)
-- `label`: string (default: `'再生成'`)
+- `label`: string (default: `'Regenerate'`)
 - `disabled`: boolean
 
 Props (Message.Feedback):
@@ -272,11 +272,11 @@ Props (PromptInput.Root):
 
 Props (PromptInput.Attachments):
 
-- `label`: string (default: `'添付ファイル'`, used as the list's aria-label)
+- `label`: string (default: `'Attachments'`, used as the list's aria-label)
 
 Props (PromptInput.Attach):
 
-- `label`: string (default: `'ファイルを添付'`)
+- `label`: string (default: `'Attach files'`)
 
 Props (PromptInput.Textarea):
 
@@ -284,8 +284,8 @@ Props (PromptInput.Textarea):
 
 Props (PromptInput.Submit):
 
-- `sendLabel`: string (default: `'送信'`)
-- `stopLabel`: string (default: `'停止'`)
+- `sendLabel`: string (default: `'Send'`)
+- `stopLabel`: string (default: `'Stop'`)
 
 ## Attachment
 
@@ -311,13 +311,13 @@ import { Attachment } from '@k8ordo/ui/ai';
 
 Props (Attachment.List):
 
-- `label`: string (default: `'添付ファイル'`, used as the list's aria-label)
+- `label`: string (default: `'Attachments'`, used as the list's aria-label)
 
 Props (Attachment.Item):
 
 - `url`: string (required; a hosted URL or a data URL)
 - `mediaType`: string (required)
-- `filename`: string (without it an image's alt text is 「添付画像」 and a file chip shows the media type)
+- `filename`: string (without it an image's alt text is "Attached image" and a file chip shows the media type)
 
 An image `url` is loaded as soon as the item renders, with no click in between. Pass URLs your own server produced or vouches for — a data URL, or your storage — rather than an arbitrary URL a model or tool wrote, which could point anywhere (a tracking pixel, an internal address). The AI SDK already turns files a provider generates into data URLs.
 
@@ -336,7 +336,7 @@ import { Source } from '@k8ordo/ui/ai';
 
 Props (Source.List):
 
-- `label`: string (default: `'出典'`, used as the list's aria-label)
+- `label`: string (default: `'Sources'`, used as the list's aria-label)
 
 Props (Source.Item):
 
@@ -345,7 +345,7 @@ Props (Source.Item):
 
 ## Reasoning
 
-A collapsible view of the model's reasoning, drawn as a `<details>`, so it opens before hydration and without JavaScript. While streaming, the label reads 「思考中…」.
+A collapsible view of the model's reasoning, drawn as a `<details>`, so it opens before hydration and without JavaScript. While streaming, the label reads "Thinking…".
 
 ```tsx
 import { Reasoning } from '@k8ordo/ui/ai';
@@ -403,7 +403,7 @@ import { Suggestion } from '@k8ordo/ui/ai';
 
 Props (Suggestion.List):
 
-- `label`: string (default: `'候補'`, used as the aria-label)
+- `label`: string (default: `'Suggestions'`, used as the aria-label)
 
 Props (Suggestion.Item):
 
@@ -439,7 +439,7 @@ When `state` is `'approval-requested'`, the tool is waiting for the user. Pass t
 />
 ```
 
-- The question is `approval.requestReason` when the server gave one, 「このツールの実行を許可しますか？」 otherwise.
+- The question is `approval.requestReason` when the server gave one, "Allow this tool to run?" otherwise.
 - An automatic decision (`approval.isAutomatic`) shows no question and no buttons; there is nothing for the user to answer.
 - Without `onApprovalResponse`, the question shows but the buttons do not.
 - In `'output-denied'`, the panel explains the denial with `approval.reason`, falling back to the default wording.

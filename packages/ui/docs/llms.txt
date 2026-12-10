@@ -1,65 +1,23 @@
 # @k8ordo/ui
 
-> React components from k8ordo, with semantic design tokens, dark mode,
-> built-in wording that follows `@k8ordo/i18n` (Japanese and English included), AI chat components, and a catalog of
-> these components, described for no generative-UI format in particular, that lets
-> an LLM compose, check, and render on-brand UIs through json-render, OpenUI, A2UI,
-> or a format of your own.
->
-> Like every k8ordo package it assumes React 19 and Server Components, uses only
-> what has reached Baseline newly available, and ships no polyfills or legacy
-> fallbacks — so nothing here branches for a browser or a framework it does not
-> support.
+> React components in one visual language, every one renderable from a Server Component, styled by semantic tokens that follow the `dark` class, high contrast and forced colors, with built-in wording that follows `@k8ordo/i18n`, AI chat components, and a generative-UI catalog an LLM composes these components from.
 
 When installed via npm, these docs live under `node_modules/@k8ordo/ui/docs/`.
-Start with GUIDE.md, then follow the reference most relevant to the task.
 
-## Guide
+Start with the [guide](GUIDE.md), then look a component's props up in the components reference.
 
-- [Design Guide](GUIDE.md): setup, dark mode (the `dark` class that `@k8ordo/color-scheme` puts on `<html>`, and the `color-scheme` the stylesheet sets to match), printing (the light values come back under `@media print`; an unlayered `color-scheme: dark` on `.dark` in print keeps the screen scheme), i18n (wording in `@k8ordo/i18n`'s current locale, Japanese without a locale set, registering other locales), design direction, aesthetic guidelines, component usage principles (a value one action settles changes through `changeAction`, run in a transition with the new value shown at once and `aria-busy` while it is pending — and what a pending one holds up; `Tabs.Root` tags its switches `tabs` / `tabs-forward` / `tabs-backward` and moves its panels only for those), anti-patterns, implementation principles, testing (component tests belong in a real browser — Vitest browser mode or Playwright — because the components call browser APIs jsdom does not implement).
+## Docs
 
-## Entry points
-
-- `@k8ordo/ui/styles.css` — load once at the application's entry: the layer
-  order, the tokens, a reset and the base styles. Each component imports its
-  own CSS.
-- `@k8ordo/ui/tailwind.css` — in a Tailwind CSS 4 project, imported after
-  `tailwindcss` in place of `styles.css`: the same stylesheet plus utilities
-  that read the tokens.
-- `@k8ordo/ui/tokens.css` — the tokens and the `color-scheme` rules alone, for
-  a page that reads the variables and nothing else.
-- `@k8ordo/ui/css-target` — `cssTarget` and `lightningcssTargets`, the
-  browsers the CSS is written for as Vite's `build.cssTarget` and
-  `css.lightningcss.targets` take them, so Lightning CSS keeps `light-dark()`,
-  `:dir()` and nesting as written. For a Vite config; it imports no component.
-- `@k8ordo/ui` — the components, `ToastProvider` and `useToast`, and the
-  shared types (`Status`, `Placement`, `DialogSide`, `Option`, …).
-- `@k8ordo/ui/icons` — the line icons, one module each, and `BaseIcon` for
-  drawing your own.
-- `@k8ordo/ui/ai` — the AI chat components; `@k8ordo/ui/ai/response` —
-  `Response`, the streaming Markdown renderer (optional peer `streamdown`).
-- `@k8ordo/ui/code-block` — `CodeBlock`, an async Server Component highlighted
-  with shiki (optional peer `shiki`).
-- `@k8ordo/ui/i18n` — `ja`, `en`, `registerMessages`, and the `Messages` type.
-- `@k8ordo/ui/testing` — `resetMessages()`, which forgets every dictionary
-  `registerMessages` registered, for tests.
-- `@k8ordo/ui/catalog` — the generative-UI catalog (server-safe);
-  `@k8ordo/ui/catalog/render` — how each entry is drawn (client).
-- `@k8ordo/ui/tokens` and `@k8ordo/ui/props.json` — data, under Data exports
-  below.
-
-## References
-
-- [Components](references/components.md): full component list, import paths, props, and i18n — every component, compound ones included (`Tabs.Root`, `Accordion.Item`, …), renders from a Server Component, `FormControl` with its `renderInput` included; a client part given a function other than a Server Action (`Popover.Trigger`'s `renderItem`, `DataTable`'s `getRowId`, a handler) renders from a Client Component, and a `changeAction` may be that Server Action — component wording comes from the dictionary of `@k8ordo/i18n`'s current locale (Japanese when the app defines no locale set); `@k8ordo/ui/i18n` exports `ja` / `en` / the `Messages` type, and `registerMessages(locale, messages)` for any other locale or a replacement (per-component wording props win over any dictionary).
-- [AI chat](references/ai-chat.md): AI chat components from `@k8ordo/ui/ai` (Conversation / Message / PromptInput / Reasoning / Suggestion / ToolInvocation / Attachment / Source) — tool approval, attachments, sources, and message actions included, streaming Markdown `Response` from `@k8ordo/ui/ai/response` (optional peer `streamdown`), with types that take the AI SDK's own shapes and the AI SDK glue (`mapMessageParts`) to copy from `examples/ui-integrations`.
-- [Generative UI](references/generative-ui.md): the catalog an LLM composes UIs from — `catalog` from `@k8ordo/ui/catalog` (server-safe: each component's description, props schema, children, and field value), `renderers` from `@k8ordo/ui/catalog/render` (client), `catalogPropIssues()` and `catalogValueIssues()` (check what a model wrote, and what its state holds for a field), `catalogRules`, how to connect json-render / OpenUI / A2UI by mapping over the catalog, and which exports the catalog leaves out on purpose.
-- [Typography](references/typography.md): type scale and usage.
-- [Color](references/color.md): semantic token system and dark mode.
-- [Spacing & layout](references/spatial-design.md): spacing scale and layout patterns.
-- [Interaction](references/interaction-design.md): motion and interaction guidelines.
-- [Types](references/types.md): the shared types for typing component props (`Status` / `Placement` / `DialogSide` / `DrawerSide` / `Option`), and the icons' own types from `@k8ordo/ui/icons`.
-
-## Data exports
-
-- `@k8ordo/ui/tokens`: the design tokens as data — `tokens`, a DTCG resolver document (Resolver Module 2025.10) whose set is the `:root` tokens and whose modifiers are the modes (the dark values of the colors, `prefers-contrast: more`, and its dark values).
-- `@k8ordo/ui/props.json`: every component's props as JSON (`docs/props.generated.json`), generated from the types — the same data as the Props blocks in components.md — and, under `messages`, each built-in wording key with the components that draw it.
+- [Guide](GUIDE.md): install, the CSS targets, a quick start, the entry points, the rules and what it does not own
+- [Styles](references/styles.md): `styles.css`, `tokens.css`, `tailwind.css`, layers, CSS targets, tokens, dark mode, printing
+- [Components](references/components.md): every component and its props, `changeAction`, render props, the wording keys
+- [Wording](references/wording.md): the components' words in the current locale, `registerMessages`
+- [Design](references/design.md): the design direction, aesthetic rules, component usage principles, anti-patterns
+- [Color](references/color.md): the color tokens, contrast pairs, high contrast and forced colors
+- [Typography](references/typography.md): the type scale, `Heading`, `Prose`, vertical writing
+- [Spacing and layout](references/spatial-design.md): spacing, radii, shadows, page structure
+- [Interaction](references/interaction-design.md): interactive states, transitions, focus, form design
+- [Types](references/types.md): `Status`, `Placement`, `DialogSide`, `DrawerSide`, `Option`
+- [AI chat](references/ai-chat.md): `Conversation`, `Message`, `PromptInput`, `Reasoning`, `ToolInvocation`, `Response`
+- [Generative UI](references/generative-ui.md): `catalog`, `renderers`, `catalogPropIssues`, `catalogValueIssues`
+- [Testing](references/testing.md): testing in a real browser, `resetMessages`
