@@ -168,9 +168,7 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   inline script here. The writing-mode
   preference stays the site's own `defineLocalState` in `src/theme/state.ts`
   (`writing-mode`, `mode?: 'horizontal' | 'vertical'`), a directive-free
-  module so a Server Component could read it. The `@k8ordo/ui` storage hooks
-  (`useLocalStorage`, `useSessionStorage`, `useHash`) no longer exist, so
-  neither do their pages.
+  module so a Server Component could read it.
 - **i18n**: `@k8ordo/i18n`. `src/i18n.ts` is `defineLocales({ locales: { ja: …, en: … } })`
   — the one place the list is spelled, with each locale's `timeZone`
   (`Asia/Tokyo`, `UTC`) and `dir` — exported as `locales`, from which the
