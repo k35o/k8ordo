@@ -1,5 +1,5 @@
 import type { Match, RouteNode, Routes } from '@k8ordo/router';
-import { createElement, isValidElement } from 'react';
+import { Fragment, createElement, isValidElement } from 'react';
 import type { ComponentType, ReactElement, ReactNode } from 'react';
 
 import { isClientReference } from './client-reference';
@@ -50,35 +50,53 @@ export type Rendering = {
 
 type HtmlProps = { readonly suppressHydrationWarning?: boolean };
 
-const rewritten = new WeakMap<
-  ComponentType<PageProps>,
-  ComponentType<PageProps>
->();
+type Rewritten = (props: object) => Promise<ReactNode>;
+
+const rewritten = new WeakMap<object, Rewritten>();
 
 /**
- * `Component`, with `suppressHydrationWarning` on the `<html>` it returns.
+ * The `<html>` is looked for through fragments and components, not only in
+ * what the root layout returns: the RSC plugin wraps an export of a module
+ * that imports CSS in a component returning a fragment of the stylesheets
+ * and the export, so a root layout that imports CSS returns no `<html>`.
+ */
+const withSuppressedHtml = (node: ReactNode): ReactNode => {
+  if (!isValidElement<{ readonly children?: ReactNode }>(node)) return node;
+  if (node.type === 'html') {
+    return createElement('html', {
+      ...(node as ReactElement<HtmlProps>).props,
+      suppressHydrationWarning: true,
+    });
+  }
+  if (node.type === Fragment) {
+    return createElement(
+      Fragment,
+      node.key === null ? null : { key: node.key },
+      ...[node.props.children].flat().map(withSuppressedHtml),
+    );
+  }
+  if (typeof node.type !== 'function') return node;
+  return createElement(
+    withRewrittenHtml(node.type),
+    node.key === null ? node.props : { ...node.props, key: node.key },
+  );
+};
+
+/**
+ * `Component`, with `suppressHydrationWarning` on the `<html>` it renders.
  * Called as React would call it, so what it awaits and the hooks it calls
  * behave the same; a client reference cannot be called, and renders as it
  * is.
  */
-const withRewrittenHtml = (
-  Component: ComponentType<PageProps>,
-): ComponentType<PageProps> => {
+const withRewrittenHtml = <Props extends object>(
+  Component: ComponentType<Props>,
+): ComponentType<Props> => {
   if (isClientReference(Component)) return Component;
   const known = rewritten.get(Component);
   if (known !== undefined) return known;
-  const render = Component as (
-    props: PageProps,
-  ) => ReactNode | Promise<ReactNode>;
-  const Rewritten = async (props: PageProps): Promise<ReactNode> => {
-    const element = await render(props);
-    return isValidElement(element) && element.type === 'html'
-      ? createElement('html', {
-          ...(element as ReactElement<HtmlProps>).props,
-          suppressHydrationWarning: true,
-        })
-      : element;
-  };
+  const render = Component as (props: object) => ReactNode | Promise<ReactNode>;
+  const Rewritten = async (props: object): Promise<ReactNode> =>
+    withSuppressedHtml(await render(props));
   rewritten.set(Component, Rewritten);
   return Rewritten;
 };

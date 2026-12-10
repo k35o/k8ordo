@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "An application whose src/color-scheme.ts the framework places, under a root layout that imports CSS — which the RSC plugin wraps — and that leaves <html> as it wrote it, which runtime/color-scheme.test.ts builds and serves under vite dev.",
+  "type": "module",
+  "dependencies": {
+    "@k8ordo/color-scheme": "*"
+  }
+}
