@@ -102,7 +102,7 @@ A directory is a URL segment: `[name]` is a param, `[...name]` a rest param (ser
 
 - The kind, constraints and default of a value: `@k8ordo/field`.
 - Matching, links and the pathname hooks: `@k8ordo/router`, re-exported from the root.
-- The search string and client state: `@k8ordo/state`. A page's `search` export is read through it.
+- The search string and client state: `@k8ordo/state`. A page exports its page state as `search`, and the framework reads the search with it.
 - The locale set and its text: `@k8ordo/i18n`. The framework finds `src/i18n.ts`.
 - The colour scheme: `@k8ordo/color-scheme`. The framework places its script and provider from `src/color-scheme.ts`.
 - Components and toasts: `@k8ordo/ui`. The framework places its `ToastProvider`.

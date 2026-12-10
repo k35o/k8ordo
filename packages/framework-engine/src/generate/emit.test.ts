@@ -729,14 +729,12 @@ describe('a page that exports search', () => {
     },
   );
 
-  it('lists, per page, what reads its search, made from the page through @k8ordo/state', () => {
-    expect(source).toContain(
-      "import { urlReader } from '@k8ordo/state/internal';",
-    );
-    const start = source.indexOf('export const searchReaders = {');
+  it('lists, per page, the page state it exports, checked to be one', () => {
+    const start = source.indexOf('export const searchDefinitions = {');
     expect(source.slice(start, source.indexOf('} as const;', start))).toBe(
-      "export const searchReaders = {\n  '/products': (page: Loaded<typeof products_page>) => urlReader(page.search),\n  '/products/:id': (page: Loaded<typeof products_id_page>) => urlReader(page.search),\n",
+      "export const searchDefinitions = {\n  '/products': (page: Loaded<typeof products_page>) => page.search satisfies SearchDefinition,\n  '/products/:id': (page: Loaded<typeof products_id_page>) => page.search satisfies SearchDefinition,\n",
     );
+    expect(source).not.toContain("from '@k8ordo/state");
   });
 
   it('types the page by what it reads', () => {
@@ -748,11 +746,11 @@ describe('a page that exports search', () => {
     );
   });
 
-  it('leaves every other page, and the state import, alone', () => {
+  it('leaves every other page alone', () => {
     const plain = emit(['page.tsx']);
     expect(plain).toContain("lazy(page) satisfies Page<'/'>");
-    expect(plain).toContain('export const searchReaders = {\n} as const;');
-    expect(plain).not.toContain("from '@k8ordo/state");
+    expect(plain).toContain('export const searchDefinitions = {\n} as const;');
+    expect(plain).not.toContain('type SearchDefinition');
   });
 });
 

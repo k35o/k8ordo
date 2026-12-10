@@ -27,7 +27,7 @@ pnpm add -D @k8ordo/framework @k8ordo/router vite typescript @types/react @types
 | `react`                | ≥19.3.0           | yes      | rendering                                                             |
 | `react-dom`            | ≥19.3.0           | yes      | rendering                                                             |
 | `vite`                 | ≥8.1.0            | yes      | the build (`framework()` is a Vite plugin)                            |
-| `@k8ordo/state`        | ^5.0.0            | optional | a page that exports `search`, read through its `urlReader`            |
+| `@k8ordo/state`        | ^5.0.0            | optional | a page that exports its page state as `search`                        |
 | `@k8ordo/i18n`         | ^5.0.0            | optional | `src/i18n.ts`, whose locale set the generated `Register` names        |
 | `@k8ordo/color-scheme` | ^5.0.0            | optional | `src/color-scheme.ts`, whose script and provider the framework places |
 | `@k8ordo/ui`           | ^5.0.0            | optional | the `ToastProvider` the framework places around every page            |
