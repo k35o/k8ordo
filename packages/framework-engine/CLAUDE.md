@@ -940,7 +940,7 @@ pnpm check         # check:write to auto-fix
   since a Worker's `ctx.waitUntil` breaks once taken off `ctx`. Unlike the
   response API it is allowed in every phase, the render included: it writes
   nothing to the response, which is all the phase rule protects. It refuses
-  outside a request and inside `writingFile`, as `nonce()` does. A stream's
+  outside a request, as `nonce()` does. A stream's
   `pull` runs in the async context of whoever reads it — the host writing
   the answer, which is in no request — so `runRoute` wraps the body a
   `route.ts` answered with in `readInRequest`, which reads it inside the
@@ -1040,11 +1040,12 @@ pnpm check         # check:write to auto-fix
   static mode the HTML also says it in `NONCE_HEADER`, and the build
   takes it off the file and names what it signed by hash; static mode refuses
   `@k8ordo/framework/server` and with it `nonce()`, since what an application signed with it would land
-  in the payload and make every build differ. The handler signs with
-  `signingNonce()`, which works in both modes: under `'static'` it runs every
-  answer inside `writingFile`, where the public `nonce()` and the response
-  API refuse — that is what catches a dependency's call, which the build
-  never compiles and so cannot name.
+  in the payload and make every build differ. The handler signs with the
+  same `nonce()`, and nothing at run time asks the mode: under static mode
+  the build names every module Vite compiles that imports the entry — the
+  application's, and a dependency's the framework compiles with it — so the
+  handler is the only caller, and a module Vite leaves external loads a copy
+  of its own that no request reaches (`packages/framework/CLAUDE.md`).
 - **No route file is handed the request.** A page, a layout and a
   not-found read it through `cookies()` and `requestHeaders()`, as a guard
   and a Server Action do, so `renderMatch` and `renderNotFound` pass
