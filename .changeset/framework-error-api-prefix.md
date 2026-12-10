@@ -1,5 +1,5 @@
 ---
-'@k8ordo/framework': patch
+'@k8ordo/framework': major
 ---
 
 開発者に向けたエラー文を、拒んだAPIやファイルの名前で始まる形にそろえました。

@@ -1,5 +1,5 @@
 ---
-'@k8ordo/router': patch
+'@k8ordo/router': major
 ---
 
 開発者に向けたエラー文を、拒んだAPIの名前で始まる形にそろえました。
