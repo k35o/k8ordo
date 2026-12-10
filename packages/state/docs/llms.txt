@@ -1,143 +1,19 @@
 # @k8ordo/state
 
-> Declare state by where it lives: `definePageState` (typed URL search params
-> plus hidden history-entry state — the two faces of one entry, updated
-> atomically over the Navigation API), `defineLocalState` (localStorage,
-> cross-tab), `defineSessionState` (sessionStorage — the same store over the
-> per-tab area: survives a reload, gone with the tab), `defineCookieState` (a
-> cookie the browser writes with the Cookie Store API and the server reads
-> from the request, so preferences render without a flash of the default —
-> never a secret, it cannot be `HttpOnly`), `defineMemoryState` (a typed
-> shared box with no fields, resets on reload). Each boundary place (url,
-> entry, local, session, cookie) declares its fields once with
-> `@k8ordo/field`'s `field`, and that declaration derives the server read,
-> canonical links, salvage of stale data, and a client subscription with
-> exact per-key change
-> detection. Links and GET forms write the URL before JavaScript loads under
-> any router (the server renders what they wrote
-> wherever it reads the search); imperative url updates ride a
-> Navigation-API-intercepting router.
->
-> Like every k8ordo package it assumes React 19 and Server Components, uses
-> only what has reached Baseline newly available, and ships no polyfills or
-> legacy fallbacks.
+> State that lives in the URL, a history entry, the fragment, Web Storage, a cookie or memory, read and written in React the way `useState` is. Declare a state once with `definePageState`, `defineLocalState`, `defineSessionState`, `defineCookieState` or `defineMemoryState`, and read it with `useAppState`.
 
 When installed via npm, these docs live under `node_modules/@k8ordo/state/docs/`.
 
-## Guide
+Start with the [guide](GUIDE.md), then open the reference for the place the state lives in.
 
-- [Design Guide](GUIDE.md): the places and when each fits, the shared
-  definition module, the `@k8ordo/field` declarations each place takes,
-  versions and migrations of stored rows, reading on the server, cookie state the server renders (and how it relates to cookies the
-  server writes), updating on the client,
-  batching and update handles, subscription granularity, router
-  requirements and turning a page, links on the URL the router built, the
-  one way to write each URL (a table shared with `@k8ordo/router` and
-  `@k8ordo/framework`), reading local state before hydration, and pairing
-  with `@k8ordo/form` for GET forms (whose URL is not the canonical one).
+## Docs
 
-## Entry point
-
-- `@k8ordo/state` — every boundary place takes `@k8ordo/field` declarations
-  (`field` is imported from `@k8ordo/field`; this package exports none), of
-  every kind but `password` and `file`, and without `required` — each a
-  type error where written literally and a throw naming the place and the
-  field when the definition is made; `messages` is taken in `url` only, for a
-  GET form whose fields are the url declaration. An absent value reads as its
-  `default`, else `''` for text, `false` for a boolean, `[]` for a list,
-  and `undefined` for a number, an enum, a date or a time, which its type
-  then includes; a refused value reads the same way, field by field, and a
-  list keeps the items it accepts. `ValuesOf<typeof listState.url>` (from
-  `@k8ordo/field`) is the values' type.
-  `definePageState(key, { url?, entry?, hash? })` returns a pure
-  definition usable from server and client, exposing `url`, `entry` and
-  `hash` as declared: a url field is a scalar kind or a list of one (an
-  object, or a list with a `default`, is refused when the definition is
-  made, naming the field), `entry` holds any kind, and `hash` is one scalar
-  field for the URL's fragment, read as the field `hash` (a fragment it
-  refuses is an anchor and is left alone). `parseUrl(searchParams)` reads
-  the url slot typed with defaults applied and invalid values salvaged
-  (wherever the router hands a page its search — in `@k8ordo/framework`'s
-  server mode a page that exports `search = listState.url` receives the slot parsed as
-  `search` and is loaded again when the search moves; any other framework
-  page never sees the search, and the url slot is read in the browser);
-  `href(url, values?)` puts the state on the URL the router built —
-  `@k8ordo/router`'s `href()` (`listState.href(href('/products'), { page: 2 })`),
-  a Next.js `Route`, or `''` for the page itself (`?page=2`) — rewriting only
-  this definition's url params in canonical form (defaults omitted) and
-  keeping the URL's other params; with a hash slot it sets the fragment from
-  `values.hash` (none at the default), without one it keeps the URL's own;
-  it adds no base (the router's `href()` has) and keeps the URL literal in
-  the type, so the pattern is checked by the router — a rest param too,
-  `href('/files/:path+', { path })` — and a typed route by `<Link>`. There
-  is no `search()` and no `Register` here. Only `href` and `update()` write
-  the canonical URL; a GET form submits every named field (`q=`, `min=0`).
-  A same-pathname navigation keeps the scroll and the focus (a fragment
-  too), so a pager moves focus to the results heading (`tabIndex={-1}`)
-  after `update(…).finished`.
-  `defineLocalState(key, { fields, version?, migrate? })`,
-  `defineSessionState(key, { fields })`,
-  `defineCookieState(key, { fields, version?, migrate? })` and
-  `defineMemoryState(key, { initial })` declare app-scope state (a local,
-  session or cookie definition exposes `fields`, and may hold any kind);
-  `version` and `migrate(old, fromVersion)` come together (type
-  `Versioning`; one without the other is refused): rows are then stored as
-  `[version, values]`, a row with no version reads as version 0, an older row goes through `migrate` and then
-  the fields' field-by-field salvage and is written back in the current
-  version by the browser store (`parseCookies` migrates but never writes), a
-  newer row is salvaged and left alone, and a throwing `migrate` reads as
-  nothing stored, is reported (`reportError` in the browser, as an error
-  starting `useAppState:` with what `migrate` threw as its `cause`;
-  `console.error` with the key from `parseCookies`) and leaves the row alone
-  — an `update()` writes nothing over it and rejects its handle with an
-  error starting `update:`, the same `cause`; where the browser blocks site
-  data, local and session state render their defaults and keep updates in
-  memory until the next load; a local or session definition also exposes
-  `storageKey` (the key in its storage area, `k8ordo-state:<key>`) and
-  `inlineRead()`, a JavaScript expression for an inline `<script>` that
-  evaluates to the object stored in that area or `null` before hydration
-  (also `null` for a row of another version, when versioned) —
-  unvalidated, so read only what you need with a fallback. A
-  cookie definition exposes `cookieName` (`k8ordo-state.<key>`),
-  `parseCookies(cookies)` — reads the values out of anything whose
-  `get(name)` returns a request's cookie percent-decoded (`cookies()` under
-  `@k8ordo/framework`'s server mode, `{ get: (name) => store.get(name)?.value }`
-  over Next.js's `cookies()`), salvaged like any read — and
-  `cookie(patch, current)`, which writes the same cookie from a server as
-  `readonly [name, value, options]` to spread into its cookie API
-  (`cookies().set(...density.cookie({ density: 'compact' }, cookies()))`):
-  `patch` goes over the values `current` holds, read as `parseCookies` reads
-  them, as `update()` lays it over the cookie in the browser, the result
-  is read as the fields declare, the value is the unencoded JSON
-  (`cookies().set` percent-encodes it), the options are `{ path: '/', sameSite: 'lax',
-  maxAge: 34560000, httpOnly: false }`, and a cookie whose `migrate` throws
-  makes it throw rather than be written over.
-  `<StateSeed search? cookies?>` (render it in a Server Component) seeds the
-  first render of the states below it — the server's, and the hydration of
-  it — with the request: `search` is the page's (`await searchParams` in
-  Next.js, or a `URLSearchParams`), `cookies` anything listing the request's
-  cookies as `getAll()` (Next.js's `await cookies()`), of which only the ones
-  a cookie state writes (`k8ordo-state.…`) reach the page; a page's seed lays
-  its search over a layout's cookies. `@k8ordo/framework`'s server mode seeds
-  every page itself, and without a seed (static mode) the url slot and a
-  cookie state render their defaults until hydration.
-  `useAppState(definition, keys?)` (client) works on any kind and returns
-  `[state, update]` — state is the flat merge of a page definition's slots;
-  `update(patch)` applies synchronously, batches the
-  calls a handler makes with no `await` between them into one write
-  (url+entry changes atomically via `navigation.navigate()`, entry-only
-  changes via `updateCurrentEntry()`, local and session via one `setItem`,
-  cookie via one
-  `cookieStore.set()`; memory applies per call), and returns
-  `{ committed, finished }` promise handles (for non-navigating kinds they
-  settle once the write lands, and a write the browser refuses — a full or
-  blocked Web Storage area, a cookie over 4 KB — rejects them with its
-  error;
-  `{ history: 'push' }` exists only on page state and takes effect only when
-  a url value or the hash changes). Code that names these spells them with
-  the exported types: `UpdateFn<typeof def>` is the `update` it returns,
-  `SlotOf<typeof def.url>` and `HashOf<typeof def.hash>` a page slot's values,
-  and `FieldValues<typeof def.fields>` what `parseCookies` returns.
-  `@k8ordo/state/testing` is the entry for tests, kept out of the main one:
-  `resetState()` clears stores between tests, and `mountPageUrl()`
-  stands in for a router there.
+- [Guide](GUIDE.md): what the package owns, install, a quick start, the places and the rules
+- [Page state](references/page-state.md): `definePageState`, `parseUrl`, `href`
+- [Storage state](references/storage-state.md): `defineLocalState`, `defineSessionState`, `inlineRead`, `version` and `migrate`
+- [Cookie state](references/cookie-state.md): `defineCookieState`, `parseCookies`, `cookie`
+- [Memory state](references/memory-state.md): `defineMemoryState`
+- [useAppState](references/use-app-state.md): the hook, `update`, `UpdateHandle`
+- [Server rendering](references/server-rendering.md): `StateSeed`, `@k8ordo/framework`, Next.js
+- [Fields](references/fields.md): what each place accepts, value types, field errors
+- [Testing](references/testing.md): `mountPageUrl`, `resetState`
