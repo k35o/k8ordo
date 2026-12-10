@@ -39,8 +39,6 @@ type Scope = {
   readonly outgoing: Outgoing;
   /** What this answer's inline scripts are signed with. */
   readonly nonce: string;
-  /** Whether the answer is written to a file, the same for every visitor. */
-  readonly file?: boolean;
 };
 
 const storage = new AsyncLocalStorage<Scope>();
@@ -139,23 +137,6 @@ export const inPhase = <T>(phase: Phase, fn: () => T): T => {
 };
 
 /**
- * Runs `fn` as the request in progress answered into a file — mode: 'static'
- * — where the request API refuses whoever reads it. The build names every
- * module of the application that imports it; one inside a dependency it
- * never compiles is only seen here, when it is called.
- */
-export const writingFile = <T>(fn: () => T): T => {
-  const current = storage.getStore();
-  if (current === undefined) return fn();
-  return storage.run({ ...current, file: true }, fn);
-};
-
-const fileRefusal = (caller: string): Error =>
-  new Error(
-    `${caller} answers a request, and under mode: 'static' a file is written once for every visitor — it was called through an import of @k8ordo/framework/server the build cannot name, such as a dependency's\nthis application wants mode: 'server'`,
-  );
-
-/**
  * `response`, carrying what the request in progress added to the final
  * response. Built anew rather than changed in place: `Response.redirect()`
  * and a fetched response hand out headers that cannot be written.
@@ -195,7 +176,6 @@ const reading = (caller: string): Scope => {
       `${caller} needs a request — call it while one is answered: from a guard.ts, a route.ts, a Server Action, or a layout or page`,
     );
   }
-  if (scope.file === true) throw fileRefusal(caller);
   return scope;
 };
 
@@ -259,7 +239,6 @@ export const nonce = (): string => {
       'nonce() needs a request — call it while one is answered: from a guard.ts, a layout or page, or a Server Action',
     );
   }
-  if (scope.file === true) throw fileRefusal('nonce()');
   return scope.nonce;
 };
 
@@ -300,7 +279,7 @@ export const readInRequest = (
  */
 export const waitUntil = (promise: Promise<unknown>): void => {
   const scope = storage.getStore();
-  if (scope === undefined || scope.file === true) {
+  if (scope === undefined) {
     // 断っても、渡された処理はもう走っている。あとで失敗したときに受け手が
     // 無いと未処理の rejection になり、Node は既定でプロセスごと落とす
     promise.catch((error: unknown) => {
@@ -309,11 +288,9 @@ export const waitUntil = (promise: Promise<unknown>): void => {
         error,
       );
     });
-    throw scope === undefined
-      ? new Error(
-          'waitUntil() needs a request — call it while one is answered: from a guard.ts, a route.ts, a Server Action, or a layout or page',
-        )
-      : fileRefusal('waitUntil()');
+    throw new Error(
+      'waitUntil() needs a request — call it while one is answered: from a guard.ts, a route.ts, a Server Action, or a layout or page',
+    );
   }
   const { request, host } = scope;
   // ホストに渡すのは失敗を報告し終えたほう。元の promise を渡すと、reject の
@@ -333,18 +310,4 @@ export const waitUntil = (promise: Promise<unknown>): void => {
   );
   // ホストのメソッドのまま呼ぶ。Worker の ctx.waitUntil は ctx から外すと動かない
   host.waitUntil?.(reported);
-};
-
-/**
- * The nonce the handler signs its own inline scripts with, in either mode: a
- * build into files turns what it signed into hashes.
- */
-export const signingNonce = (): string => {
-  const scope = storage.getStore();
-  if (scope === undefined) {
-    throw new Error(
-      'signingNonce: the handler signs its scripts while a request is answered',
-    );
-  }
-  return scope.nonce;
 };

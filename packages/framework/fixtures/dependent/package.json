@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@k8ordo/framework": "link:../..",
+    "reads-visits": "1.0.0"
+  }
+}

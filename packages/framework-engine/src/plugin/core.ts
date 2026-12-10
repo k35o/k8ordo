@@ -13,6 +13,7 @@ import type {
   ResolvedConfig,
   ViteDevServer,
 } from 'vite';
+import { crawlFrameworkPkgs } from 'vitefu';
 
 import { LOCALES_MODULE, ROUTES_DIR } from '../generate/emit';
 import { envModuleOf, generate } from '../generate/write';
@@ -126,6 +127,19 @@ const CLIENT_UNBUNDLED = [
 const FAMILY = /^@k8ordo\//u;
 
 /**
+ * @k8ordo/framework/server を読む依存は、外部に残ると Node がそのまま読み、
+ * ハンドラとは別の写しを持つ。その cookies() は答えている途中のリクエストに
+ * 届かず、redirect() はハンドラの instanceof に掛からない。RSC プラグインが
+ * react を挙げるパッケージを拾うのと同じく、アプリの依存から辿って拾う
+ */
+const namesFramework = (manifest: {
+  readonly dependencies?: Readonly<Record<string, string>>;
+  readonly peerDependencies?: Readonly<Record<string, string>>;
+}): boolean =>
+  FRAMEWORK in (manifest.dependencies ?? {}) ||
+  FRAMEWORK in (manifest.peerDependencies ?? {});
+
+/**
  * The client-reference groups of the RSC entry's own chunk: the client
  * components of every layout, error and loading file, which the table
  * imports with the entry, and the framework's own boundaries. Every page
@@ -221,6 +235,12 @@ export const engine = (
         config.root === undefined ? process.cwd() : path.resolve(config.root);
       const publicVariables = await publicEnv(appRoot, config, env.mode);
       clientProblem = publicVariables.problem;
+      const dependents = await crawlFrameworkPkgs({
+        root: appRoot,
+        isBuild: env.command === 'build',
+        isSemiFrameworkPkgByJson: namesFramework,
+      });
+      const noExternal = [FAMILY, ...dependents.ssr.noExternal];
       return {
         // Vite は config フックが返した値でアプリの値を上書きするので、アプリが
         // 決めていないものだけを返す。CSS の target を最上位に置くのは、RSC
@@ -263,7 +283,7 @@ export const engine = (
         resolve: { dedupe: ['react', 'react-dom'] },
         environments: {
           rsc: {
-            resolve: { noExternal: [FAMILY] },
+            resolve: { noExternal },
             build: {
               rolldownOptions: {
                 input: { index: runtime('entry.rsc') },
@@ -285,7 +305,7 @@ export const engine = (
             },
           },
           ssr: {
-            resolve: { noExternal: [FAMILY] },
+            resolve: { noExternal },
             build: {
               rolldownOptions: {
                 input: { index: runtime('entry.ssr') },

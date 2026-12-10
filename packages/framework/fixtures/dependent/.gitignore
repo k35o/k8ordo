@@ -1,0 +1,4 @@
+# 依存の入り方も fixture のうち。@k8ordo/framework へのリンクは fixtures/build.ts が張る
+!node_modules
+node_modules/.vite
+node_modules/@k8ordo

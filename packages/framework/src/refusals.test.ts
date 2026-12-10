@@ -31,6 +31,7 @@ describe('a static build that cannot be written', () => {
       ['route-methods'],
       ['search'],
       ['request'],
+      ['dependent'],
       ['not-pages'],
       ['paths'],
       ['env-client'],
@@ -118,6 +119,12 @@ describe('a static build that cannot be written', () => {
   it('refuses the request API, waitUntil() included, naming every module that imports it', () => {
     expect(said('request')).toContain(
       "static build cannot answer a request — a file is written once for every visitor, and these import @k8ordo/framework/server:\n  src/home.ts\n  src/later.ts\n  src/routes/page.tsx\n  src/visits.ts\nthis application wants mode: 'server'",
+    );
+  });
+
+  it('refuses the request API a dependency that names the framework imports, naming its module', () => {
+    expect(said('dependent')).toContain(
+      "static build cannot answer a request — a file is written once for every visitor, and these import @k8ordo/framework/server:\n  node_modules/reads-visits/index.js\nthis application wants mode: 'server'",
     );
   });
 

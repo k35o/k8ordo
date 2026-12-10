@@ -26,6 +26,9 @@ export default defineConfig({
       '.claude/**',
       // pnpm リリース管理が生成・所有するファイル (ledger.yaml 等)
       '.changeset/**',
+      // fixture がコミットしている node_modules はインストールされた依存の代わりで、
+      // それが import する @k8ordo/framework へのリンクはテストが張るまで無い
+      '**/node_modules/**',
     ],
     options: {
       reportUnusedDisableDirectives: 'error',

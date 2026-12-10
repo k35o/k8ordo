@@ -73,9 +73,8 @@ import {
   answer,
   currentCookies,
   inPhase,
-  signingNonce,
+  nonce,
   withRequest,
-  writingFile,
 } from './request-scope';
 import type { HandlerContext } from './request-scope';
 import { methodNotAllowed, routeAnswerFor, runRoute } from './route';
@@ -436,16 +435,10 @@ export default function handler(
       withDeclared(
         answer(
           await (import.meta.env.K8ORDO_MODE === 'static'
-            ? writingFile(() =>
-                respond(request).catch((error: unknown) => {
-                  reportFailed(
-                    'answering',
-                    new URL(request.url).pathname,
-                    error,
-                  );
-                  return renderFailed(error);
-                }),
-              )
+            ? respond(request).catch((error: unknown) => {
+                reportFailed('answering', new URL(request.url).pathname, error);
+                return renderFailed(error);
+              })
             : respond(request)),
         ),
       ),
@@ -816,7 +809,7 @@ const pageAnswer = async (
  * framework's, by this answer's nonce, with what `framework({ csp })` adds.
  */
 const policyHeader = (): string => {
-  const signed = { nonce: signingNonce(), dev: import.meta.env.DEV };
+  const signed = { nonce: nonce(), dev: import.meta.env.DEV };
   return serializePolicy(
     withFrameworkStyle(
       withAdded(
@@ -850,7 +843,7 @@ const answerHtml = async (
   if (import.meta.env.K8ORDO_MODE !== 'static') {
     const html = await enter(() =>
       ssr.renderHtml(rendered.stream, {
-        nonce: signingNonce(),
+        nonce: nonce(),
         showsPage,
         carriesFormState,
       }),
@@ -879,7 +872,7 @@ const answerHtml = async (
   try {
     const html = await enter(() =>
       ssr.renderHtml(forHtml, {
-        nonce: signingNonce(),
+        nonce: nonce(),
         showsPage,
         carriesFormState,
         named: [...rendered.named.values()],
@@ -908,7 +901,7 @@ const answerHtml = async (
       ...(import.meta.env.DEV
         ? { 'content-security-policy': policyHeader() }
         : {}),
-      [NONCE_HEADER]: signingNonce(),
+      [NONCE_HEADER]: nonce(),
       [CLIENT_DEPS_HEADER]: clientDepsHeader(rendered.named.values()),
       [SERVER_STYLESHEETS_HEADER]: serverStylesheetsHeader(linked),
       ...headers,
