@@ -1,28 +1,17 @@
 # @k8ordo/effects
 
-An application's synchronization with the systems outside React, owned. React
-defines an Effect as synchronizing with an external system; in most
-applications those systems are the same few — the browser's state, the events
-`window` and `document` receive, the other tabs, the clock, a server to poll,
-and values that load in the browser. This package is that boundary, written
-once, so the components of an application write no `useEffect`: no dependency
-arrays, no stale closures, no forgotten cleanup, no hydration mismatch.
+Hooks that keep a React component in step with the systems outside React, without writing `useEffect`.
 
-Every hook names the system it talks to. There is no `useMount`: a hook that
-names none is a `useEffect` under another name.
+Each hook names the system it talks to: the network, fullscreen, the page's scroll, `window` and `document` events, other tabs, the clock, a server asked again, and values that load in the browser. A value hook reads its server value while hydrating, so hydration never mismatches, and every callback is the latest render's, so there is no dependency list to keep.
 
-Like every [k8ordo](https://ordo.k8o.me) package it assumes React 19 and Server
-Components, uses only what has reached Baseline newly available, and ships no
-polyfills or legacy fallbacks.
+Like every [k8ordo](https://ordo.k8o.me) package it assumes React 19 and Server Components, uses only what has reached Baseline newly available, and ships no polyfills.
 
-- **Documentation**: https://ordo.k8o.me/effects
-- **Design guide**: [docs/GUIDE.md](docs/GUIDE.md) — shipped inside this package
+- Documentation: https://ordo.k8o.me/effects
+- Reference: [docs/GUIDE.md](docs/GUIDE.md), shipped inside this package
 
 ## Installation
 
 ```bash
-npm install @k8ordo/effects
-# or
 pnpm add @k8ordo/effects
 ```
 
@@ -41,86 +30,44 @@ pnpm add @k8ordo/effects
 
 ## Quick Start
 
-The browser's state, with the server's value while hydrating:
-
 ```tsx
 'use client';
 
-import { useOnline, useScrollDirection } from '@k8ordo/effects';
+import { useOnline, useWindowEvent } from '@k8ordo/effects';
+import { useState } from 'react';
 
-export function Header() {
+export function Slides({ slides }: { slides: string[] }) {
+  const [index, setIndex] = useState(0);
   const online = useOnline();
-  const hidden = useScrollDirection({ threshold: 64 }) === 'down';
+  useWindowEvent('keydown', (event) => {
+    if (event.key === 'ArrowRight')
+      setIndex(Math.min(index + 1, slides.length - 1));
+    if (event.key === 'ArrowLeft') setIndex(Math.max(index - 1, 0));
+  });
   return (
-    <header data-hidden={hidden}>
+    <section>
       {online ? null : <p>You are offline.</p>}
-    </header>
+      <p>{slides[index]}</p>
+    </section>
   );
 }
 ```
 
-Events on `window`, with the latest handler and no dependency list:
-
-```tsx
-useWindowEvent('keydown', (event) => {
-  if (event.key === 'ArrowRight') next();
-});
-```
-
-The other tabs, parsed before they reach you:
-
-```tsx
-const post = useBroadcastChannel(`deck:${slug}`, {
-  parse: parseSync,
-  onMessage: ({ index }) => goTo(index),
-});
-```
-
-A value that loads in the browser, read with `use()` under a `<Suspense>`:
-
-```tsx
-const highlighted = defineResource({
-  load: async ({ code, lang }: { code: string; lang: string }) =>
-    (
-      await fetch(`/api/highlight?${new URLSearchParams({ code, lang })}`)
-    ).json(),
-});
-
-function Highlighted({ code, lang }) {
-  return <Tokens tokens={useResource(highlighted, { code, lang })} />;
-}
-```
-
-The clock and polling: `useInterval(ms, callback)`, `useTimeout(ms, callback)`
-(returns `restart`), `useAnimationFrame(running, callback)`, and
-`usePolling(key, poll)`, where `poll` resolves to the milliseconds until the
-next call or `null` to stop.
-
 ## AI Agent Documentation
 
-The docs ship **inside the package**, so an agent always reads the exact
-version you installed — there is no snapshot to copy or re-sync on upgrade.
-
-Point your agent at them once by pasting this into your project's `CLAUDE.md` /
-`AGENTS.md`:
+The docs ship inside the package, so an agent reads the version you installed. Point your agent at them from your project's `CLAUDE.md` or `AGENTS.md`:
 
 ```markdown
-Use `@k8ordo/effects` instead of writing `useEffect`. Before synchronizing a
-component with anything outside React — the browser's state, `window` or
-`document` events, other tabs, timers, polling, or a value that loads in the
-browser — read `node_modules/@k8ordo/effects/docs/GUIDE.md`. Its first section
-lists what React and the platform already do (ref callbacks, CSS queries,
-`popover`, `use(browser())`, Actions); use those rather than a hook. Never write
-`useEffect`, a `mounted` flag, or a `useMount`-style hook in application code.
+Use `@k8ordo/effects` instead of writing `useEffect` to follow the browser,
+other tabs or the clock. Before adding such a hook, read
+`node_modules/@k8ordo/effects/docs/GUIDE.md`.
 ```
 
-What each surface gives an agent:
-
-| Surface                    | Where                                          |
-| -------------------------- | ---------------------------------------------- |
-| Design guide (entry point) | `node_modules/@k8ordo/effects/docs/GUIDE.md`   |
-| Docs index for LLMs        | `docs/llms.txt` · https://ordo.k8o.me/llms.txt |
-| Markdown twin on the web   | https://ordo.k8o.me/effects/docs/GUIDE.md      |
+| What                 | Where                                          |
+| -------------------- | ---------------------------------------------- |
+| Guide (entry point)  | `node_modules/@k8ordo/effects/docs/GUIDE.md`   |
+| Docs index for LLMs  | `docs/llms.txt` · https://ordo.k8o.me/llms.txt |
+| Reference on the web | https://ordo.k8o.me/effects/reference          |
 
 ## License
 
