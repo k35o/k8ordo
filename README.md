@@ -34,7 +34,7 @@ Every package here commits to the same four things:
 | [`@k8ordo/state`](packages/state)               | State declared by where it lives — URL, history entry, localStorage, sessionStorage, a cookie (fields declared with `field`), memory (a typed box)                                        |
 | [`@k8ordo/router`](packages/router)             | The URL's pathname axis: one route table, typed paths, over the Navigation API                                                                                                            |
 | [`@k8ordo/framework`](packages/framework)       | The application framework: routes from `src/routes/`, rendered at build time to run with no server (`mode: 'static'`) or per request on a server with Server Actions (`mode: 'server'`)   |
-| [`@k8ordo/i18n`](packages/i18n)                 | The locale axis: one locale set for the URL segment, negotiation, and the params schema; each message a function that reads the locale where it is called, on either side of the network  |
+| [`@k8ordo/i18n`](packages/i18n)                 | The locale axis: one locale set for the URL segment, negotiation, and the params declaration; each text written with `text()` where it is shown, on either side of the network            |
 | [`@k8ordo/color-scheme`](packages/color-scheme) | The colour-scheme axis: the visitor's light / dark / system preference, stored through `@k8ordo/state`, on `<html>` before the first paint                                                |
 | [`@k8ordo/effects`](packages/effects)           | Synchronization with the systems outside React — the browser's state, window and document events, other tabs, the clock, polling, browser-only reads — so components write no `useEffect` |
 
@@ -43,7 +43,7 @@ Every package here commits to the same four things:
 on its own wherever React 19 runs. `@k8ordo/router` and `@k8ordo/framework` are
 the foundation an application is built on; the router runs in any Vite
 application, with or without the framework. `@k8ordo/i18n` is added, never assumed: without it the
-wording the packages show is English, and with it that wording follows the
+wording the packages show is Japanese, and with it that wording follows the
 current locale.
 
 `@k8ordo/*` holds **primary libraries only** — the ones an application imports
