@@ -15,7 +15,7 @@ import { pipeline } from 'node:stream/promises';
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
 import { pathToFileURL } from 'node:url';
 
-import { withoutBase } from '@k8ordo/router';
+import { withoutBase } from '@k8ordo/contracts';
 import fresh from 'fresh';
 import { contentType } from 'mime-types';
 import { combineRanges, parse as parseRange } from 'range-parser';

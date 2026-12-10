@@ -11,7 +11,7 @@ Start with the [guide](GUIDE.md), then open the reference for the part you are w
 - [Guide](GUIDE.md): what the package owns, install, a quick start, the parts and the rules
 - [Route table](references/route-table.md): `defineRoutes`, the grammar, branches, groups, rest params, `match`, `matchAll`
 - [Rendering](references/rendering.md): `<Router>`, `<Outlet>`, `useParams`, branch `error` and `loading`, `notFound`, `isNotFound`
-- [Links](references/links.md): `href`, `bindParams`, `withBase`, `withoutBase`, `normalizePathname`
+- [Links](references/links.md): `href`, `bindParams`, `withBase`
 - [Location](references/location.md): `usePathname`, `useMatch`, `matchPath`, `usePendingPathname`
 - [Navigation](references/navigation.md): what is intercepted, page and state changes, `finished`, scroll, focus, transition types
 - [Page views](references/page-views.md): `usePageView`, `PageView`

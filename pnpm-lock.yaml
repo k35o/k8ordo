@@ -932,6 +932,9 @@ importers:
       '@k8ordo/color-scheme':
         specifier: workspace:^
         version: link:../color-scheme
+      '@k8ordo/contracts':
+        specifier: workspace:^
+        version: link:../contracts
       '@k8ordo/field':
         specifier: workspace:^
         version: link:../field

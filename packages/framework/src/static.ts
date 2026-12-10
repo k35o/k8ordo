@@ -3,6 +3,7 @@ import type { ServerResponse } from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { normalizePathname, withBase, withoutBase } from '@k8ordo/contracts';
 import {
   CLIENT_DEPS_HEADER,
   CLIENT_FILES_PATH,
@@ -38,7 +39,6 @@ import type {
   FallbackShape,
   RouteDir,
 } from '@k8ordo/framework-engine';
-import { normalizePathname, withBase, withoutBase } from '@k8ordo/router';
 import { contentType } from 'mime-types';
 import type {
   Connect,

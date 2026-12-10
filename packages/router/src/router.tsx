@@ -1,10 +1,13 @@
 'use client';
 
-import { normalizePathname, TreePathname } from '@k8ordo/contracts';
+import {
+  normalizePathname,
+  TreePathname,
+  withoutBase,
+} from '@k8ordo/contracts';
 import { createContext, use, useDeferredValue, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { withoutBase } from './base';
 import type { Match, Routes } from './define-routes';
 import { appPathname, PathnameProvider } from './location';
 import { NavigationGeneration, useInterceptedNavigation } from './navigation';

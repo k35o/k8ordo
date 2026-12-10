@@ -97,7 +97,7 @@ On `/products/42`, `id` is `'42'`. Clicking the link changes the page without lo
 
 - [Route table](references/route-table.md): `defineRoutes`, the pattern grammar, branches, `match` and `matchAll`
 - [Rendering](references/rendering.md): `<Router>`, `<Outlet>`, `useParams`, branch `error` and `loading`, `notFound`
-- [Links](references/links.md): `href`, `bindParams`, `withBase`, `withoutBase`, `normalizePathname`
+- [Links](references/links.md): `href`, `bindParams`, `withBase`
 - [Location](references/location.md): `usePathname`, `useMatch`, `matchPath`, `usePendingPathname`
 - [Navigation](references/navigation.md): which navigations change the page, `finished`, scroll, focus, back and forward, transition types
 - [Page views](references/page-views.md): `usePageView`

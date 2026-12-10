@@ -505,7 +505,7 @@ pnpm check         # check:write to auto-fix
   `packages/framework/CLAUDE.md`.
 - **Everything inside is in the table's terms; Vite's `base` is at the
   edges.** The handler takes the base off the request (`withoutBase` from
-  the router; a URL outside it is a plain `404`) before anything else reads
+  `@k8ordo/contracts`; a URL outside it is a plain `404`) before anything else reads
   the pathname, so payload paths, redirects, the match and `pathname` never
   see it; a `redirect.ts` target gets it back in front (`locationOf`), while
   `redirect(to)` from a guard, a route.ts or a Server Action is a URL and is
