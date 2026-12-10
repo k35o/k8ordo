@@ -919,6 +919,9 @@ importers:
       rsc-html-stream:
         specifier: 0.0.8
         version: 0.0.8
+      vitefu:
+        specifier: 1.1.4
+        version: 1.1.4(@voidzero-dev/vite-plus-core@8.4.0(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2))
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: 'catalog:'
@@ -998,6 +1001,9 @@ importers:
       rsc-html-stream:
         specifier: 0.0.8
         version: 0.0.8
+      vitefu:
+        specifier: 1.1.4
+        version: 1.1.4(@voidzero-dev/vite-plus-core@8.4.0(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2))
     devDependencies:
       '@k8ordo/color-scheme':
         specifier: workspace:^

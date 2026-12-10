@@ -71,7 +71,7 @@ Each refusal names every file of its kind at once, in `vite build` and the momen
 - `static build cannot hand a page the search — a file is the same for every search, and these pages export search:`
 - `static build writes a route.ts as the file its GET answers, and a file cannot answer another method — these export one:`
 
-`import type` from `@k8ordo/framework/server` is erased and passes. A dependency that imports it is caught when it is called, with the same last line. A page or a `404.html` that throws as it renders stops the build: `static build could not render /products/2 — see the error above`.
+`import type` from `@k8ordo/framework/server` is erased and passes. A dependency whose `dependencies` or `peerDependencies` list `@k8ordo/framework` is compiled with the application, so its import is named the same way, under `node_modules/`. A dependency imported only by one that does not list it is loaded by Node with a copy of `@k8ordo/framework/server` of its own: the build does not name it, and its `cookies()`, `requestHeaders()`, `responseHeaders()` and `nonce()` fail as if called outside a request. A page or a `404.html` that throws as it renders stops the build: `static build could not render /products/2 — see the error above`.
 
 ## `scriptHash`
 

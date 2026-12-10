@@ -150,15 +150,40 @@ const clientOptimizeDeps = async (): Promise<{
   };
 };
 
-// rsc と ssr で外部に残さないパッケージの指定
+// root のアプリの rsc と ssr で外部に残さないパッケージの指定
 const serverNoExternal = async (
   name: 'rsc' | 'ssr',
+  root?: string,
 ): Promise<FilterPattern> => {
   const hook = enginePlugin()?.config as
     | ((config: UserConfig, env: ConfigEnv) => Promise<UserConfig>)
     | undefined;
-  return (await hook?.({}, { command: 'serve', mode: 'development' }))
+  return (await hook?.({ root }, { command: 'serve', mode: 'development' }))
     ?.environments?.[name]?.resolve?.noExternal as FilterPattern;
+};
+
+// 依存ごとの package.json だけを node_modules に置き、どれも dependencies に挙げたアプリ
+const appWithDependencies = async (
+  manifests: Readonly<Record<string, object>>,
+): Promise<string> => {
+  const root = await mkdtemp(path.join(tmpdir(), 'k8ordo-deps-'));
+  await writeFile(
+    path.join(root, 'package.json'),
+    JSON.stringify({
+      dependencies: Object.fromEntries(
+        Object.keys(manifests).map((name) => [name, '*']),
+      ),
+    }),
+  );
+  for (const [name, manifest] of Object.entries(manifests)) {
+    const at = path.join(root, 'node_modules', name);
+    await mkdir(at, { recursive: true });
+    await writeFile(
+      path.join(at, 'package.json'),
+      JSON.stringify({ name, ...manifest }),
+    );
+  }
+  return root;
 };
 
 const packagesDir = path.resolve(import.meta.dirname, '../../..');
@@ -271,6 +296,30 @@ describe('the engine plugin', () => {
       });
       const kept = (await publishedPackages()).filter((pkg) => external(pkg));
       expect(kept).toStrictEqual([]);
+    },
+  );
+
+  it.each(['dependencies', 'peerDependencies'] as const)(
+    'bundles into rsc and ssr the dependencies whose %s name @k8ordo/framework, and only those',
+    async (field) => {
+      const root = await appWithDependencies({
+        'reads-request': { [field]: { '@k8ordo/framework': '*' } },
+        'reads-nothing': { [field]: { react: '*' } },
+      });
+      try {
+        for (const name of ['rsc', 'ssr'] as const) {
+          const external = createFilter(
+            undefined,
+            await serverNoExternal(name, root),
+            { resolve: false },
+          );
+          expect(
+            ['reads-request', 'reads-nothing'].filter((pkg) => external(pkg)),
+          ).toStrictEqual(['reads-nothing']);
+        }
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
     },
   );
 });

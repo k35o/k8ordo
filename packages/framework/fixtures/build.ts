@@ -1,4 +1,5 @@
-import { rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, rm, symlink } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { format } from 'node:util';
@@ -19,6 +20,27 @@ const SITE = 'https://example.test';
 const rootOf = (name: string): string =>
   fileURLToPath(new URL(`./${name}/`, import.meta.url));
 
+// package.json を持つ fixture は、インストールしたアプリと同じく、node_modules に
+// このパッケージへのリンクを持つ。リンクはコミットせずここで張る。このパッケージの
+// 中にこのパッケージを指すリンクがあると循環になり、GitHub Actions がリポジトリを
+// 展開できない
+const prepared = async (name: string): Promise<string> => {
+  const root = rootOf(name);
+  if (existsSync(path.join(root, 'package.json'))) {
+    const link = path.join(root, 'node_modules', '@k8ordo', 'framework');
+    await rm(link, { force: true });
+    await mkdir(path.dirname(link), { recursive: true });
+    await symlink(
+      path.relative(
+        path.dirname(link),
+        fileURLToPath(new URL('..', import.meta.url)),
+      ),
+      link,
+    );
+  }
+  return root;
+};
+
 export type FailedBuild = {
   /**
    * What the build said as it stopped: what it threw, then whatever it and
@@ -38,7 +60,7 @@ export const failedBuild = async (
   name: string,
   options: Options = {},
 ): Promise<FailedBuild> => {
-  const root = rootOf(name);
+  const root = await prepared(name);
   const out = path.join(root, 'dist');
   await rm(out, { recursive: true, force: true });
   const reported: string[] = [];
@@ -81,7 +103,7 @@ export const failedBuild = async (
  * where the files it wrote went.
  */
 export const staticBuild = async (name: string): Promise<string> => {
-  const root = rootOf(name);
+  const root = await prepared(name);
   const out = path.join(root, 'dist');
   await rm(out, { recursive: true, force: true });
   const builder = await createBuilder({
@@ -102,7 +124,7 @@ export const staticBuild = async (name: string): Promise<string> => {
 export const compiledBuild = async (
   name: string,
 ): Promise<Readonly<Record<'client' | 'ssr' | 'rsc', string>>> => {
-  const root = rootOf(name);
+  const root = await prepared(name);
   const out = path.join(root, 'dist');
   await rm(out, { recursive: true, force: true });
   const builder = await createBuilder({
@@ -124,17 +146,19 @@ export const compiledBuild = async (
  * A dev server for the application under `fixtures/<name>/` in `mode`,
  * `'static'` unless told, not listening.
  */
-export const devServer = (
+export const devServer = async (
   name: string,
   mode: 'static' | 'server' = 'static',
-): Promise<ViteDevServer> =>
-  createServer({
-    root: rootOf(name),
+): Promise<ViteDevServer> => {
+  const root = await prepared(name);
+  return createServer({
+    root,
     // 既定の置き場はこのパッケージの node_modules/.vite で、並べて走る別の
     // テストファイルの dev サーバーと事前バンドルを書き換え合う
-    cacheDir: path.join(rootOf(name), 'node_modules', '.vite'),
+    cacheDir: path.join(root, 'node_modules', '.vite'),
     configFile: false,
     logLevel: 'silent',
     plugins: [framework(mode === 'static' ? { mode, site: SITE } : { mode })],
     server: { port: 0 },
   });
+};
