@@ -11,6 +11,7 @@ import {
 } from 'vite-plus/test';
 
 import { definePageState, urlReader } from './page-state';
+import type { StateOf } from './use-app-state';
 
 const listState = definePageState('list', {
   url: {
@@ -427,5 +428,20 @@ describe('href under a base', () => {
     expect(listState.href(href('/products'), { page: 2 })).toBe(
       '/docs/products?page=2',
     );
+  });
+});
+
+describe('StateOf', () => {
+  it('is one object of a page state’s url, entry and hash values, as useAppState returns them', () => {
+    const viewer = definePageState('viewer', {
+      url: { q: field.string() },
+      entry: { open: field.boolean() },
+      hash: field.integer({ default: 1 }),
+    });
+    expectTypeOf<StateOf<typeof viewer>>().branded.toEqualTypeOf<{
+      q: string;
+      open: boolean;
+      hash: number;
+    }>();
   });
 });
