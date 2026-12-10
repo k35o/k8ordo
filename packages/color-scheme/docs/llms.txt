@@ -1,84 +1,17 @@
 # @k8ordo/color-scheme
 
-> The colour-scheme axis of an application, owned. The visitor's preference
-> — light, dark, or nothing, which follows the default (the system unless
-> told otherwise) — lives in localStorage through `@k8ordo/state`; one rule
-> resolves it against `prefers-color-scheme`; the result is the `dark` class
-> on `<html>` (what `@k8ordo/ui` reads, and Tailwind's `dark:` with a
-> class-based `@custom-variant dark`). The application defines its scheme
-> once with `defineColorScheme()` in `src/color-scheme.ts`, exported as
-> `colorScheme`; under `@k8ordo/framework` the framework places
-> `<ColorSchemeScript>`, the inline script that puts the class on before the
-> first paint, first in `<head>`, and `<ColorSchemeProvider>`, which keeps
-> it in step afterwards, around everything; elsewhere the root layout hands
-> that one definition to both;
-> `const [{ scheme, preference }, update] = useColorScheme()` reads the
-> scheme on screen and the preference, and changes the preference. Given the application's colours, the two keep
-> `<meta name="theme-color">` on the same scheme. The server renders the
-> default (`light` when that default is `'system'`).
->
-> Like every k8ordo package it assumes React 19 and Server Components, uses
-> only what has reached Baseline newly available, and ships no polyfills or
-> legacy fallbacks.
+> Light and dark mode for React, with the visitor's choice stored in localStorage and on screen from the first paint. Declare the scheme once with `defineColorScheme`, place `ColorSchemeScript` in `<head>` and `ColorSchemeProvider` in `<body>` (or let `@k8ordo/framework` place them), and read and change the choice with `useColorScheme`.
 
 When installed via npm, these docs live under `node_modules/@k8ordo/color-scheme/docs/`.
 
-## Guide
+Start with the [guide](GUIDE.md), then open the reference for the part you are working on.
 
-- [Design Guide](GUIDE.md): what the package owns and does not (the class,
-  not the colours or the `color-scheme` property; the rule, not the storage;
-  no contrast preference — `prefers-contrast` and `forced-colors` are the
-  OS's, which `@k8ordo/ui` follows in either scheme), defining the scheme
-  once in `src/color-scheme.ts` — which `@k8ordo/framework` finds and
-  places the script and the provider from — and, elsewhere, handing the
-  definition to the script in the root layout's `<head>` (ahead of every
-  stylesheet) and the provider in its `<body>`, the browser's own UI (the theme-color
-  `<meta>` the script writes from the colours the definition carries),
-  allowing the inline script under a Content-Security-Policy (by nonce or by
-  hash, and what a blocked script costs), reading the scheme and the
-  preference and changing the preference with the one hook (a toggle and a
-  three-way switcher), the stored row and the `color-scheme` key it takes,
-  what it guarantees, and testing
-  (`resetColorScheme()` from `/testing` between tests).
+## Docs
 
-## Entry points
-
-- `@k8ordo/color-scheme` —
-  `defineColorScheme({ defaultPreference?, themeColor? }?)` returns the
-  application's `ColorSchemeDefinition`, frozen plain data
-  (`{ kind: 'color-scheme', defaultPreference, themeColor? }`), defined once
-  in a module the layout and a CSP config both import; `defaultPreference`
-  is `'light' | 'dark' | 'system'` (`'system'` when omitted), `themeColor`
-  is `{ light, dark }`, and anything else throws where it is defined.
-  `<ColorSchemeScript scheme nonce?>` (goes in the root layout's `<head>`,
-  ahead of every stylesheet; `@k8ordo/framework` places it itself) is the
-  inline `<script>` that puts `dark` on `<html>` before the first paint from
-  the stored preference, the definition's default, or the system; with
-  `themeColor` it writes a `<meta name="theme-color">` per scheme, the
-  pinned scheme's applying once a choice or a default pins one and each
-  under its own `prefers-color-scheme` otherwise (write no theme-color
-  `<meta>` of your own); `nonce` signs it for a Content-Security-Policy.
-  `<ColorSchemeProvider scheme>` (client; goes inside `<body>` around
-  everything, given the same definition; `@k8ordo/framework` places it
-  itself) keeps the class and the theme-color `<meta>` in step after
-  hydration. `colorSchemeScriptHash(definition)` resolves to the script's
-  hash as a CSP source (`'sha256-…'`), for a policy that allows it by hash
-  outside the framework, which signs the script it places itself; pass the
-  definition the script is given. `useColorScheme()` returns
-  `[{ scheme, preference }, update]` and throws without a provider above
-  it: `scheme` is the scheme on screen, `'light' | 'dark'`; `preference` is
-  what the visitor chose, `'light' | 'dark' | undefined`; `update` is
-  `@k8ordo/state`'s update of that choice (a local state under the key
-  `color-scheme`, stored as `k8ordo-state:color-scheme`), so
-  `update({ preference: 'dark' })` stores a choice and
-  `update({ preference: undefined })` clears it, so the default applies
-  again. Define no local state of your own under `color-scheme`: it would
-  share this one's store, unrefused.
-  Types: `ColorScheme`, `ColorSchemeDefinition`, `ColorSchemePreference`,
-  `ColorSchemeProviderProps`, `ColorSchemeScriptProps`, `ColorSchemeValues`
-  (`{ scheme, preference }`), `ColorSchemeUpdate`.
-- `@k8ordo/color-scheme/testing` — `resetColorScheme()`, for browser tests
-  once what was rendered is unmounted: removes the stored row, the `dark`
-  class on `<html>` and the theme-color `<meta>` the script wrote, and
-  empties `@k8ordo/state`'s registry, where the preference's store lives
-  (every other state's store with it).
+- [Guide](GUIDE.md): what the package owns, install, a quick start, the values and the rules
+- [defineColorScheme](references/define-color-scheme.md): `defineColorScheme`, `defaultPreference`, how the scheme resolves
+- [ColorSchemeScript](references/color-scheme-script.md): `ColorSchemeScript`, `colorSchemeScriptHash`, CSP
+- [useColorScheme](references/use-color-scheme.md): `ColorSchemeProvider`, `useColorScheme`, the stored value
+- [Theme color](references/theme-color.md): `themeColor` and the theme-color `<meta>`
+- [Setup](references/setup.md): `@k8ordo/framework`, Next.js, other servers, the stylesheet
+- [Testing](references/testing.md): `resetColorScheme`
