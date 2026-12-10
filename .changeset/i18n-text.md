@@ -22,7 +22,7 @@ export function CartNotice({ name }: { name: string }) {
 - 値は、部品の変数をテンプレートリテラルに書き込みます。日付や数値、複数形は、これまでどおり`locales.dateTimeFormat()`などで書きます。
 - `text()`が返すのは文字列か要素なので、Server ComponentからClient Componentへpropsとしてそのまま渡せます。
 - `text()`は関数の中で呼びます。モジュールの先頭で呼ぶと、読み込んだ時点のロケールの文で固まります。実行時にはエラーになりません。
-- 集合を定義していないところで呼んだときと、今のロケールの訳が無いときのエラーは、`text:`で始まります。
+- 集合を定義していないところで呼ぶと、ブラウザでは`text: no locale set is defined in this browser — …`、サーバーでは`text: no locale set is defined on this server — …`のエラーになります。ブラウザの文は、集合を定義するモジュールをimportする場所として、最上位のレイアウトが描くClient Component（Next.jsではクライアントのProvider）、テストの`setupFiles`、`.storybook/preview.tsx`を挙げます。サーバーの文は、最上位のレイアウトとテストの`setupFiles`を挙げます。今のロケールの訳が無いときは`text: no text for "fr" in ["ja","en"]`のエラーになります。
 
 移行:
 
