@@ -978,6 +978,9 @@ importers:
         specifier: 0.0.8
         version: 0.0.8
     devDependencies:
+      '@k8ordo/color-scheme':
+        specifier: workspace:^
+        version: link:../color-scheme
       '@k8ordo/contracts':
         specifier: workspace:^
         version: link:../contracts
@@ -987,6 +990,9 @@ importers:
       '@k8ordo/router':
         specifier: workspace:^
         version: link:../router
+      '@k8ordo/state':
+        specifier: workspace:^
+        version: link:../state
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.3

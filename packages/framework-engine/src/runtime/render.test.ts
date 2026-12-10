@@ -1,6 +1,6 @@
 import { defineRoutes } from '@k8ordo/router';
 import type { Match } from '@k8ordo/router';
-import { createElement } from 'react';
+import { Fragment, createElement, isValidElement } from 'react';
 import type { FC, ReactElement, ReactNode } from 'react';
 import { describe, expect, it } from 'vite-plus/test';
 
@@ -105,6 +105,57 @@ describe('renderMatch where a script rewrites <html>', () => {
 
     expect(element.type).toBe('html');
     expect(element.props.suppressHydrationWarning).toBe(true);
+  });
+
+  type Walked = {
+    readonly children?: ReactNode;
+    readonly suppressHydrationWarning?: boolean;
+  };
+  const htmlOf = async (
+    node: ReactNode,
+  ): Promise<ReactElement<Walked> | null> => {
+    if (!isValidElement<Walked>(node)) return null;
+    if (node.type === 'html') return node;
+    if (node.type === Fragment) {
+      for (const child of [node.props.children].flat()) {
+        const found = await htmlOf(child);
+        if (found !== null) return found;
+      }
+      return null;
+    }
+    if (typeof node.type !== 'function') return null;
+    const render = node.type as (
+      props: object,
+    ) => ReactNode | Promise<ReactNode>;
+    return htmlOf(await render(node.props));
+  };
+
+  // RSC プラグインは CSS を import するモジュールの export を、CSS の <link> と
+  // 元の部品を Fragment に並べて返す部品で包む
+  const stylesheets: FC = () =>
+    createElement('link', { rel: 'stylesheet', href: '/layout.css' });
+  const wrapped: FC<{ children?: ReactNode }> = (props) =>
+    createElement(
+      Fragment,
+      null,
+      createElement(stylesheets),
+      createElement(html, props),
+    );
+  const wrappedRoutes = defineRoutes(
+    buildTable(tree, (file): FC =>
+      file === 'layout.tsx' ? (wrapped as FC) : component(file),
+    ),
+  );
+
+  it('hydrates the <html> the root layout renders behind a component of its own, as the RSC plugin wraps a module that imports CSS', async () => {
+    const element = await htmlOf(
+      renderMatch(wrappedRoutes.match('/products/7') as Match, {
+        pathname: '/products/7',
+        rewritesHtml: true,
+      }),
+    );
+
+    expect(element?.props.suppressHydrationWarning).toBe(true);
   });
 
   it('renders the root layout as it is when nothing rewrites <html>', () => {

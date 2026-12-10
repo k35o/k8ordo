@@ -694,11 +694,18 @@ pnpm check         # check:write to auto-fix
   would be claimed in its place. The script changes `<html>`, so under
   `rewritesHtml` `renderMatch` and `renderNotFound` call the outermost
   route file (`withRewrittenHtml`, a client reference aside) and give the
-  `<html>` it returns `suppressHydrationWarning`. `vite dev` restarts
+  `<html>` it renders `suppressHydrationWarning`, looked for through
+  fragments and the components it renders that `<html>` with: the RSC
+  plugin wraps the export of a module that imports CSS in a component
+  that returns a fragment of the stylesheets and the export, so a root
+  layout that imports CSS returns no `<html>` itself. `vite dev` restarts
   when `src/color-scheme.ts` appears or goes. `plugin/document.test.ts`,
   `runtime/head-scripts.test.ts`, `runtime/document-head.browser.test.tsx`
-  and `runtime/render.test.ts` hold the parts; `examples/static-basic` and
-  `examples/server-basic` the placed script under each mode.
+  and `runtime/render.test.ts` hold the parts; `runtime/color-scheme.test.ts`
+  hydrates, in every engine, a dark page whose root layout imports CSS
+  with nothing reported, from a build and under `vite dev`;
+  `examples/static-basic` and `examples/server-basic` the placed script
+  under each mode.
 - **A static page's HTML says which client modules its payload named, and
   which stylesheets its Server Components link.** What the RSC render kept
   for the HTML render to link (above), the HTML answer says in
@@ -1315,6 +1322,10 @@ fixtures/
   head-scripts/src/routes/   a layout writing an inline script in <head> and
                              importing CSS, which runtime/head-scripts.test.ts
                              opens in each engine with the CSS held back
+  color-scheme/src/          a src/color-scheme.ts the framework places, under
+                             a root layout that imports CSS and leaves <html>
+                             as it wrote it, which runtime/color-scheme.test.ts
+                             builds and serves under vite dev
   env/                       a src/env.ts of field.object declarations,
                              a .env, a layout reading env at its module's
                              top level and a page reading a public variable
