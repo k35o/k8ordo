@@ -37,7 +37,7 @@ export function text<V extends string | ReactElement>(
 ): V {
   const locale = currentLocale() as RegisteredLocale | null;
   if (locale === null) {
-    throw new TypeError(
+    throw new Error(
       inBrowser
         ? "text: no locale set is defined in this browser — import the module that calls defineLocales from a client module that loads before any text() call: a Client Component the root layout renders (with Next.js, the client providers), a test's setupFiles, or .storybook/preview.tsx. Under @k8ordo/framework, export the set as locales from src/i18n.ts"
         : "text: no locale set is defined on this server — import the module that calls defineLocales from the root layout, or from a test's setupFiles. Under @k8ordo/framework, export the set as locales from src/i18n.ts",

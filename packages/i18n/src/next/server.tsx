@@ -10,7 +10,7 @@ import { LocaleScope } from './client';
 const registeredSet = (caller: string): RegisteredSet => {
   const set = localeSetSlot.get();
   if (set === undefined) {
-    throw new TypeError(
+    throw new Error(
       `${caller}: no locale set is defined — import the module that calls defineLocales from app/[locale]/layout.tsx`,
     );
   }
@@ -22,7 +22,7 @@ const registeredSet = (caller: string): RegisteredSet => {
 const rootParam = (caller: string): (() => Promise<unknown>) => {
   const { locale } = rootParams as { locale?: () => Promise<unknown> };
   if (locale === undefined) {
-    throw new TypeError(
+    throw new Error(
       `${caller}: the root layout has no [locale] segment — it has to be app/[locale]/layout.tsx`,
     );
   }
@@ -51,19 +51,17 @@ plugLocaleSource(() => {
   if (!inRender()) return undefined;
   const { locale } = accepted();
   if (locale !== undefined) return locale;
-  const read = rootLocale('@k8ordo/i18n/next');
+  const read = rootLocale('text');
   try {
     return use(read);
   } catch (error) {
     // await の後の use は、React がフックの文脈を外していて TypeError になる。
     // それより前の throw（Suspense の合図、notFound）はそのまま通す
-    if (error instanceof TypeError) {
-      throw new TypeError(
-        '@k8ordo/i18n/next: text was read after an await — an async Server Component or generateMetadata awaits accept() first, before anything else',
-        { cause: error },
-      );
-    }
-    throw error;
+    if (!(error instanceof TypeError)) throw error;
+    throw new Error(
+      'text: read after an await — an async Server Component or generateMetadata awaits accept() first, before anything else',
+      { cause: error },
+    );
   }
 });
 
@@ -86,7 +84,7 @@ plugLocaleSource(() => {
  */
 export const accept = async (): Promise<void> => {
   if (!inRender()) {
-    throw new TypeError(
+    throw new Error(
       'accept: not inside a Server Component render — a Server Action or a Route Handler runs its text inside locales.run(locale, …)',
     );
   }

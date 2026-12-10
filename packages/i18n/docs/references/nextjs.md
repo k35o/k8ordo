@@ -75,8 +75,8 @@ Reads the root `[locale]` param for the request.
 
 ### Errors
 
-- `@k8ordo/i18n/next: text was read after an await — an async Server Component or generateMetadata awaits accept() first, before anything else`.
-- `@k8ordo/i18n/next: the root layout has no [locale] segment — it has to be app/[locale]/layout.tsx`.
+- `text: read after an await — an async Server Component or generateMetadata awaits accept() first, before anything else`.
+- `text: the root layout has no [locale] segment — it has to be app/[locale]/layout.tsx`, or the same starting with `accept:` or `LocaleProvider:` when one of them reads it first.
 - `accept: not inside a Server Component render — a Server Action or a Route Handler runs its text inside locales.run(locale, …)` (a rejected promise).
 - Imported into a Client Component, `accept` throws `accept: a Server Component API — a Client Component reads the locale with no call`, and `LocaleProvider` throws `LocaleProvider: a Server Component — render it from app/[locale]/layout.tsx`.
 

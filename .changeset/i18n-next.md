@@ -22,7 +22,7 @@ export default async function NewsPage() {
 
 - `LocaleProvider`は、`<body>`の中に1つだけ置きます。その下のClient Componentにロケールを渡します。
 - asyncでないServer ComponentとClient Componentは、何も書きません。ページは静的なままです。
-- asyncのServer Componentと`generateMetadata`は、最初に`await accept()`を書きます。書き忘れて`await`の後で文言を読むと、`@k8ordo/i18n/next: text was read after an await — …`のエラーになります。
+- asyncのServer Componentと`generateMetadata`は、最初に`await accept()`を書きます。書き忘れて`await`の後で文言を読むと、`text: read after an await — …`のエラーになります。
 - Server ActionとRoute Handlerには、Next.jsがroot paramsを渡しません。ページが`bind`でロケールを渡し、アクションは`locales.run`の中で文言を呼びます。ここで`accept()`を呼ぶと、`accept: not inside a Server Component render — …`のエラーになります。
 - 集合に無い`[locale]`は`notFound()`になります。
 - ブラウザの文言は、URLではなく`LocaleProvider`が最後に描いたロケールを読みます。`next/link`で別のロケールへ移っても、文言はすべて新しいロケールで描かれます。
