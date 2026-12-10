@@ -28,16 +28,6 @@ export type FieldMessages = Partial<
 
 export type TextKind = 'string' | 'email' | 'url' | 'tel' | 'password';
 export type TimeKind = 'date' | 'time' | 'datetime';
-export type Kind =
-  | TextKind
-  | 'number'
-  | 'integer'
-  | 'boolean'
-  | 'enum'
-  | TimeKind
-  | 'file'
-  | 'list'
-  | 'object';
 
 type Common = {
   readonly required?: boolean;

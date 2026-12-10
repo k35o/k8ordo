@@ -53,7 +53,6 @@ What a builder returns. `~types` carries the value type and is never set at run 
 
 | Type            | What it is                                                         |
 | --------------- | ------------------------------------------------------------------ |
-| `Kind`          | The name of a kind: `'string'`, `'integer'`, `'list'` and so on.   |
 | `TextKind`      | `'string' \| 'email' \| 'url' \| 'tel' \| 'password'`.             |
 | `TimeKind`      | `'date' \| 'time' \| 'datetime'`.                                  |
 | `Flag`          | The name of a refusal. See [Reading](reading.md#flags).            |
