@@ -1,0 +1,94 @@
+# Choices and dates
+
+The kinds that pick from fixed values, and the dates and times kept as strings.
+
+## `field.boolean`
+
+```ts
+function boolean(options?: {
+  default?: boolean;
+  required?: boolean;
+  messages?: FieldMessages;
+}): Field<boolean>;
+```
+
+### Returns
+
+A `Field<boolean>`. Without a default, an absent value reads as `false`.
+
+### Behavior
+
+- It reads `true` and `'true'` as `true`, and `false` and `'false'` as `false`. Anything else, `'on'` included, is `typeMismatch`.
+- With `required`, `false` is `valueMissing`, as on a required checkbox.
+- `default: true` stays in the declaration's type, because a form submits an unchecked box as nothing, which would read as `true`. `@k8ordo/form` refuses it.
+
+## `field.enum`
+
+```ts
+function enum<Values extends readonly [string, ...string[]]>(
+  values: Values,
+  options?: {
+    default?: Values[number];
+    required?: boolean;
+    messages?: FieldMessages;
+  },
+): Field<Values[number] | undefined>;
+```
+
+### Parameters
+
+| Name       | Type                    | Description                                         |
+| ---------- | ----------------------- | --------------------------------------------------- |
+| `values`   | `[string, ...string[]]` | The values it accepts. At least one, none repeated. |
+| `default`  | one of `values`         | What an absent value reads as.                      |
+| `required` | `boolean`               | Refuses an absent value.                            |
+| `messages` | `FieldMessages`         | The words for each flag.                            |
+
+### Returns
+
+A `Field` whose value is the union of `values`, plus `undefined` unless there is a `default` or `required: true`. The values are literals without `as const`.
+
+### Behavior
+
+- A string in `values` passes. Anything else is `typeMismatch`.
+- `''` is absence for an enum, so it reads as the default or `undefined`. Do not list `''` as a value.
+
+### Example
+
+```ts
+const sort = field.enum(['new', 'old'], { default: 'new' });
+```
+
+## `field.date`, `field.time`, `field.datetime`
+
+```ts
+function date(options?: {
+  default?: string;
+  min?: string;
+  max?: string;
+  required?: boolean;
+  messages?: FieldMessages;
+}): Field<string | undefined>;
+```
+
+`time` and `datetime` have the same signature.
+
+### Returns
+
+A `Field<string | undefined>`, or `Field<string>` with a `default` or `required: true`. The value is the string itself, never a `Date`.
+
+### Behavior
+
+- The formats are those of the HTML input types:
+  - `date`: `YYYY-MM-DD`, a day that exists. `2026-02-30` is `badInput`, `2024-02-29` is read.
+  - `time`: `HH:MM`, with optional seconds and fraction. `9:00` is `badInput`.
+  - `datetime`: a date and a time joined by one `T`. A space or a `Z` is `badInput`.
+- `min` and `max` are compared as strings, with the seconds filled in. With `max: '09:00'`, `'09:00:00'` passes and `'09:00:01'` is `rangeOverflow`.
+- The checks run in this order: format (`badInput`), `min` (`rangeUnderflow`), `max` (`rangeOverflow`).
+
+### Example
+
+```ts
+const from = field.date({ min: '2026-01-01' });
+const opensAt = field.time({ default: '09:00' });
+```

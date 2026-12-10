@@ -1,30 +1,21 @@
 # @k8ordo/field
 
-A value declared once — its kind, its constraints, its default, and the words
-a form shows when it refuses one — as plain data.
-`field.integer({ min: 1, default: 1 })` returns
-`{ '~kind': 'integer', min: 1, default: 1 }`, typed as the `number` it reads
-as, and every package that takes a declaration reads that data for its own
-place: `@k8ordo/state` a URL param or a stored value, `@k8ordo/form` a form's
-fields, `@k8ordo/framework` a route's params and the environment. So a page
-state's url declaration is also a GET form's fields, and nothing is written
-twice. No transforms and no schema library: a value is read as its kind, and a
-refusal is named by the `ValidityState` flag the browser sets for the same
-mistake.
+The vocabulary the `@k8ordo/*` packages declare a value in: its kind, its constraints, its default and the words a form shows.
 
-Like every [k8ordo](https://ordo.k8o.me) package it uses only what has
-reached Baseline newly available, and ships no polyfills or legacy fallbacks.
+Declare a value once with `field`, and every package that takes a declaration reads it by the same rules. A page state salvages `?page=abc` to its default, a form built from the same declaration refuses it with the same flag the browser would set, and the types follow from the declaration without `as const`.
 
-- **Documentation**: https://ordo.k8o.me/field
-- **Design guide**: [docs/GUIDE.md](docs/GUIDE.md) — shipped inside this package
+Like every [k8ordo](https://ordo.k8o.me) package it uses only what has reached Baseline newly available, and ships no polyfills. It imports nothing, not even React.
+
+- Documentation: https://ordo.k8o.me/field
+- Reference: [docs/GUIDE.md](docs/GUIDE.md), shipped inside this package
 
 ## Installation
 
 ```bash
-npm install @k8ordo/field
-# or
 pnpm add @k8ordo/field
 ```
+
+It is installed beside the package that takes the declarations, such as `pnpm add @k8ordo/state @k8ordo/field`.
 
 ## Peer Dependencies
 
@@ -36,13 +27,10 @@ pnpm add @k8ordo/field
 
 <!-- /peers -->
 
-It imports nothing, React included, so a declaration module loads on the
-server, in the browser and in `vite.config.ts` alike.
-
 ## Quick Start
 
 ```ts
-import { field } from '@k8ordo/field';
+import { field, read } from '@k8ordo/field';
 import type { ValuesOf } from '@k8ordo/field';
 
 export const filter = {
@@ -53,48 +41,27 @@ export const filter = {
 
 export type Filter = ValuesOf<typeof filter>;
 // { q: string; page: number; sort: 'new' | 'old' }
+
+read(filter.page, 'abc');
+// { value: 1, issues: [{ path: [], flag: 'badInput', field: … }] }
 ```
 
-Hand the declarations to the package that keeps the value:
-
-```ts
-import { defineForm } from '@k8ordo/form';
-import { definePageState } from '@k8ordo/state';
-
-export const listState = definePageState('list', { url: filter });
-export const filterForm = defineForm({ fields: listState.url });
-```
-
-Each package refuses, as it is handed one, a declaration its place cannot
-hold — a page state a `password`, a form a `boolean` that defaults to `true`
-— by type where it can, and by name otherwise.
+Hand `filter` to `definePageState('list', { url: filter })`, `defineForm({ fields: … })` or a route's `params`, and each reads it as `read` does.
 
 ## AI Agent Documentation
 
-The docs ship **inside the package**, so an agent always reads the exact
-version you installed — there is no snapshot to copy or re-sync on upgrade.
-
-Point your agent at them once by pasting this into your project's `CLAUDE.md` /
-`AGENTS.md`:
+The docs ship inside the package, so an agent reads the version you installed. Point your agent at them from your project's `CLAUDE.md` or `AGENTS.md`:
 
 ```markdown
-Use `@k8ordo/field` to declare a value for `@k8ordo/state`, `@k8ordo/form` or
-`@k8ordo/framework`. Before declaring one, read
-`node_modules/@k8ordo/field/docs/GUIDE.md`. Import `field` from
-`@k8ordo/field` everywhere — no other package exports it. A declaration is
-data: never hand-write one, never add a transform (a date stays its
-`'YYYY-MM-DD'` string), and name its value's type with `ValueOf` /
-`ValuesOf`. What a place accepts is in the guide of the package that takes the
-declaration.
+Declare values with `@k8ordo/field`. Before declaring or changing a field,
+read `node_modules/@k8ordo/field/docs/GUIDE.md`.
 ```
 
-What each surface gives an agent:
-
-| Surface                    | Where                                          |
-| -------------------------- | ---------------------------------------------- |
-| Design guide (entry point) | `node_modules/@k8ordo/field/docs/GUIDE.md`     |
-| Docs index for LLMs        | `docs/llms.txt` · https://ordo.k8o.me/llms.txt |
-| Markdown twin on the web   | https://ordo.k8o.me/field/docs/GUIDE.md        |
+| What                 | Where                                          |
+| -------------------- | ---------------------------------------------- |
+| Guide (entry point)  | `node_modules/@k8ordo/field/docs/GUIDE.md`     |
+| Docs index for LLMs  | `docs/llms.txt` · https://ordo.k8o.me/llms.txt |
+| Reference on the web | https://ordo.k8o.me/field/reference            |
 
 ## License
 
