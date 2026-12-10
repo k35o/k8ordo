@@ -106,7 +106,7 @@ export function findAllColors(text: string): ColorMatch[] {
           : ' ';
 
       const isWordBoundary = !(
-        /[a-zA-Z0-9]/u.test(beforeChar) || /[a-zA-Z0-9]/u.test(afterChar)
+        /[\w-]/u.test(beforeChar) || /[\w-]/u.test(afterChar)
       );
 
       if (isWordBoundary) {
@@ -266,6 +266,11 @@ if (import.meta.vitest) {
 
       it('他の単語の一部として含まれる色名を検出しない（複数パターン）', () => {
         const result = findAllColors('blueberry, greenfield, redirection');
+        expect(result).toEqual([]);
+      });
+
+      it('CSSの識別子の一部として含まれる色名を検出しない', () => {
+        const result = findAllColors('--teal-500 bg-red text_white');
         expect(result).toEqual([]);
       });
 
