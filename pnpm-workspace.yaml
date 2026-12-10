@@ -94,16 +94,6 @@ minimumReleaseAgeExclude:
   - 'storybook-addon-determinism'
   - 'storybook-addon-vrt'
   - 'vite-plus-inspector'
-  # 公開から 7 日を経ていない Storybook 11 とその addon を入れるため、版を固定して外す。
-  # 最後の storybook-addon-mock-date@4.0.0 が 2026-12-09 02:37 (UTC) に 7 日を過ぎたら消す
-  - '@storybook/addon-a11y@11.0.0'
-  - '@storybook/addon-docs@11.0.0'
-  - '@storybook/addon-vitest@11.0.0'
-  - '@storybook/builder-vite@11.0.0'
-  - '@storybook/react-vite@11.0.0'
-  - '@storybook/react@11.0.0'
-  - storybook@11.0.0
-  - storybook-addon-mock-date@4.0.0
   # 公開から 7 日を経ていない vite-plus 1.9.0 と、それが固定する oxlint・oxfmt・tsrs などを入れるため、版を固定して外す。
   # 最後の vite-plus@1.9.0 が 2026-12-10 03:26 (UTC) に 7 日を過ぎたら消す
   - '@oxc-project/runtime@0.161.0'
