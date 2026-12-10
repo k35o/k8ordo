@@ -1843,7 +1843,10 @@ import { Carousel } from '@k8ordo/ui';
 ```
 
 `slideSize` sets how much of the track one slide takes: `full` (one at a time),
-`lg` (the next one peeks in), `md` (two), `sm` (three). With `full` and `lg` the
+`lg` (the next one peeks in), `md` (two), `sm` (three). On a track too narrow
+to share, a `md` slide stays at least 20rem wide and a `sm` slide 16rem (at
+most 85% of the track), so the next one peeks in instead. A swipe stops at
+every slide, however fast it is. With `full` and `lg` the
 current position is shown as `2 / 5`; with several slides in view there is no
 single current slide, so no position is shown. The region is announced as a
 carousel and each slide as a slide (`aria-roledescription`); give a slide a

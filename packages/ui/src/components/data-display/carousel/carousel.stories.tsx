@@ -148,6 +148,24 @@ export const SeveralPerView = meta.story({
   },
 });
 
+export const NarrowTrack = meta.story({
+  render: () => (
+    <div className={styles.frame}>
+      <Carousel.Root label="四季" slideSize="sm">
+        <SeasonSlides />
+      </Carousel.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const rem = Number.parseFloat(
+      getComputedStyle(document.documentElement).fontSize,
+    );
+    const first = canvas.getByRole('group', { name: '春' });
+
+    await expect(first.getBoundingClientRect().width).toBe(16 * rem);
+  },
+});
+
 // トラックそのものにフォーカスを置けるので、矢印キーでもスクロールできる
 // （play の userEvent は合成イベントでスクロールを起こせないので、フォーカスまでを見る）
 export const FocusableTrack = meta.story({
