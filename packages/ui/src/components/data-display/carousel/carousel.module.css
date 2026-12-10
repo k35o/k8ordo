@@ -61,6 +61,7 @@
 .slide {
   flex-shrink: 0;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 .full {
@@ -71,11 +72,12 @@
   flex-basis: calc(4 / 5 * 100%);
 }
 
-/* 2 枚、3 枚で、間（トラックの gap）を除いた幅を分け合う */
+/* 2 枚、3 枚で、間（トラックの gap）を除いた幅を分け合う。狭いトラックで
+   等分すると中身が読めない幅になるので、そこでは次の 1 枚がのぞく幅で止める */
 .md {
-  flex-basis: calc((100% - 1rem) / 2);
+  flex-basis: max(calc((100% - 1rem) / 2), min(calc(var(--spacing) * 80), 85%));
 }
 
 .sm {
-  flex-basis: calc((100% - 2rem) / 3);
+  flex-basis: max(calc((100% - 2rem) / 3), min(calc(var(--spacing) * 64), 85%));
 }

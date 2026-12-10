@@ -1,7 +1,6 @@
 # Agent guide — packages/ui
 
-`@k8ordo/ui` — the React component library in k8ordo. This file covers the
-package itself. The shared discipline (React 19 / RSC assumed,
+`@k8ordo/ui` — the React component library in k8ordo: the styled components, the CSS and the tokens they are drawn in, their built-in wording, the icons and the generative-UI catalog. It does not own the `dark` class (`@k8ordo/color-scheme`), the locale (`@k8ordo/i18n`), where a value lives (`@k8ordo/state`), deriving a form (`@k8ordo/form`), routing, fonts, or the glue to generative-UI formats (`examples/ui-integrations`). Its API is documented in [`docs/`](docs/GUIDE.md), shipped in the package; this file covers how the package is built. The shared discipline (React 19 / RSC assumed,
 Baseline newly available only, no polyfills) and how a new package joins are in the repository
 root's [`CLAUDE.md`](../../CLAUDE.md).
 
@@ -24,6 +23,7 @@ pnpm test --project=print-contrast-more      # The same under prefers-contrast: 
 pnpm test --project=tokens-css               # The built tokens.css alone on a page, with the OS set to dark (src/styles/tokens-css.test.tsx)
 pnpm test --project=form                     # Checks a story's play cannot make (real input, real :hover, the browser's Escape and light dismiss), FormValue included (Playwright)
 pnpm test --project=no-js                    # Server-rendered markup left unhydrated: what opens and closes before JavaScript runs, and what a reload hands back before hydration (Playwright)
+pnpm test --project=catalog                  # The generative-UI catalog's renderers and value checks (Playwright, locale en-US)
 pnpm test --project=hooks src/internal/popover-focus.test.tsx # Single test file (needs its project)
 TEST_BROWSER=webkit pnpm test --project=hooks # One engine only (chromium / firefox / webkit)
 pnpm build                                   # vp pack + the DTCG tokens
@@ -51,7 +51,7 @@ A story that needs layout of its own puts it in `<name>.stories.module.css`.
 
 3. Write its `### <Name>` section in `docs/references/components.md` — prose, an example, and a bare `Props:` line — under any of the category headings, then run `pnpm generate:props`. It records the props and the category (the `<category>` folder) in `docs/props.generated.json`, moves the section under its category's heading, fills the `Props:` block, and lists the component in the README. `check:props` fails in CI while any of that is stale. A new `<category>` folder also needs a title in `CATEGORIES` (`scripts/generate-component-docs.ts`) and in `categoryTitles` (`apps/docs/src/data/components-nav.ts`).
 
-4. On the docs site: a page under `apps/docs/src/routes/[locale]/ui/components/<name>/`, its entry in `pages` (`src/data/components-nav.ts`; `src/data/component-groups.ts` groups it by the generated category on the server), its `description` in `src/messages/components.ts`, and a preview in `src/components/component-previews.tsx`, which fails to type-check until there is one.
+4. On the docs site: a page under `apps/docs/src/routes/[locale]/ui/components/<name>/`, its entry in `pages` (`src/data/components-nav.ts`; `src/data/component-groups.ts` groups it by the generated category on the server), its `description` in that entry, and a preview in `src/components/component-previews.tsx`, which fails to type-check until there is one.
 
 5. Wording the component draws itself goes through the dictionary (see [Built-in wording](#built-in-wording)), and `src/catalog/coverage.test.ts` fails until the component is either in the generative-UI catalog or left out with a reason. A catalog entry is one item in `catalog` (`src/catalog/index.ts`: description, props schema, `children`, `value`) and one in `renderers` (`src/catalog/render.tsx`), a function of `RenderArgs<N>` that returns the drawn JSX itself (a part that needs a hook — state, an effect, context, `useId` — is a component in the same file that the entry renders); an object nested in its props schema (a column, an item, an option) is a `z.strictObject`, so an unknown key inside it fails the parse and `catalogPropIssues` reports it with its path, while the props object itself stays a `z.object` whose unknown keys `catalogPropIssues` counts on its own (a test walks every entry's JSON Schema for a nested object left open); a format's glue in `examples/ui-integrations` picks it up with no change of its own, and `pnpm generate:props` lists it in `docs/references/generative-ui.md` under its component's category (`check:props` fails while that list is stale). A form field's entry takes a required `label`, right after `name`, and ends with an optional `helpText` and an optional `required` (the key order is a contract: an optional key is only ever appended, so `required` follows `helpText` wherever it was added after 4.0.0 and precedes it in `DatePicker`, `ColorPicker`, `Combobox`, and `Switch`, which had it before, and `Select`'s `placeholder`, added later still, follows both), and draws through `FormControl`'s `renderInput` (`drawField` in `src/catalog/render.tsx`), with `labelAs="group"` for a group (see [Form fields](#form-fields)), so the label is a real one and `required` draws the mark; a field that names itself (`Checkbox`, `Switch`) keeps its own `label` and hands `helpText` and `required` to the component. A field that cannot be required — one that always holds a value (`Slider`), one whose component takes no `required` (`ListBox`), one that reports no value to the application (`FileField`) — takes none and goes into `NOT_REQUIRABLE` in `src/catalog/coverage.test.ts` with its reason, and into the Required fields item of `docs/references/generative-ui.md`; that test fails while a field is neither. A field that picks one of its `options` starts from `''`, no choice, unless `defaultValue` names an option (`value.initial`), and its renderer draws `''` as nothing chosen, so a required one is not filled in before the user touches it; `Select` alone starts from its first option, as a `<select>` always shows one, unless it is written with `placeholder`. An option's `value` is never `''` (the schema refuses it), so `''` always means no choice.
 
@@ -444,7 +444,7 @@ of `'use client'`, along with `FormControl` (wording and `useId`) and `Form`
 `usage.ts` (the components that draw it); there is no provider and no context.
 `pnpm generate:props` writes the key list in `docs/references/components.md`
 from `usage.ts`, and the same mapping into `docs/props.generated.json`
-(`messages`), which the docs site's i18n page reads.
+(`messages`), which ships as `@k8ordo/ui/props.json`.
 
 ### Pending state
 

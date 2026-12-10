@@ -1,59 +1,31 @@
 .root {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--spacing) * 6);
+  gap: calc(var(--spacing) * 5);
 }
 
-.controls {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 4);
-}
-
-.tabs {
+.row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: calc(var(--spacing) * 2);
-}
-
-.pager {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 2);
-}
-
-.label {
-  width: calc(var(--spacing) * 14);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
+  gap: calc(var(--spacing) * 3);
 }
 
 .page {
-  min-width: calc(var(--spacing) * 8);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
+  min-inline-size: 6rem;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
-.values {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: calc(var(--spacing) * 4);
-  row-gap: calc(var(--spacing) * 2);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-bg-surface);
-  padding-inline: calc(var(--spacing) * 4);
-  padding-block: calc(var(--spacing) * 3);
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 2);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
 }
 
-.term {
+.label {
   color: var(--color-fg-mute);
-}
-
-.value {
-  word-break: break-all;
 }

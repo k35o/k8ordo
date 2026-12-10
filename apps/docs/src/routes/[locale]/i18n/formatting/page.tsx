@@ -1,274 +1,118 @@
 import { text } from '@k8ordo/i18n';
 
-import { Note } from '../../../../components/callout';
-import { CodeBlock } from '../../../../components/code-block';
-import { DocPage, DocSection } from '../../../../components/doc-page';
-import { PageLink } from '../../../../components/page-link';
-import { Playground } from '../../../../components/playground';
+import { Remark } from '../../../../components/aside';
+import { CodeCard } from '../../../../components/code-card';
+import { LearnPage, LearnSection } from '../../../../components/learn-page';
 import { Rich } from '../../../../components/rich';
-import { TimeZoneDemo } from '../../../../demos/i18n/formatting/time-zone-demo';
 
-const PRICE = `import { locales } from '../i18n';
-
-export function Price({ amount }: { amount: number }) {
-  const yen = locales.numberFormat({
-    style: 'currency',
-    currency: 'JPY',
-  });
-  return <span>{yen.format(amount)}</span>;
-}`;
-
-const PUBLISHED_AT = `import { locales } from '../i18n';
-
-export function PublishedAt({ date }: { date: Date }) {
-  return (
-    <time dateTime={date.toISOString()}>
-      {locales.dateTimeFormat({ dateStyle: 'medium' }).format(date)}
-    </time>
-  );
-}`;
-
-const CART = `import { text } from '@k8ordo/i18n';
+const DATE = `import { text } from '@k8ordo/i18n';
 
 import { locales } from '../i18n';
 
-type Props = { count: number; updated: Date };
-
-export function CartSummary({ count, updated }: Props) {
-  const one = locales.pluralRules().select(count) === 'one';
-  const date = locales
+export function Ordered({ date }: { date: Date }) {
+  const day = locales
     .dateTimeFormat({ dateStyle: 'long' })
-    .format(updated);
+    .format(date);
+  return <p>{text({ ja: \`\${day}に注文\`, en: \`Ordered on \${day}\` })}</p>;
+}`;
 
-  return (
-    <div>
-      <p>
-        {text({
-          ja: \`\${String(count)}件\`,
-          en: one ? '1 item' : \`\${String(count)} items\`,
-        })}
-      </p>
-      <p>{text({ ja: \`\${date}に更新\`, en: \`Updated \${date}\` })}</p>
-    </div>
-  );
+const NUMBER = `import { locales } from '../i18n';
+
+export function Price({ yen }: { yen: number }) {
+  const price = locales
+    .numberFormat({ style: 'currency', currency: 'JPY' })
+    .format(yen);
+  return <span>{price}</span>;
 }`;
 
 export default function I18nFormattingPage() {
+  const dates = text({ ja: '日付', en: 'Dates' });
+  const numbersAndPlurals = text({
+    ja: '数と複数形',
+    en: 'Numbers and plurals',
+  });
   return (
-    <DocPage
+    <LearnPage
       introduction={text({
-        ja: '複数形や日付、数値の書式には`Intl`をそのまま使います。ロケールの集合が、今のロケールに合わせた`Intl`のオブジェクトを返します。',
-        en: 'Plurals, dates and numbers are formatted with `Intl` itself. The locale set returns the `Intl` object for the current locale.',
+        ja: '日付と数を、現在のロケールの書き方で表示します。',
+        en: 'Write dates and numbers the way the current locale writes them.',
       })}
       path="/:locale/i18n/formatting"
     >
-      <DocSection
-        id="intl"
-        title={text({ ja: '`Intl`を返すメンバー', en: '`Intl` members' })}
-      >
-        <CodeBlock
-          callouts={{
-            4: text({
-              ja: '今のロケールの`Intl.NumberFormat`',
-              en: '`Intl.NumberFormat` for the current locale',
-            }),
-          }}
-          code={PRICE}
+      <LearnSection id="date" title={dates}>
+        <CodeCard
+          code={DATE}
           lang="tsx"
-          marks={{ 4: 'highlight' }}
+          marks={[7]}
+          title="src/components/ordered.tsx"
+        />
+        <p>
+          <Rich>
+            {text({
+              ja: '`dateTimeFormat`は、現在のロケールの`Intl.DateTimeFormat`を返します。フックではないので、`text`を呼べる場所ならどこでも呼べます。',
+              en: '`dateTimeFormat` returns `Intl.DateTimeFormat` for the current locale. It is not a hook, so it works wherever `text` does.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '日付は、ロケールの定義に書いた`timeZone`の時間帯で表示します。`2026-12-09T20:00:00Z`の注文は、`/ja`では`Asia/Tokyo`の日付で「2026年12月10日に注文」と表示されます。`/en`では`UTC`の日付で、「Ordered on December 9, 2026」です。',
+              en: 'Dates are written in the `timeZone` the set declares for the locale. An order at `2026-12-09T20:00:00Z` shows “2026年12月10日に注文” on `/ja`, in `Asia/Tokyo`, and “Ordered on December 9, 2026” on `/en`, in `UTC`.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: 'サーバーとブラウザが同じ時間帯で書くので、サーバーのHTMLとハイドレーション後の日付が食い違いません。`dateTimeFormat`に`timeZone`を渡すと、型エラーになります。',
+              en: 'The server and the browser use the same zone, so the server’s HTML and the hydrated text show the same day. A `timeZone` option is a type error.',
+            })}
+          </Rich>
+        </p>
+        <Remark>
+          <p>
+            <Rich>
+              {text({
+                ja: 'ユーザーの端末の時間帯で時刻を表示するときは、その部分をブラウザだけでレンダーし、`Intl`を直接使います。',
+                en: 'To show a time in the visitor’s own zone, render that part in the browser only and use `Intl` directly.',
+              })}
+            </Rich>
+          </p>
+        </Remark>
+      </LearnSection>
+      <LearnSection id="number" title={numbersAndPlurals}>
+        <CodeCard
+          code={NUMBER}
+          lang="tsx"
+          marks={[5]}
           title="src/components/price.tsx"
         />
         <p>
           <Rich>
             {text({
-              ja: 'そのメンバーは次の5つです。どれもフックではないので、Server ComponentでもClient Componentでも呼べます。',
-              en: 'There are five such members. None is a hook, so they work in both Server Components and Client Components.',
-            })}
-          </Rich>
-        </p>
-        <ul>
-          {[
-            text({
-              ja: '`dateTimeFormat(options?)`：`Intl.DateTimeFormat`',
-              en: '`dateTimeFormat(options?)`: `Intl.DateTimeFormat`',
-            }),
-            text({
-              ja: '`numberFormat(options?)`：`Intl.NumberFormat`',
-              en: '`numberFormat(options?)`: `Intl.NumberFormat`',
-            }),
-            text({
-              ja: '`relativeTimeFormat(options?)`：`Intl.RelativeTimeFormat`',
-              en: '`relativeTimeFormat(options?)`: `Intl.RelativeTimeFormat`',
-            }),
-            text({
-              ja: '`pluralRules(options?)`：`Intl.PluralRules`',
-              en: '`pluralRules(options?)`: `Intl.PluralRules`',
-            }),
-            text({
-              ja: '`listFormat(options?)`：`Intl.ListFormat`',
-              en: '`listFormat(options?)`: `Intl.ListFormat`',
-            }),
-          ].map((item) => (
-            <li key={item}>
-              <Rich>{item}</Rich>
-            </li>
-          ))}
-        </ul>
-        <p>
-          <Rich>
-            {text({
-              ja: '`Intl`のオブジェクトをそのまま返すので、`format`や`formatToParts`、`formatRange`も使えます。オプションも`Intl`のものを渡します。',
-              en: 'Each returns the `Intl` object itself, so `format`, `formatToParts` and `formatRange` are all available. The options are `Intl`’s own, too.',
+              ja: '`numberFormat`は、現在のロケールの`Intl.NumberFormat`を返します。`yen`が4800なら、`/ja`では全角の円記号で「￥4,800」、`/en`では「¥4,800」と表示されます。',
+              en: '`numberFormat` returns `Intl.NumberFormat` for the current locale. With `yen` at 4800, `/ja` shows “￥4,800”, with a full-width yen sign, and `/en` shows “¥4,800”.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: 'ここに無い`Intl.Collator`や`Intl.DisplayNames`は、`locales.getLocale()`のタグを渡して自分で作ります。',
-              en: 'For an `Intl` API not listed here, such as `Intl.Collator` or `Intl.DisplayNames`, pass the tag from `locales.getLocale()` and make it yourself.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <DocSection id="dates" title={text({ ja: '日付', en: 'Dates' })}>
-        <CodeBlock
-          callouts={{
-            6: text({
-              ja: 'ロケールの`timeZone`で表示する',
-              en: 'Shown in the locale’s `timeZone`',
-            }),
-          }}
-          code={PUBLISHED_AT}
-          lang="tsx"
-          marks={{ 6: 'highlight' }}
-          title="src/components/published-at.tsx"
-        />
-        <p>
-          <Rich>
-            {text({
-              ja: '`dateTimeFormat`は、ロケールに定義した`timeZone`で日付を表示します。実行環境のタイムゾーンは使いません。サーバーのHTMLとブラウザでの描画で、日付をそろえるためです。',
-              en: '`dateTimeFormat` shows a date in the `timeZone` the locale defines, never in the runtime’s own zone. That keeps the date the same in the server’s HTML and in the browser’s render.',
-            })}
-          </Rich>
-          <Rich>
-            {text({
-              ja: 'ロケールごとのタイムゾーンの決め方は、',
-              en: ' Choosing each locale’s time zone is covered under “Time zone” on the ',
-            })}
-          </Rich>
-          <PageLink path="/:locale/i18n/locales" />
-          <Rich>
-            {text({
-              ja: 'のページの「タイムゾーン」を見てください。',
-              en: ' page.',
+              ja: '`pluralRules`と`relativeTimeFormat`、`listFormat`も、現在のロケールの`Intl`のオブジェクトを返します。`pluralRules().select(1)`は、`/en`では`one`、`/ja`では`other`です。',
+              en: '`pluralRules`, `relativeTimeFormat` and `listFormat` return `Intl` objects for the current locale too. `pluralRules().select(1)` is `one` on `/en` and `other` on `/ja`.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: 'オプションの型は`timeZone`を受け付けません。`as`で型を通しても、ロケールの`timeZone`で上書きされます。',
-              en: 'The options type does not accept `timeZone`. One forced through with `as` is overridden by the locale’s `timeZone`.',
+              ja: '同じロケールと設定のオブジェクトは使い回され、2回目からは作り直しません。`Intl.Collator`のように、ここに無い`Intl`のAPIには`locales.getLocale()`を渡します。',
+              en: 'An object for the same locale and options is reused, never built twice. For an `Intl` API not listed here, such as `Intl.Collator`, pass `locales.getLocale()`.',
             })}
           </Rich>
         </p>
-        <Note>
-          <p>
-            <Rich>
-              {text({
-                ja: '訪問者のタイムゾーンでの時刻や、今からの相対時間は、サーバーとブラウザで表示が食い違うことがあります。こうした表示は`Intl`を直接使い、ブラウザだけで描画する部分に置きます。',
-                en: 'A time in the visitor’s own zone, or a time relative to now, can differ between the server and the browser. Use `Intl` directly for those, in a part that renders only in the browser.',
-              })}
-            </Rich>
-          </p>
-        </Note>
-      </DocSection>
-
-      <Playground
-        description={text({
-          ja: '同じ瞬間（協定世界時の2026年3月5日15時30分）を、ロケールの`timeZone`とブラウザのタイムゾーンで表示して比べます。',
-          en: 'One instant, 15:30 UTC on 5 March 2026, shown in the locale’s `timeZone` and in the browser’s time zone.',
-        })}
-        id="demo"
-        steps={[
-          text({
-            ja: '上の行は、このページのロケールの`timeZone`で表示します。このサイトの`locales`は、`ja`を`Asia/Tokyo`、`en`を`UTC`で定義しています。日本語のページは3月6日、英語のページは3月5日になります。',
-            en: 'The first row is shown in the page locale’s `timeZone`. This site defines `ja` as `Asia/Tokyo` and `en` as `UTC`, so the Japanese page shows 6 March and the English page 5 March.',
-          }),
-          text({
-            ja: '下の行は、ブラウザで描画したあとに、このブラウザのタイムゾーンで表示します。ページのタイムゾーンと違えば、時刻や日付が上の行と食い違います。',
-            en: 'The second row appears once the browser has rendered, in this browser’s time zone. If that differs from the page’s, the time or the date disagrees with the first row.',
-          }),
-          text({
-            ja: 'ヘッダーの言語の切り替えで別の言語を選ぶと、上の行のタイムゾーンと日付が変わります。下の行のタイムゾーンは変わりません。',
-            en: 'Pick the other language in the header. The first row’s time zone and date change; the second row’s do not.',
-          }),
-        ]}
-        title={text({ ja: 'タイムゾーンのデモ', en: 'Time zone demo' })}
-      >
-        <TimeZoneDemo />
-      </Playground>
-
-      <DocSection
-        id="in-text"
-        title={text({
-          ja: '文言の中の複数形と日付',
-          en: 'Plurals and dates in text',
-        })}
-      >
-        <CodeBlock
-          callouts={{
-            8: text({
-              ja: '英語の複数形を`Intl.PluralRules`で選ぶ',
-              en: 'Picks the English plural with `Intl.PluralRules`',
-            }),
-          }}
-          code={CART}
-          lang="tsx"
-          marks={{ 8: 'highlight', 10: 'highlight', 18: 'highlight' }}
-          title="src/components/cart-summary.tsx"
-        />
-        <p>
-          <Rich>
-            {text({
-              ja: '複数形や日付は、コンポーネントの中で`Intl`を使って文字列にし、文言に書き込みます。`Intl`のメンバーも`text`と同じく今のロケールを読むので、値と文言のロケールはそろいます。',
-              en: 'Turn plurals and dates into strings with `Intl` in the component, then write them into the text. The `Intl` members read the current locale as `text` does, so the values and the text are in the same locale.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '英語の`pluralRules().select(1)`は`one`を返します。日本語では数にかかわらず`other`を返すので、日本語の文は1つで済みます。',
-              en: 'In English, `pluralRules().select(1)` returns `one`. In Japanese it returns `other` for every number, so one Japanese form is enough.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <DocSection
-        id="cache"
-        title={text({ ja: 'オブジェクトの再利用', en: 'Object reuse' })}
-      >
-        <p>
-          <Rich>
-            {text({
-              ja: '`Intl`のオブジェクトは、ロケールとオプションの組ごとに1つだけ作られ、2回目からは同じものを返します。描画のたびに呼んでかまいません。',
-              en: 'One `Intl` object is made per locale and options, and the same one is returned after that, so calling it on every render is fine.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: 'オプションはJSONの文字列にして、キャッシュのキーにします。同じオプションを違う順に書くと2つ作られますが、結果は変わりません。',
-              en: 'Options are keyed by their JSON string. The same options in another order make a second object, but never a different result.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-    </DocPage>
+      </LearnSection>
+    </LearnPage>
   );
 }

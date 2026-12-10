@@ -1,13 +1,16 @@
 import { text } from '@k8ordo/i18n';
 
-import { Note } from '../../../../components/callout';
-import { CodeBlock } from '../../../../components/code-block';
-import { DocPage, DocSection } from '../../../../components/doc-page';
-import { PackageInstall } from '../../../../components/install';
+import { TryIt } from '../../../../components/aside';
+import { CodeCard } from '../../../../components/code-card';
+import {
+  getStartedIntroduction,
+  PackageInstall,
+} from '../../../../components/install';
+import { LearnPage, LearnSection } from '../../../../components/learn-page';
+import { LocaleAnchor } from '../../../../components/locale-anchor';
 import { PageLink } from '../../../../components/page-link';
-import { Playground } from '../../../../components/playground';
-import { Rich } from '../../../../components/rich';
-import { ToggleDemo } from '../../../../demos/color-scheme/get-started/toggle-demo';
+import { InlineCode, Rich } from '../../../../components/rich';
+import { SchemeSwitch } from '../../../../demos/color-scheme/get-started/scheme-switch';
 
 const DEFINE = `import { defineColorScheme } from '@k8ordo/color-scheme';
 
@@ -17,17 +20,12 @@ const LAYOUT = `import {
   ColorSchemeProvider,
   ColorSchemeScript,
 } from '@k8ordo/color-scheme';
-import type { ReactNode } from 'react';
 
-import { colorScheme } from './color-scheme';
+import { colorScheme } from '../src/color-scheme';
 
-export default function RootLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="ja" suppressHydrationWarning>
       <head>
         <ColorSchemeScript scheme={colorScheme} />
       </head>
@@ -40,281 +38,216 @@ export default function RootLayout({
   );
 }`;
 
-const CSS = `:root {
-  color-scheme: light;
-  --page-bg: #ffffff;
-  --page-fg: #1f1f1f;
-}
-
-:root.dark {
-  color-scheme: dark;
-  --page-bg: #1f1f1f;
-  --page-fg: #f5f5f5;
-}
-
-body {
-  background: var(--page-bg);
-  color: var(--page-fg);
-}`;
-
 const TOGGLE = `'use client';
 
 import { useColorScheme } from '@k8ordo/color-scheme';
 
 export function SchemeToggle() {
   const [{ scheme }, update] = useColorScheme();
-  const next = scheme === 'dark' ? 'light' : 'dark';
-
   return (
     <button
-      onClick={() => {
-        update({ preference: next });
-      }}
+      onClick={() =>
+        update({ preference: scheme === 'dark' ? 'light' : 'dark' })
+      }
       type="button"
     >
-      Switch to {next}
+      {scheme === 'dark' ? 'Light' : 'Dark'}
     </button>
   );
 }`;
 
 export default function ColorSchemeGetStartedPage() {
   return (
-    <DocPage
-      introduction={text({
-        ja: '`@k8ordo/color-scheme`で、ライトとダークを切り替えるボタンを1つ作ります。',
-        en: 'Build one button that switches between light and dark with `@k8ordo/color-scheme`.',
-      })}
+    <LearnPage
+      introduction={getStartedIntroduction('@k8ordo/color-scheme')}
       path="/:locale/color-scheme/get-started"
     >
-      <DocSection
+      <LearnSection
         id="install"
         title={text({ ja: 'インストール', en: 'Install' })}
       >
         <PackageInstall name="@k8ordo/color-scheme" />
-        <Note>
-          <p>
-            <Rich>
-              {text({
-                ja: 'プロバイダは、選んだ配色を`@k8ordo/state`のローカル状態としてlocalStorageに保存するので、`@k8ordo/state`も入れます。保存の形は',
-                en: 'The provider stores the chosen scheme in localStorage as an `@k8ordo/state` local state, which is why `@k8ordo/state` is installed too. What is stored is described in ',
-              })}
-            </Rich>
-            <PageLink path="/:locale/color-scheme/storage" />
-            <Rich>{text({ ja: 'を見てください。', en: '.' })}</Rich>
-          </p>
-        </Note>
-      </DocSection>
-
-      <DocSection
+        <p>
+          <Rich>
+            {text({
+              ja: 'このパッケージは、選んだ配色を',
+              en: 'The choice is saved in `localStorage` through ',
+            })}
+          </Rich>
+          <LocaleAnchor path="/:locale/state">
+            <InlineCode>@k8ordo/state</InlineCode>
+          </LocaleAnchor>
+          <Rich>
+            {text({
+              ja: 'で`localStorage`に保存し、その値を',
+              en: ', and the saved value is declared with ',
+            })}
+          </Rich>
+          <LocaleAnchor path="/:locale/field">
+            <InlineCode>@k8ordo/field</InlineCode>
+          </LocaleAnchor>
+          <Rich>
+            {text({
+              ja: 'で宣言します。',
+              en: '.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection
         id="define"
-        title={text({ ja: '配色の定義', en: 'Defining the scheme' })}
+        title={text({
+          ja: '配色を定義する',
+          en: 'Define the scheme',
+        })}
       >
-        <CodeBlock code={DEFINE} lang="ts" title="src/color-scheme.ts" />
+        <CodeCard
+          code={DEFINE}
+          lang="ts"
+          marks={[3]}
+          title="src/color-scheme.ts"
+        />
         <p>
           <Rich>
             {text({
-              ja: '配色の設定は、`defineColorScheme`で1つだけ定義します。スクリプトとプロバイダの両方に、この定義を渡します。定義は関数を持たないデータなので、Server Componentのルートレイアウトからpropsで渡せます。',
-              en: 'Define the color scheme once, with `defineColorScheme`, and hand that one definition to both the script and the provider. It is plain data with no functions, so a root layout that is a Server Component passes it as a prop.',
+              ja: '`defineColorScheme`は、配色の定義を返します。`src/color-scheme.ts`から、`colorScheme`という名前でexportします。',
+              en: '`defineColorScheme` returns the scheme’s definition. Export it from `src/color-scheme.ts` as `colorScheme`.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '何も渡さなければ、訪問者が選ぶまではOSの設定に従います。最初の配色を決める`defaultPreference`と、ブラウザのUIの色を決める`themeColor`も、この定義に書きます。',
-              en: 'With no options, a visitor follows the OS setting until they choose. `defaultPreference`, the scheme to start from, and `themeColor`, the color of the browser’s own UI, go in this definition too.',
+              ja: '引数を省くと、ユーザーが選ぶまではOSの設定に従います。',
+              en: 'With no options, the page follows the OS until the visitor chooses.',
             })}
           </Rich>
         </p>
-      </DocSection>
-
-      <DocSection
-        id="provider"
-        title={text({ ja: 'レイアウトへの配置', en: 'In the root layout' })}
+        <p>
+          <LocaleAnchor path="/:locale/framework">
+            <InlineCode>@k8ordo/framework</InlineCode>
+          </LocaleAnchor>
+          <Rich>
+            {text({
+              ja: 'は、このファイルを見つけて、スクリプトとプロバイダをページに置きます。一番外側のレイアウトには、何も書く必要がありません。',
+              en: ' finds this file and places the script and the provider on every page. The root layout needs nothing more.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: 'exportの名前が`colorScheme`でないと、フレームワークは何も置きません。ビルドと`vite dev`が警告を出します。',
+              en: 'Under another export name, the framework places nothing, and the build and `vite dev` warn.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection
+        id="place"
+        title={text({
+          ja: 'スクリプトとプロバイダを置く',
+          en: 'Place the script and the provider',
+        })}
       >
-        <CodeBlock
-          callouts={{
-            15: text({
-              ja: 'スクリプトが付けるクラスについての警告を止める',
-              en: 'Silences the warning about the class the script adds',
-            }),
-            17: text({
-              ja: '最初の描画の前にクラスを付ける',
-              en: 'Puts the class on before the first paint',
-            }),
-            20: text({ ja: 'ページ全体を包む', en: 'Wraps the whole page' }),
-          }}
+        <CodeCard
           code={LAYOUT}
           lang="tsx"
-          marks={{ 15: 'highlight', 17: 'highlight', 20: 'highlight' }}
-          title="layout.tsx"
-        />
-        <Note>
-          <p>
-            <Rich>
-              {text({
-                ja: '`@k8ordo/framework`では、`src/color-scheme.ts`を見つけたフレームワークがスクリプトとプロバイダを置くので、ルートレイアウトには何も書きません。詳しくは',
-                en: 'Under `@k8ordo/framework`, the framework finds `src/color-scheme.ts` and places the script and the provider, so the root layout writes neither. See ',
-              })}
-            </Rich>
-            <PageLink path="/:locale/framework/routing" />
-            <Rich>{text({ ja: 'を見てください。', en: '.' })}</Rich>
-          </p>
-        </Note>
-        <p>
-          <Rich>
-            {text({
-              ja: 'ルートレイアウトの`<head>`に`<ColorSchemeScript>`を置きます。`<body>`の中には`<ColorSchemeProvider>`を置き、ページ全体を包みます。どちらにも、同じ定義を`scheme`として渡します。プロバイダはClient Componentですが、ルートレイアウトはServer Componentのままで構いません。',
-              en: 'Put `<ColorSchemeScript>` in the root layout’s `<head>`, and `<ColorSchemeProvider>` inside its `<body>`, around the whole page. Both take the same definition as `scheme`. The provider is a Client Component, but the root layout can stay a Server Component.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '`ColorSchemeScript`は、インラインの`<script>`を出力します。このスクリプトは保存した選択を読みます。選択が無ければOSの設定に従い、ダークなら最初の描画の前に`<html>`へ`dark`クラスを付けます。',
-              en: '`ColorSchemeScript` renders an inline `<script>`. The script reads the stored choice, or follows the OS setting when nothing is stored. When that is dark, it puts the `dark` class on `<html>` before the first paint.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: 'このクラスはサーバーのHTMLにはありません。`<html>`に`suppressHydrationWarning`を付けないと、開発時のReactがハイドレーションの食い違いとして報告します。',
-              en: 'The class is not in the server’s HTML. Without `suppressHydrationWarning` on `<html>`, React reports a hydration mismatch in development.',
-            })}
-          </Rich>
-        </p>
-        <Note>
-          <p>
-            <Rich>
-              {text({
-                ja: 'スクリプトは、どのスタイルシートよりも前にある必要があります。後ろにあると、スタイルシートの読み込みを待つ間にライトの画面が描かれることがあります。',
-                en: 'The script has to come before every stylesheet. After one, it waits for that stylesheet to load, and the browser may paint the page light in the meantime.',
-              })}
-            </Rich>
-          </p>
-        </Note>
-      </DocSection>
-
-      <DocSection
-        id="color"
-        title={text({
-          ja: '`dark`クラスの色',
-          en: 'Colors for the `dark` class',
-        })}
-      >
-        <CodeBlock
-          callouts={{
-            7: text({
-              ja: '`dark`クラスが付いたときの色',
-              en: 'The colors while the `dark` class is on',
-            }),
-          }}
-          code={CSS}
-          lang="css"
-          marks={{ 7: 'highlight', 8: 'highlight' }}
-          title="globals.css"
+          marks={[10, 12, 15]}
+          title="app/layout.tsx"
         />
         <p>
           <Rich>
             {text({
-              ja: 'このパッケージが変えるのは、`<html>`の`dark`クラスだけです。何色にするかは、スタイルシートで決めます。',
-              en: 'All this package changes is the `dark` class on `<html>`. The stylesheet decides the colors.',
+              ja: '`@k8ordo/framework`を使わないときは、一番外側のレイアウトにスクリプトとプロバイダを置きます。どちらにも同じ`colorScheme`を渡します。',
+              en: 'Without `@k8ordo/framework`, place the script and the provider in the root layout. Both take the same `colorScheme`.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '`color-scheme`も一緒に切り替えると、スクロールバーやフォーム部品のようにブラウザが描く部品も、選んだ配色になります。',
-              en: 'Switch `color-scheme` along with the colors, and what the browser draws itself, such as scrollbars and form controls, follows the chosen scheme too.',
+              ja: '`ColorSchemeScript`は、ページが表示される前に配色を決め、ダークなら`<html>`へ`dark`クラスを付けます。サーバーがレンダーしなかったクラスが付くので、`<html>`に`suppressHydrationWarning`を付けます。',
+              en: '`ColorSchemeScript` settles the scheme before the page paints, and puts the `dark` class on `<html>` for dark. That is a class the server did not render, so put `suppressHydrationWarning` on `<html>`.',
             })}
           </Rich>
         </p>
-        <Note>
-          <p>
-            <Rich>
-              {text({
-                ja: '`@k8ordo/ui`のスタイルシートを読み込んでいれば、トークンも`color-scheme`もすでにこのクラスで切り替わります。Tailwind CSSの`dark:`と合わせる書き方は',
-                en: 'With `@k8ordo/ui`’s stylesheet loaded, its tokens and `color-scheme` already switch on this class. Using it with Tailwind CSS’s `dark:` is covered in ',
-              })}
-            </Rich>
-            <PageLink path="/:locale/color-scheme/styling" />
-            <Rich>{text({ ja: 'を見てください。', en: '.' })}</Rich>
-          </p>
-        </Note>
-      </DocSection>
-
-      <DocSection
-        id="switch"
+        <p>
+          <Rich>
+            {text({
+              ja: '`ColorSchemeProvider`は`<body>`の中でページ全体を囲み、配色が変わるたびにクラスを付け替えます。',
+              en: '`ColorSchemeProvider` wraps everything inside `<body>` and moves the class whenever the scheme changes.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: 'スクリプトを置く位置と、一番外側のレイアウトをサーバーでレンダーする理由は、',
+              en: 'Where the script goes, and why the root layout has to render on the server, are in ',
+            })}
+          </Rich>
+          <PageLink path="/:locale/color-scheme/first-paint" />
+          <Rich>
+            {text({
+              ja: 'にあります。',
+              en: '.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection
+        id="use"
         title={text({
-          ja: 'フックでの切り替え',
-          en: 'Switching with the hook',
+          ja: 'コンポーネントで切り替える',
+          en: 'Switch it in a component',
         })}
       >
-        <CodeBlock
-          callouts={{
-            6: text({
-              ja: '`scheme`は表示中の配色',
-              en: '`scheme` is what is on screen',
-            }),
-            12: text({
-              ja: '選んだ配色を保存する',
-              en: 'Stores the chosen scheme',
-            }),
-          }}
+        <CodeCard
           code={TOGGLE}
           lang="tsx"
-          marks={{ 6: 'highlight', 12: 'highlight' }}
-          title="scheme-toggle.tsx"
+          marks={[6, 10]}
+          title="src/components/scheme-toggle.tsx"
         />
         <p>
           <Rich>
             {text({
-              ja: 'Client Componentで`useColorScheme()`を呼ぶと、`[{ scheme, preference }, update]`が返ります。`scheme`は表示中の配色です。配色を変えるときは、`update`で`preference`を保存します。保存した配色はlocalStorageに残り、プロバイダが`<html>`のクラスを付け替えます。',
-              en: 'Call `useColorScheme()` in a Client Component, and it returns `[{ scheme, preference }, update]`. `scheme` is the scheme on screen. To change it, store a `preference` with `update`. The preference is kept in localStorage, and the provider swaps the class on `<html>`.',
+              ja: "`useColorScheme`は、`useState`と同じく値と更新する関数の組を返します。`scheme`は画面に出ている配色で、`'light'`か`'dark'`です。",
+              en: "Like `useState`, `useColorScheme` returns the values and a function that updates them. `scheme` is the scheme on screen, `'light'` or `'dark'`.",
             })}
           </Rich>
         </p>
-        <Note>
-          <p>
-            <Rich>
-              {text({
-                ja: 'ボタンの文言は`scheme`から決めています。ハイドレーションが終わるまでは、サーバーで描画した既定の配色に合わせた文言になります。これを避ける方法は',
-                en: 'The label comes from `scheme`. Until hydration, it matches the default scheme of the server render. How to avoid that is covered in ',
-              })}
-            </Rich>
-            <PageLink path="/:locale/color-scheme/switcher" />
-            <Rich>{text({ ja: 'を見てください。', en: '.' })}</Rich>
-          </p>
-        </Note>
-      </DocSection>
-
-      <Playground
-        description={text({
-          ja: 'ここまでで作ったボタンを、このサイトのプロバイダにつないでいます。',
-          en: 'The button built on this page, wired to this site’s provider.',
-        })}
-        id="try"
+        <p>
+          <Rich>
+            {text({
+              ja: '`update`に渡した`preference`は、ユーザーが選んだ配色として`localStorage`に保存されます。開いているほかのタブも、同じ配色に変わります。',
+              en: 'The `preference` passed to `update` is saved in `localStorage` as the visitor’s choice. Every other open tab changes to it too.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <TryIt
         steps={[
           text({
-            ja: 'ボタンを押すと、このサイト全体の配色が切り替わります。ボタンの文言も反対の配色に変わります。',
-            en: 'Press the button. The whole site switches, and the label flips to the other scheme.',
+            ja: '「ダーク」を押すと、このページの配色が変わります。',
+            en: 'Press Dark, and this page changes scheme.',
           }),
           text({
-            ja: 'ヘッダーの配色の切り替えボタンを押すと、こちらのボタンの文言も一緒に変わります。どちらのボタンも同じプロバイダを読んでいます。',
-            en: 'Press the color scheme switch in the header. This button’s label changes with it: both read the same provider.',
+            ja: '再読み込みしても、選んだ配色のままです。',
+            en: 'Reload, and the choice stays.',
           }),
           text({
-            ja: 'ダークにした状態でページを再読み込みすると、白い画面を挟まずに最初からダークで表示されます。',
-            en: 'With the site dark, reload the page. It comes back dark from the start, with no white flash.',
+            ja: '「システム」を押すと、OSの設定に従う状態に戻ります。',
+            en: 'Press System, and the page follows the OS again.',
           }),
         ]}
-        title={text({ ja: '切り替えのデモ', en: 'Switch demo' })}
+        title={text({
+          ja: 'このページの配色',
+          en: 'This page’s scheme',
+        })}
       >
-        <ToggleDemo />
-      </Playground>
-    </DocPage>
+        <SchemeSwitch />
+      </TryIt>
+    </LearnPage>
   );
 }

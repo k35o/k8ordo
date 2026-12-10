@@ -1,56 +1,17 @@
 # @k8ordo/field
 
-> A value declared once — its kind, its constraints, its default, and the
-> words a form shows when it refuses one — as plain, frozen data.
-> `field.integer({ min: 1, default: 1 })` returns
-> `{ '~kind': 'integer', min: 1, default: 1 }`, typed as the `number` it
-> reads as. `@k8ordo/state` reads a declaration for a URL param or a stored
-> value, `@k8ordo/form` for a form's fields, and `@k8ordo/framework` for a
-> route's params and the environment; each refuses, as it is handed one, what
-> its place cannot hold. No transforms and no schema library: a refusal is
-> named by the `ValidityState` flag the browser sets for the same mistake.
->
-> Like every k8ordo package it uses only what has reached Baseline newly
-> available, and ships no polyfills or legacy fallbacks.
+> The vocabulary the `@k8ordo/*` packages declare a value in: its kind, its constraints, its default and the words a form shows. Declare a value once with `field`, and `@k8ordo/state`, `@k8ordo/form`, `@k8ordo/framework` and the rest read it by the same rules. `read` parses input into a value and a list of refusals.
 
 When installed via npm, these docs live under `node_modules/@k8ordo/field/docs/`.
 
-## Guide
+Start with the [guide](GUIDE.md), then open the reference for the kind you are declaring.
 
-- [Design Guide](GUIDE.md): what the package owns and does not (where a
-  value lives, what a place can hold, transforms, asynchronous checks),
-  declaring with one builder per kind, `required` and `messages`, absence and
-  the default, naming the types (`Field`, `ValueOf`, `ValuesOf`, and the
-  marks a package refuses by type), reading a value at a boundary no package
-  owns, and what it guarantees.
-- [Kinds](references/kinds.md): every builder, its options and the value it
-  reads as — text (`string`, `email`, `url`, `tel`, `password`), `number` and
-  `integer`, `boolean`, `enum`, dates and times as their strings, `file`,
-  `list` and `object`.
-- [Reading](references/reading.md): `read(declaration, input)` (the value
-  with every refused part replaced by its fallback, and the issues),
-  `write(declaration, value)` (the strings a URL holds), `explain(issue)`
-  (English, without the value), and every flag.
+## Docs
 
-## Entry point
-
-- `@k8ordo/field` — `field`, one builder per kind: `field.string()`,
-  `email()`, `url()`, `tel()`, `password()`, `number()`, `integer()`,
-  `boolean()`, `enum(values)`, `date()`, `time()`, `datetime()`, `file()`,
-  `list(item)` and `object(fields)`, with `default`, `min`/`max` (numbers,
-  dates and times; on a list, its item count), `step` (numbers),
-  `minLength`/`maxLength`/`pattern` (text; the pattern matched whole with the
-  `v` flag), `accept` (a file), and on every kind but `list` and `object`
-  `required` and `messages` (`list` takes `messages`). An option the kind
-  does not take is a type error, and a builder refuses `min` above `max`, an
-  enum with no values or a repeated one, a pattern the `v` flag rejects and a
-  default its own constraints refuse, as `field.<kind>: …`. An absent value
-  (`undefined`, `null`, `''` but for text, an empty `File`) reads as the
-  `default`, else `''` for text, `false` for a boolean, `[]` for a list, and
-  `undefined` otherwise, which its type then includes; `required` refuses
-  it. `read`, `write` and `explain` read, spell and word a declaration's
-  values. Types: `Field<Value, Data>`, `ValueOf`, `ValuesOf`, `FieldData`
-  and the data of each kind (`TextData`, `NumberData`, `BooleanData`,
-  `EnumData`, `TimeData`, `FileData`, `ListData`, `ObjectData`,
-  `ScalarData`), `Kind`, `TextKind`, `TimeKind`, `Flag`, `FieldMessages`,
-  `Issue`, `Reading`, `Builders`.
+- [Guide](GUIDE.md): what the package owns, install, a quick start, who reads a declaration and the rules
+- [Declaring values](references/declaring.md): `field`, `default`, `required`, `messages`, builder errors
+- [Text and numbers](references/text-and-numbers.md): `field.string`, `field.email`, `field.url`, `field.tel`, `field.password`, `field.number`, `field.integer`
+- [Choices and dates](references/choices-and-dates.md): `field.boolean`, `field.enum`, `field.date`, `field.time`, `field.datetime`
+- [Lists, objects and files](references/lists-and-objects.md): `field.list`, `field.object`, `field.file`
+- [Reading](references/reading.md): `read`, `write`, `explain`, the flags
+- [Types](references/types.md): `Field`, `ValueOf`, `ValuesOf`, the data types

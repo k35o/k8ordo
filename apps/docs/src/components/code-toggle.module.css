@@ -1,0 +1,69 @@
+/* better-css-modules-disable pure/selector -- the rules at the end style view-transition pseudo-elements by their class, which the bundlers scope like a class selector, but the check counts no class inside ::view-transition-*() as local */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 3);
+  min-width: 0;
+}
+
+.switch {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: calc(var(--spacing) * 1);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-mute);
+  padding: calc(var(--spacing) * 1);
+}
+
+.option {
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  padding-inline: calc(var(--spacing) * 4);
+  padding-block: calc(var(--spacing) * 1.5);
+  cursor: pointer;
+  color: var(--color-fg-mute);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  transition-property: background-color, color, box-shadow;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--easing-out);
+
+  &[aria-pressed='true'] {
+    background-color: var(--color-card);
+    box-shadow: var(--shadow-card);
+    color: var(--color-primary-fg);
+    font-weight: var(--font-weight-bold);
+  }
+}
+
+.option:focus-visible {
+  outline-style: none;
+  box-shadow: var(--shadow-ring-info);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(.exit) {
+    animation: out var(--duration-fast) var(--easing-out) both;
+  }
+
+  ::view-transition-new(.enter) {
+    animation: in var(--duration-moderate) var(--easing-out) both;
+  }
+}
+
+@keyframes out {
+  to {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * -1.5);
+  }
+}
+
+@keyframes in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * 1.5);
+  }
+}

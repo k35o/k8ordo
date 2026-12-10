@@ -1,425 +1,29 @@
 # @k8ordo/router
 
-The URL's pathname axis, owned. One route table is the application's pathname
-schema, and from it come the types, the matching, the links, and the
-navigation — over the Navigation API and URLPattern.
+The pathname of the URL, owned by one route table. From `defineRoutes` come the pattern types, the matching, the links and the page changes, over the Navigation API and URLPattern, so a plain `<a>` changes the page without a document load and a link to a pattern the table lacks is a type error.
 
-Like every k8ordo package it assumes React 19 and Server Components, uses only
-what has reached Baseline newly available, and ships no polyfills or legacy
-fallbacks. Both the Navigation API and URLPattern reached Baseline in 2025–26;
-this package treats them as simply present.
+## Install
 
-## What it does not own
-
-Search params and history-entry state belong to `@k8ordo/state`. This package
-has no `useSearchParams`, and it never hands out the raw search string: a
-component that reads one field of the search should re-render when that field
-changes and not otherwise, which is a job for keyed subscriptions, not for a
-router. The division is the URL itself — pathname here, everything after it
-there.
-
-It also does not fetch. There is no loader, no route-level data API, and no
-cache. Data belongs to the component that needs it — `use()` and `<Suspense>`
-in a client app, the server in a framework one — and a router that owned
-fetching would be a second, competing answer to a question React already
-answers.
-
-## The shape of it
-
-```
-routes.ts        defineRoutes({ … })      the pathname schema, one place
-   ↓ mounted once
-<Router routes>  match → stack → render   layouts wrap through <Outlet />
-   ↑ never imported by pages
-pages            href / useParams
-                 take the pattern string; Register supplies the check
+```bash
+pnpm add @k8ordo/router @k8ordo/field
 ```
 
-The table's value is held by `<Router>` and nothing else. Everything a page
-needs — building a link, going somewhere, reading its own params — works from
-the pattern **string**, so the module that imports the pages is never imported
-back by them.
+It needs React 19.3 or later and Vite, whose `import.meta.env.BASE_URL` the links and the matching read. A client-rendered application also needs a server that answers every pathname of the table with its `index.html`, which Vite's dev server and `vite preview` do. Under `@k8ordo/framework`, import these names from `@k8ordo/framework` instead: the framework renders the table from your route files.
 
-## The route table
+## Quick start
 
-```ts
-// routes.ts
+```ts title="src/routes.ts"
 import { defineRoutes } from '@k8ordo/router';
 
-import { DocsLayout } from './docs-layout';
-import { Guide } from './guide';
-import { Home } from './home';
-import { NotFound } from './not-found';
-import { ProductList } from './product-list';
-import { ProductPage } from './product-page';
+import { Home } from './pages/home';
+import { NotFound } from './pages/not-found';
+import { ProductPage } from './pages/product-page';
 
 export const routes = defineRoutes({
   '/': Home,
-  '/products': {
-    children: {
-      '/': ProductList,
-      '/:id': ProductPage,
-    },
-  },
-  '/(docs)': {
-    layout: DocsLayout,
-    children: { '/guide': Guide },
-  },
+  '/products/:id': ProductPage,
   '/*': NotFound,
 });
-```
-
-- A **leaf** is the component to render. A **branch** is `{ layout?, children }`,
-  and a child key of `'/'` is the branch's own index page.
-- **`/:name`** captures a segment, decoded. **`/*`** matches whatever nothing
-  before it did.
-- **`/:name+`** is a rest param: it captures every remaining segment, one or
-  more, as an array ([Rest params](#rest-params)).
-- **`/(name)`** is a route group: it structures the table — its own layout, its
-  own subtree — without contributing a URL segment. It exists because `'/'` can
-  only appear once in an object, so two sections at the same depth could not
-  otherwise have different layouts.
-- **A trailing slash is the same pathname.** `/products/` matches `/products`.
-- A branch may name a **`loading`** component — no props — to show while
-  what is below it suspends: `{ layout, loading, children }` puts a
-  `<Suspense>` there, inside the branch's `error` boundary.
-- A branch may name an **`error`** component beside its layout:
-  `{ layout, error, children }`. When anything below throws, it renders in
-  the layout's hole instead — with `{ error, reset }` as props (`ErrorProps`;
-  the component's type is `ErrorComponent`) — and the frame around it
-  survives. Leaving the page that failed clears the failure.
-
-### Order is the rule
-
-Matching walks the table top to bottom and takes the first pattern that fits.
-Precedence is what you wrote — there is no specificity ranking to reason
-backwards from, which means a table can be read like the code it is.
-
-```ts
-defineRoutes({ '/:slug': Article, '/about': About }); // /about → Article
-defineRoutes({ '/about': About, '/:slug': Article }); // /about → About
-```
-
-Put `/*` last, for the same reason.
-
-### Rest params
-
-`/:name+` ends a pattern and takes every segment left — one or more, never
-zero — as an array, each segment decoded on its own:
-
-```ts
-const routes = defineRoutes({
-  '/files': FileIndex,
-  '/files/:path+': FilePage,
-});
-
-routes.match('/files/a/b')?.params; // { path: ['a', 'b'] }
-routes.match('/files/a%2Fb/c')?.params; // { path: ['a/b', 'c'] }
-routes.match('/files')?.pattern; // '/files' — zero segments is not a match
-```
-
-A link takes the same array, and escapes each segment before joining them
-with `/`:
-
-```ts
-href('/files/:path+', { path: ['a/b', 'c'] }); // '/files/a%2Fb/c'
-href('/files/:path+', { path: [] }); // ✗ throws: at least one segment
-href('/files/:path+', { path: ['a', ''] }); // ✗ throws: an empty segment
-```
-
-A bound `href` (`bindParams`) takes it the same way, and `useParams`,
-`useMatch` and `matchPath` hand back the array. In the types, `ParamsOf`
-gives `{ path: readonly string[] }`, a link takes an array of anything with
-one spelling, and `PathFor<'/files/:path+'>` is `` `/files/${string}` ``.
-
-It also takes the one segment a `/:name` beside it takes, so order decides
-between them as between everything else: declare `/files/:id` first, or it
-never matches. There is no optional form — `:name*` and `:name?` are refused
-when the table is defined: a pattern for the prefix itself — `/files` above —
-is what answers zero segments.
-
-### What fails at definition time
-
-A table is checked when the module loads, not when someone first navigates.
-The grammar is the forms above and nothing more: a literal segment, a
-`:name` (a JavaScript identifier, as URLPattern reads one), and — as the
-last segment of the full pattern — a `:name+` or a `*`, plus `/(name)`
-groups. URLPattern reads much more (`:id?`, `:path*`, `{…}`, a param inside
-a segment), and the types would read those differently from the matching,
-so every other spelling is refused:
-
-| written                                                                               | error                                                                                                                                 |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| a segment outside the grammar (`/:id?`, `/files/:path*`, `/foo-:bar`, `/files/*.pdf`) | `defineRoutes: route pattern "/:id?" has the segment ":id?", which is not part of the grammar — …`, followed by what a segment may be |
-| a rest param or a wildcard before the end of the full pattern                         | `defineRoutes: route pattern "/files/:path+/edit" puts ":path+" before the end — a rest param must be the last segment`               |
-| an empty segment (`/a//b`, `/a/`)                                                     | `defineRoutes: route pattern "/a/" has an empty segment — …`                                                                          |
-| the same full pattern twice, wherever the copies nest                                 | `defineRoutes: route pattern "/x" is declared twice`                                                                                  |
-| a group with no children (it would redeclare the index)                               | `defineRoutes: route group "/(oops)" must have children`                                                                              |
-| a key not starting with `/`                                                           | `defineRoutes: route pattern "x" must start with "/"`                                                                                 |
-| parentheses that are not exactly a group (`/(admin)/new`)                             | `defineRoutes: route group "/(admin)/new" must be "/(name)" and nothing else — a regular expression is not part of the grammar`       |
-
-The position is read on the full pattern, not on the key:
-`'/files/:path+': { children: { '/edit': FileEditor } }` is refused as
-`/files/:path+/edit`, while a branch whose children are only its `'/'` index
-keeps the rest param last.
-
-## Mounting it
-
-```tsx
-import { Outlet, Router } from '@k8ordo/router';
-
-import { routes } from './routes';
-
-export function App() {
-  return <Router routes={routes} />;
-}
-
-// a layout renders what it wraps through Outlet
-export const DocsLayout = () => (
-  <section>
-    <nav>…</nav>
-    <Outlet />
-  </section>
-);
-```
-
-Every same-origin link or programmatic navigation the table claims is handled
-in the browser; the rest is left alone, so a real document load — and a real
-404 — stays the server's answer. A pathname the table does not match renders
-nothing rather than guessing.
-
-Four kinds of navigation are never the application's, whatever the table says:
-a reload, a form submitted with a body (POST), a download, and a move to a
-fragment within the document — nor is any navigation the platform does not
-let a page intercept, such as one to another origin. A move that drops the
-fragment (`/docs#api` to `/docs`) is not a move to a fragment: the platform
-loads a document for it, so it is the application's like any other. Intercepting any of the four would silently do
-nothing where the platform would have done the obvious thing — a POST body
-only the server can act on, an `F5` that stops reloading. A GET form carries
-no body, so the search-shaped submissions `@k8ordo/state` builds still come
-through.
-
-A `/*` at the end of the table answers every pathname, so it claims a link to
-a file the host serves as well: `/report.pdf` renders the `/*` component
-instead of the file. Mark such a link with `download` — the browser then
-reports a download at the click, and the router leaves it alone. (Under the
-framework the runtime claims every same-origin URL too, finds out from the
-answer, and reloads into the file; `download` saves that round trip.)
-
-A leaf can be `React.lazy(...)`, which the table stores as any other component;
-put a `<Suspense>` in a layout above it so there is somewhere to fall back to
-while the chunk arrives. The fallback shows on the first render and on a
-navigation that mounts that `<Suspense>` anew. A page change under a
-`<Suspense>` already on screen renders in the background, so the previous page
-stays until the chunk is in. A branch that names an `error` wraps what is
-below in a `<Suspense fallback={null}>` of its own, so a lazy page under that
-branch shows nothing there instead of reaching a layout's fallback above it:
-give such a page its `<Suspense>` below the boundary — in a nested branch's
-layout, or around the lazy component itself.
-
-## Links and navigation
-
-```tsx
-import { href, useParams, usePathname } from '@k8ordo/router';
-
-<a href={href('/products/:id', { id })}>…</a>;
-<a href={href('/products')}>…</a>; // no params, no second argument
-
-navigation.navigate(href('/products/:id', { id })); // the same URL, from code
-navigation.navigate(href('/products'), { history: 'replace' });
-
-const { id } = useParams('/products/:id');
-const pathname = usePathname(); // where the browser is, table or no table
-```
-
-**There is no `<Link>`.** Under the Navigation API a plain `<a>` is already a
-client navigation — the router intercepts the event the browser was going to
-send anyway. A component wrapping it would add a second way to write the same
-thing and nothing else. An active link is a question you ask, not a prop:
-
-```tsx
-import { matchPath, useMatch } from '@k8ordo/router';
-
-useMatch('/products/:id'); // { id } when that page is showing, else null
-useMatch('/products/*'); // {} anywhere under /products, else null
-matchPath('/products/:id', pathname); // the same, pure, for a pathname in hand
-useMatch('/files/:path+'); // { path: ['a', 'b'] } on /files/a/b
-```
-
-**The current link is asked by pattern, never by URL.** In a Server
-Component — a framework layout, which receives `pathname` — ask
-`matchPath(pattern, pathname)`: it is a pure function in a module with no
-directive, so the server calls it itself. In a Client Component, ask
-`useMatch(pattern)`. Never compare `pathname === href(…)`: a pathname is in
-the table's terms and `href` returns the URL with Vite's `base` in front, so
-under a base the two never agree.
-
-`useMatch` takes a pattern from the table, or a table pattern followed by
-`/*` to mean "everything below it" — what a sidebar asks when it wants to
-know which section of the site is open. The pattern's own page is not below
-it: `/products/*` matches `/products/42` and not `/products`, which is
-`useMatch('/products')`. A section link that wants to be marked on the index
-as much as below it asks `useMatch('/products/*', { inclusive: true })`;
-`matchPath` takes the same options as its third argument. `useMatch` is
-built on `usePathname`, so it re-renders on the pathname and never on the
-search, and it needs no table in the browser — which is what makes it the one
-of these that also works under the framework, where `useParams` has no
-match to read.
-
-`usePathname` answers in the table's terms: a `base` the application is
-served under is taken off (see _Served under a base_).
-
-**`usePathname` changes when the URL changes, not when the new page appears.**
-Interception commits the URL first and the tree arrives when it has loaded, so
-on a slow navigation a link marks itself active while the previous page is
-still on screen — the same order the browser's own address bar follows. If the
-wait needs showing, `usePendingPathname()` is where a page change in progress
-is going — `null` when none is — set as the navigation starts and cleared once
-the new page is on screen or the navigation is given up; a state change sets
-nothing, unless the host loads the page again for it (a framework page that
-reads the search), which is a load in progress like any other. The caller that
-started it can instead await the `finished` its `navigation.navigate()`
-returned — it resolves when the tree is on screen (below).
-
-`usePathname` reads the platform rather than the table, which is why it is the
-one that also works under the framework, where the browser holds no table at
-all. It answers _where the URL is_; `useParams` answers _which route won_,
-and only something holding the table can say that. The search string is
-deliberately not on offer here: a component re-rendering on every search change
-would defeat `@k8ordo/state`'s keyed subscriptions, and the split at the `?` is
-the boundary between the two packages.
-
-`href` refuses a wildcard: `/*` is something to match, never something to link
-to. Param values are URL-encoded on the way in and decoded on the way out.
-What `href` returns is the URL a link points at — Vite's `base` in front of it
-(below) — so it is typed `string`, not as a path in the table.
-
-**A segment the whole application shares is bound once.** A locale, a tenant —
-a param every link would otherwise have to repeat — is supplied by a function
-instead, through `bindParams`:
-
-```ts
-// links.ts
-import { bindParams } from '@k8ordo/router';
-
-import { locales } from './i18n';
-
-export const href = bindParams(() => ({
-  locale: locales.getLocale(),
-}));
-```
-
-```tsx
-href('/:locale/products/:id', { id }); // locale from the source, id as before
-href('/:locale', { locale: 'en' }); // or overridden
-```
-
-`bindParams` returns the bound `href` itself. Patterns keep their full
-spelling, so the table's types apply unchanged; the source is read at each
-call, so a value that differs per request or per URL is read where it is
-current. Which package supplies the value is the application's business — the
-router knows a param name, nothing more. Import `href` from that one module
-everywhere, so no link reaches for the unbound one by accident.
-`normalizePathname` is the router's own reading of a pathname — a trailing
-slash dropped, root excepted — for code that compares pathnames the way the
-table does.
-
-**A page change from code is the platform's own call.**
-`navigation.navigate(href(…))` goes to the same URL the link would, and the
-router intercepts it the same way. There is no wrapper: `href` already does
-the typing and the base, and a second function would be a second way to
-write the same thing, as `<Link>` would. The call returns the platform's
-`{ committed, finished }`, and `finished` resolves once the new page is on
-screen, so an async action can await it and let `isPending` cover the wait:
-
-```tsx
-const [isPending, startTransition] = useTransition();
-
-startTransition(async () => {
-  try {
-    await navigation.navigate(href('/products/:id', { id })).finished;
-  } catch (error) {
-    // overtaken by another navigation
-    if (!(error instanceof DOMException && error.name === 'AbortError')) {
-      throw error;
-    }
-  }
-});
-```
-
-The page change does not join the action, so awaiting `finished` inside one —
-`useTransition`'s, `@k8ordo/ui`'s `Button` `action`, a `<form action>` —
-settles as soon as the page is on screen, and `isPending` covers exactly that
-wait. An event handler can await it the same way. A page change started while
-some unrelated action is still pending reaches the screen without waiting for
-that action either.
-
-Its default, `'auto'`, pushes an entry for another URL and replaces the
-current one for the same URL, as following a link does — the opposite of
-`@k8ordo/state`'s `update()`, which replaces by default, and for the same
-reason: going to a page is what the back button should undo, while refining
-what is on the page is not. **Changing pages is
-`navigation.navigate(href(…))`, the same URL as `<a href>`; changing state
-is `update()`.**
-
-## One way per URL
-
-Each thing an application does with a URL has one spelling, the same under
-`@k8ordo/router`, `@k8ordo/state` and `@k8ordo/framework`:
-
-| to                                                          | write                                                                                 |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| link to a page                                              | `href(pattern, params)`                                                               |
-| link to a page with its state                               | `def.href(href(pattern, params), values)`                                             |
-| link to the page itself with other state                    | `def.href('', values)`                                                                |
-| ask which page is showing                                   | `matchPath(pattern, pathname)` in a Server Component, `useMatch(pattern)` in a client |
-| change the page from code                                   | `navigation.navigate(href(pattern, params))`, the link's own URL                      |
-| change the state                                            | `update(values)`                                                                      |
-| move a page for good                                        | `redirect.ts`, its `to` a table pattern (`@k8ordo/framework`)                         |
-| redirect from a Server Action, a `guard.ts` or a `route.ts` | `redirect(href(pattern, params))` (`@k8ordo/framework/server`)                        |
-| show the page on screen in another locale                   | `withBase(locales.localize(pathname, locale))`                                        |
-
-The last row is the one URL built from a pathname rather than a pattern: the
-page showing may be any page. Nothing else compares or combines `pathname` and
-`href()` — `pathname` is in the table's terms and `href()` carries Vite's
-`base`. In a `[locale]` application, import `href` only from the module that
-binds the locale (`export const href = bindParams(…)`): the router's own
-`href` has the same name and type-checks too.
-
-## Served under a base
-
-The table is written from the application's root, and it stays that way when
-the application is served below one — Vite's
-[`base`](https://vite.dev/config/shared-options#base), `base: '/docs/'`. The
-router reads it from `import.meta.env.BASE_URL` and does the rest:
-
-- `href` puts it in front of every link: `href('/products')`
-  is `/docs/products`, and `href('/')` is `/docs/`.
-- `usePathname` takes it off, so what it returns compares with the patterns:
-  `/products` at `/docs/products`. `useMatch` follows, and `<Router>` matches
-  the table against the pathname below the base.
-- A URL outside the base is not the application's, and `<Router>` leaves it
-  to the browser whatever the table says.
-
-A URL of the table is `href`'s whatever reads it — a link, a
-`navigation.navigate()`, a `fetch()` of a framework `route.ts`
-(`href('/posts.json')`). `withBase(pathname)` and `withoutBase(pathname)`
-are the two steps for a path outside the table — a file in `public/` — and
-for a pathname in hand, which is in the table's terms already; `withoutBase`
-answers `null` for a URL outside the base. Each
-takes the base as a second argument for code Vite does not process, which
-has no `import.meta.env` to read. A relative base (`./`) names no path, so it
-adds and removes nothing.
-
-## Checking patterns against the real table
-
-Params are inferred from the pattern literal, so a missing or misspelled one
-fails to compile. The **pattern** is checked against the app's actual table,
-which the types learn by augmenting `Register` once:
-
-```ts
-// src/k8ordo-router.d.ts
-import type { routes } from './routes';
 
 declare module '@k8ordo/router' {
   interface Register {
@@ -428,443 +32,74 @@ declare module '@k8ordo/router' {
 }
 ```
 
-```ts
-href('/products/:id', { id }); // ok
-href('/prodcuts/:id', { id }); // ✗ not a pattern in the table
-href('/products/:id'); // ✗ ":id" is missing
+```tsx title="src/main.tsx"
+import { Router } from '@k8ordo/router';
+import { createRoot } from 'react-dom/client';
+
+import { routes } from './routes';
+
+const root = document.querySelector('#root');
+if (root === null) throw new Error('#root is missing');
+createRoot(root).render(<Router routes={routes} />);
 ```
 
-Without the augmentation nothing is unchecked: every place that takes a
-pattern (`href`, `useParams`, `useMatch`, `matchPath`, `PageProps`,
-`RouteContext`) is a type error that names the cause —
+```tsx title="src/pages/product-page.tsx"
+import { href, useParams } from '@k8ordo/router';
 
-```
-Argument of type '"/products"' is not assignable to parameter of type
-'"@k8ordo/router: no route table is registered; declare Register.routes, or
-under @k8ordo/framework generate .k8ordo/ and include it in tsconfig"'.
-```
-
-— and so is a table whose patterns are not literal (`routes: Routes`, or a
-branch typed ``Record<`/${string}`, RouteNode>``): `Register.routes is not a
-literal table`. There is no way to opt out into unchecked patterns; register
-the table `defineRoutes` returned. Augment only in an application — a library
-doing it would impose its table on every consumer.
-
-Under `@k8ordo/framework` this file is generated into
-`.k8ordo/register.gen.ts` from `routes/`, so hand-writing it there is
-writing a second answer to a question already answered. Hand-write it in a client application
-that mounts `<Router>` itself.
-
-The framework's generated `Register` also carries `params`: per pattern, the
-type the route file's `params` declaration (`field.object({ … })`)
-reads. With it, `href` takes a param as the page receives it — `{ id: 42 }`
-for a declaration that said integer — and spells it the one way the
-declaration reads back. A value with no URL spelling (an object) is refused.
-For a pattern no declaration along its stack covers — every pattern of a
-hand-written table — a link takes any value with one spelling (a string, a
-number, a bigint, a boolean). Once a declaration covers a pattern, a param
-the declarations leave alone is a string, as the page receives it, and a
-param the pattern names is never `undefined`, since a segment is never
-empty. `useParams` is unaffected: what a hand-written table matches
-is always a string.
-
-The shapes these checks use are exported for code of your own:
-`RegisteredPattern` (every leaf pattern in the table — each page and each
-`/*`, never a prefix with no page of its own), `RegisteredNavigablePattern`
-(the ones a link can point at — no wildcards), `RegisteredParams<P>` (what a
-link to `P` takes) and `RegisteredPageParams<P>` (what the page at `P`
-receives). Before the augmentation the first two are the string that names
-the cause, which no pattern satisfies.
-
-## Links that carry state
-
-`@k8ordo/state` builds on the URL `href` returns: a page state's
-`href(url, values)` puts its own search params and fragment on it, and adds
-no base of its own.
-
-```ts
-listState.href(href('/products'), { q, page: 2 }); // '/products?q=…&page=2'
-```
-
-The pattern is checked once, here, against the table; state has no table of
-its own to register. A path is never checked on its own: a URL is built with
-`href` from a pattern, so there is no type for a hand-written path to pass.
-
-## What navigation guarantees
-
-**`finished` means the page is on screen.** The intercept handler resolves in
-a layout effect, once React has committed the new tree and before the browser
-paints it, so anything awaiting the platform's promise for a page change is
-awaiting the render, not the URL write. The render it waits for is the first
-commit of the new tree: a lazy page that suspends into a `<Suspense>` the
-navigation mounts anew commits its fallback first, and `finished` resolves
-then, before the chunk is in.
-
-**A state change is not a page change.** When only the search or the entry
-state moved, the pathname is the one whose tree is on screen: the route tree
-is left alone, nothing remounts, and focus is not disturbed. A push or a
-replace leaves scroll alone too — this is why a search update never scrolls
-the page back to the top — and is intercepted with no handler, so its
-`finished` — `@k8ordo/state`'s `update().finished` included — settles as
-soon as the navigation commits, with no render to wait for. Going back or
-forward between two entries of the page is the exception: the viewport
-returns to where that entry was left, once the page has rendered the
-entry — what it renders through `useDeferredValue` included — so a
-filtered list comes back to where it was read, and that `finished` waits for
-the render. The comparison is against the
-page showing, not against the address bar — interception commits the URL
-first, so a state update issued while another page is still loading is a page
-change: it lets that page finish arriving, and its `finished` waits for that
-render. Going back while another page is still loading, to the entry of the
-page still on screen, calls that page change off: the page stays where the
-visitor scrolled it.
-
-**Route changes render in the background.** The new tree renders at the
-priority `useDeferredValue` gives it, so the old page stays on screen and
-interactive while the new one prepares, and a `<Suspense>` that is already
-showing keeps its content instead of falling back. It is deliberately not a
-transition: while any async action is pending React holds every transition
-until that action ends, which would stall a page change behind an unrelated
-action and deadlock an action that awaits `finished`. The commit is still
-tagged with `addTransitionType` — `navigation`, and one of `navigation-push`,
-`navigation-replace`, `navigation-traverse` — which is what a
-`<ViewTransition>` reads to animate a page change and nothing else (below).
-
-**The page being left keeps its own values.** `<Router>` tells
-`@k8ordo/state`, per tree, the pathname it was applied for, so a page state
-in the page still on screen keeps the values its URL had as it was left,
-while the URL already names the next page; the next page renders with its
-own from its first render. `usePathname()` follows the URL all the same. A
-host of your own tells it through `TreePathname` (_A host of your own_,
-below); one that does not leaves a page state under it following the URL.
-
-**A new page starts at the top.** Once the new tree is on screen, the
-viewport goes where a document load would have put it: the top, or the
-element a `#fragment` names.
-
-**Back and forward return to where the entry was left.** The viewport goes
-back to where the visitor left that entry — between two entries of the same
-page too, and to an entry from before a reload, which still belongs to the
-same document. The router puts it there itself, at once (a root
-`scroll-behavior: smooth` does not animate it), rather than leaving it to the
-browser: Chromium restores a position that the new page's layout clamped
-while the navigation was in flight, so a page that measures itself as it
-renders would come back at its bottom. Scrolling the page still on screen
-while the next one loads does not change where the next one lands — what
-moved was the page being left. An entry that was never on screen — a page
-change called off while it loaded — starts at the top, or at its fragment,
-as a new page does. Only the document's scroll position comes back: an
-element scrolled inside the page and the pinch-zoom scale do not.
-
-WebKit is the exception. In a document it loaded again on coming back from
-another origin, it gives a traversal to an earlier entry no key, so the router
-has no recorded position to look up and the browser restores it instead. If
-the visitor scrolled the page still on screen while the next one loaded, the
-browser does not restore it, and the page stays where they scrolled it. Coming
-back from another site, WebKit does not report some traversals at all — to an
-entry from before that site, and, once the visitor has moved on, back to the
-page they came back to, even before the next page has loaded — so the router
-reloads the page: the browser restores the position of a page rendered on the
-server, and a page rendered on the client starts at the top. A step within a
-page that only moves the search is not reloaded unless `refresh(url)` says the
-page reads it or a page is still loading. A link followed while the page
-reloads opens as a document load.
-
-Any other state change never moves the viewport — same pathname, same
-place — so a filter update does not scroll the reader back to the top.
-
-**Superseded navigations abort.** A second navigation aborts the first through
-the platform's own signal: the overtaken `finished` rejects with the abort
-reason, and its tree never reaches the screen even if its load had already
-come back. Going back or forward within a page counts too: replaced by a
-navigation of its own before the page has rendered the entry — an effect
-that corrects the URL, say — its `finished` rejects, and the position is not
-restored. `load` receives that signal, so a payload fetch under the framework
-is cancelled outright. A `React.lazy` chunk cannot be — a dynamic import takes
-no signal — so in a client application it finishes in the background and is
-kept for the next visit, while the page it belonged to is never shown.
-
-## Animating page changes
-
-A route change renders in the background, and React's `<ViewTransition>`
-animates what such a render changes, as it does a transition. Put one around
-the hole the pages render into and key it on the router's transition types,
-so it animates page changes and stays out of every transition — a `Button`'s
-pending action or a `@k8ordo/ui` component's `changeAction` is one, and must
-not cross-fade the page:
-
-```tsx
-import { Outlet } from '@k8ordo/router';
-import { ViewTransition } from 'react';
-
-export const RootLayout = () => (
-  <>
-    <nav>…</nav>
-    <ViewTransition
-      default="none"
-      update={{ navigation: 'auto', default: 'none' }}
-    >
-      <Outlet />
-    </ViewTransition>
-  </>
-);
-```
-
-`update`, because the boundary stays and its content changes; `auto` is the
-browser's own cross-fade. The router tags every page change `navigation`,
-plus the kind the platform reported — `navigation-push`,
-`navigation-replace` or `navigation-traverse` — so a back button can slide
-the other way from a link:
-
-```tsx
-<ViewTransition
-  default="none"
-  update={{
-    'navigation-push': 'slide-forward',
-    'navigation-replace': 'slide-forward',
-    'navigation-traverse': 'slide-back',
-    default: 'none',
-  }}
->
-  <Outlet />
-</ViewTransition>
-```
-
-with each class styled through `::view-transition-old(.slide-back)` and
-`::view-transition-new(.slide-back)`. A state change — `@k8ordo/state`'s
-`update()` — never changes the tree, so it never animates. Under the
-framework the same `<ViewTransition>` wraps a layout's `children`, and a
-Server Component layout can render it directly.
-
-`@k8ordo/ui`'s stylesheet turns view-transition animations off under
-`prefers-reduced-motion`; an application without it adds that rule itself.
-
-## Page views
-
-`usePageView` is not the DOM's `pageshow` event. A document fires
-`pageshow` for its own load and when the back/forward cache brings it back,
-and for nothing the router does: a page change rendered in place fires none.
-`usePageView` hears all three — the document's load, every page change, and
-the back/forward cache — and nothing for a navigation that keeps the
-pathname, which is what a page-view counter or an analytics tool counts.
-
-```tsx
-'use client';
-
-import { usePageView } from '@k8ordo/router';
-
-export function PageViews() {
-  usePageView(({ url }) => {
-    gtag('event', 'page_view', {
-      page_location: url.href,
-      page_title: document.title,
-    });
-  });
-  return null;
+export function ProductPage() {
+  const { id } = useParams('/products/:id');
+  return (
+    <>
+      <h1>Product {id}</h1>
+      <a href={href('/')}>Home</a>
+    </>
+  );
 }
 ```
 
-`usePageView(callback)` calls `callback` each time the visitor is shown a page
-with the component on it, without an effect in the application. In the root layout it hears every page;
-in a page, only the showings of that page:
+On `/products/42`, `id` is `'42'`. Clicking the link changes the page without loading a document, and `/nowhere` renders `NotFound`. `href('/prodcts/:id', …)` is a type error, because the table has no such pattern.
 
-```tsx
-'use client';
+## Parts
 
-export function ViewCounter({ slug }: { slug: string }) {
-  usePageView(() => {
-    void fetch(`/api/posts/${slug}/views`, { method: 'POST', keepalive: true });
-  });
-  return null;
-}
-```
+| Question                       | API                                    |
+| ------------------------------ | -------------------------------------- |
+| Which pathnames exist          | `defineRoutes`                         |
+| What is on screen              | `<Router>`, `<Outlet>`, `useParams`    |
+| The URL of a pattern           | `href`, `bindParams`                   |
+| Where the browser is           | `usePathname`, `useMatch`, `matchPath` |
+| Where a page change is going   | `usePendingPathname`                   |
+| A page change from code        | `navigation.navigate(href(…))`         |
+| Each page the visitor is shown | `usePageView`                          |
 
-A page is shown by:
+## Rules
 
-- the document's load, when the page hydrates or first renders;
-- a page change — a link, `navigation.navigate()`, going back or forward to
-  another page;
-- the back/forward cache bringing the document back.
+- One table, written from the root, and one `Register` augmentation in the application.
+- Pages never import the table. They name a pattern as a string, and `Register` checks it.
+- Declaration order decides which entry matches. There is no ranking by specificity.
+- A mistake in the table is refused when the module loads, with the pattern and the rule it breaks.
+- A URL the table does not match is the browser's: a document load, and the server's 404.
+- A page change is `navigation.navigate(href(…))` or a plain `<a>`. There is no `<Link>` and no `navigate` wrapper.
+- A link is built with `href`. Never compare a pathname with `href(…)`; ask `matchPath` or `useMatch`.
+- `<Router>` renders in the browser only, once per document. Mount it with `createRoot`.
 
-A navigation that keeps the pathname shows no page: the search or the
-fragment moving, `@k8ordo/state`'s `update()`, a page the framework renders
-again for its search. Nor does a page change called off before its page
-arrived. A server render calls nothing.
+## What it does not own
 
-`callback` receives `{ url, navigationType }`. `url` is the URL the page was
-shown at — for the document's load, the URL it was loaded at, before any script
-or state update rewrote its search. `navigationType` is `push`, `replace` or
-`traverse` for a page change, the load's own kind for the document's first
-page (`navigation.activation`, so `reload` too), and `traverse` for the
-back/forward cache. A counter that leaves out going back skips `traverse`.
+- The search string, history-entry state and the fragment as data: `@k8ordo/state`.
+- The kind of a param, such as a number or an enum: `@k8ordo/field`, read by `@k8ordo/framework`.
+- Server rendering, route files, the 404 status and redirects: `@k8ordo/framework`.
+- Data loading: `use()` and `<Suspense>` in a client application, the server under the framework.
+- The locale: `@k8ordo/i18n`. A shared segment such as `:locale` is filled by `bindParams`.
+- Animations: React's `<ViewTransition>`. The router only names each page change's transition types.
+- Form submissions that carry a body: the browser and the server.
 
-It runs after the page is painted — after the animation, under a
-`<ViewTransition>` — with the new page's `<title>` in place, and once per
-component for each page shown. A component that appears after its page was
-shown — under a `<Suspense>` that resolved later, or in a panel the visitor
-opened — is told about that page when it appears. Strict Mode running effects
-twice, or an `<Activity>` hiding and showing the component, does not tell it
-again. `callback` is read when it runs, so it sees the component's current
-props and needs no memoizing.
+## Reference
 
-An analytics tool's own counting of history changes counts these page changes
-again, and a search change too: turn it off. `usePageView` needs a `<Router>`
-above it, or a page rendered by `@k8ordo/framework` around it, and throws
-without one.
-
-## Testing
-
-Nothing here is mocked, so a test needs a browser environment (this package's
-own suite uses Vitest's browser mode in Chromium, Firefox and WebKit). The one
-thing to know: a test that navigates must intercept, or `navigation.navigate()`
-is a cross-document load that takes the test runner with it. And Vitest's
-browser mode runs a test inside an iframe, where Firefox and WebKit do not
-restore the scroll position on back and forward — Firefox also runs a
-traversal's handler twice there — so this package asserts going back and
-forward in a top-level page it opens with Playwright.
-
-```tsx
-// a test that mounts <Router> is already intercepting; one that sets up a URL
-// outside the table has to play the router itself
-const interceptEverything = (event: NavigateEvent) => {
-  if (event.canIntercept) event.intercept();
-};
-```
-
-`match` is a pure function and needs no browser: a table's shape, its params
-and its precedence can all be asserted directly.
-
-The router keeps two things for the document between navigations: the
-position each history entry was left at (copied into `sessionStorage`, so a
-reload keeps it) and the pathname a page change is loading, which a
-`<Router>` unmounted before that page arrived leaves behind for the next
-test's `usePendingPathname()`. `resetRouter()` from `@k8ordo/router/testing`,
-an entry of its own, forgets both; unmount what was rendered first.
-
-```ts
-import { resetRouter } from '@k8ordo/router/testing';
-
-afterEach(() => {
-  resetRouter();
-});
-```
-
-## Under the framework
-
-`@k8ordo/framework` renders pages on the server, so the
-browser receives a tree rather than building one from a table — there is no
-route table in the client bundle at all, and layouts nest through `children`
-instead of `<Outlet />`. What stays is navigation: the framework's client
-runtime is a host built on `@k8ordo/router/host`, as `<Router>` is
-(_A host of your own_, below).
-
-The table itself stays on the server, generated from `routes/`, and the
-framework walks it with `matchAll(pathname)`: every pattern that fits, in
-declaration order, where `match(pathname)` is only the first. A fit whose
-params a `params` along its stack refused is passed over as if the
-pattern had not fit, so the walk goes on to the next pattern, the catch-all
-included.
-
-A framework `route.ts` — an answer that is not a page, a feed or JSON —
-exports a function per request method, and `RouteContext<'/feed.xml'>` is
-what each receives: the `Request`, and `params` typed as a page's are.
-
-A page under the framework says it is not there with `notFound()` — the
-product its id names does not exist. It throws, so nothing after it runs, and
-the framework answers with the nearest `not-found.tsx` under a 404. It lives
-here, next to the table it answers for, and `@k8ordo/framework` re-exports it;
-`isNotFound(value)` recognises what it throws, by a registry brand rather than
-a class, since a page and the framework may hold two copies of this package.
-Under a client `<Router>` there is no status to answer with, and `notFound()`
-is an error like any other.
-
-What carries across unchanged is everything that needs no table: `href` and
-`bindParams`, `usePathname`, `useMatch` and `matchPath`, `usePageView`, and
-`normalizePathname` — an application on the framework imports them from
-`@k8ordo/framework`, which re-exports them by name, and never names this
-package. `usePathname` reads the pathname the render is for on the server,
-which the framework's runtime supplies in either mode. What does not
-carry across is `useParams` — it reads the match from context, and under the
-framework there is no match in the browser to read. A framework page receives its `params` as a prop from the
-server instead, which is the only form Server Components can take them in.
-
-Those props have a type here, by the pattern the directory puts the file
-under: `PageProps<'/products/:id'>` is `{ params, pathname }` with `params`
-typed by the declarations the framework read (the generated `Register`
-carries them), plus `search` for a page that exports `search` (typed by what
-it reads), and `LayoutProps<'/products'>` adds `children` — with `params`
-left as strings whatever the declarations say, since `not-found.tsx` renders
-under a layout whether or not its declarations accepted. Neither carries the
-request: a route file reads it through the framework's `cookies()` and
-`requestHeaders()`. A route file writes its props with these
-two, never inline, so the pattern is named once and the declarations say the
-rest; the generated table checks them at the import too. `PageProps` takes a
-pattern the table has a page at, and `LayoutProps` any pattern, a layout's
-with no page of its own included.
-
-## A host of your own
-
-`@k8ordo/router/host` is what a host builds a router from: `<Router>` is one
-host, and `@k8ordo/framework`'s client runtime is the other. An application
-never imports this entry — every name an application writes is in
-`@k8ordo/router` — so only code that renders trees of its own on the
-Navigation API, the way the framework renders server-produced ones, reaches
-for it.
-
-```tsx
-import {
-  NavigationGeneration,
-  PathnameProvider,
-  ShownPage,
-  TreePathname,
-  useInterceptedNavigation,
-} from '@k8ordo/router/host';
-
-const [latest, setLatest] = useState(initial);
-const { generation, shown } = useInterceptedNavigation<Value>({
-  claim: (url) => boolean, // synchronous: the only moment interception is possible
-  load: (url, signal) => Value | Promise<Value>,
-  apply: setLatest, // an ordinary update, never inside a transition
-});
-const current = useDeferredValue(latest); // render this, not `latest`
-```
-
-A fourth, optional member, `refresh: (url) => boolean`, says whether a
-navigation that keeps the pathname on screen still has to load — the page
-showing reads what moved. Without it such a navigation is a state change and
-loads nothing; with it, it loads and applies like a page change but as a
-state change otherwise: no focus reset and no transition types, and no
-scroll but going back or forward, which returns to where that entry was left
-once the page loaded again is on screen. The framework's runtime answers it
-for a page that exports `search`. The handler's type is `NavigationHandler`.
-
-A host renders what `apply` set through `useDeferredValue`, in the same
-component that calls the hook. That is what renders the new page in the
-background and keeps the old one on screen meanwhile, and what the hook
-itself follows: `generation` and `finished` move in the same deferred commit.
-
-What the host renders is provided under the entry's contexts:
-
-- `<NavigationGeneration value={generation}>` — `generation` changes exactly
-  when a new tree is put on screen, not when the URL moved, so the table's
-  `error` boundaries know when to let a failure go.
-- `<ShownPage value={shown}>` — `shown` (type `Shown`) is which showing of a
-  page is on screen: it moves with a page change's tree, not with a tree
-  loaded again in place, and when the back/forward cache brings the document
-  back. `usePageView` hears the pages a host shows through it.
-- `<TreePathname value>` — the pathname the tree on screen was applied for,
-  normalized, in the URL's terms. `@k8ordo/state` reads it to keep a page
-  state's values with the tree on screen while the URL already names the
-  next page; a host that provides nothing leaves a page state following the
-  URL.
-- `<PathnameProvider pathname>` — the pathname a render is for, which
-  `usePathname` reads on the server, where there is no Navigation API, and
-  while hydrating.
-- `<BrowserPathname>` — the opposite: below it a server render has no
-  pathname to give, and `usePathname` — and `useMatch`, which reads it —
-  asks for the browser with `use(browser())`, so the nearest `<Suspense>`
-  is left for the browser to fill. The framework's runtime wraps a
-  `fallback.tsx` in it.
-
-`<Router>` provides all but `<BrowserPathname>` itself, and the framework's
-runtime provides all of them.
+- [Route table](references/route-table.md): `defineRoutes`, the pattern grammar, branches, `match` and `matchAll`
+- [Rendering](references/rendering.md): `<Router>`, `<Outlet>`, `useParams`, branch `error` and `loading`, `notFound`
+- [Links](references/links.md): `href`, `bindParams`, `withBase`, `withoutBase`, `normalizePathname`
+- [Location](references/location.md): `usePathname`, `useMatch`, `matchPath`, `usePendingPathname`
+- [Navigation](references/navigation.md): which navigations change the page, `finished`, scroll, focus, back and forward, transition types
+- [Page views](references/page-views.md): `usePageView`
+- [Types](references/types.md): `Register`, the pattern and params types, the framework's `PageProps`
+- [Host](references/host.md): `@k8ordo/router/host`, for building a host of your own
+- [Testing](references/testing.md): `resetRouter`, and testing pages that navigate

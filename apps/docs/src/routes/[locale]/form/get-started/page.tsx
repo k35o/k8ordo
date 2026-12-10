@@ -1,332 +1,268 @@
 import { prepareForm } from '@k8ordo/form/server';
 import { text } from '@k8ordo/i18n';
 
-import { Note } from '../../../../components/callout';
-import { CodeBlock } from '../../../../components/code-block';
-import { DocPage, DocSection } from '../../../../components/doc-page';
-import { PackageInstall } from '../../../../components/install';
-import { PageLink } from '../../../../components/page-link';
-import { Playground } from '../../../../components/playground';
-import { Rich } from '../../../../components/rich';
-import { talkForm } from '../../../../demos/form/get-started/talk-definition';
-import { TalkDemo } from '../../../../demos/form/get-started/talk-demo';
+import { TryIt } from '../../../../components/aside';
+import { CodeCard } from '../../../../components/code-card';
+import {
+  getStartedIntroduction,
+  PackageInstall,
+} from '../../../../components/install';
+import { LearnPage, LearnSection } from '../../../../components/learn-page';
+import { LocaleAnchor } from '../../../../components/locale-anchor';
+import { InlineCode, Rich } from '../../../../components/rich';
+import { BrowserForm } from '../../../../demos/form/form-demo';
+import { talkForm } from '../../../../demos/form/forms';
 
-const DEFINITION = `import { field } from '@k8ordo/field';
+const DEFINE = `import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
 
 export const talkForm = defineForm({
   fields: {
-    title: field.string({ required: true, maxLength: 120 }),
-    eventUrl: field.url({
-      required: true,
-      messages: { typeMismatch: 'Enter the event URL' },
-    }),
-    minutes: field.integer({ required: true, min: 5, max: 60 }),
+    title: field.string({ required: true, maxLength: 20 }),
+    email: field.email({ required: true }),
   },
 });`;
 
 const PAGE = `import { prepareForm } from '@k8ordo/form/server';
 
 import { TalkForm } from '../../../components/talk-form';
-import { createTalk } from '../../../lib/actions';
-import { talkForm } from '../../../lib/talk-definition';
+import { talkForm } from '../../../lib/talk-form';
 
-export default function NewTalkPage() {
-  return <TalkForm action={createTalk} prepared={prepareForm(talkForm)} />;
+export default function Page() {
+  return <TalkForm prepared={prepareForm(talkForm)} />;
+}`;
+
+const CLIENT = `'use client';
+
+import { useForm } from '@k8ordo/form';
+import type { PreparedForm } from '@k8ordo/form';
+import { useActionState } from 'react';
+
+import { submitTalk } from '../lib/talk-actions';
+import type { talkForm } from '../lib/talk-form';
+
+type Props = { prepared: PreparedForm<typeof talkForm> };
+
+export function TalkForm({ prepared }: Props) {
+  const [state, action] = useActionState(submitTalk, {});
+  const form = useForm(prepared, { state });
+  const { title } = form.fields;
+  return (
+    <form {...form.props} action={action}>
+      <input {...title.props} />
+      {title.error && <p>{title.error}</p>}
+      <button type="submit">Send</button>
+    </form>
+  );
 }`;
 
 const ACTION = `'use server';
 
 import type { FormState } from '@k8ordo/form';
 import { parseForm } from '@k8ordo/form/server';
-import { href } from '@k8ordo/framework';
-import { redirect } from '@k8ordo/framework/server';
 
-import { talkForm } from './talk-definition';
-import { saveTalk } from './talks.server';
+import { talkForm } from './talk-form';
 
-export async function createTalk(
-  _prev: FormState,
+export async function submitTalk(
+  _previous: FormState,
   formData: FormData,
-) {
+): Promise<FormState> {
   const parsed = parseForm(talkForm, formData);
   if (!parsed.success) return parsed.state;
-
   await saveTalk(parsed.data);
-  redirect(href('/talks'));
-}`;
-
-const FORM = `'use client';
-
-import { useForm } from '@k8ordo/form';
-import type { PreparedForm, FormState } from '@k8ordo/form';
-import { useActionState } from 'react';
-
-import type { talkForm } from '../lib/talk-definition';
-
-type Props = {
-  action: (prev: FormState, formData: FormData) => Promise<FormState>;
-  prepared: PreparedForm<typeof talkForm>;
-};
-
-export function TalkForm({ action, prepared }: Props) {
-  const [state, formAction] = useActionState(action, {});
-  const form = useForm(prepared, { state });
-  const { title, eventUrl, minutes } = form.fields;
-
-  return (
-    <form {...form.props} action={formAction}>
-      <label>
-        Title <input {...title.props} />
-      </label>
-      {title.error !== undefined && <p>{title.error}</p>}
-      <label>
-        Event URL <input {...eventUrl.props} />
-      </label>
-      {eventUrl.error !== undefined && <p>{eventUrl.error}</p>}
-      <label>
-        Length (minutes) <input {...minutes.props} />
-      </label>
-      {minutes.error !== undefined && <p>{minutes.error}</p>}
-      <button type="submit">Submit</button>
-    </form>
-  );
+  return {};
 }`;
 
 export default function FormGetStartedPage() {
-  // 文言はロケールに従うので、描画のたびに導く（モジュールスコープでは導かない）
-  const talkFields = prepareForm(talkForm);
-
   return (
-    <DocPage
-      introduction={text({
-        ja: '登壇の申し込みフォームを例に、入力欄を`defineForm`に1度だけ宣言し、入力欄の属性とサーバーでの検証をそこから作ります。',
-        en: 'Build a talk submission form: declare its fields once with `defineForm`, then derive the input attributes and the server-side validation from that definition.',
-      })}
+    <LearnPage
+      introduction={getStartedIntroduction('@k8ordo/form')}
       path="/:locale/form/get-started"
     >
-      <DocSection
+      <LearnSection
         id="install"
         title={text({ ja: 'インストール', en: 'Install' })}
       >
         <PackageInstall name="@k8ordo/form" />
         <p>
+          <LocaleAnchor path="/:locale/field">
+            <InlineCode>@k8ordo/field</InlineCode>
+          </LocaleAnchor>
           <Rich>
             {text({
-              ja: '定義を読む`prepareForm`と`parseForm`はサーバーで動き、`useForm`はClient Componentで動きます。',
-              en: '`prepareForm` and `parseForm` read the definition on the server, and `useForm` runs in a Client Component.',
+              ja: 'は、フォームのフィールドを宣言するのに使います。',
+              en: ' is what the form’s fields are declared with.',
             })}
           </Rich>
         </p>
-        <Note>
-          <p>
-            <Rich>
-              {text({
-                ja: 'エラーの文言は、日本語と英語を組み込みで持っています。`@k8ordo/i18n`を使うアプリでは今のロケールの文言を、使わないアプリでは英語の文言を表示します。',
-                en: 'The error messages are built in, in Japanese and English. An application on `@k8ordo/i18n` shows them in the current locale, and one without it shows the English ones.',
-              })}
-            </Rich>
-          </p>
-        </Note>
-      </DocSection>
-
-      <DocSection
-        id="schema"
-        title={text({ ja: 'フォームの定義', en: 'Defining the form' })}
+      </LearnSection>
+      <LearnSection
+        id="define"
+        title={text({
+          ja: 'フォームを定義する',
+          en: 'Define the form',
+        })}
       >
-        <CodeBlock
-          code={DEFINITION}
+        <CodeCard
+          code={DEFINE}
           lang="ts"
-          marks={{ 8: 'highlight', 10: 'highlight' }}
-          title="src/lib/talk-definition.ts"
+          marks={[6, 7]}
+          title="src/lib/talk-form.ts"
         />
         <p>
           <Rich>
             {text({
-              ja: '入力欄ごとに、種類と制約を`field`で宣言します。その宣言を`defineForm`の`fields`にまとめたものが、フォームの定義です。',
-              en: 'Declare each field’s kind and constraints with `field`, and gather the declarations in `defineForm`’s `fields`. The result is the form’s definition.',
+              ja: '`defineForm`の`fields`に、フィールドの種類と制約を宣言します。入力欄の`required`や`maxlength`は、この宣言から作られます。',
+              en: 'Declare each field’s kind and constraints in `defineForm`’s `fields`. The inputs’ `required` and `maxlength` are made from this declaration.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: 'フォームは数値も文字列として送ります。`field.integer()`は送られた文字列を整数として読むので、変換を書く必要はありません。',
-              en: 'A form submits numbers as strings too. `field.integer()` reads the submitted string as a whole number, so there is no conversion to write.',
+              ja: "定義は`'use client'`の無いモジュールに置きます。Client Componentからは、型だけをimportします。",
+              en: 'Put the definition in a module without a directive. A Client Component imports it as a type only.',
             })}
           </Rich>
         </p>
-        <p>
-          <Rich>
-            {text({
-              ja: 'エラーの文言は、拒む理由ごとに組み込みのものを使います。変えたいものだけを欄の`messages`に書きます。`typeMismatch`は、URLの形をしていない値を拒むときの文言です。',
-              en: 'Each refusal uses the built-in message. Write `messages` on a field only for the ones to change: `typeMismatch` is the message for a value that is not a URL.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <DocSection
-        id="derive"
-        title={text({ ja: '入力欄の属性', en: 'Input attributes' })}
+      </LearnSection>
+      <LearnSection
+        id="page"
+        title={text({
+          ja: 'ページで準備する',
+          en: 'Prepare it in the page',
+        })}
       >
-        <CodeBlock
-          callouts={{
-            8: text({
-              ja: 'リクエストごとに描画の中で作る',
-              en: 'Built in the render, per request',
-            }),
-          }}
+        <CodeCard
           code={PAGE}
           lang="tsx"
-          marks={{ 8: 'highlight' }}
+          marks={[7]}
           title="src/routes/talks/new/page.tsx"
         />
         <p>
           <Rich>
             {text({
-              ja: 'Server Componentの描画の中で、`prepareForm`に定義を渡します。入力欄に付ける`required`や`maxlength`などの属性と、エラーの文言が作られます。',
-              en: 'Hand the definition to `prepareForm` in a Server Component’s render. It builds the attributes for each input, such as `required` and `maxlength`, along with the error messages.',
+              ja: '`prepareForm`は、入力欄の属性とエラーの文言を、Client Componentに渡せるデータにして返します。',
+              en: '`prepareForm` returns the inputs’ attributes and the error words as data a Client Component can take.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '戻り値はJSONなので、propsとしてClient Componentに渡せます。文言はその時点のロケールで文字列になります。',
-              en: 'The result is plain JSON, so it can go to a Client Component as props. The messages are turned into strings in the locale of that render.',
+              ja: 'モジュールの一番上ではなく、レンダー中に呼びます。',
+              en: 'Call it in the render, not at the top of a module. With ',
+            })}
+          </Rich>
+          <LocaleAnchor path="/:locale/i18n">
+            <InlineCode>@k8ordo/i18n</InlineCode>
+          </LocaleAnchor>
+          <Rich>
+            {text({
+              ja: 'を入れていると、エラーの文言がページの言語になります。',
+              en: ', the error words are in the page’s language.',
             })}
           </Rich>
         </p>
-      </DocSection>
-
-      <DocSection
-        id="action"
-        title={text({ ja: '送信の検証', en: 'Validating the submission' })}
+      </LearnSection>
+      <LearnSection
+        id="client"
+        title={text({
+          ja: 'Client Componentでレンダーする',
+          en: 'Render it in a Client Component',
+        })}
       >
-        <CodeBlock
-          code={ACTION}
-          lang="ts"
-          marks={{ 15: 'highlight', 16: 'highlight', 19: 'highlight' }}
-          title="src/lib/actions.ts"
-        />
-        <p>
-          <Rich>
-            {text({
-              ja: '送信はServer Actionで受け取り、`parseForm`に同じ定義と`formData`を渡します。',
-              en: 'A Server Action receives the submission and hands the same definition and the `formData` to `parseForm`.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '検証に通ると、`parsed.data`に型の付いた値が入ります。通らないときは`parsed.state`を返します。エラーと入力した値がフォームに戻り、最初にエラーになった入力欄にフォーカスが移ります。',
-              en: 'When it passes, `parsed.data` holds the typed values. When it fails, return `parsed.state`. The errors and the values the user entered go back to the form, and focus moves to the first field with an error.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '保存のあとの移動は`@k8ordo/framework/server`の`redirect()`で行います。詳しくは',
-              en: 'After saving, move on with `redirect()` from `@k8ordo/framework/server`. See ',
-            })}
-          </Rich>
-          <PageLink path="/:locale/framework/actions" />
-          <Rich>{text({ ja: 'を見てください。', en: '.' })}</Rich>
-        </p>
-      </DocSection>
-
-      <DocSection
-        id="form"
-        title={text({ ja: 'フォームの描画', en: 'Rendering the form' })}
-      >
-        <CodeBlock
-          callouts={{
-            11: text({
-              ja: '定義の型から、`form.fields`の形と入力欄の型が決まる',
-              en: 'The shape of `form.fields` and the input types follow the definition’s type',
-            }),
-            16: text({
-              ja: '入力欄の属性と、Server Actionが返したstate',
-              en: 'The derived fields and the state the Server Action returned',
-            }),
-            20: text({
-              ja: '`<form>`にだけ展開する',
-              en: 'Spread onto the `<form>` only',
-            }),
-          }}
-          code={FORM}
+        <CodeCard
+          code={CLIENT}
           lang="tsx"
-          marks={{
-            11: 'highlight',
-            15: 'highlight',
-            16: 'highlight',
-            20: 'highlight',
-            22: 'highlight',
-            24: 'highlight',
-          }}
+          marks={[14, 17, 18]}
           title="src/components/talk-form.tsx"
         />
         <p>
           <Rich>
             {text({
-              ja: 'propsの型は`PreparedForm<typeof talkForm>`と書きます。`prepareForm(talkForm)`が返す型と同じなので、`form.fields`の形も、各欄の`props`の型も、定義から決まります。定義は`import type`で読むので、定義のモジュールはバンドルに入りません。',
-              en: 'Type the prop as `PreparedForm<typeof talkForm>`. It is the type `prepareForm(talkForm)` returns, so the shape of `form.fields` and each field’s `props` type follow the definition. The definition is read with `import type`, so its module stays out of the bundle.',
+              ja: '`useForm`には、`prepareForm`の結果とServer Actionが返した`state`を渡します。',
+              en: 'Pass `useForm` what `prepareForm` returned and the `state` the Server Action returned.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '`useActionState`にServer Actionを渡します。propsの`prepared`と、返ってくる`state`を`useForm`に渡します。各欄は`form.fields`から取り出します。',
-              en: 'Pass the Server Action to `useActionState`. Then pass the `prepared` prop and the `state` it returns to `useForm`, and take each field from `form.fields`.',
+              ja: '`form.props`を`<form>`に、`form.fields`の各フィールドの`props`を入力欄に展開します。',
+              en: 'Spread `form.props` onto `<form>`, and each field’s `props` from `form.fields` onto its input.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '`form.props`は`<form>`に、各欄の`props`は対応する入力欄に展開します。エラーは`error`に入るので、入力欄のすぐ近くに表示します。',
-              en: 'Spread `form.props` onto the `<form>`, and each field’s `props` onto its control. The error is in `error`; show it right next to the control.',
+              ja: '制約に合わないまま送ろうとすると、送信が止まり、合わない最初のフィールドにフォーカスが移ります。エラーの文言は、フィールドごとの`error`に入ります。',
+              en: 'A submit that breaks a constraint is stopped, and focus moves to the first field that breaks one. Each field’s error words are in its `error`.',
             })}
           </Rich>
         </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '入力した値はReactのstateで管理しないので、キーを押すたびに再描画されることはありません。入力欄を1つずつ登録する手順もありません。',
-              en: 'The typed values are not kept in React state, so typing never re-renders the form. There is no per-field registration either.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <Playground
-        description={text({
-          ja: 'ここまでで作ったフォームです。送信先が無いので、送信できる値になった時点で止まります。',
-          en: 'The form built above. With nowhere to send it, it stops once the values are valid.',
+      </LearnSection>
+      <LearnSection
+        id="action"
+        title={text({
+          ja: 'Server Actionで確かめる',
+          en: 'Check it in the Server Action',
         })}
-        id="try"
+      >
+        <CodeCard
+          code={ACTION}
+          lang="ts"
+          marks={[12, 13, 14]}
+          title="src/lib/talk-actions.ts"
+        />
+        <p>
+          <Rich>
+            {text({
+              ja: '`parseForm`は、送られた`FormData`を定義の制約で確かめ直します。合っていれば、`parsed.data`に型の付いた値が入ります。',
+              en: '`parseForm` checks the submitted `FormData` against the definition’s constraints again. When it passes, `parsed.data` holds the typed values.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '合わないときは`parsed.state`を返します。`state`には、ブラウザと同じエラーの文言と、入力した値が入っています。',
+              en: 'When it does not, return `parsed.state`. It holds the same error words as the browser, and what was typed.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: 'JavaScriptが動く前は、ブラウザが`required`などの属性で確かめます。',
+              en: 'Before JavaScript runs, the browser checks the input against attributes such as `required`.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <TryIt
         steps={[
           text({
-            ja: '何も入力せずに「申し込む」を押します。最初の欄にフォーカスが移り、エラーが表示されます。',
-            en: 'Press “Submit” with nothing filled in. Focus moves to the first field, and each field’s error appears.',
+            ja: '空のまま送ると、両方のフィールドにエラーが出て、タイトルのフィールドにフォーカスが移ります。',
+            en: 'Send it empty, and both fields show an error and focus moves to the title.',
           }),
           text({
-            ja: '「イベントのURL」に`example`と入力して欄から離れます。「イベントのURLを入力してください」と表示されます。',
-            en: 'Type `example` into “Event URL” and leave the field. “Enter the event URL” appears.',
+            ja: 'メールアドレスに`@`の無い値を入れて、Tabキーでフォーカスを移すと、エラーが出ます。',
+            en: 'Type a value without an `@` in the email address and press Tab to move focus away, and an error appears.',
           }),
           text({
-            ja: '「長さ（分）」に`90`と入力して欄から離れます。「60分以下にしてください」と表示されます。',
-            en: 'Type `90` into “Length (minutes)” and leave the field. “Make it 60 minutes or less” appears.',
+            ja: '両方を正しく入れて送ると、「送れる値になりました。」と出ます。',
+            en: 'Fill both in correctly and send, and “Ready to send.” appears.',
           }),
         ]}
-        title={text({ ja: '申し込みのデモ', en: 'Talk form demo' })}
+        title={text({
+          ja: 'ブラウザでの確認',
+          en: 'The browser’s check',
+        })}
       >
-        <TalkDemo fields={talkFields} />
-      </Playground>
-    </DocPage>
+        <BrowserForm prepared={prepareForm(talkForm)} />
+      </TryIt>
+    </LearnPage>
   );
 }

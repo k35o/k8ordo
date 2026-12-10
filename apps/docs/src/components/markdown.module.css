@@ -1,0 +1,112 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 5);
+  line-height: var(--line-height-loose);
+}
+
+.p {
+  margin: 0;
+}
+
+.h2 {
+  margin: 0;
+  margin-block-start: calc(var(--spacing) * 10);
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-2xl);
+  line-height: var(--line-height-snug);
+  font-weight: var(--font-weight-bold);
+}
+
+.h3 {
+  margin: 0;
+  margin-block-start: calc(var(--spacing) * 4);
+  color: var(--color-fg-mute);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.code {
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-mute);
+  padding-inline: calc(var(--spacing) * 1.5);
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-sm);
+}
+
+.link {
+  border-radius: var(--radius-sm);
+  color: var(--color-primary-fg);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.link:focus-visible {
+  outline-style: none;
+  box-shadow: var(--shadow-ring-info);
+}
+
+.list {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding-inline-start: calc(var(--spacing) * 5);
+}
+
+.quote {
+  margin: 0;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-bg-mute);
+  padding-inline: calc(var(--spacing) * 5);
+  padding-block: calc(var(--spacing) * 4);
+}
+
+.rule {
+  border: 0;
+  margin: 0;
+}
+
+.tableCard {
+  overflow-x: auto;
+  border-radius: var(--radius-2xl);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+}
+
+.th,
+.td {
+  padding-inline: calc(var(--spacing) * 4);
+  padding-block: calc(var(--spacing) * 3);
+  text-align: start;
+  vertical-align: top;
+}
+
+.th {
+  color: var(--color-fg-mute);
+  font-weight: var(--font-weight-bold);
+}
+
+.row:nth-child(odd) {
+  background-color: var(--color-bg-subtle);
+}
+
+.start {
+  text-align: start;
+}
+
+.end {
+  text-align: end;
+}
+
+.center {
+  text-align: center;
+}

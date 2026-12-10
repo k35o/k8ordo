@@ -1,0 +1,15 @@
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+  width: min(100%, calc(var(--spacing) * 112));
+  margin-inline: auto;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1);
+  border-block-end: 1px solid var(--color-border-subtle);
+  padding-block-end: calc(var(--spacing) * 3);
+}

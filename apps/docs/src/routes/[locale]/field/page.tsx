@@ -1,107 +1,130 @@
 import { text } from '@k8ordo/i18n';
 
-import { CodeBlock } from '../../../components/code-block';
-import { LandingClaim, LandingHero } from '../../../components/landing';
+import { CodeCard } from '../../../components/code-card';
+import { codeLines } from '../../../components/code-tokens';
+import {
+  LandingSection,
+  PackageLanding,
+} from '../../../components/package-landing';
+import { FieldDemo } from '../../../demos/field/field-demo';
 
-import styles from '../../../styles/pages/field.module.css';
-
-const HERO_DECLARE = `import { field } from '@k8ordo/field';
+const DATA = `import { field } from '@k8ordo/field';
+import type { ValuesOf } from '@k8ordo/field';
 
 export const filter = {
   q: field.string({ maxLength: 100 }),
   page: field.integer({ min: 1, default: 1 }),
-  sort: field.enum(['new', 'price'], { default: 'new' }),
-};`;
+  sort: field.enum(['new', 'old'], { default: 'new' }),
+};
 
-const HERO_TYPE = `type Filter = ValuesOf<typeof filter>;
-// { q: string; page: number; sort: 'new' | 'price' }`;
+export type Filter = ValuesOf<typeof filter>;`;
 
-const CLAIM_DATA = `field.integer({ min: 1, default: 1 });
-// { '~kind': 'integer', min: 1, default: 1 }`;
+const SHARE = `import { defineForm } from '@k8ordo/form';
+import { definePageState } from '@k8ordo/state';
 
-const CLAIM_TYPES = `field.integer(); // number | undefined
-field.integer({ default: 1 }); // number
-field.enum(['new', 'price']); // 'new' | 'price' | undefined`;
+import { filter } from './filter';
 
-const CLAIM_FLAGS = `read(field.integer({ min: 1 }), '0').issues;
-// [{ path: [], flag: 'rangeUnderflow', … }]
+export const filterForm = defineForm({ fields: filter });
+export const listState = definePageState('list', { url: filter });`;
 
-explain(issues[0]);
-// 'is below 1'`;
+const FLAG = `const page = field.integer({ min: 1 });
+const [issue] = read(page, '0').issues;
 
-export default function FieldPage() {
+issue.flag === 'rangeUnderflow';
+input.validity.rangeUnderflow;`;
+
+const demoCode = (declaration: string, name: string) =>
+  codeLines(`const ${name} = ${declaration};\nread(${name}, input);`);
+
+export default async function FieldPage() {
+  const codes = {
+    page: await demoCode('field.integer({ min: 1, default: 1 })', 'page'),
+    email: await demoCode('field.email({ required: true })', 'email'),
+    from: await demoCode("field.date({ min: '2026-01-01' })", 'from'),
+    tags: await demoCode(
+      "field.list(field.enum(['sale', 'new']), { max: 2 })",
+      'tags',
+    ),
+  };
   return (
-    <div className={styles.root}>
-      <LandingHero
-        code={
-          <>
-            <CodeBlock
-              code={HERO_DECLARE}
-              lang="ts"
-              title="src/lib/filter.ts"
-            />
-            <CodeBlock code={HERO_TYPE} lang="ts" />
-          </>
-        }
-        directory="field"
-        install="@k8ordo/field"
-        name="@k8ordo/field"
-        tagline={text({
-          ja: '種類と制約を1回だけ書く、値の宣言',
-          en: 'A value’s kind and constraints, declared once',
+    <PackageLanding
+      demo={<FieldDemo codes={codes} />}
+      install="pnpm add @k8ordo/field"
+      name="@k8ordo/field"
+      start="/:locale/field/get-started"
+      tagline={text({
+        ja: 'stateやフォームに渡す値の種類と制約を、1つの宣言で書きます。',
+        en: "Declare a value's kind and constraints once, for state and forms alike.",
+      })}
+    >
+      <LandingSection
+        body={text({
+          ja: '種類と制約、デフォルト値を1行で宣言します。',
+          en: 'A kind, its constraints and its default go in one line.',
         })}
-      />
-      <LandingClaim
-        body={[
-          text({
-            ja: "`field.integer({ min: 1, default: 1 })`が返すのは、`{ '~kind': 'integer', min: 1, default: 1 }`という凍結したオブジェクトです。関数もクラスも持ちません。",
-            en: "`field.integer({ min: 1, default: 1 })` returns `{ '~kind': 'integer', min: 1, default: 1 }`, a frozen object. It holds no function and no class.",
-          }),
-          text({
-            ja: 'どのパッケージも同じデータを読むので、1つの宣言を2つの場所で使えます。読み取りの変換やunionはありません。日付は`YYYY-MM-DD`の文字列のまま読みます。',
-            en: 'Every package reads the same data, so one declaration can serve two places. There is no transform and no union. A date is read as its `YYYY-MM-DD` string.',
-          }),
-        ]}
-        title={text({ ja: 'ただのデータ', en: 'Plain data' })}
-      >
-        <CodeBlock code={CLAIM_DATA} lang="ts" />
-      </LandingClaim>
-      <LandingClaim
-        body={[
-          text({
-            ja: '`ValueOf`と`ValuesOf`が、宣言が読む値の型を返します。`default`か`required: true`があれば`undefined`が外れ、`enum`の値は`as const`なしでリテラルの型になります。',
-            en: '`ValueOf` and `ValuesOf` give the type of what a declaration reads. A `default` or `required: true` drops `undefined`, and an `enum`’s values are literal types without `as const`.',
-          }),
-          text({
-            ja: '種類が取らないオプションは型エラーです。`max`より大きい`min`のような矛盾は、宣言を作った時点でエラーになります。',
-            en: 'An option the kind does not take is a type error. A contradiction such as `min` above `max` throws where the declaration is built.',
-          }),
-        ]}
         title={text({
-          ja: '宣言から決まる値の型',
-          en: 'Value types from the declaration',
+          ja: '宣言の形',
+          en: 'The shape of a declaration',
         })}
       >
-        <CodeBlock code={CLAIM_TYPES} lang="ts" />
-      </LandingClaim>
-      <LandingClaim
-        body={[
-          text({
-            ja: '値を拒む理由は、HTMLの`ValidityState`と同じ`tooShort`や`rangeUnderflow`で表します。フォームでは、ブラウザとサーバーで同じ文言を出せます。',
-            en: 'A refusal is named by the same flag HTML’s `ValidityState` uses, such as `tooShort` or `rangeUnderflow`. A form shows one message for it on both the browser and the server.',
-          }),
-          text({
-            ja: '`read`はエラーを投げず、読めた値と拒んだ理由の一覧を返します。`explain`は拒んだ理由を英語で説明し、値そのものは書きません。',
-            en: '`read` never throws: it returns what it read and the list of refusals. `explain` words a refusal in English without the value itself.',
-          }),
-        ]}
+        <CodeCard
+          code={DATA}
+          lang="ts"
+          notes={{
+            integer: text({
+              ja: '整数として読む',
+              en: 'Read as an integer',
+            }),
+            default: text({
+              ja: '読めない値や制約に合わない値は、この値になる',
+              en: 'An unreadable value, or one the constraints refuse, reads as this',
+            }),
+            ValuesOf: text({
+              ja: '宣言から値の型を作る。as constは要らない',
+              en: 'The values’ type, made from the declarations, with no as const',
+            }),
+          }}
+          title="src/filter.ts"
+        />
+      </LandingSection>
+      <LandingSection
+        body={text({
+          ja: '同じ宣言を、フォームにもstateにも渡せます。',
+          en: 'The same declaration goes to a form and to a state.',
+        })}
         title={text({
-          ja: 'ブラウザと同じ理由の名前',
-          en: 'Refusals named as the browser names them',
+          ja: '宣言の共有',
+          en: 'Sharing a declaration',
         })}
       >
-        <CodeBlock code={CLAIM_FLAGS} lang="ts" />
-      </LandingClaim>
-    </div>
+        <CodeCard
+          code={SHARE}
+          lang="ts"
+          notes={{
+            definePageState: text({
+              ja: 'URLのクエリとして読む。読めない値はデフォルト値に直す',
+              en: 'Read as query params; an unreadable value becomes the default',
+            }),
+            defineForm: text({
+              ja: '同じ宣言から、入力欄と制約の属性を作る',
+              en: 'The fields and their constraint attributes, from the same declaration',
+            }),
+          }}
+          title="src/state.ts"
+        />
+      </LandingSection>
+      <LandingSection
+        body={text({
+          ja: '`input.validity`と同じ名前で、エラーの理由を返します。',
+          en: 'A refusal comes back under the name the browser’s `input.validity` uses.',
+        })}
+        title={text({
+          ja: 'ブラウザと同じ名前',
+          en: 'The browser’s names',
+        })}
+      >
+        <CodeCard code={FLAG} lang="ts" />
+      </LandingSection>
+    </PackageLanding>
   );
 }

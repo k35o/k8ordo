@@ -1,194 +1,174 @@
 import { text } from '@k8ordo/i18n';
 
-import { CodeBlock } from '../../../../components/code-block';
-import { DocPage, DocSection } from '../../../../components/doc-page';
-import { PackageInstall } from '../../../../components/install';
+import { TryIt } from '../../../../components/aside';
+import { CodeCard } from '../../../../components/code-card';
+import {
+  getStartedIntroduction,
+  PackageInstall,
+} from '../../../../components/install';
+import { LearnPage, LearnSection } from '../../../../components/learn-page';
 import { LocaleAnchor } from '../../../../components/locale-anchor';
-import { Rich } from '../../../../components/rich';
+import { InlineCode, Rich } from '../../../../components/rich';
+import { ReadDemo } from '../../../../demos/field/get-started/read-demo';
 
 const DECLARE = `import { field } from '@k8ordo/field';
+import type { ValuesOf } from '@k8ordo/field';
 
 export const filter = {
   q: field.string({ maxLength: 100 }),
   page: field.integer({ min: 1, default: 1 }),
-  sort: field.enum(['new', 'price'], { default: 'new' }),
-};`;
+  sort: field.enum(['new', 'old'], { default: 'new' }),
+};
 
-const TYPE = `import type { ValuesOf } from '@k8ordo/field';
+export type Filter = ValuesOf<typeof filter>;`;
+
+const STATE = `import { definePageState } from '@k8ordo/state';
+
+import { filter } from './lib/filter';
+
+export const listState = definePageState('list', { url: filter });`;
+
+const FORM = `import { defineForm } from '@k8ordo/form';
 
 import { filter } from './filter';
 
-export type Filter = ValuesOf<typeof filter>;
-// { q: string; page: number; sort: 'new' | 'price' }`;
+export const filterForm = defineForm({ fields: filter });`;
 
 const READ = `import { field, read } from '@k8ordo/field';
 
-import { filter } from './filter';
+const page = field.integer({ min: 1, default: 1 });
 
-const { value, issues } = read(field.object(filter), {
-  q: 'shoes',
-  page: '0',
-});
-// value:  { q: 'shoes', page: 1, sort: 'new' }
-// issues: [{ path: ['page'], flag: 'rangeUnderflow', field: … }]`;
+const { value, issues } = read(page, '0');`;
 
 export default function FieldGetStartedPage() {
   return (
-    <DocPage
-      introduction={text({
-        ja: '`@k8ordo/field`で一覧の絞り込みの値を宣言し、その値の型を作り、外から届いた値を読みます。',
-        en: 'Declare the values of a list’s filter with `@k8ordo/field`, name their type, and read a value that came from outside.',
-      })}
+    <LearnPage
+      introduction={getStartedIntroduction('@k8ordo/field')}
       path="/:locale/field/get-started"
     >
-      <DocSection
+      <LearnSection
         id="install"
         title={text({ ja: 'インストール', en: 'Install' })}
       >
         <PackageInstall name="@k8ordo/field" />
         <p>
+          <Rich>{text({ ja: '', en: 'Install it beside ' })}</Rich>
+          <LocaleAnchor path="/:locale/state">
+            <InlineCode>@k8ordo/state</InlineCode>
+          </LocaleAnchor>
+          <Rich>{text({ ja: 'や', en: ', ' })}</Rich>
+          <LocaleAnchor path="/:locale/form">
+            <InlineCode>@k8ordo/form</InlineCode>
+          </LocaleAnchor>
           <Rich>
             {text({
-              ja: '`@k8ordo/field`は何もimportしません。Reactにも依らないので、サーバーでもブラウザでも`vite.config.ts`でも同じ宣言を読み込めます。',
-              en: '`@k8ordo/field` imports nothing, React included, so a declaration module loads on the server, in the browser and in `vite.config.ts` alike.',
+              ja: 'のように、宣言を受け取るパッケージと一緒に入れます。設定は要りません。',
+              en: ' or any other package that takes declarations. It needs no setup.',
             })}
           </Rich>
         </p>
-      </DocSection>
-
-      <DocSection
+      </LearnSection>
+      <LearnSection
         id="declare"
-        title={text({ ja: '値の宣言', en: 'Declaring the values' })}
+        title={text({
+          ja: '宣言を書く',
+          en: 'Declare the values',
+        })}
       >
-        <CodeBlock
-          callouts={{
-            6: text({
-              ja: '値は`as const`なしでリテラルの型になる',
-              en: 'The values are literal types without `as const`',
-            }),
-          }}
+        <CodeCard
           code={DECLARE}
           lang="ts"
-          marks={{ 4: 'highlight', 5: 'highlight', 6: 'highlight' }}
+          marks={[6, 10]}
           title="src/lib/filter.ts"
         />
         <p>
           <Rich>
             {text({
-              ja: '`field`には種類ごとの関数があります。関数の名前が種類を、オプションが制約と既定値を表します。',
-              en: '`field` has one builder per kind. The builder names the kind, and its options the constraints and the default.',
+              ja: '`field`は、値の種類ごとに関数を持ちます。関数に制約とデフォルト値を渡して、値を宣言します。`page`は1以上の整数で、値が無いときは`1`です。',
+              en: '`field` has a builder for each kind of value, which takes the constraints and the default. `page` is an integer of 1 or more, and reads as `1` when absent.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '戻り値は凍結したオブジェクトです。宣言を受け取るパッケージは、このデータを読みます。',
-              en: 'What a builder returns is a frozen object, which a package that takes the declaration reads.',
+              ja: "`ValuesOf`は、宣言から値の型を作ります。`Filter`の`sort`は、`as const`を書かなくても`'new' | 'old'`です。",
+              en: "`ValuesOf` makes the values’ type from the declarations. `Filter`’s `sort` is `'new' | 'old'` without `as const`.",
             })}
           </Rich>
         </p>
-      </DocSection>
-
-      <DocSection
-        id="type"
-        title={text({ ja: '値の型', en: 'The value type' })}
-      >
-        <CodeBlock code={TYPE} lang="ts" marks={{ 5: 'highlight' }} />
-        <p>
-          <Rich>
-            {text({
-              ja: '`ValuesOf`は宣言のオブジェクトから、読んだ値の型を作ります。1つの宣言なら`ValueOf`です。',
-              en: '`ValuesOf` makes the type of the values a record of declarations reads. For one declaration, use `ValueOf`.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: "`page`と`sort`は`default`があるので、`undefined`を含みません。`q`は文字列なので、値が無いときは`''`を読みます。",
-              en: "`page` and `sort` have a `default`, so neither includes `undefined`. `q` is text, which reads `''` when there is no value.",
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <DocSection
-        id="read"
-        title={text({ ja: '値の読み取り', en: 'Reading a value' })}
-      >
-        <CodeBlock code={READ} lang="ts" marks={{ 5: 'highlight' }} />
-        <p>
-          <Rich>
-            {text({
-              ja: '`read`は、宣言に合わない部分を既定値に置き換えた値と、合わなかった理由の一覧を返します。エラーは投げません。',
-              en: '`read` returns the value with every refused part replaced by its default, and the list of refusals. It never throws.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '理由の`flag`は、HTMLの`ValidityState`と同じ名前です。`page`の`0`は`min`を下回るので`rangeUnderflow`になります。',
-              en: 'A refusal’s `flag` is named as HTML’s `ValidityState` names it. `page` of `0` is below `min`, so it is `rangeUnderflow`.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <DocSection
+      </LearnSection>
+      <LearnSection
         id="hand"
-        title={text({ ja: '宣言を渡す先', en: 'Where a declaration goes' })}
+        title={text({
+          ja: 'パッケージに渡す',
+          en: 'Hand it to a package',
+        })}
       >
+        <CodeCard code={STATE} lang="ts" marks={[5]} title="src/state.ts" />
+        <CodeCard
+          code={FORM}
+          lang="ts"
+          marks={[5]}
+          title="src/lib/filter-form.ts"
+        />
         <p>
           <Rich>
             {text({
-              ja: '多くの場合、値は自分で読まずに、宣言をほかのパッケージに渡します。',
-              en: 'Usually a declaration is handed to another package rather than read by hand.',
+              ja: '同じ`filter`を、`definePageState`の`url`にも、`defineForm`の`fields`にも渡します。',
+              en: 'The same `filter` goes to `definePageState`’s `url` and to `defineForm`’s `fields`.',
             })}
           </Rich>
         </p>
-        <ul>
-          <li>
-            <Rich>
-              {text({
-                ja: 'URLやストレージの値：',
-                en: 'A URL or stored value: ',
-              })}
-            </Rich>
-            <LocaleAnchor path="/:locale/state/get-started">
-              <code>@k8ordo/state</code>
-            </LocaleAnchor>
-          </li>
-          <li>
-            <Rich>
-              {text({ ja: 'フォームの入力欄：', en: 'A form’s fields: ' })}
-            </Rich>
-            <LocaleAnchor path="/:locale/form/get-started">
-              <code>@k8ordo/form</code>
-            </LocaleAnchor>
-          </li>
-          <li>
-            <Rich>
-              {text({
-                ja: 'ルートのパラメータと環境変数：',
-                en: 'A route’s parameters and environment variables: ',
-              })}
-            </Rich>
-            <LocaleAnchor path="/:locale/framework/params">
-              <code>@k8ordo/framework</code>
-            </LocaleAnchor>
-          </li>
-        </ul>
         <p>
           <Rich>
             {text({
-              ja: '受け付ける宣言の範囲は、渡す先によって違います。状態は`password`を、フォームは既定値が`true`の真偽値を拒みます。どちらも型エラーになり、型を通らずに渡すと、定義を作った時点で名前を挙げたエラーになります。',
-              en: 'Which declarations a package takes depends on the place. A state refuses a `password`, and a form a boolean that defaults to `true`. Either is a type error, and one that gets past the types throws as the definition is made, naming the field.',
+              ja: 'URLが`?page=abc`のとき、stateは`page`をデフォルト値の`1`として読みます。フォームは同じ入力を`badInput`のエラーにして、理由を見せます。',
+              en: 'On `?page=abc`, the state reads `page` as its default, `1`. The form refuses the same input as `badInput` and says why.',
             })}
           </Rich>
         </p>
-      </DocSection>
-    </DocPage>
+      </LearnSection>
+      <LearnSection
+        id="read"
+        title={text({ ja: '`read`で読む', en: 'Reading with `read`' })}
+      >
+        <CodeCard code={READ} lang="ts" marks={[5]} />
+        <p>
+          <Rich>
+            {text({
+              ja: '`read`は宣言で値を読み、`value`と`issues`を返します。`issues`は、エラーの理由の一覧です。stateやフォームを通さずに読むときに使います。',
+              en: '`read` reads a value through a declaration, and returns `value` and `issues`, the list of refusals. Use it for a value no state or form reads.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: "`'0'`は`min: 1`より小さいので、`issues`に`rangeUnderflow`が入ります。`value`は、デフォルト値の`1`です。",
+              en: "`'0'` is below `min: 1`, so `issues` holds a `rangeUnderflow`, and `value` is the default, `1`.",
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <TryIt
+        steps={[
+          text({
+            ja: '`0`を`3`に変えると、`issues`が空になり、`value`は`3`になります。',
+            en: 'Change `0` to `3`. `issues` empties, and `value` becomes `3`.',
+          }),
+          text({
+            ja: '`abc`と入力すると、`issues`に`badInput`が入り、`value`はデフォルト値の`1`になります。',
+            en: 'Type `abc`. `issues` holds a `badInput`, and `value` is the default, `1`.',
+          }),
+        ]}
+        title={text({
+          ja: '宣言で読む',
+          en: 'Reading through a declaration',
+        })}
+      >
+        <ReadDemo />
+      </TryIt>
+    </LearnPage>
   );
 }

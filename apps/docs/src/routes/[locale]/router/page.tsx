@@ -1,163 +1,155 @@
 import { text } from '@k8ordo/i18n';
+import { Carousel } from '@k8ordo/ui';
 
-import { CodeBlock } from '../../../components/code-block';
-import { LandingClaim, LandingHero } from '../../../components/landing';
+import { CodeCard } from '../../../components/code-card';
+import { CodeToggle } from '../../../components/code-toggle';
+import {
+  LandingSection,
+  PackageLanding,
+} from '../../../components/package-landing';
+import { Rich } from '../../../components/rich';
 
 import styles from '../../../styles/pages/router.module.css';
 
-const HERO_ROUTES = `export const routes = defineRoutes({
+const CHANGE_CARDS = [
+  {
+    id: 'scroll',
+    title: () => text({ ja: 'スクロール', en: 'Scroll' }),
+    body: () =>
+      text({
+        ja: '新しいページは先頭から表示されます。`#install`付きのURLなら、`id="install"`の要素から表示されます。',
+        en: 'A new page starts at the top, or at the element the URL’s `#` names.',
+      }),
+  },
+  {
+    id: 'traverse',
+    title: () => text({ ja: '戻るボタンと進むボタン', en: 'Back and forward' }),
+    body: () =>
+      text({
+        ja: '離れたときのスクロール位置に戻ります。',
+        en: 'Returns to where the visitor left the page.',
+      }),
+  },
+  {
+    id: 'focus',
+    title: () => text({ ja: 'フォーカス', en: 'Focus' }),
+    body: () =>
+      text({
+        ja: 'ブラウザが新しいページを開いたときと同じく、ページの先頭に移ります。',
+        en: 'Moves to the start of the page, as on a new document.',
+      }),
+  },
+];
+
+const TABLE = `export const routes = defineRoutes({
   '/': Home,
-  '/products': ProductList,
   '/products/:id': ProductPage,
+  '/*': NotFound,
 });`;
 
-const HERO_APP = `export const App = () => <Router routes={routes} />;`;
+const BEFORE = `<a href={\`/products/\${product.id}\`}>{product.name}</a>
 
-const HERO_LINK = `<a href={href('/products/:id', { id: product.id })}>
-  {product.name}
-</a>`;
+const current = location.pathname.startsWith('/products');
+<a aria-current={current ? 'page' : undefined} href="/products">`;
 
-const CLAIM_ANCHOR = `export function ProductsLink({ children }: PropsWithChildren) {
-  const onProducts = useMatch('/products');
-  const inProducts = useMatch('/products/*', { inclusive: true });
+const AFTER = `<a href={href('/products/:id', { id: product.id })}>{product.name}</a>
 
-  return (
-    <a
-      aria-current={onProducts ? 'page' : inProducts ? 'true' : undefined}
-      href={href('/products')}
-    >
-      {children}
-    </a>
-  );
-}`;
-
-const CLAIM_TYPES_REGISTER = `declare module '@k8ordo/router' {
-  interface Register {
-    routes: typeof routes;
-  }
-}`;
-
-const CLAIM_TYPES_HREF = `href('/products/:id', { id: '42' });
-// '/products/42'
-
-href('/prodcuts/:id', { id: '42' });
-href('/products/:id');`;
-
-const CLAIM_NAVIGATION_WAIT = `const [isPending, startTransition] = useTransition();
-
-startTransition(async () => {
-  await navigation.navigate(href('/products/:id', { id })).finished;
-});`;
-
-const CLAIM_NAVIGATION_ANIMATE = `<ViewTransition
-  default="none"
-  update={{ navigation: 'auto', default: 'none' }}
->
-  <Outlet />
-</ViewTransition>`;
+const current = useMatch('/products/*', { inclusive: true });
+<a aria-current={current ? 'page' : undefined} href={href('/products')}>`;
 
 export default function RouterPage() {
+  const typedLinks = text({
+    ja: '型の付いたリンク',
+    en: 'Typed links',
+  });
+  const pageChanges = text({
+    ja: 'ページの切り替え',
+    en: 'Page changes',
+  });
   return (
-    <div className={styles.root}>
-      <LandingHero
-        code={
-          <>
-            <CodeBlock code={HERO_ROUTES} lang="ts" title="routes.ts" />
-            <CodeBlock code={HERO_APP} lang="tsx" title="app.tsx" />
-            <CodeBlock code={HERO_LINK} lang="tsx" title="product-card.tsx" />
-          </>
-        }
-        directory="router"
-        install="@k8ordo/router @k8ordo/field"
-        name="@k8ordo/router"
-        tagline={text({
-          ja: 'Navigation APIと`<a>`で画面を切り替える、型の付いたReactのルーター',
-          en: 'A typed React router that switches pages through the Navigation API and plain `<a>` links',
+    <PackageLanding
+      install="pnpm add @k8ordo/router @k8ordo/field"
+      name="@k8ordo/router"
+      start="/:locale/router/get-started"
+      tagline={text({
+        ja: 'Navigation APIで動くReactのルーターです。ページの切り替えは、ふつうの`<a>`タグで書きます。リンク先のパスには、URLとページの対応表から型が付きます。',
+        en: 'A React router that runs on the Navigation API. Pages change through a plain `<a>`, and the table of URLs and pages types every link.',
+      })}
+    >
+      <LandingSection
+        body={text({
+          ja: 'パスとコンポーネントの対応を、1か所に書きます。',
+          en: 'Paths and their components are written in one place.',
         })}
-      />
-      <LandingClaim
-        body={[
-          text({
-            ja: '`<Router>`は`<a>`のクリックをNavigation APIで受け取り、ルート表にあるパスならページを読み込み直さずに画面を切り替えます。`<Link>`のような専用のコンポーネントはありません。',
-            en: '`<Router>` receives clicks on `<a>` through the Navigation API. For a path in the route table, it changes the page without a full reload. There is no `<Link>` component.',
-          }),
-          text({
-            ja: '表に無いパスや再読み込み、POSTの送信、ダウンロードはブラウザに任せます。今どのページにいるかは`useMatch`で調べます。',
-            en: 'A path outside the table, a reload, a POST submission and a download are left to the browser. `useMatch` tells you which page is showing.',
-          }),
-        ]}
-        title={text({ ja: '`<a>`のままのリンク', en: 'Links as plain `<a>`' })}
-      >
-        <CodeBlock code={CLAIM_ANCHOR} lang="tsx" title="products-link.tsx" />
-      </LandingClaim>
-      <LandingClaim
-        body={[
-          text({
-            ja: '`href`は、ルート表のパターンを文字列で受け取ります。`Register`にルート表を登録すると、表に無いパターンも足りないparamも型エラーになります。',
-            en: '`href` takes a pattern from the route table as a string. Once the table is registered in `Register`, a pattern the table lacks and a missing param are both type errors.',
-          }),
-          text({
-            ja: 'ページはルート表をimportせず、リンク先をパターンの文字列だけで書きます。ルート表とページが互いにimportし合う循環は起きません。',
-            en: 'A page never imports the table. It names its links by pattern string alone, so the table and its pages never import each other.',
-          }),
-        ]}
         title={text({
-          ja: 'ルート表で検査されるパス',
-          en: 'Paths checked against the table',
+          ja: 'URLとページの対応表',
+          en: 'The route table',
         })}
       >
-        <div className={styles.codes}>
-          <CodeBlock
-            code={CLAIM_TYPES_REGISTER}
-            lang="ts"
-            title="k8ordo-router.d.ts"
-          />
-          <CodeBlock
-            callouts={{
-              4: text({
-                ja: '表に無いパターンなので型エラーになる',
-                en: 'Not a pattern in the table: a type error',
-              }),
-              5: text({
-                ja: ':idが無いので型エラーになる',
-                en: 'Missing :id: a type error',
-              }),
-            }}
-            code={CLAIM_TYPES_HREF}
-            lang="ts"
-            title="product-card.tsx"
-          />
-        </div>
-      </LandingClaim>
-      <LandingClaim
-        body={[
-          text({
-            ja: '`navigation.navigate(href(…))`が返す`finished`は、新しいページが画面に表示されたときに解決します。`useTransition`の中で待てば、`isPending`は切り替えの間だけ`true`になります。',
-            en: 'The `finished` promise from `navigation.navigate(href(…))` resolves once the new page is on screen. Await it inside `useTransition`, and `isPending` is `true` only while the page changes.',
-          }),
-          text({
-            ja: "ページの切り替えには、Reactのトランジションの種類として`navigation`が付きます。`<ViewTransition>`の`update`で`navigation`だけを`'auto'`にすると、ページを切り替えるときだけアニメーションします。",
-            en: "Every page change carries the React transition type `navigation`. Set `navigation` to `'auto'` in the `update` prop of `<ViewTransition>`, and only page changes animate.",
-          }),
-        ]}
-        title={text({
-          ja: 'ページの切り替えの待機とアニメーション',
-          en: 'Awaiting and animating page changes',
+        <CodeCard
+          code={TABLE}
+          lang="ts"
+          notes={{
+            '/products/:id': text({
+              ja: ':idの部分がパラメータになる',
+              en: 'The :id part becomes a param',
+            }),
+            '/*': text({
+              ja: 'ほかのどれにも合わないパス',
+              en: 'Any path nothing else matches',
+            }),
+          }}
+          title="src/routes.ts"
+        />
+      </LandingSection>
+      <LandingSection
+        body={text({
+          ja: '表に無いパターンへのリンクは、型エラーになります。',
+          en: 'A link to a pattern the table lacks is a type error.',
         })}
+        title={typedLinks}
       >
-        <div className={styles.codes}>
-          <CodeBlock
-            code={CLAIM_NAVIGATION_WAIT}
-            lang="tsx"
-            title="open-product.tsx"
-          />
-          <CodeBlock
-            code={CLAIM_NAVIGATION_ANIMATE}
-            lang="tsx"
-            title="layout.tsx"
-          />
-        </div>
-      </LandingClaim>
-    </div>
+        <CodeToggle
+          defaultId="after"
+          label={typedLinks}
+          options={[
+            {
+              id: 'before',
+              label: text({ ja: 'これまで', en: 'Before' }),
+              content: <CodeCard code={BEFORE} lang="tsx" />,
+            },
+            {
+              id: 'after',
+              label: '@k8ordo/router',
+              content: <CodeCard code={AFTER} lang="tsx" />,
+            },
+          ]}
+        />
+      </LandingSection>
+      <LandingSection
+        body={text({
+          ja: 'スクロールとフォーカスは、ページを読み込んだときと同じように動きます。',
+          en: 'Scroll and focus behave as they do when a page loads.',
+        })}
+        title={pageChanges}
+      >
+        <Carousel.Root label={pageChanges} slideSize="sm">
+          {CHANGE_CARDS.map((card) => (
+            <Carousel.Slide key={card.id} label={card.title()}>
+              <div className={styles.frame}>
+                <article className={styles.card}>
+                  <p className={styles.name}>
+                    <Rich>{card.title()}</Rich>
+                  </p>
+                  <p className={styles.body}>
+                    <Rich>{card.body()}</Rich>
+                  </p>
+                </article>
+              </div>
+            </Carousel.Slide>
+          ))}
+        </Carousel.Root>
+      </LandingSection>
+    </PackageLanding>
   );
 }

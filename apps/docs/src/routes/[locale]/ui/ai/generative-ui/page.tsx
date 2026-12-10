@@ -1,9 +1,10 @@
 import { text } from '@k8ordo/i18n';
-import { Anchor, Heading, Separator } from '@k8ordo/ui';
+import { Anchor } from '@k8ordo/ui';
 
-import { CodeBlock } from '../../../../../components/code-block';
+import { CatalogArticle } from '../../../../../components/catalog-article';
+import { CodeCard } from '../../../../../components/code-card';
+import { ComponentExample } from '../../../../../components/component-page';
 import { InstallCommand } from '../../../../../components/install';
-import { PageTitle } from '../../../../../components/page-title';
 import { Rich } from '../../../../../components/rich';
 
 import page from '../../../../../styles/page.module.css';
@@ -68,53 +69,41 @@ const systemPrompt = catalog.prompt({
 });`;
 
 export default function GenerativeUi() {
-  const generativeUi = text({ ja: '生成UI', en: 'Generative UI' });
-
   return (
-    <div className={page.page}>
-      <PageTitle name={generativeUi} />
-      <div className={page.stack}>
-        <Heading level="h1">
-          <Rich>{generativeUi}</Rich>
-        </Heading>
-        <p className={page.lead}>
-          <Rich>
-            {text({
-              ja: 'LLMに`@k8ordo/ui`のコンポーネントだけでUIを組み立てさせるためのカタログです。json-renderやOpenUIといった形式には依存しません。形式とのつなぎはアプリが持ちます。',
-              en: 'A catalog for having an LLM build UI out of `@k8ordo/ui` components only. It depends on no format such as json-render or OpenUI; the glue to a format lives in your app.',
-            })}
-          </Rich>
-        </p>
-      </div>
-      <Separator color="mute" />
-
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>{text({ ja: 'インストール', en: 'Install' })}</Rich>
-        </Heading>
+    <CatalogArticle
+      description={text({
+        ja: 'LLMに`@k8ordo/ui`のコンポーネントだけでUIを組み立てさせるためのカタログです。json-renderやOpenUIといった形式には依存しません。形式とのつなぎはアプリが持ちます。',
+        en: 'A catalog for having an LLM build UI out of `@k8ordo/ui` components only. It depends on no format such as json-render or OpenUI; the glue to a format lives in your app.',
+      })}
+      title={text({
+        ja: '生成UI',
+        en: 'Generative UI',
+      })}
+    >
+      <ComponentExample
+        title={text({
+          ja: 'インストール',
+          en: 'Install',
+        })}
+      >
         <InstallCommand packages="zod" />
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: 'カタログに要るのはzodだけです。json-renderやOpenUIは、つなぎを置くアプリが入れます。',
+              ja: 'カタログに要るのはzodだけです。json-renderやOpenUIは、つなぎを置くアプリに入れます。',
               en: 'The catalog needs zod alone. json-render or OpenUI is installed by the app that keeps the glue.',
             })}
           </Rich>
         </p>
-      </section>
+      </ComponentExample>
 
-      <Separator color="mute" />
-
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>{text({ ja: 'カタログ', en: 'The catalog' })}</Rich>
-        </Heading>
-        <CodeBlock
-          code={CATALOG}
-          lang="ts"
-          marks={{ 5: 'highlight' }}
-          title="catalog.ts"
-        />
+      <ComponentExample
+        title={text({
+          ja: 'カタログ',
+          en: 'The catalog',
+        })}
+      >
+        <CodeCard code={CATALOG} lang="ts" marks={[5]} title="catalog.ts" />
         <p className={page.mute}>
           <Rich>
             {text({
@@ -134,7 +123,7 @@ export default function GenerativeUi() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '`events`は、アプリに伝える利用者の操作です。`Button`、`IconButton`、`Card`、`DropdownMenuItem`が`press`を持ちます。',
+              ja: '`events`は、アプリに伝えるユーザーの操作です。`press`を持つのは`Button`と`IconButton`、`Card`、`DropdownMenuItem`です。',
               en: '`events` lists what the user does that the application hears about. `Button`, `IconButton`, `Card`, and `DropdownMenuItem` have `press`.',
             })}
           </Rich>
@@ -142,31 +131,24 @@ export default function GenerativeUi() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '`@k8ordo/ui/catalog`はReactを読まないので、サーバーで読み込めます。Server Componentやサーバーの処理からプロンプトを作れます。',
+              ja: '`@k8ordo/ui/catalog`はReactをimportしないので、サーバーでもimportできます。Server Componentやサーバーの処理からプロンプトを作れます。',
               en: '`@k8ordo/ui/catalog` imports no React, so it loads on the server. A Server Component or any server code can build the prompt from it.',
             })}
           </Rich>
         </p>
-      </section>
+      </ComponentExample>
 
-      <Separator color="mute" />
-
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>
-            {text({ ja: 'ブラウザでの描画', en: 'Rendering in the browser' })}
-          </Rich>
-        </Heading>
-        <CodeBlock
-          code={RENDER}
-          lang="tsx"
-          marks={{ 8: 'highlight' }}
-          title="title.tsx"
-        />
+      <ComponentExample
+        title={text({
+          ja: 'ブラウザでのレンダー',
+          en: 'Rendering in the browser',
+        })}
+      >
+        <CodeCard code={RENDER} lang="tsx" marks={[8]} title="title.tsx" />
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '`renderers`は`catalog`と同じ名前で、コンポーネントの描き方を持ちます。スキーマに合うpropsと、形式が描いた子を渡します。',
+              ja: '`renderers`は`catalog`と同じ名前で、コンポーネントをレンダーする関数を持ちます。スキーマに合うpropsと、形式がレンダーした子を渡します。',
               en: '`renderers` has the same names as `catalog` and draws each component. Pass props that fit the schema and the children the format drew.',
             })}
           </Rich>
@@ -174,7 +156,7 @@ export default function GenerativeUi() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: 'propsに`null`は入れません。OpenUI Langのように省いた値を`null`で書く形式もあるので、つなぎは`null`のキーを取り除きます。そのうえで項目のスキーマで確かめ、確かめた値を渡します。スキーマに合わない要素は描きません。`Table`の列のように、propsの中のオブジェクトに知らないキーがある要素も描きません。propsそのものに知らないキーがあれば、そのキーを取り除いて描きます。',
+              ja: 'propsに`null`は入れません。OpenUI Langのように省いた値を`null`で書く形式もあるので、つなぎは`null`のキーを取り除きます。そのうえで項目のスキーマで確かめ、確かめた値を渡します。スキーマに合わない要素はレンダーしません。`Table`の列のように、propsの中のオブジェクトがスキーマに無いキーを持つ要素もレンダーしません。propsそのものがスキーマに無いキーを持つときは、そのキーを取り除いてレンダーします。',
               en: 'The props hold no `null`. Some formats, such as OpenUI Lang, write an omitted value as `null`, so the glue drops those keys. It then parses the rest with the entry’s schema and passes what the parse returns. An element that does not fit is not drawn. Neither is an element with an unknown key inside an object in its props, such as a `Table` column. An unknown prop at the top is dropped, and the element is drawn without it.',
             })}
           </Rich>
@@ -190,7 +172,7 @@ export default function GenerativeUi() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '形式の状態に結び付けた値は、モデルが最初の値を書き、そのあと利用者が書き換えます。つなぎは描く前に`value.schema`で確かめ、値がスキーマに合わない入力欄は描きません。',
+              ja: '形式の状態に結び付けた値は、モデルが最初の値を書き、そのあとユーザーが書き換えます。つなぎはレンダーする前に`value.schema`で確かめ、値がスキーマに合わない入力欄はレンダーしません。',
               en: 'A value bound to the format’s state starts as what the model wrote and then holds what the user enters. The glue parses it with `value.schema` before drawing, and leaves out a field whose value does not fit.',
             })}
           </Rich>
@@ -198,7 +180,7 @@ export default function GenerativeUi() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '入力欄は`label`を必須で持ち、`FormControl`で描きます。`label`は欄を指す`<label>`になり、ラジオボタンのようなグループではグループの名前になります。任意の`helpText`は欄の下に出て、欄の説明になります。`Checkbox`と`Switch`は`FormControl`を使わず、`label`と`helpText`を自分で描きます。',
+              ja: '入力欄は`label`を必須で持ち、`FormControl`でレンダーします。`label`はフィールドを指す`<label>`になり、ラジオボタンのようなグループではグループの名前になります。任意の`helpText`はフィールドの下に出て、フィールドの説明になります。`Checkbox`と`Switch`は`FormControl`を使わず、`label`と`helpText`をコンポーネントの中でレンダーします。',
               en: 'A field takes a required `label` and is drawn through `FormControl`. The label is a `<label>` that points at the field, or the name of a group such as radio buttons. An optional `helpText` appears under the field and describes it. `Checkbox` and `Switch` skip `FormControl` and draw their `label` and `helpText` themselves.',
             })}
           </Rich>
@@ -206,7 +188,7 @@ export default function GenerativeUi() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '`required`を書いた入力欄は、ラベルに必須の印が付きます。`Checkbox`と`Switch`は、自分のラベルの後ろに印を描きます。いつも値を持つ`Slider`と`RangeSlider`には書けません。`required`は検証をしません。`Form`はブラウザの入力チェックを出さず、空のまま`Button`を押しても`press`は伝わるので、値はアプリで確かめます。',
+              ja: '`required`を書いた入力欄は、ラベルに必須の印が付きます。`Checkbox`と`Switch`は、それぞれのラベルの後ろに印を付けます。いつも値を持つ`Slider`と`RangeSlider`には書けません。`required`は値を確かめません。`Form`はブラウザに値を確かめさせず、空のまま`Button`を押しても`press`は伝わるので、値はアプリで確かめます。',
               en: 'A field written with `required` gets the mark of a required field on its label. `Checkbox` and `Switch` draw it after their own label. `Slider` and `RangeSlider` always hold a value and take no `required`. `required` checks nothing: `Form` shows no browser validation, and `press` is reported while the field is empty too, so the application checks the values.',
             })}
           </Rich>
@@ -214,7 +196,7 @@ export default function GenerativeUi() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '`Radio`、`RadioCard`、`ListBox`は、`defaultValue`が無ければ何も選んでいない状態から始まり、値は空文字です。`Select`はいつも選択肢のどれかを選んでいて、`defaultValue`が無ければ先頭の選択肢から始まります。`placeholder`を書くと、値が空文字の選択肢が先頭に加わり、何も選んでいない状態から始まります。必須の`Select`には`placeholder`を書きます。',
+              ja: '`Radio`と`RadioCard`、`ListBox`は、`defaultValue`が無ければ何も選んでいない状態から始まります。このときの値は空文字です。`Select`はいつも選択肢のどれかを選んでいて、`defaultValue`が無ければ先頭の選択肢から始まります。`placeholder`を書くと、値が空文字の選択肢が先頭に加わり、何も選んでいない状態から始まります。必須の`Select`には`placeholder`を書きます。',
               en: 'A `Radio`, `RadioCard`, or `ListBox` starts with nothing chosen unless `defaultValue` names an option, and its value is then an empty string. A `Select` always holds one of its options, the first unless `defaultValue` names another. With `placeholder` it gains a first option whose value is an empty string, and starts on it with nothing chosen. Write a required `Select` with one.',
             })}
           </Rich>
@@ -230,31 +212,29 @@ export default function GenerativeUi() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '描いたUIは、アプリの`ToastProvider`の中に置きます。`Toast`は、そのプロバイダの領域にトーストを出します。プロバイダの外で描くと、`useToast: no <ToastProvider> above it`のエラーになります。',
+              ja: 'レンダーしたUIは、アプリの`ToastProvider`の中に置きます。`Toast`は、そのプロバイダの領域にトーストを出します。プロバイダの外でレンダーすると、`useToast: no <ToastProvider> above it`のエラーになります。',
               en: 'Draw the generated UI inside the application’s `ToastProvider`. `Toast` opens its toast in that provider’s region. Drawn outside one, it fails with `useToast: no <ToastProvider> above it`.',
             })}
           </Rich>
         </p>
-      </section>
+      </ComponentExample>
 
-      <Separator color="mute" />
-
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>
-            {text({ ja: '形式とのつなぎ', en: 'Connecting a format' })}
-          </Rich>
-        </Heading>
-        <CodeBlock
+      <ComponentExample
+        title={text({
+          ja: '形式とのつなぎ',
+          en: 'Connecting a format',
+        })}
+      >
+        <CodeCard
           code={GLUE}
           lang="ts"
-          marks={{ 7: 'highlight' }}
+          marks={[7]}
           title="json-render/catalog.ts"
         />
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: 'つなぎは`catalog`を回して、コンポーネントを名前ごとに形式へ登録します。コンポーネントの名前を1つも書かないので、ライブラリに部品が増えてもつなぎは変わりません。',
+              ja: 'つなぎは`catalog`を回して、コンポーネントを名前ごとに形式へ登録します。コンポーネントの名前を1つも書かないので、ライブラリにコンポーネントが増えてもつなぎは変わりません。',
               en: 'The glue maps over `catalog` and registers each component with the format by name. It names no component, so a component added to the library needs no change to the glue.',
             })}
           </Rich>
@@ -270,7 +250,7 @@ export default function GenerativeUi() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '利用者の操作は、形式の操作に結び付けます。A2UIなら`press`の`event`、json-renderなら`on.press`、OpenUIなら`press`の引数です。',
+              ja: 'ユーザーの操作は、形式の操作に結び付けます。A2UIなら`press`の`event`、json-renderなら`on.press`、OpenUIなら`press`の引数です。',
               en: 'Each event is bound to the format’s own action: an `event` in `press` in A2UI, `on.press` in json-render, and the `press` argument in OpenUI.',
             })}
           </Rich>
@@ -278,7 +258,7 @@ export default function GenerativeUi() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: 'つなぎは部品の名前を実行時にしか知らないので、部品ごとの型を使えません。`catalog`の項目は、型を消した`AnyCatalogEntry`として読めます。描画の関数は`rendererOf(name)`で引くと、型を消した`AnyRenderer`が返ります。どちらもキャストなしで書けます。',
+              ja: 'つなぎではコンポーネントの名前が実行時にしか決まらないので、コンポーネントごとの型を使えません。`catalog`の項目は、型を消した`AnyCatalogEntry`として読めます。レンダーする関数は`rendererOf(name)`で引くと、型を消した`AnyRenderer`が返ります。どちらもキャストなしで書けます。',
               en: 'The glue knows a component’s name only at run time, so each component’s own types are of no use there. Read an entry of `catalog` as an `AnyCatalogEntry`, and look its renderer up with `rendererOf(name)`, which returns an `AnyRenderer`. Both have the types erased, so the glue needs no cast.',
             })}
           </Rich>
@@ -286,7 +266,7 @@ export default function GenerativeUi() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: 'A2UI、json-render、OpenUI、AI SDKのつなぎは、リポジトリの`examples/ui-integrations`にあります。どれも変更のたびにブラウザで確かめています。',
+              ja: 'A2UIとjson-render、OpenUI、AI SDKのつなぎはリポジトリの`examples/ui-integrations`にあります。どれも変更のたびにブラウザで確かめています。',
               en: 'Working glue for A2UI, json-render, OpenUI and the AI SDK lives in `examples/ui-integrations` in the repository. Each runs in a real browser on every change.',
             })}
           </Rich>
@@ -301,26 +281,25 @@ export default function GenerativeUi() {
         </p>
         <p>
           <Anchor href={EXAMPLE_URL} openInNewTab>
-            {text({ ja: 'GitHubでつなぎを見る', en: 'See the glue on GitHub' })}
+            {text({
+              ja: 'GitHubでつなぎを見る',
+              en: 'See the glue on GitHub',
+            })}
           </Anchor>
         </p>
-      </section>
+      </ComponentExample>
 
-      <Separator color="mute" />
-
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>{text({ ja: '出力の検証', en: 'Validating the output' })}</Rich>
-        </Heading>
-        <CodeBlock
-          code={VALIDATE}
-          lang="ts"
-          marks={{ 6: 'highlight', 9: 'highlight' }}
-        />
+      <ComponentExample
+        title={text({
+          ja: '出力の検証',
+          en: 'Validating the output',
+        })}
+      >
+        <CodeCard code={VALIDATE} lang="ts" marks={[6, 9]} />
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '`catalogPropIssues`は、モデルが書いたコンポーネントを1つ確かめて、誤りを英語の文の配列で返します。空の配列なら、そのまま描けます。',
+              ja: '`catalogPropIssues`は、モデルが書いたコンポーネントを1つ確かめて、誤りを英語の文の配列で返します。空の配列なら、そのままレンダーできます。',
               en: '`catalogPropIssues` checks one component the model wrote and returns what is wrong with it as English sentences. An empty array means it renders as written.',
             })}
           </Rich>
@@ -328,7 +307,7 @@ export default function GenerativeUi() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: 'zodは知らないキーを、エラーにせず取り除きます。そのため、スキーマにないpropも誤りとして返します。`Table`の列のようにpropsの中に置くオブジェクトは、知らないキーを受け付けません。その誤りは`Table.columns.1`のように、オブジェクトの位置を付けて返します。',
+              ja: 'zodはスキーマに無いキーを、エラーにせず取り除きます。そのため、スキーマに無いpropも誤りとして返します。`Table`の列のようにpropsの中に置くオブジェクトは、スキーマに無いキーを受け付けません。その誤りは`Table.columns.1`のように、オブジェクトの位置を付けて返します。',
               en: 'zod drops a key it does not know instead of failing, so a prop missing from the schema is reported as an issue too. An object inside the props, such as a `Table` column, refuses a key it does not know. That issue comes back with the object’s position, as `Table.columns.1`.',
             })}
           </Rich>
@@ -365,32 +344,32 @@ export default function GenerativeUi() {
             })}
           </Rich>
         </p>
-      </section>
+      </ComponentExample>
 
-      <Separator color="mute" />
-
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>
-            {text({ ja: 'プロンプトの言語', en: 'The language of the prompt' })}
-          </Rich>
-        </Heading>
-        <CodeBlock
-          callouts={{
-            4: text({
-              ja: 'UIの文の言語を決める約束事',
-              en: 'A rule that sets the language of the UI text',
-            }),
-          }}
+      <ComponentExample
+        title={text({
+          ja: 'プロンプトの言語',
+          en: 'The language of the prompt',
+        })}
+      >
+        <CodeCard
           code={PROMPT_LANGUAGE}
           lang="ts"
-          marks={{ 4: 'highlight' }}
+          marks={[4]}
           title="system-prompt.ts"
         />
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: 'カタログがLLMに渡す文は、アプリのロケールに関係なくすべて英語です。UIに書かれる文の言語を決めたいときは、約束事を自分で足します。',
+              ja: 'UIの文の言語を決めるルール',
+              en: 'A rule that sets the language of the UI text',
+            })}
+          </Rich>
+        </p>
+        <p className={page.mute}>
+          <Rich>
+            {text({
+              ja: "カタログがLLMに渡す文は、アプリのロケールに関係なくすべて英語です。UIに書かれる文の言語を決めたいときは、`customRules`に`'Write all UI text in Japanese.'`のようなルールを足します。",
               en: 'Everything the catalog hands the model is English, whatever the application’s locale. To set the language of the text written into the UI, add a rule of your own.',
             })}
           </Rich>
@@ -398,12 +377,12 @@ export default function GenerativeUi() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '`catalogRules`は、表の各行にセルを列の数だけ置くといった、LLMが破りやすい約束事の一覧です。形式のプロンプトに渡します。',
+              ja: '`catalogRules`は、表の各行にセルを列の数だけ置くといった、LLMが破りやすいルールの一覧です。形式のプロンプトに渡します。',
               en: '`catalogRules` lists the rules a model most often breaks, such as giving a table row as many cells as there are columns. Pass it to the format’s prompt.',
             })}
           </Rich>
         </p>
-      </section>
-    </div>
+      </ComponentExample>
+    </CatalogArticle>
   );
 }

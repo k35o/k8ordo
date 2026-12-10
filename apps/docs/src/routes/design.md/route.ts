@@ -135,7 +135,7 @@ const build = (): string => {
   return `${[
     `# k8ordo UI Design System`,
 
-    `\`@k8ordo/ui\` のデザインシステム仕様。デザイントークン・タイポグラフィ・コンポーネントの単一の参照元です。人間にも LLM／エージェントにも読めるよう、\`https://ordo.k8o.me/design.md\` として配信しています（人向けのトークン一覧は \`https://ordo.k8o.me/ja/ui/theming\`）。
+    `\`@k8ordo/ui\` のデザインシステム仕様。デザイントークン・タイポグラフィ・コンポーネントの単一の参照元です。人間にも LLM／エージェントにも読めるよう、\`https://ordo.k8o.me/design.md\` として配信しています（人向けの説明は \`https://ordo.k8o.me/ja/ui/styling\`）。
 
 - パッケージ: \`@k8ordo/ui\`（npm, public）
 - スタック: React + CSS Modules（better-css-modules で検査）+ OKLCH カラー
@@ -325,7 +325,7 @@ font-family: 'Noto Sans JP', 'M PLUS 2', sans-serif;
 | Selected | \`--color-primary-bg-subtle\` |
 | Error | \`--color-border-error\` + \`--color-fg-error\` |
 
-フォーカスは必ず \`:focus-visible\`（\`:focus\` ではない）を使い、輪は \`--shadow-ring-info\` で統一。日付や時刻の \`<input>\` だけは \`:focus\` でも輪を出す（WebKit は欄の中のパーツがフォーカスを持つあいだ、欄を \`:focus-visible\` にしない）。
+フォーカスは必ず \`:focus-visible\`（\`:focus\` ではない）を使い、輪は \`--shadow-ring-info\` で統一。日付や時刻の \`<input>\` だけは \`:focus\` でも輪を出す（WebKit はフィールドの中のパーツがフォーカスを持つあいだ、フィールドを \`:focus-visible\` にしない）。
 
 OS の \`prefers-contrast: more\` と \`forced-colors: active\` にはライブラリの CSS が従う。高コントラストでは文字と線のトークンが一段強くなり、影だけで縁取る面に線が付く。強制カラーでは境界線・フォーカスリング・選択状態をシステムカラー（\`--color-system-highlight\` / \`--color-system-canvas-text\`）で描く。自前の UI では、境界やフォーカスを \`box-shadow\` だけで描かず、透明な色で隠さない（強制カラーで塗られる。\`visibility: hidden\` を使う）。`,
 
@@ -334,7 +334,7 @@ OS の \`prefers-contrast: more\` と \`forced-colors: active\` にはライブ�
 
     `## コンポーネント
 
-\`@k8ordo/ui\` から名前付きエクスポート。スタイルシートが必要で、\`useToast\` を使うならルートに \`ToastProvider\` を置く。
+\`@k8ordo/ui\` から名前付きエクスポート。スタイルシートが必要で、\`useToast\` を使うならアプリの一番外側に \`ToastProvider\` を置く。
 \`styles.css\` を 1 回読み込む（部品の CSS は部品が自分で読み込む）。Tailwind CSS 4 のプロジェクトは代わりに \`tailwindcss\` の後に \`tailwind.css\` を読み込むと、トークンを自分のマークアップのクラスとしても使える（\`@k8ordo/ui\` は Tailwind に依存しない）:
 
 \`\`\`tsx
@@ -425,7 +425,7 @@ import { ToastProvider, Button, Card } from '@k8ordo/ui';
 
 ### Providers
 
-- **ToastProvider** — \`useToast\` を使うアプリのルートで 1 回。Dialog と Drawer の中の \`useToast\` は、その \`<dialog>\` の中にトーストを出す`,
+- **ToastProvider** — \`useToast\` を使うアプリの一番外側で 1 回。Dialog と Drawer の中の \`useToast\` は、その \`<dialog>\` の中にトーストを出す`,
 
     `## ボイス
 

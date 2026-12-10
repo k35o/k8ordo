@@ -486,7 +486,7 @@ pnpm check         # check:write to auto-fix
   loads the reference groups, before it splits anything. Vite merges an
   application's `codeSplitting` with this one, so an application's group
   wins only with a priority above 2, its `manualChunks` is ignored, and
-  `false` is overridden — `references/routing.md` says so.
+  `false` is overridden — `references/framework.md` says so.
   `runtime/chunks.test.ts` holds that a module the frame shares with a page
   lands in the frame's file, and that a page's part of a module listing
   exports for both stays in the page's file; `examples/static-basic`'s
@@ -842,8 +842,8 @@ pnpm check         # check:write to auto-fix
   (`enter`, `AsyncLocalStorage.snapshot()`). `parseParams` hands what each
   declaration read to `acceptLocale` (`@k8ordo/contracts`), which makes a
   `locale` the registered set has the current locale there with
-  `enterWith` — so an action posted from `/ja/…` builds its messages in
-  `ja` — and neither a refused pattern's locale nor any other reaches the
+  `enterWith` — so an action posted from `/ja/…` reads `ja` in its
+  `text()` calls — and neither a refused pattern's locale nor any other reaches the
   handler's caller, which under static mode is one context for every page.
 - **Only a page that declared it reads the search.** A page exporting
   `search` (a `@k8ordo/state` url declaration) is found by parsing, like

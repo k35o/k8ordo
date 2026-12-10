@@ -1,260 +1,149 @@
 import { text } from '@k8ordo/i18n';
 
-import { CodeBlock } from '../../../../components/code-block';
-import { DocPage, DocSection } from '../../../../components/doc-page';
-import { PageLink } from '../../../../components/page-link';
-import { Rich } from '../../../../components/rich';
+import { Caution } from '../../../../components/aside';
+import { CodeCard } from '../../../../components/code-card';
+import { LearnPage, LearnSection } from '../../../../components/learn-page';
+import { LocaleAnchor } from '../../../../components/locale-anchor';
+import { InlineCode, Rich } from '../../../../components/rich';
 
-const LOAD = `// vite.config.ts
-export default defineConfig({
-  test: { setupFiles: ['./vitest.setup.ts'] },
-});
+const SETUP = `import './src/i18n';`;
 
-// vitest.setup.ts
-import './src/i18n';`;
-
-const NODE = `import { expect, it } from 'vitest';
+const NODE = `import { expect, test } from 'vitest';
 
 import { locales } from '../i18n';
 import { added } from './cart-text';
 
-it('renders in the default locale', () => {
-  expect(added('りんご')).toBe('りんごをカートに入れました');
-});
-
-it('renders in the locale run names', () => {
-  expect(locales.run('en', () => added('apples'))).toBe(
-    'Added apples to your cart',
-  );
-});
-
-it('keeps the locale across awaits', async () => {
-  const result = await locales.run('en', async () => {
-    await Promise.resolve();
-    return added('apples');
-  });
-  expect(result).toBe('Added apples to your cart');
+test('reads in English', () => {
+  expect(locales.run('en', () => added('Tea'))).toBe('Added Tea');
 });`;
 
-const BROWSER = `import { afterEach, expect, it } from 'vitest';
+const BROWSER = `import { afterEach, expect, test } from 'vitest';
+import { render } from 'vitest-browser-react';
 
-import { locales } from '../i18n';
-import { added } from './cart-text';
+import { Cart } from './cart';
 
-const initial = location.pathname;
+const start = location.href;
 
 afterEach(() => {
-  history.replaceState(null, '', initial);
+  history.replaceState(null, '', start);
 });
 
-it('renders in the locale the URL names', () => {
+test('shows the cart in English', async () => {
   history.replaceState(null, '', '/en/cart');
-  expect(locales.getLocale()).toBe('en');
-  expect(added('apples')).toBe('Added apples to your cart');
+  const screen = await render(<Cart />);
+  await expect.element(screen.getByText('Your cart')).toBeVisible();
 });`;
 
-const SET = `import { defineLocales } from '@k8ordo/i18n';
+const RESET = `import { resetLocales } from '@k8ordo/i18n/testing';
 import { beforeEach } from 'vitest';
 
-import { locales } from './src/i18n';
-
 beforeEach(() => {
-  defineLocales({ locales: locales.definitions, default: locales.default });
-});`;
-
-const TYPES = `import { text } from '@k8ordo/i18n';
-import { expectTypeOf, it } from 'vitest';
-
-it('takes text for every locale', () => {
-  expectTypeOf(text).toBeCallableWith({ ja: '保存', en: 'Save' });
-});
-
-it('refuses text without every locale', () => {
-  // @ts-expect-error
-  expectTypeOf(text).toBeCallableWith({ ja: '保存' });
+  resetLocales();
 });`;
 
 export default function I18nTestingPage() {
+  const loadingTheSet = text({ ja: '定義の読み込み', en: 'Loading the set' });
+  const inNode = text({ ja: 'Nodeのテスト', en: 'Tests in Node' });
+  const inTheBrowser = text({
+    ja: 'ブラウザのテスト',
+    en: 'Tests in the browser',
+  });
+  const removingTheSet = text({ ja: '定義の削除', en: 'Removing the set' });
   return (
-    <DocPage
+    <LearnPage
       introduction={text({
-        ja: '`text`と`getLocale()`が読むロケールは、テストの実行環境で決まります。Nodeでは`locales.run`で、ブラウザではURLでロケールを選びます。',
-        en: 'The locale that `text` and `getLocale()` read depends on where the test runs. Under Node, `locales.run` selects it; in a browser, the URL does.',
+        ja: '文言を使うコンポーネントを、ロケールを決めてテストします。',
+        en: 'Test components that use `text`, with the locale set up first.',
       })}
       path="/:locale/i18n/testing"
     >
-      <DocSection
-        id="load-set"
-        title={text({ ja: '集合を先に読み込む', en: 'Load the set first' })}
-      >
-        <CodeBlock code={LOAD} lang="ts" marks={{ 7: 'highlight' }} />
+      <LearnSection id="setup" title={loadingTheSet}>
+        <CodeCard code={SETUP} lang="ts" title="vitest.setup.ts" />
         <p>
           <Rich>
             {text({
-              ja: 'テストランナーとStorybookは、`@k8ordo/framework`の入口を通りません。集合を定義するモジュールを読み込まないまま`text`を呼ぶと、`text: no locale set is defined in this browser`（Node.jsでは`on this server`）のエラーになります。',
-              en: 'A test runner and Storybook do not go through `@k8ordo/framework`’s entries. `text` called before the module defining the set has loaded throws `text: no locale set is defined in this browser` (`on this server` under Node.js).',
+              ja: 'テストではフレームワークが`src/i18n.ts`を読み込まないので、`setupFiles`のファイルでimportします。Storybookでは、`.storybook/preview.tsx`の先頭でimportします。',
+              en: 'No framework loads `src/i18n.ts` in a test, so import it in a `setupFiles` file. In Storybook, import it at the top of `.storybook/preview.tsx`.',
             })}
           </Rich>
         </p>
-        <p>
-          <Rich>
-            {text({
-              ja: "Vitestの`setupFiles`に挙げたファイルの先頭で、`src/i18n.ts`をimportします。Storybookでは、`.storybook/preview.tsx`の先頭に`import '../src/i18n';`と書きます。",
-              en: "Import `src/i18n.ts` at the top of a file listed in Vitest’s `setupFiles`. In Storybook, put `import '../src/i18n';` at the top of `.storybook/preview.tsx`.",
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <DocSection
-        id="node"
-        title={text({ ja: 'Nodeのテスト', en: 'Tests under Node' })}
-      >
-        <CodeBlock
+      </LearnSection>
+      <LearnSection id="node" title={inNode}>
+        <CodeCard
           code={NODE}
           lang="ts"
-          marks={{ 11: 'highlight', 17: 'highlight' }}
+          marks={[7]}
           title="src/lib/cart-text.test.ts"
         />
         <p>
           <Rich>
             {text({
-              ja: 'ロケールを指定しなければ、`added`の中の`text`は既定のロケールの文を返します。別のロケールで確かめるときは、`locales.run`の中で呼びます。',
-              en: 'With no locale named, the `text` inside `added` returns the default locale’s text. To check another locale, call it inside `locales.run`.',
+              ja: 'Nodeで動くテストでは、`locales.run`でロケールを決め、渡した関数の中で文言を読みます。`added`は`src/lib/cart-text.ts`に書いた関数で、中で`text`を呼びます。',
+              en: 'In a test that runs in Node, set the locale with `locales.run` and read the text inside the function passed to it. `added` is a function `src/lib/cart-text.ts` exports, which calls `text`.',
             })}
           </Rich>
         </p>
-        <p>
-          <Rich>
-            {text({
-              ja: 'async関数を渡しても、`await`をまたいでロケールは保たれます。同時に動く`run`どうしのロケールが互いに影響することもありません。',
-              en: 'An async function keeps its locale across `await`. Concurrent `run` calls keep their locales apart.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <DocSection
-        id="params-schema"
-        title={text({
-          ja: '`[locale]`の下のテスト',
-          en: 'Code under `[locale]`',
-        })}
-      >
-        <p>
-          <Rich>
-            {text({
-              ja: '`locales.params`は`field.object({ … })`のデータで、読んでもロケールは設定されません。受け付けたロケールを今のロケールにするのは、ルートのパラメータを読む`@k8ordo/framework`です。',
-              en: '`locales.params` is a `field.object({ … })` declaration: data, which sets no locale when it is read. What makes an accepted locale the current one is `@k8ordo/framework`, as it reads a route’s params.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: 'そのため、`[locale]`の下で描画するコードのテストでは、URLが名指すロケールを`run`で渡します。`run`を抜けるとロケールは元に戻るので、後のテストには残りません。',
-              en: 'So a test of code that renders under `[locale]` puts the locale its URL would name with `run`. The locale is restored when `run` returns, so it does not reach the tests after it.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: 'URLからロケールが決まることは、`@k8ordo/framework`のビルドを通して確かめます。書き方は`@k8ordo/framework`の',
-              en: 'That a URL renders in its locale is tested through `@k8ordo/framework`’s build. See `@k8ordo/framework`’s ',
-            })}
-          </Rich>
-          <PageLink path="/:locale/framework/deploy" />
-          <Rich>{text({ ja: 'を見てください。', en: '.' })}</Rich>
-        </p>
-      </DocSection>
-
-      <DocSection
-        id="browser"
-        title={text({ ja: 'ブラウザのテスト', en: 'Tests in a browser' })}
-      >
-        <CodeBlock
+      </LearnSection>
+      <LearnSection id="browser" title={inTheBrowser}>
+        <CodeCard
           code={BROWSER}
-          lang="ts"
-          marks={{ 9: 'highlight', 13: 'highlight' }}
-          title="src/lib/cart-text.browser.test.ts"
+          lang="tsx"
+          marks={[9, 13]}
+          title="src/components/cart.test.tsx"
         />
         <p>
           <Rich>
             {text({
-              ja: 'Vitestのブラウザモードのような本物のブラウザでは、`location.pathname`の先頭の区間がロケールになります。`history.replaceState`でパスを書き換え、`afterEach`で元に戻します。',
-              en: 'In a real browser, such as Vitest’s browser mode, the first segment of `location.pathname` is the locale. Change it with `history.replaceState`, and restore it in `afterEach`.',
+              ja: 'ブラウザでは、URLの最初の区切りが現在のロケールです。ブラウザで動くテストでは、`history.replaceState`でURLを`/en/cart`のように変えます。テストが終わったら、URLを元に戻します。',
+              en: 'In the browser, the URL’s first segment is the current locale. A browser test changes the URL with `history.replaceState`, to `/en/cart` for example, and puts it back afterwards.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: 'ブラウザで`run`を呼ぶと、`locales.run: in the browser the URL is the locale — navigate instead`というエラーになります。jsdomやhappy-domのように`document`を定義する環境もブラウザとして扱うので、同じようにURLでロケールを決めます。',
-              en: 'Calling `run` in a browser fails with `locales.run: in the browser the URL is the locale — navigate instead`. An environment that defines `document`, such as jsdom or happy-dom, counts as a browser, so set the locale with the URL there too.',
+              ja: '`locales.run`は、ブラウザでは例外を投げます。jsdomとhappy-domも、ブラウザとして扱われます。',
+              en: '`locales.run` throws in a browser. jsdom and happy-dom count as browsers.',
             })}
           </Rich>
         </p>
-      </DocSection>
-
-      <DocSection
-        id="set"
-        title={text({
-          ja: 'テストの中の`defineLocales`',
-          en: '`defineLocales` inside a test',
-        })}
-      >
-        <CodeBlock
-          code={SET}
-          lang="ts"
-          marks={{ 7: 'highlight' }}
-          title="vitest.setup.ts"
-        />
+      </LearnSection>
+      <LearnSection id="reset" title={removingTheSet}>
+        <CodeCard code={RESET} lang="ts" marks={[5]} />
         <p>
           <Rich>
             {text({
-              ja: 'テストの中で`defineLocales`を呼ぶと、`text`が読む集合は最後に定義したものに置き換わります。',
-              en: 'Calling `defineLocales` in a test replaces the set `text` reads; the last one defined wins.',
+              ja: '`resetLocales`はロケールの定義を消し、定義の無いアプリと同じ状態にします。この後の`text`は、例外を投げます。',
+              en: '`resetLocales` removes the set, so what runs next reads as an application with none. A `text` call after it throws.',
             })}
           </Rich>
         </p>
         <p>
+          <LocaleAnchor path="/:locale/ui">
+            <InlineCode>@k8ordo/ui</InlineCode>
+          </LocaleAnchor>
+          <Rich>{text({ ja: 'と', en: ' and ' })}</Rich>
+          <LocaleAnchor path="/:locale/form">
+            <InlineCode>@k8ordo/form</InlineCode>
+          </LocaleAnchor>
           <Rich>
             {text({
-              ja: 'テストではアプリの`locales`をimportして使います。別の集合を定義するテストがあるなら、セットアップファイルの`beforeEach`でアプリの集合を定義し直します。',
-              en: 'Tests import the app’s `locales`. If some test defines a set of its own, define the app’s set again in a `beforeEach` in the setup file.',
+              ja: 'に組み込まれた文言は、定義が無いときは日本語になります。',
+              en: ' show their built-in words in Japanese when no set is defined.',
             })}
           </Rich>
         </p>
-      </DocSection>
-
-      <DocSection
-        id="types"
-        title={text({ ja: '型のテスト', en: 'Type tests' })}
-      >
-        <CodeBlock
-          code={TYPES}
-          lang="ts"
-          marks={{ 5: 'highlight', 10: 'highlight' }}
-          title="src/i18n.test.ts"
-        />
-        <p>
-          <Rich>
-            {text({
-              ja: '`Register`の登録と、ロケールが欠けたときの型エラーは、型のテストで確かめられます。`expectTypeOf`は型だけを確かめ、実行時に`text`を呼びません。',
-              en: 'Type tests can check that `Register` is in place and that a missing locale is a type error. `expectTypeOf` checks types only, and never calls `text` at run time.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: 'すべてのロケールを書いた呼び出しは、`Register`にロケールの型がある限り通ります。登録が外れると、この行が型エラーになります。`@ts-expect-error`を付けた行は、ロケールが欠けて型エラーになる限り通ります。',
-              en: 'The call with every locale passes as long as `Register` carries the locale type, and fails once it does not. The line under `@ts-expect-error` passes as long as the missing locale is a type error.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-    </DocPage>
+        <Caution>
+          <p>
+            <Rich>
+              {text({
+                ja: '`text`が読むのは、最後に`defineLocales`で作った定義です。テストファイルで別の定義を作ると、アプリの定義が置き換わります。そのファイルでは、`beforeEach`で`defineLocales`をもう一度呼び、アプリの定義に戻します。',
+                en: '`text` reads the set `defineLocales` made last. A test file that defines another set replaces the application’s, so define the application’s set again in `beforeEach`.',
+              })}
+            </Rich>
+          </p>
+        </Caution>
+      </LearnSection>
+    </LearnPage>
   );
 }

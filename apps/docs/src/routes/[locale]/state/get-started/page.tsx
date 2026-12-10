@@ -1,205 +1,181 @@
 import { text } from '@k8ordo/i18n';
 
-import { CodeBlock } from '../../../../components/code-block';
-import { DocPage, DocSection } from '../../../../components/doc-page';
-import { PackageInstall } from '../../../../components/install';
-import { PageLink } from '../../../../components/page-link';
-import { Playground } from '../../../../components/playground';
-import { Rich } from '../../../../components/rich';
-import { ProductsDemo } from '../../../../demos/state/get-started/products-demo';
+import { Remark, TryIt } from '../../../../components/aside';
+import { CodeCard } from '../../../../components/code-card';
+import {
+  getStartedIntroduction,
+  PackageInstall,
+} from '../../../../components/install';
+import { LearnPage, LearnSection } from '../../../../components/learn-page';
+import { LocaleAnchor } from '../../../../components/locale-anchor';
+import { InlineCode, Rich } from '../../../../components/rich';
+import { PagerDemo } from '../../../../demos/state/pager-demo';
 
-const STATE = `import { field } from '@k8ordo/field';
+const DEFINE = `import { field } from '@k8ordo/field';
 import { definePageState } from '@k8ordo/state';
 
-export const listState = definePageState('product-list', {
+export const listState = definePageState('list', {
   url: {
-    inStock: field.boolean(),
     page: field.integer({ min: 1, default: 1 }),
   },
 });`;
 
-const FILTERS = `'use client';
+const PAGER = `'use client';
 
 import { useAppState } from '@k8ordo/state';
 
 import { listState } from '../state';
 
-export function Filters() {
-  const [{ inStock, page }, update] = useAppState(listState);
-
+export function Pager() {
+  const [{ page }, update] = useAppState(listState, ['page']);
   return (
-    <div>
-      <label>
-        <input
-          checked={inStock}
-          onChange={(event) => {
-            update({ inStock: event.target.checked, page: 1 });
-          }}
-          type="checkbox"
-        />
-        In stock only
-      </label>
+    <>
       <button
-        onClick={() => {
-          update({ page: page + 1 }, { history: 'push' });
-        }}
-        type="button"
+        disabled={page === 1}
+        onClick={() => update({ page: page - 1 })}
       >
-        Next page
+        Previous
       </button>
-    </div>
+      <span>{page}</span>
+      <button onClick={() => update({ page: page + 1 })}>Next</button>
+    </>
   );
 }`;
 
 export default function StateGetStartedPage() {
   return (
-    <DocPage
-      introduction={text({
-        ja: '商品一覧の絞り込みをURLに置く例で、`@k8ordo/state`の使い方をたどります。状態を1つ定義して、コンポーネントで読み書きするところまで進みます。',
-        en: 'A walk through `@k8ordo/state` with a product list whose filters live in the URL: define one state, then read and update it in a component.',
-      })}
+    <LearnPage
+      introduction={getStartedIntroduction('@k8ordo/state')}
       path="/:locale/state/get-started"
     >
-      <DocSection
+      <LearnSection
         id="install"
-        title={text({ ja: 'インストール', en: 'Install' })}
+        title={text({
+          ja: 'インストール',
+          en: 'Install',
+        })}
       >
         <PackageInstall name="@k8ordo/state" />
         <p>
+          <LocaleAnchor path="/:locale/field">
+            <InlineCode>@k8ordo/field</InlineCode>
+          </LocaleAnchor>
           <Rich>
             {text({
-              ja: 'ブラウザでは、URLの書き換えにNavigation APIを使います。polyfillもフォールバックもありません。',
-              en: 'In the browser, the URL is rewritten through the Navigation API. There is no polyfill and no fallback.',
+              ja: 'は、stateが持つ項目を宣言するのに使います。',
+              en: ' declares the fields a state holds.',
             })}
           </Rich>
         </p>
-      </DocSection>
-
-      <DocSection
+      </LearnSection>
+      <LearnSection
         id="define"
-        title={text({ ja: '状態の定義', en: 'Defining the state' })}
-      >
-        <CodeBlock
-          callouts={{
-            3: text({
-              ja: 'この状態の名前。アプリの中で重ならないものを付ける',
-              en: 'The state’s name. Pick one nothing else in the app uses',
-            }),
-          }}
-          code={STATE}
-          lang="ts"
-          marks={{ 3: 'highlight', 5: 'highlight', 6: 'highlight' }}
-          title="src/state.ts"
-        />
-        <p>
-          <Rich>
-            {text({
-              ja: 'リンクを共有したときに同じ一覧が開くように、絞り込みはURLに置きます。URLに置く状態は、`definePageState`の`url`に`field`で宣言します。',
-              en: 'A shared link should open the same list, so the filters go in the URL. State kept in the URL is declared with `field` in the `url` slot of `definePageState`.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: 'URLのパラメータは欠けることがあります。欠けたフィールドは`default`の値を読み、`default`が無ければ種類ごとの空の値を読みます。`field.boolean()`なら`false`です。',
-              en: 'A URL parameter can be missing. A missing field reads as its `default`, or, without one, as its kind’s empty value: `false` for `field.boolean()`.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: 'パラメータの値は文字列です。`field.integer()`は`?page=2`の`2`を数として読み、`field.boolean()`は`true`と`false`だけを真偽値として読みます。',
-              en: 'A URL carries only strings. `field.integer()` reads the `2` in `?page=2` as a number, and `field.boolean()` reads only `true` and `false` as a boolean.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: "定義は`'use client'`の無いモジュールに書き、Server ComponentとClient Componentの両方からimportします。`'use client'`のファイルからexportすると、Server Componentにはclient referenceが渡り、`href`を呼べません。",
-              en: "Write the definition in a module without `'use client'`, and import it from Server Components and Client Components alike. Exported from a `'use client'` file, it reaches a Server Component as a client reference, and `href` cannot be called on it.",
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <DocSection
-        id="component"
         title={text({
-          ja: 'フックでの読み書き',
-          en: 'Reading and updating in a component',
+          ja: 'stateを定義する',
+          en: 'Define a state',
         })}
       >
-        <CodeBlock
-          callouts={{
-            16: text({
-              ja: '今の履歴エントリを書き換える',
-              en: 'Rewrites the current history entry',
-            }),
-            24: text({
-              ja: '新しい履歴エントリを追加する',
-              en: 'Adds a new history entry',
-            }),
-          }}
-          code={FILTERS}
+        <CodeCard code={DEFINE} lang="ts" marks={[4, 6]} title="src/state.ts" />
+        <p>
+          <Rich>
+            {text({
+              ja: '`definePageState`の1つ目の引数は、このstateの名前です。ほかのstateと重ならない名前にします。',
+              en: 'The first argument of `definePageState` names the state. Give each state its own name.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '`url`に並べた項目がURLのクエリになり、`field`で種類とデフォルト値を決めます。`page`は1以上の整数で、URLに無いときは1です。',
+              en: 'Each field under `url` becomes a query param, and `field` sets its kind and default. `page` is an integer of at least 1, and 1 when the URL has none.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '定義は、サーバーとブラウザの両方からimportするモジュールに置きます。',
+              en: 'Put the definition in a module that both the server and the browser import.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection
+        id="use"
+        title={text({
+          ja: 'コンポーネントで読み書き',
+          en: 'Read and update it in a component',
+        })}
+      >
+        <CodeCard
+          code={PAGER}
           lang="tsx"
-          marks={{ 8: 'highlight', 16: 'highlight', 24: 'highlight' }}
-          title="src/components/filters.tsx"
+          marks={[8, 13, 18]}
+          title="src/components/pager.tsx"
         />
         <p>
           <Rich>
             {text({
-              ja: 'Client Componentで`useAppState`に定義を渡すと、現在の値と`update`が返ります。`update`は値を変える関数です。',
-              en: 'Hand the definition to `useAppState` in a Client Component. It returns the current values and `update`, which changes them.',
+              ja: '`useAppState`は`useState`と同じく、値と更新する関数の組を返します。2つ目の引数に読む項目を渡すと、その項目が変わったときだけ再レンダーします。',
+              en: 'Like `useState`, `useAppState` returns the value and a function that updates it. Pass the keys to read as the second argument, and the component re-renders only when one of them changes.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '`update()`に渡した値は次の描画に反映され、URLへの書き込みはそのあとに行われます。書き込みのまとめ方や待ち方は',
-              en: 'A value passed to `update()` shows in the next render, and the URL is written after that. How writes are batched and awaited is covered in ',
-            })}
-          </Rich>
-          <PageLink path="/:locale/state/updates" />
-          <Rich>{text({ ja: 'を見てください。', en: '.' })}</Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: "`update()`は既定では今の履歴エントリを書き換えます。ページ送りには`{ history: 'push' }`を付けているので、ブラウザの戻るボタンで前のページに戻れます。",
-              en: "By default `update()` rewrites the current history entry. Paging passes `{ history: 'push' }`, so the browser’s back button returns to the previous page.",
+              ja: '`update`には変えたい項目だけを渡します。`page`を2にするとURLが`?page=2`になり、デフォルト値の1に戻すと`page`はURLから消えます。',
+              en: 'Pass `update` only the keys to change. Setting `page` to 2 turns the URL into `?page=2`, and setting it back to the default 1 removes `page` from the URL.',
             })}
           </Rich>
         </p>
-      </DocSection>
-
-      <Playground
-        description={text({
-          ja: 'このページのURLを実際に書き換える`definePageState`です。',
-          en: 'A `definePageState` that rewrites this page’s URL for real.',
-        })}
-        id="try"
+        <Remark>
+          <p>
+            <Rich>
+              {text({
+                ja: 'URLへの書き込みは、Navigation APIの画面遷移です。遷移を横取りするルーターが無いと、書き込むたびにページが読み込み直されます。',
+                en: 'A write to the URL is a navigation through the Navigation API. Without a router that intercepts it, each write loads the page again. ',
+              })}
+            </Rich>
+            <LocaleAnchor path="/:locale/framework">
+              <InlineCode>@k8ordo/framework</InlineCode>
+            </LocaleAnchor>
+            <Rich>{text({ ja: 'と', en: ' and ' })}</Rich>
+            <LocaleAnchor path="/:locale/router">
+              <InlineCode>@k8ordo/router</InlineCode>
+            </LocaleAnchor>
+            <Rich>
+              {text({
+                ja: 'は、この遷移を横取りします。',
+                en: ' intercept it.',
+              })}
+            </Rich>
+          </p>
+        </Remark>
+      </LearnSection>
+      <TryIt
         steps={[
           text({
-            ja: '「在庫があるものだけ」にチェックを入れると、クエリが`?inStock=true`になり、在庫のある商品だけが並びます。',
-            en: 'Check “In stock only”. The query becomes `?inStock=true`, and only the products in stock are listed.',
+            ja: '「次へ」を押すと、URLが`?page=2`になります。',
+            en: 'Press Next. The URL becomes `?page=2`.',
           }),
           text({
-            ja: '「次のページ」を押すと、クエリに`page=2`が足されます。そのあとブラウザの戻るボタンを押すと、1ページ目に戻ります。',
-            en: 'Press “Next page”. `page=2` is added to the query. Then press the browser’s back button, and the list returns to page 1.',
+            ja: '「前へ」で1に戻すと、URLから`page`が消えます。',
+            en: 'Go back to 1 with Previous. `page` leaves the URL.',
           }),
           text({
-            ja: 'チェックを外すと、クエリから`inStock`が消えます。`false`は既定値なので、URLには書かれません。',
-            en: 'Uncheck the box. `inStock` disappears from the query: `false` is its default, and defaults are not written to the URL.',
+            ja: 'ブラウザの戻るボタンを押すと、ページ番号ではなく前のページに戻ります。書き込みのたびに履歴エントリを置き換えているためです。',
+            en: 'Press the browser’s Back button. It leaves this page instead of stepping through the numbers, because each write replaces the history entry.',
           }),
         ]}
-        title={text({ ja: '絞り込みのデモ', en: 'Filter demo' })}
+        title={text({
+          ja: 'URLのページ番号',
+          en: 'A page number in the URL',
+        })}
       >
-        <ProductsDemo />
-      </Playground>
-    </DocPage>
+        <PagerDemo />
+      </TryIt>
+    </LearnPage>
   );
 }

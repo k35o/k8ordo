@@ -1,0 +1,94 @@
+# Text and numbers
+
+The kinds whose value is a string or a number, and how each is checked.
+
+## `field.string`, `field.email`, `field.url`, `field.tel`, `field.password`
+
+```ts
+function string(options?: {
+  default?: string;
+  minLength?: number;
+  maxLength?: number;
+  pattern?: string;
+  required?: boolean;
+  messages?: FieldMessages;
+}): Field<string>;
+```
+
+The five text kinds take the same options. `email`, `url`, `tel` and `password` have the same signature.
+
+### Parameters
+
+| Name        | Type            | Description                                                                                                              |
+| ----------- | --------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `default`   | `string`        | What an absent value reads as. Without it, `''`.                                                                         |
+| `minLength` | `number`        | The shortest length, in UTF-16 code units.                                                                               |
+| `maxLength` | `number`        | The longest length, in UTF-16 code units. `'😀'` is 2.                                                                   |
+| `pattern`   | `string`        | A regular expression the whole value must match, applied as `^(?:pattern)$` with the `v` flag, as the HTML attribute is. |
+| `required`  | `boolean`       | Refuses `''` and an absent value.                                                                                        |
+| `messages`  | `FieldMessages` | The words for each flag.                                                                                                 |
+
+### Returns
+
+A `Field<string>`. The value is never `undefined`.
+
+### Behavior
+
+- A value that is not a string is `typeMismatch`.
+- `''` is a value. It is never `tooShort`, `tooLong` or `patternMismatch`, and with `required` it is `valueMissing`.
+- The checks run in this order: `email` must be a valid e-mail address by HTML's definition, `url` must pass `URL.canParse` (a relative URL is refused), then `minLength` (`tooShort`), `maxLength` (`tooLong`) and `pattern` (`patternMismatch`).
+- `tel` and `password` read as `string` does. They exist so that `@k8ordo/form` renders `type="tel"` and `type="password"`.
+
+### Example
+
+```ts
+const handle = field.string({
+  minLength: 3,
+  maxLength: 20,
+  pattern: '[a-z0-9_]+',
+});
+const contact = field.email({ required: true });
+```
+
+## `field.number`, `field.integer`
+
+```ts
+function number(options?: {
+  default?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  required?: boolean;
+  messages?: FieldMessages;
+}): Field<number | undefined>;
+```
+
+`integer` has the same signature and refuses a fraction.
+
+### Parameters
+
+| Name       | Type            | Description                                 |
+| ---------- | --------------- | ------------------------------------------- |
+| `default`  | `number`        | What an absent value reads as.              |
+| `min`      | `number`        | The smallest value.                         |
+| `max`      | `number`        | The largest value.                          |
+| `step`     | `number`        | The step, counted from `min` (else from 0). |
+| `required` | `boolean`       | Refuses an absent value.                    |
+| `messages` | `FieldMessages` | The words for each flag.                    |
+
+### Returns
+
+A `Field<number | undefined>`, or `Field<number>` with a `default` or `required: true`.
+
+### Behavior
+
+- It reads a JavaScript number, or a string in HTML's floating-point spelling: `'2e1'`, `'-0.5'` and `'.5'` are read, while `'0x10'`, `' 2'`, `'+1'`, `'1.'` and `'Infinity'` are `badInput`.
+- `NaN`, `Infinity` and a value that is neither a number nor a string are `badInput`.
+- The checks run in this order: `min` (`rangeUnderflow`), `max` (`rangeOverflow`), a fraction for `integer` (`stepMismatch`), then `step` (`stepMismatch`). With `min: 1, step: 2`, 5 passes and 4 fails.
+
+### Example
+
+```ts
+const page = field.integer({ min: 1, default: 1 });
+const price = field.number({ min: 0, step: 0.01 });
+```

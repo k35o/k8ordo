@@ -1,14 +1,67 @@
 import { text } from '@k8ordo/i18n';
-import { Anchor, Code, Heading, Separator } from '@k8ordo/ui';
+import { Anchor, Code } from '@k8ordo/ui';
 import type { FC } from 'react';
 
-import { CodeBlock } from '../../../../../components/code-block';
-import { PageTitle } from '../../../../../components/page-title';
+import { CatalogArticle } from '../../../../../components/catalog-article';
+import { CodeCard } from '../../../../../components/code-card';
+import { ComponentExample } from '../../../../../components/component-page';
 import { Rich } from '../../../../../components/rich';
 import { STORYBOOK_URL } from '../../../../../constants';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/ai/agents.module.css';
+
+const SURFACES: Array<{
+  path: string;
+  href: string;
+  description: () => string;
+}> = [
+  {
+    path: 'docs/GUIDE.md',
+    href: '/docs/GUIDE.md',
+    description: () =>
+      text({
+        ja: '最初に読む設計のガイドです',
+        en: 'The design guide to read first',
+      }),
+  },
+  {
+    path: 'docs/references/*.md',
+    href: '/docs/references/components.md',
+    description: () =>
+      text({
+        ja: 'コンポーネント、型、デザインの規則のリファレンスです',
+        en: 'References for components, types, and design rules',
+      }),
+  },
+  {
+    path: 'docs/llms.txt',
+    href: '/llms.txt',
+    description: () =>
+      text({
+        ja: 'LLM向けのドキュメントの索引です',
+        en: 'An index of the docs for LLMs',
+      }),
+  },
+  {
+    path: 'design.md',
+    href: '/design.md',
+    description: () =>
+      text({
+        ja: 'デザイントークンの仕様です',
+        en: 'The design token spec',
+      }),
+  },
+  {
+    path: '@k8ordo/ui/props.json',
+    href: '/docs/references/components.md',
+    description: () =>
+      text({
+        ja: 'すべてのコンポーネントのpropsをJSONにしたものです',
+        en: 'The props of every component, as JSON',
+      }),
+  },
+];
 
 const Surface: FC<{ path: string; href: string; description: string }> = ({
   path,
@@ -28,78 +81,24 @@ const Surface: FC<{ path: string; href: string; description: string }> = ({
 );
 
 export default function AiAgents() {
-  const aiAgents = text({ ja: 'AIエージェント', en: 'AI Agents' });
-
-  const surfaces: Array<{
-    path: string;
-    href: string;
-    description: string;
-  }> = [
-    {
-      path: 'docs/GUIDE.md',
-      href: '/docs/GUIDE.md',
-      description: text({
-        ja: '最初に読む設計のガイドです',
-        en: 'The design guide to read first',
-      }),
-    },
-    {
-      path: 'docs/references/*.md',
-      href: '/docs/references/components.md',
-      description: text({
-        ja: 'コンポーネント、型、デザインの規則のリファレンスです',
-        en: 'References for components, types, and design rules',
-      }),
-    },
-    {
-      path: 'docs/llms.txt',
-      href: '/llms.txt',
-      description: text({
-        ja: 'LLM向けのドキュメントの索引です',
-        en: 'An index of the docs for LLMs',
-      }),
-    },
-    {
-      path: 'design.md',
-      href: '/design.md',
-      description: text({
-        ja: 'デザイントークンの仕様です',
-        en: 'The design token spec',
-      }),
-    },
-    {
-      path: '@k8ordo/ui/props.json',
-      href: '/docs/references/components.md',
-      description: text({
-        ja: 'すべてのコンポーネントのpropsをJSONにしたものです',
-        en: 'The props of every component, as JSON',
-      }),
-    },
-  ];
-
   return (
-    <div className={page.page}>
-      <PageTitle name={aiAgents} />
-      <div className={page.stack}>
-        <Heading level="h1">
-          <Rich>{aiAgents}</Rich>
-        </Heading>
-        <p className={page.lead}>
-          <Rich>
-            {text({
-              ja: 'AIのコーディングエージェントに、`@k8ordo/ui`の正しい使い方を読ませる設定です。設計のガイドとリファレンスはnpmパッケージに同梱され、公開しているStorybookはアプリのStorybookに取り込めます。',
-              en: 'How to point an AI coding agent at the correct usage of `@k8ordo/ui`. The design guide and the references ship inside the npm package, and the published Storybook can be composed into your app’s Storybook.',
-            })}
-          </Rich>
-        </p>
-      </div>
-      <Separator color="mute" />
-
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>{text({ ja: 'エージェントの設定', en: 'Agent setup' })}</Rich>
-        </Heading>
-        <CodeBlock
+    <CatalogArticle
+      description={text({
+        ja: 'AIのコーディングエージェントに、`@k8ordo/ui`の正しい使い方を読ませる設定です。設計のガイドとリファレンスはnpmパッケージに同梱され、公開しているStorybookはアプリのStorybookに取り込めます。',
+        en: 'How to point an AI coding agent at the correct usage of `@k8ordo/ui`. The design guide and the references ship inside the npm package, and the published Storybook can be composed into your app’s Storybook.',
+      })}
+      title={text({
+        ja: 'AIエージェント',
+        en: 'AI Agents',
+      })}
+    >
+      <ComponentExample
+        title={text({
+          ja: 'エージェントの設定',
+          en: 'Agent setup',
+        })}
+      >
+        <CodeCard
           code={`Use \`@k8ordo/ui\` for UI. Before writing or changing UI, read
 \`node_modules/@k8ordo/ui/docs/GUIDE.md\`, then follow only the
 \`docs/references/*.md\` links it lists that the task actually needs.
@@ -119,18 +118,22 @@ a component that is listed in none of them does not exist.`}
             })}
           </Rich>
         </p>
-      </section>
-      <Separator color="mute" />
+      </ComponentExample>
 
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>
-            {text({ ja: '読めるドキュメント', en: 'Available docs' })}
-          </Rich>
-        </Heading>
+      <ComponentExample
+        title={text({
+          ja: '読めるドキュメント',
+          en: 'Available docs',
+        })}
+      >
         <dl className={page.stack}>
-          {surfaces.map((surface) => (
-            <Surface key={surface.path} {...surface} />
+          {SURFACES.map((surface) => (
+            <Surface
+              description={surface.description()}
+              href={surface.href}
+              key={surface.path}
+              path={surface.path}
+            />
           ))}
           <div className={styles.surface}>
             <dt>
@@ -141,7 +144,7 @@ a component that is listed in none of them does not exist.`}
             <dd className={styles.description}>
               <Rich>
                 {text({
-                  ja: '公開しているStorybookです。すべてのストーリーと、コンポーネントのpropsがあります',
+                  ja: '公開しているStorybookで、すべてのストーリーとコンポーネントのpropsがあります',
                   en: 'The published Storybook, with every story and the props of each component',
                 })}
               </Rich>
@@ -156,19 +159,15 @@ a component that is listed in none of them does not exist.`}
             })}
           </Rich>
         </p>
-      </section>
-      <Separator color="mute" />
+      </ComponentExample>
 
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>
-            {text({
-              ja: 'Storybookのcomposition',
-              en: 'Storybook composition',
-            })}
-          </Rich>
-        </Heading>
-        <CodeBlock
+      <ComponentExample
+        title={text({
+          ja: 'Storybookのcomposition',
+          en: 'Storybook composition',
+        })}
+      >
+        <CodeCard
           code={`// .storybook/main.ts
 refs: {
   k8ordo: { title: '@k8ordo/ui', url: '${STORYBOOK_URL}' },
@@ -183,18 +182,14 @@ refs: {
             })}
           </Rich>
         </p>
-      </section>
-      <Separator color="mute" />
+      </ComponentExample>
 
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>
-            {text({
-              ja: 'propsとトークンの生成',
-              en: 'Generated props and tokens',
-            })}
-          </Rich>
-        </Heading>
+      <ComponentExample
+        title={text({
+          ja: 'propsとトークンの生成',
+          en: 'Generated props and tokens',
+        })}
+      >
         <p className={page.mute}>
           <Rich>
             {text({
@@ -203,7 +198,7 @@ refs: {
             })}
           </Rich>
         </p>
-      </section>
-    </div>
+      </ComponentExample>
+    </CatalogArticle>
   );
 }

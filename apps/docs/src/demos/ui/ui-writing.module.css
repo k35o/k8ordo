@@ -1,0 +1,76 @@
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 5);
+
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.figure {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 3);
+  margin: 0;
+}
+
+.caption {
+  color: var(--color-fg-mute);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.frame {
+  padding: calc(var(--spacing) * 6);
+}
+
+/* 縦書きの中身の高さは、1列に並べたときの長さになる。カードの高さに効かせないよう枠から外して置き、横書きのカードの高さまで伸ばす */
+.verticalFrame {
+  position: relative;
+  height: 100%;
+  min-height: calc(var(--spacing) * 80);
+}
+
+.vertical {
+  position: absolute;
+  inset: calc(var(--spacing) * 6);
+  overflow-x: auto;
+}
+
+.details {
+  align-self: stretch;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+}
+
+.sample {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 4);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.text {
+  margin: 0;
+  color: var(--color-fg-mute);
+  line-height: var(--line-height-relaxed);
+}

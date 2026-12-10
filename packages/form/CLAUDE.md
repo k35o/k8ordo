@@ -1,125 +1,45 @@
 # Agent guide — packages/form
 
-`@k8ordo/form` — one definition, `defineForm({ fields, rules })` with its
-fields built by `@k8ordo/field`'s `field`, drives the HTML constraint
-attributes, the words for each refusal, and the server's reading of a
-submission. The shared discipline
-(React 19 / RSC assumed, Baseline newly available only, no polyfills) and how
-a new package joins are in the repository root's [`CLAUDE.md`](../../CLAUDE.md).
+`@k8ordo/form` owns what is particular to a form, given `@k8ordo/field` declarations: the control and constraint attributes each declaration derives, the words for each refusal, how a `FormData` is laid out before it is read, the browser-side wiring, and the round trip through a Server Action. Its API and behaviour are documented in [`docs/`](docs/GUIDE.md), shipped in the package; this file holds what the code cannot say. The family's shared rules are in the root [`CLAUDE.md`](../../CLAUDE.md).
 
-User-facing documentation is in [`docs/GUIDE.md`](docs/GUIDE.md), shipped inside
-the npm package.
+It does not own the kinds of value and how a value is read (`@k8ordo/field`), the values as they are typed (the DOM), the look of a field (`@k8ordo/ui`), saving and redirecting (the Server Action, the framework), the current locale (`@k8ordo/i18n`, an optional peer imported as a type only), or the URL of a GET filter (`@k8ordo/state`).
 
 ## Commands
 
 ```bash
-pnpm test          # unit tests (derive, parse, rules, paths, a state's url declaration as a form) and useForm in Chromium, Firefox and WebKit (Playwright)
-pnpm build         # vp pack
-pnpm typecheck
-pnpm check         # check:write to auto-fix
+pnpm test        # unit (node) + browser (chromium, firefox, webkit)
+pnpm typecheck   # the only run that enforces paths.test.ts and every @ts-expect-error
+pnpm build
+pnpm check       # check:write to auto-fix
 ```
 
-## The one invariant
+## Why it is built this way
 
-**Values live in the DOM. React state holds only what the DOM cannot express.**
+- **Values live in the DOM; React holds only what the DOM cannot say**: client messages, edited names, row keys, one dirty flag, the baseline row counts and the fields being checked. That is the test for any new feature: a `watch()` that re-renders per keystroke fails it.
+- **`prepareForm` returns plain data**, so it crosses the RSC boundary as props, and function messages are called on the server as it derives.
+- **One place picks the words.** `messageFor` serves `prepareForm` and `parseForm`, so the server's words for a field are the browser's.
+- **The checks live in `@k8ordo/field`'s `read`; `parseForm` only lays the data out.** A check added here would refuse what the browser let through. `inputOf` and `flagsOf` must agree with `read`, so a new option or kind in field changes both.
+- **One rule evaluator on both sides** (`breachOf`). Rules are data and cross with the fields, so there is no second implementation to drift.
+- **A shape no control can submit throws by name** (a list in a row, a list of lists, a key with `.`, `[` or `]`, a boolean defaulting to true); it would otherwise lose input silently.
+- **A missing name throws instead of reading as the default**, since a forgotten spread would otherwise save the default without a word. Controls that submit nothing when left alone are exempt.
+- **Rows are capped at 1000 or the list's `max`**, since anyone can post `items[99999999]`. Holes are not compacted, which would shift later rows' errors.
+- **`noValidate` is set from the ref, never rendered**, so without JavaScript the browser's checks stay on. `reportValidity()` covers a failing control the hook has no words for.
+- **Focus moves to the first failure in document order**, the only way a screen-reader user learns where the submit failed; `state.errors` order is declaration order, not page order. Error elements are found by id, because alert components pass attributes through but not refs.
+- **A result is identified by content plus `token`**, since callers write `useForm(prepared, { state: {} })` and two identical failures must read as two. Client notes are replaced during the render that brings the result.
+- **Row keys are kept while the count is unchanged**, so a failed submit does not remount rows and lose focus.
+- **The select echo goes into `option.defaultSelected`** in a layout effect: React applies a select's `defaultValue` only at mount, and its post-action reset then follows the written defaults.
+- **Starting values are spelled with the default stripped**, because `write` gives nothing for a value equal to the default but a control must still show it. When they change, the form resets, so unsent typing the URL no longer holds is dropped.
+- **Reset re-reads dirtiness a task later**, because the `reset` event fires before the browser restores the controls.
+- **`HiddenValue` is a component** that dispatches `input`, since React updates a controlled value without a DOM event; its baseline is kept in `data-initial`.
+- **Rule messages are tracked as owned**, so a clean rule pass never erases an async check's answer in the same validity slot. A check's answer reaches the hook through `evaluate`, never a synthetic `focusout`.
+- **`reportError` is called inside the async function, not `.catch(reportError)`**: WebKit reports `Script error.` when neither the stack nor the error has a script location.
+- **A checkbox group's count becomes rules, not attributes**: on a box, `required` means that box.
+- **Dictionaries live on `globalThis`**, because RSC and SSR are two module graphs in one process.
 
-Today that is exactly six things: which message to show for a field the
-browser has judged invalid, which server errors are still current (the
-`edited` set), the identity of each repeated row, one dirty flag read back
-from the DOM, the row counts the server state rendered with (adding or
-removing a row is measured against them), and which fields wait for a
-`check`'s answer (the set `isChecking` reads). Anything that would mirror a
-field's value into React state breaks the package.
+## Tests
 
-This is also the test for a new feature. `isDirty` is fine because
-`el.value !== el.defaultValue` reads the DOM and yields one boolean. Input
-masking is fine because it rewrites `el.value` in place. A `watch()` that
-re-renders on every keystroke is not.
-
-## Layout
-
-```
-src/
-  declared.ts         a definition's fields → controls and rows by name, and the shapes refused
-  derive/
-    input.ts          a declaration → input attributes, and the flags it can be refused for
-    messages.ts       the words per flag: the field's own messages, else the locale's
-    prepare-form.ts   prepareForm(): the server-side entry
-  parse/
-    parse-form.ts     FormData → structure → @k8ordo/field's read → typed errors
-    paths.ts          `items[1].name` ↔ nested value / issue path
-  rules/
-    rules.ts          sameAs / requiredWhen, a group's derived count, and the one evaluator
-    define-form.ts    defineForm(): fields plus rules typed against their paths
-  i18n/
-    en.ts, ja.ts      the built-in words, one function per flag
-    current.ts        the current locale's words, registerMessages and resetMessages
-    messages.ts       Messages: the dictionary type
-    index.ts          the @k8ordo/form/i18n entry
-  use-form.ts         useForm(): the client hook, and the form.fields tree it hands out
-  views.ts            FieldView, the tree types and UseFormReturn: what useForm hands out, typed from the declaration
-  hidden-value.tsx    HiddenValue: a value from a component with no input
-  paths.ts            FieldInputsOf / ArrayInputsOf: paths and input types from the declaration's type
-  types.ts            the serializable shapes that cross to the client
-  index.ts            client entry: the hooks, defineForm and the rules
-  server.ts           server entry: prepareForm and parseForm
-  testing.ts          ./testing: resetMessages, so a test never empties a slot by its name
-```
-
-## Declarations come from `@k8ordo/field`
-
-The kinds of value, their builders and their reading are written once, in
-`@k8ordo/field`, which `@k8ordo/state` and `@k8ordo/framework` read too. This
-package owns only what is particular to a form: the control a kind derives,
-the words a visitor is shown, and the layout of a FormData.
-
-- **A required peer, never bundled, and never re-exported.** The application
-  imports `field` and the declaration types from `@k8ordo/field`; this
-  package exports neither, so there is one way to write a declaration.
-  `@k8ordo/contracts` stays private and bundled (`deps.alwaysBundle`).
-- **A declaration is data, not identity.** A GET form's fields are a state's
-  url declaration (`defineForm({ fields: listState.url })`), its `messages`
-  included. Read a declaration by its `~kind`, never by `instanceof` or a
-  reference.
-- **What a form refuses of the vocabulary.** Everything `field` builds is
-  a form's, but a `boolean` that defaults to `true`: an unchecked box submits
-  nothing, which reads as the default. `FormFieldsDeclaration` refuses it by
-  type (the `default: true` mark `@k8ordo/field` keeps on the builder's
-  return type, through objects and lists), and `declaredOf` by name.
-- **The checks live in `read`.** `parseForm` only lays the FormData out —
-  names into nested objects and rows, a checkbox group's entries into an
-  array, a missing name into a throw — and hands the result to `read` as one
-  `field.object(definition.fields)`. `read` checks each value the way the
-  browser's constraint validation checks the control `inputOf` derives, and
-  names a refusal by its `ValidityState` flag. Do not add a check here: one
-  the browser does not run on the derived control refuses what the client let
-  through.
-- **`derive/input.ts` has to agree with `read`.** `inputOf` is the attributes
-  per kind and `flagsOf` the flags a kind can be refused for, which decide
-  the words that cross to the client. A new option or kind in
-  `@k8ordo/field` changes both.
-- **A shape no control can submit is a throw, not a skip.** `declaredOf`
-  refuses a list inside a row, a list of lists, and a key with `.`, `[` or
-  `]`, by the field's name. Such a field would parse to silently discarded
-  input, which is the one failure mode this package exists to rule out.
-- **The locale comes through `@k8ordo/contracts`.** `currentLocale()` is
-  `@k8ordo/i18n`'s current locale, read without importing `@k8ordo/i18n`, so
-  it is not a peer. Registered dictionaries live in `formMessagesSlot` on
-  `globalThis`, because RSC and SSR are two module graphs in one process.
-
-## Conventions
-
-- `type`, not `interface`; no `@ts-ignore`; no skipped tests.
-- A verdict that lands outside an event — a `check`'s answer — reaches
-  the hook through `evaluate`, as `revalidate(control)` does, never a dispatched event: a
-  synthetic `focusout` re-enters the control's own `onBlur` and tells every
-  blur listener of a blur that never happened.
-- A throw or a `console.warn` starts with the API it comes from
-  (`defineForm: …`, `prepareForm: …`, `parseForm: …`, `useForm: …`);
-  `declaredOf` and the words are shared by `defineForm`, `prepareForm` and
-  `parseForm`, so each takes the caller's name.
-- Comments explain why the straightforward version was not used — not what the
-  code does.
-- Tests state a guarantee in their name ("refuses a shape no control can
-  submit, naming the field"), not the function they call.
-- Anything shipped in `docs/` is English; comments and commits are Japanese.
+- `@k8ordo/field`, `@k8ordo/i18n`, `@k8ordo/state` and `@k8ordo/contracts` resolve to their `dist/`; build them first on a fresh checkout.
+- The type tests run only under `pnpm typecheck`. `src/test-locales.d.ts` registers `ja`, `en` and `fr` for the whole compilation.
+- Tests that register words or locales reset with `resetLocales()` and `resetMessages()` in `afterEach`.
+- A test that expects `reportValidity()` calls `preventDefault()` on `invalid`: Firefox's bubble outlives the field and steals later tests' input. The async-check tests sit last, since their answers land outside `act()`. The group-count submit test calls `form.requestSubmit()`, because the blur message moves the button.
+- Test names state a guarantee, in English. Comments and commits are Japanese, except `docs/` and this file.

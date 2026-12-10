@@ -1,34 +1,19 @@
 # @k8ordo/router
 
-The URL's pathname axis, owned. One route table is the application's pathname
-schema, and from it come the types, the matching, the links, and the
-navigation — over the Navigation API and URLPattern. Search params and
-history-entry state are not its business; those belong to `@k8ordo/state`,
-and the division is the URL's own `?`.
+The pathname of the URL, owned by one route table: the pattern types, the matching, the links and the page changes all come from `defineRoutes`.
 
-Like every [k8ordo](https://ordo.k8o.me) package it assumes React 19 and Server
-Components, uses only what has reached Baseline newly available, and ships no
-polyfills or legacy fallbacks.
+Pages name a pattern as a string, and the table's `Register` augmentation checks it, so a link to a pattern the table lacks is a type error and no page imports the table. A plain `<a>` changes the page over the Navigation API, with the scroll position, focus and `finished` handled. It runs in any Vite application, and `@k8ordo/framework` is built on it.
 
-- **Documentation**: https://ordo.k8o.me/router
-- **Design guide**: [docs/GUIDE.md](docs/GUIDE.md) — shipped inside this package
+Like every [k8ordo](https://ordo.k8o.me) package it assumes React 19 and Server Components, uses only what has reached Baseline newly available, and ships no polyfills.
+
+- Documentation: https://ordo.k8o.me/router
+- Reference: [docs/GUIDE.md](docs/GUIDE.md), shipped inside this package
 
 ## Installation
 
 ```bash
-npm install @k8ordo/router
-# or
-pnpm add @k8ordo/router
+pnpm add @k8ordo/router @k8ordo/field
 ```
-
-Under `@k8ordo/framework` this package is what the framework builds on: the
-table is generated from `src/routes/`, and what an application uses of it is
-the half that needs no table — `href` and `bindParams`;
-`usePathname`, `useMatch` and `matchPath` — plus the route files' props types,
-`PageProps` and `LayoutProps`. There it is installed as the framework's peer,
-and the application imports that half from `@k8ordo/framework`, which
-re-exports it. On its own it is the whole router for an application that
-renders in the browser.
 
 ## Peer Dependencies
 
@@ -44,80 +29,59 @@ renders in the browser.
 
 <!-- /peers -->
 
-No runtime dependencies. The Navigation API and URLPattern are the platform's.
-
 ## Quick Start
 
 ```ts
-// routes.ts — the pathname schema, in one place
+// src/routes.ts
 import { defineRoutes } from '@k8ordo/router';
 
 export const routes = defineRoutes({
   '/': Home,
-  '/products': {
-    layout: Shell,
-    error: ProductsError, // shown inside Shell when what is below throws
-    children: { '/': ProductList, '/:id': ProductPage },
-  },
+  '/products/:id': ProductPage,
   '/*': NotFound,
 });
+
+declare module '@k8ordo/router' {
+  interface Register {
+    routes: typeof routes;
+  }
+}
 ```
 
 ```tsx
-// app.tsx — mounted once; layouts render what they wrap through <Outlet />
-import { Outlet, Router } from '@k8ordo/router';
+// src/main.tsx
+import { Router } from '@k8ordo/router';
+import { createRoot } from 'react-dom/client';
 
-export const App = () => <Router routes={routes} />;
-export const Shell = () => (
-  <section>
-    <nav>…</nav>
-    <Outlet />
-  </section>
-);
+import { routes } from './routes';
+
+createRoot(document.querySelector('#root')!).render(<Router routes={routes} />);
 ```
 
 ```tsx
-// anywhere — from the pattern string alone, never importing the table
-import { href, useMatch, useParams } from '@k8ordo/router';
+// src/pages/product-page.tsx
+import { href, useParams } from '@k8ordo/router';
 
-<a href={href('/products/:id', { id })}>…</a>; // a plain <a> is a client navigation
-navigation.navigate(href('/products')); // the same URL, from code
-const { id } = useParams('/products/:id'); // typed from the pattern
-const inProducts = useMatch('/products/*'); // which section is showing
+export function ProductPage() {
+  const { id } = useParams('/products/:id');
+  return <a href={href('/')}>Back from product {id}</a>;
+}
 ```
-
-Augment `Register` once (`interface Register { routes: typeof routes }`) and
-every pattern is checked against the table; without it, every pattern is a
-type error that says so. The [design guide](docs/GUIDE.md)
-covers the grammar (params, wildcards, route groups, declaration order), what
-navigation guarantees (`finished` after the tree is on screen, scroll to top
-or fragment on a new page, superseded navigations abort), error boundaries in
-the table, and how the framework reuses the navigation half.
 
 ## AI Agent Documentation
 
-The docs ship **inside the package**, so an agent always reads the exact
-version you installed — there is no snapshot to copy or re-sync on upgrade.
-
-Point your agent at them once by pasting this into your project's `CLAUDE.md` /
-`AGENTS.md`:
+The docs ship inside the package, so an agent reads the version you installed. Point your agent at them from your project's `CLAUDE.md` or `AGENTS.md`:
 
 ```markdown
-Use `@k8ordo/router` for routing. Before touching routes or links, read
-`node_modules/@k8ordo/router/docs/GUIDE.md`. The route table is the one
-place the pathname space is declared; pages build links with
-`href(pattern, params)` from the pattern string and never import the table.
-There is no `<Link>` — a plain `<a>` is a client navigation. Search params
-are `@k8ordo/state`'s, never the router's.
+Route with `@k8ordo/router`. Before changing the route table, links or
+navigation, read `node_modules/@k8ordo/router/docs/GUIDE.md`.
 ```
 
-What each surface gives an agent:
-
-| Surface                    | Where                                          |
-| -------------------------- | ---------------------------------------------- |
-| Design guide (entry point) | `node_modules/@k8ordo/router/docs/GUIDE.md`    |
-| Docs index for LLMs        | `docs/llms.txt` · https://ordo.k8o.me/llms.txt |
-| Markdown twin on the web   | https://ordo.k8o.me/router/docs/GUIDE.md       |
+| What                 | Where                                          |
+| -------------------- | ---------------------------------------------- |
+| Guide (entry point)  | `node_modules/@k8ordo/router/docs/GUIDE.md`    |
+| Docs index for LLMs  | `docs/llms.txt` · https://ordo.k8o.me/llms.txt |
+| Reference on the web | https://ordo.k8o.me/router/reference           |
 
 ## License
 

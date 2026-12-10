@@ -1843,7 +1843,10 @@ import { Carousel } from '@k8ordo/ui';
 ```
 
 `slideSize` sets how much of the track one slide takes: `full` (one at a time),
-`lg` (the next one peeks in), `md` (two), `sm` (three). With `full` and `lg` the
+`lg` (the next one peeks in), `md` (two), `sm` (three). On a track too narrow
+to share, a `md` slide stays at least 20rem wide and a `sm` slide 16rem (at
+most 85% of the track), so the next one peeks in instead. A swipe stops at
+every slide, however fast it is. With `full` and `lg` the
 current position is shown as `2 / 5`; with several slides in view there is no
 single current slide, so no position is shown. The region is announced as a
 carousel and each slide as a slide (`aria-roledescription`); give a slide a
@@ -3062,7 +3065,7 @@ export const BrandIcon = ({ size = 'md' }: Partial<BaseIconProps>) => (
 
 The wording components own internally (close, required, loading, …) comes from a dictionary, picked by `@k8ordo/i18n`'s current locale when the application has it — an optional peer this package never imports. There is no provider and nothing to pass.
 
-- An application that defines its locale set with `defineLocales` gets the locale its messages render in: the one the URL names, or the set's default.
+- An application that defines its locale set with `defineLocales` gets the locale its `text()` calls read: the one the URL names, or the set's default.
 - An application without `@k8ordo/i18n`, or that defines no set, gets **Japanese**, whatever its URL starts with, so the server and the browser agree. An English-only application defines a set of `en` alone.
 - The module defining the set has to be loaded in the browser as well; where no set is defined the components speak Japanese.
 

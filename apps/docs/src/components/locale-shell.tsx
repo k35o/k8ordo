@@ -15,29 +15,20 @@ import type { PackageEntry } from '../data/packages';
 import { locales } from '../i18n';
 import { WritingModeProvider } from '../theme/writing-mode-context';
 import { Footer } from './footer';
-import { FRAME } from './frame';
 import { LocaleAnchor } from './locale-anchor';
 import { Navigation } from './navigation';
 import { PackageSidebar } from './package-sidebar';
-import type { Catalogs } from './package-sidebar';
+import type { Catalogs, ReferenceIndex } from './package-sidebar';
 
 import styles from './locale-shell.module.css';
 
-/**
- * 開いているパッケージのドキュメントのページ。ランディング（`/:locale/form`
- * そのもの）は `/*` に合わないので、サイドバーを持たない全幅のページのまま。
- */
 const useDocPackage = (): PackageEntry | undefined => {
   const pathname = usePathname();
   return PACKAGES.find((pkg) => matchPath(`${pkg.path}/*`, pathname) !== null);
 };
 
-/**
- * ページの差し替えをクロスフェードする。ルーターが付ける `navigation` の型で
- * 選ぶのは、Button の action も transition だから。型で絞らないと、ボタンを
- * 1 つ押すたびにページ全体がフェードする。中身の更新（update）を見るのは、
- * 境界は残ってページだけが入れ替わるため。
- */
+// ルーターがページの差し替えに付ける navigation の型でだけフェードする。Button の
+// action も transition なので、型で絞らないとボタンを押すたびにページが揺れる
 const PageTransition: FC<{ children: ReactNode }> = ({ children }) => (
   <ViewTransition
     default="none"
@@ -49,94 +40,87 @@ const PageTransition: FC<{ children: ReactNode }> = ({ children }) => (
 
 function LayoutContent({
   componentGroups,
+  references,
   children,
 }: {
   componentGroups: ComponentGroups;
+  references: ReferenceIndex;
   children: ReactNode;
 }) {
   const pkg = useDocPackage();
-  // 部品と AI のページは、カテゴリごとに開閉できる段にして並べる
   const catalogs: Catalogs = {
     '/:locale/ui/components': componentCategoriesOf(componentGroups),
     '/:locale/ui/ai': aiCategories,
   };
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  // documentをスクローラーにしたため、サイドバーと目次は sticky で固定する。
-  // ヘッダー高さはフォント読込やブレークポイントで変動するので実測し、
-  // ページ側の目次と見出しの scroll-margin にも --header-h で渡す。
+  // ヘッダーの高さはフォントの読み込みや画面の幅で変わるので測り、sticky の
+  // サイドバーと目次、見出しの scroll-margin に --header-h で渡す
   const headerRef = useRef<HTMLDivElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
   useEffect(() => {
-    const el = headerRef.current;
-    if (!el) return undefined;
+    const element = headerRef.current;
+    if (!element) return undefined;
     const observer = new ResizeObserver(() => {
-      setHeaderHeight(el.offsetHeight);
+      setHeaderHeight(element.offsetHeight);
     });
-    observer.observe(el);
-    setHeaderHeight(el.offsetHeight);
+    observer.observe(element);
+    setHeaderHeight(element.offsetHeight);
     return () => {
       observer.disconnect();
     };
   }, []);
 
-  // ページが throw したときは routes/[locale]/error.tsx がこの children の
-  // 位置に描かれる（枠は残る）。境界はフレームワークが表に持つので、ここに
-  // ErrorBoundary は無い。
   return (
     <div
       className={styles.layout}
       style={{ '--header-h': `${String(headerHeight)}px` } as CSSProperties}
     >
+      <div aria-hidden className={styles.progress} />
       <div className={styles.header} ref={headerRef}>
         <Navigation />
         {pkg !== undefined && (
-          <div className={styles.drawerBar}>
-            <div className={`${FRAME} ${styles.drawerBarInner}`}>
-              <IconButton
-                label={text({
-                  ja: 'ナビゲーションを開く',
-                  en: 'Open navigation',
-                })}
-                onClick={() => {
-                  setIsDrawerOpen(true);
-                }}
-              >
-                <ListIcon />
-              </IconButton>
-              <span className={styles.packageName}>{pkg.name}</span>
-            </div>
+          <div className={styles.bar}>
+            <IconButton
+              label={text({
+                ja: 'ナビゲーションを開く',
+                en: 'Open navigation',
+              })}
+              onClick={() => {
+                setIsDrawerOpen(true);
+              }}
+            >
+              <ListIcon />
+            </IconButton>
+            <span className={styles.barName}>{pkg.name}</span>
           </div>
         )}
       </div>
       {pkg === undefined ? (
-        <>
-          {/* ホームとランディングの本文は、枠の中でさらに狭い幅に置く。ヘッダーは
-              どのページでも同じ枠なので、ページを移っても位置が変わらない */}
-          <main className={`${FRAME} ${styles.main}`}>
-            <div className={styles.narrow}>
-              <PageTransition>{children}</PageTransition>
-            </div>
-          </main>
-          <Footer />
-        </>
+        <main className={styles.landing}>
+          <PageTransition>{children}</PageTransition>
+        </main>
       ) : (
-        <>
-          <div className={`${FRAME} ${styles.docs}`}>
-            <aside
-              aria-label={text({ ja: 'ドキュメント', en: 'Documentation' })}
-              className={styles.sidebar}
-              style={{
-                top: `${String(headerHeight)}px`,
-                height: `calc(100dvh - ${String(headerHeight)}px)`,
-              }}
-            >
-              <PackageSidebar catalogs={catalogs} pkg={pkg} />
-            </aside>
-            <main className={styles.article}>
-              <PageTransition>{children}</PageTransition>
-            </main>
-          </div>
-          <Footer />
+        <div className={styles.docs}>
+          <aside
+            aria-label={text({
+              ja: 'ドキュメント',
+              en: 'Documentation',
+            })}
+            className={styles.sidebar}
+            style={{
+              top: `${String(headerHeight)}px`,
+              height: `calc(100dvh - ${String(headerHeight)}px)`,
+            }}
+          >
+            <PackageSidebar
+              catalogs={catalogs}
+              pkg={pkg}
+              references={references}
+            />
+          </aside>
+          <main className={styles.content}>
+            <PageTransition>{children}</PageTransition>
+          </main>
           <Drawer
             isOpen={isDrawerOpen}
             onChange={setIsDrawerOpen}
@@ -149,10 +133,12 @@ function LayoutContent({
                 setIsDrawerOpen(false);
               }}
               pkg={pkg}
+              references={references}
             />
           </Drawer>
-        </>
+        </div>
       )}
+      <Footer />
     </div>
   );
 }
@@ -164,10 +150,12 @@ function LayoutContent({
 export function LocaleShell({
   locale: param,
   componentGroups,
+  references,
   children,
 }: {
   locale: string;
   componentGroups: ComponentGroups;
+  references: ReferenceIndex;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -187,12 +175,13 @@ export function LocaleShell({
     document.documentElement.dir = locales.definitions[locale].dir;
   }, [locale]);
 
-  // 遷移後にトップ（または #fragment）へ戻すのはルーターの仕事になったので、
-  // ここにスクロールの処理は無い。
   return (
     <WritingModeProvider>
       <div className={styles.shell}>
-        <LayoutContent componentGroups={componentGroups}>
+        <LayoutContent
+          componentGroups={componentGroups}
+          references={references}
+        >
           {children}
         </LayoutContent>
       </div>

@@ -1,11 +1,28 @@
-.root {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
+/* カルーセルのトラックは中身をはみ出させないので、カードの影が切れないだけの余白を内側に取る */
+.frame {
+  height: 100%;
+  padding-block: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
 }
 
-.codes {
+.card {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--spacing) * 3);
+  gap: calc(var(--spacing) * 2);
+  height: 100%;
+  border-radius: var(--radius-2xl);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-card);
+  padding-inline: calc(var(--spacing) * 6);
+  padding-block: calc(var(--spacing) * 6);
+}
+
+.name {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.body {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
 }

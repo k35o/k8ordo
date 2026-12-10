@@ -1,19 +1,11 @@
 import { text } from '@k8ordo/i18n';
-import { Anchor, Heading, Separator } from '@k8ordo/ui';
 
-import { CodeBlock } from '../../../../../components/code-block';
 import {
-  importTitle,
-  propsTitle,
-  storybookLink,
-  usageTitle,
+  ComponentExample,
+  ComponentPage,
+  basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { PageTitle } from '../../../../../components/page-title';
-import { PropsTable } from '../../../../../components/props-table';
-import { Rich } from '../../../../../components/rich';
-import { STORYBOOK_URL } from '../../../../../constants';
-import { inheritsOf, propsOf } from '../../../../../data/component-props';
 import { pages } from '../../../../../data/components-nav';
 import {
   FormControlBasicPreview,
@@ -24,43 +16,17 @@ import {
   FormControlRequiredPreview,
 } from '../../../../../demos/ui/components/form-control-previews';
 
-import page from '../../../../../styles/page.module.css';
-
 export default function FormControlPage() {
   return (
-    <div className={page.page}>
-      <PageTitle name="FormControl" />
-      <div className={page.stack}>
-        <Heading level="h1">FormControl</Heading>
-        <p className={page.lead}>
-          <Rich>{pages.FormControl.description()}</Rich>
-        </p>
-        <div>
-          <Anchor
-            href={`${STORYBOOK_URL}/?path=/story/components-form-form-control--default`}
-            openInNewTab
-          >
-            <Rich>{storybookLink()}</Rich>
-          </Anchor>
-        </div>
-      </div>
-      <Separator color="mute" />
-
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>{importTitle()}</Rich>
-        </Heading>
-        <CodeBlock code="import { FormControl } from '@k8ordo/ui';" lang="ts" />
-      </section>
-      <Separator color="mute" />
-
-      <section className={page.stackLg}>
-        <div className={page.stack}>
-          <Heading level="h2">
-            <Rich>{usageTitle()}</Rich>
-          </Heading>
-          <ComponentPreview
-            code={`<FormControl
+    <ComponentPage
+      description={pages.FormControl.description()}
+      importCode="import { FormControl } from '@k8ordo/ui';"
+      name="FormControl"
+      story="components-form-form-control--default"
+    >
+      <ComponentExample title={basicUsageTitle()}>
+        <ComponentPreview
+          code={`<FormControl
   label="Name"
   renderInput={(props) => (
     <TextField
@@ -69,17 +35,19 @@ export default function FormControlPage() {
     />
   )}
 />`}
-          >
-            <FormControlBasicPreview />
-          </ComponentPreview>
-        </div>
+        >
+          <FormControlBasicPreview />
+        </ComponentPreview>
+      </ComponentExample>
 
-        <div className={page.stack}>
-          <Heading level="h3">
-            <Rich>{text({ ja: 'ヘルプテキスト', en: 'Help text' })}</Rich>
-          </Heading>
-          <ComponentPreview
-            code={`<FormControl
+      <ComponentExample
+        title={text({
+          ja: 'ヘルプテキスト',
+          en: 'Help text',
+        })}
+      >
+        <ComponentPreview
+          code={`<FormControl
   helpText="Please enter a valid email address."
   label="Email"
   renderInput={(props) => (
@@ -89,34 +57,38 @@ export default function FormControlPage() {
     />
   )}
 />`}
-          >
-            <FormControlHelpTextPreview />
-          </ComponentPreview>
-        </div>
+        >
+          <FormControlHelpTextPreview />
+        </ComponentPreview>
+      </ComponentExample>
 
-        <div className={page.stack}>
-          <Heading level="h3">
-            <Rich>{text({ ja: 'エラーテキスト', en: 'Error text' })}</Rich>
-          </Heading>
-          <ComponentPreview
-            code={`<FormControl
+      <ComponentExample
+        title={text({
+          ja: 'エラーテキスト',
+          en: 'Error text',
+        })}
+      >
+        <ComponentPreview
+          code={`<FormControl
   errorText="This field is required."
   label="Email"
   renderInput={(props) => (
     <TextField {...props} />
   )}
 />`}
-          >
-            <FormControlErrorTextPreview />
-          </ComponentPreview>
-        </div>
+        >
+          <FormControlErrorTextPreview />
+        </ComponentPreview>
+      </ComponentExample>
 
-        <div className={page.stack}>
-          <Heading level="h3">
-            <Rich>{text({ ja: '必須', en: 'Required' })}</Rich>
-          </Heading>
-          <ComponentPreview
-            code={`<FormControl
+      <ComponentExample
+        title={text({
+          ja: '必須',
+          en: 'Required',
+        })}
+      >
+        <ComponentPreview
+          code={`<FormControl
   required
   label="Username"
   renderInput={(props) => (
@@ -126,17 +98,19 @@ export default function FormControlPage() {
     />
   )}
 />`}
-          >
-            <FormControlRequiredPreview />
-          </ComponentPreview>
-        </div>
+        >
+          <FormControlRequiredPreview />
+        </ComponentPreview>
+      </ComponentExample>
 
-        <div className={page.stack}>
-          <Heading level="h3">
-            <Rich>{text({ ja: 'グループ', en: 'Group' })}</Rich>
-          </Heading>
-          <ComponentPreview
-            code={`<FormControl
+      <ComponentExample
+        title={text({
+          ja: 'グループ',
+          en: 'Group',
+        })}
+      >
+        <ComponentPreview
+          code={`<FormControl
   label="Plan"
   labelAs="group"
   renderInput={(props) => (
@@ -149,17 +123,19 @@ export default function FormControlPage() {
     />
   )}
 />`}
-          >
-            <FormControlGroupPreview />
-          </ComponentPreview>
-        </div>
+        >
+          <FormControlGroupPreview />
+        </ComponentPreview>
+      </ComponentExample>
 
-        <div className={page.stack}>
-          <Heading level="h3">
-            <Rich>{text({ ja: '無効', en: 'Disabled' })}</Rich>
-          </Heading>
-          <ComponentPreview
-            code={`<FormControl
+      <ComponentExample
+        title={text({
+          ja: '無効',
+          en: 'Disabled',
+        })}
+      >
+        <ComponentPreview
+          code={`<FormControl
   disabled
   label="Username"
   renderInput={(props) => (
@@ -169,22 +145,10 @@ export default function FormControlPage() {
     />
   )}
 />`}
-          >
-            <FormControlDisabledPreview />
-          </ComponentPreview>
-        </div>
-      </section>
-      <Separator color="mute" />
-
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>{propsTitle()}</Rich>
-        </Heading>
-        <PropsTable
-          inherits={inheritsOf('FormControl')}
-          items={propsOf('FormControl')}
-        />
-      </section>
-    </div>
+        >
+          <FormControlDisabledPreview />
+        </ComponentPreview>
+      </ComponentExample>
+    </ComponentPage>
   );
 }

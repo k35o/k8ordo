@@ -1,124 +1,19 @@
 # @k8ordo/form
 
-> Declare a form's fields once — `defineForm({ fields, rules })`, built with
-> `@k8ordo/field`'s `field` — and derive the HTML constraint attributes, the
-> words for each refusal, and the server's reading of a submission from it.
-> The DOM holds the values; React state holds only what the DOM cannot
-> express. Forms work with JavaScript disabled or not yet loaded.
->
-> Like every k8ordo package it assumes React 19 and Server Components, uses only
-> what has reached Baseline newly available, and ships no polyfills or legacy
-> fallbacks.
+> React forms declared once with `@k8ordo/field`. `defineForm` holds the fields and rules, `prepareForm` derives the inputs' attributes and words on the server, `useForm` wires the browser side and hands out `form.fields` shaped as the definition, and `parseForm` reads the submission in a Server Action, refusing a value with the same words as the browser.
 
 When installed via npm, these docs live under `node_modules/@k8ordo/form/docs/`.
 
-## Guide
+Start with the [guide](GUIDE.md), then open the reference for the part you are writing.
 
-- [Design Guide](GUIDE.md): the server/client split, writing a form end to end,
-  each field kind and the control and value it derives, the built-in words and
-  other locales, a GET filter over a `@k8ordo/state` URL, telling the person a
-  submission worked (an inline message that works without JavaScript, or a
-  toast that needs it), what the package guarantees, what it does not do yet,
-  and how it pairs with `@k8ordo/ui` without depending on it.
+## Docs
 
-## Not supported
-
-`field.list(field.file())` derives repeated single-file rows, not one
-`multiple` input. Neither side checks a file's type (`accept` is a hint to the
-picker), and no option bounds its size. There is no input masking. A shape no
-control can submit is refused by `defineForm` rather than left to misparse: a
-list inside a repeated row (a checkbox group there is fine), a list of lists,
-and a key containing `.`, `[` or `]`. Rules cannot target fields inside
-repeated rows, and a checkbox group's count inside repeated rows is checked on
-the server only.
-
-## Entry points
-
-- `@k8ordo/form` — client, and the definition. Each field is a declaration
-  built with `field` from `@k8ordo/field` (this package exports none), of
-  any kind (`string`, `email`, `url`, `tel`, `password`, `number`,
-  `integer`, `boolean`, `enum`, `date`, `time`, `datetime`, `file`,
-  `list`, `object`), with `required` and `messages` (a string or a function
-  per flag) and its kind's constraints, but no `boolean` that defaults to
-  `true` (a type error, and a throw naming the field);
-  `defineForm({ fields, rules })` makes the one definition every other API
-  takes, and `fields` may be a page state's url declaration for a GET form
-  (`defineForm({ fields: listState.url })`, whose url `messages` it shows);
-  `sameAs` and `requiredWhen` are its rules, typed against the fields' paths,
-  each with a message that is a string or a function called when the rule is
-  reported. `useForm(prepared, { state?, checks? })` takes the whole
-  `prepareForm` result (and the action's state, when there is one) and
-  returns props for the `<form>` element — which also hear a reset, React's
-  own after every form action included — and `fields`, every control shaped
-  as the declaration (`form.fields.title`, `form.fields.address.city`;
-  reading a name the form lacks throws). A field gives `props` to spread,
-  the name it submits under (`hidden`), the current error, and
-  `invalid` / `required`; a list of rows gives `rows` (each with
-  `fields`, or `field` for a list of a single kind, and `remove`), `add`,
-  `canAdd` / `canRemove`, and `error`, the list's own message, with
-  `errorProps` to let focus land on it. It also returns `formError` (the
-  message no field owns, with the props that let focus land on it),
-  `isDirty`, and `revalidate(control)`, which reads a control's validity
-  again and shows what it says, as leaving it does. `checks`, shaped as the
-  declaration (`{ slug: checkSlugAvailable }`), asks the server about a
-  field when it is left — a check takes the value and resolves to the words
-  to show, or `undefined` — keeps the newest answer when replies arrive out
-  of order, and applies it with `setCustomValidity`; the field's
-  `isChecking` is `true` while the answer is out. On submit it checks every field — untouched ones
-  and the rules included — and stops a failing submission, a GET form with no
-  action as much as one with (a `formNoValidate` button skips the check);
-  after a submission stopped here or failed on the server, focus moves to the
-  first failure in document order, and a first failure the hook has no
-  message for (a control outside the declaration) is reported by the browser
-  itself through `reportValidity()`. Also `HiddenValue` for components that
-  render no input of their own, named by the field it stands in for
-  (`<HiddenValue {...form.fields.body.hidden} value={body} />`). The types
-  of the `prepareForm` result (`PreparedForm`, `DerivedField`, `DerivedArray`,
-  `Rule`, `DerivedRule`, and
-  the `props` types a field gives per control: `NumberInput`, `CheckboxInput`
-  (whose `value` is always `'true'`), `FileInput`, `CheckboxGroupInput`
-  (whose `defaultValue` is the echoed array of checked options), and
-  `FieldInput` for the rest) are exported here, since the result crosses to
-  the client as a prop, and so are `FormState`, `FormDefinition`,
-  `FormFieldsDeclaration`, the return types (`UseFormReturn`, `FieldView`,
-  `FieldsOf`, `ArrayView`, `RowView`, `FormErrorView`, `UseFormOptions`,
-  `ChecksOf`, and `FieldCheck` for a check); the declaration
-  types (`Field`, `ValuesOf`, `Flag`, …) are `@k8ordo/field`'s. `PreparedForm` and
-  `UseFormReturn` take one type argument, the definition
-  (`prepared: PreparedForm<typeof talkForm>`, with the definition imported as
-  a type), and the shape of `form.fields` and each field's `props` type
-  follow it; `ArrayView`,
-  `RowView` and `DerivedArray` take the same plus the list's path
-  (`row: RowView<typeof orderForm, 'items'>` in a component that draws a
-  whole row).
-- `@k8ordo/form/server` — server. `prepareForm(definition, { values? })`
-  derives serializable fields: each control's attributes, the words for each way the
-  browser can refuse it in the current locale, the repeated rows, and the
-  rules, with a checkbox group's `min` / `max` added as `minChecked` /
-  `maxChecked` rules worded as its `tooFew` / `tooMany`. `values` (typed by
-  the declaration: a GET filter's from `listState.parseUrl(search)`, an edit
-  form's record) are what every control starts from, spelled as the
-  submission would be, a value equal to a field's `default` included; a
-  later render handing different ones makes `useForm` reset the form to
-  them, edits and all, and the same ones leave it alone. A value for a
-  `password` or a `file` throws.
-  `parseForm(definition, formData)` lays the submission out by the
-  declaration and reads it with the same checks the browser's constraint
-  validation runs, returning typed data or per-field errors with the
-  submitted values (passwords and files never echoed) and a fresh `token`.
-  An empty text control reads as `''`; an empty number, choice, date, time
-  or file as `undefined` (or its `default`), never 0; an unchecked box as
-  `false`; a checkbox group as an array of the checked options, `[]` for
-  none. A declared name missing from the submission throws, except the
-  controls that submit nothing when left alone (a checkbox, a radio group, a
-  checkbox group). A broken rule's message wins over the field's own
-  refusal. Types: `ParseResult`.
-- `@k8ordo/form/i18n` — words. `registerMessages(locale, dictionary)`
-  registers the words for a BCP 47 locale, typed as one of the set
-  `@k8ordo/i18n`'s `Register` declares (a registered dictionary wins over
-  a built-in one), and `en` and `ja` are the built-in dictionaries, one
-  function per flag, to start from. The locale is `@k8ordo/i18n`'s current
-  one when the application has it, `ja` otherwise; a regional tag with no
-  words of its own reads its language's. Type: `Messages`.
-- `@k8ordo/form/testing` — `resetMessages()`, which forgets every dictionary
-  `registerMessages` registered, for tests.
+- [Guide](GUIDE.md): what the package owns, install, a quick start, the parts and the rules
+- [defineForm](references/define-form.md): `defineForm`, the shapes it refuses
+- [Fields](references/fields.md): the control each kind becomes, empty values
+- [prepareForm](references/prepare-form.md): `prepareForm`, starting values, a GET filter over a page state
+- [useForm](references/use-form.md): `useForm`, `form.fields`, rows, `checks`, `HiddenValue`
+- [parseForm](references/parse-form.md): `parseForm`, `FormState`
+- [Rules](references/rules.md): `sameAs`, `requiredWhen`, checkbox-group counts
+- [Messages](references/messages.md): built-in words, `registerMessages`
+- [Testing](references/testing.md): `resetMessages`

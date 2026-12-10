@@ -1,0 +1,125 @@
+# Location
+
+Where the browser is, in the table's terms, and where a page change is going.
+
+## `usePathname`
+
+```ts
+function usePathname(): string;
+```
+
+The current pathname, with Vite's base removed and trailing slashes dropped.
+
+### Behavior
+
+- It reads the platform, not a table, so it works under `<Router>` and under `@k8ordo/framework`.
+- It never includes the search or the fragment, and does not re-render when only they change.
+- It changes when the URL commits, which is before the next page is on screen. `usePendingPathname` tells the two apart.
+- A document outside its base gives the raw pathname.
+- In a server render and in hydration, it returns the pathname the render is for, which `<Router>` or the framework provides.
+
+### Errors
+
+- `usePathname: no <Router> above it, and no page rendered by @k8ordo/framework around it` (`Error`), thrown in a server render or hydration with nothing providing the pathname.
+
+## `matchPath`
+
+```ts
+function matchPath<P extends MatchablePattern>(
+  pattern: P,
+  pathname: string,
+  options?: MatchOptions,
+): ParamsOf<P> | null;
+```
+
+The params of a pathname under a pattern, or `null` when it does not match.
+
+### Parameters
+
+| Name                | Type               | Description                                                                  |
+| ------------------- | ------------------ | ---------------------------------------------------------------------------- |
+| `pattern`           | `MatchablePattern` | A pattern of the table, or a linkable one followed by `/*`.                  |
+| `pathname`          | `string`           | A pathname without the base, as `usePathname` returns it.                    |
+| `options.inclusive` | `boolean`          | With a `/*` pattern, also match the pattern's own page. Defaults to `false`. |
+
+### Behavior
+
+- It needs no table and has no directive, so a Server Component can call it.
+- `/products/*` matches `/products/42` and not `/products`. With `{ inclusive: true }` it matches both.
+- Params are decoded as `routes.match` decodes them. A rest param is an array.
+- Trailing slashes on `pathname` are ignored.
+
+### Example
+
+```tsx
+const pathname = usePathname();
+const inProducts =
+  matchPath('/products/*', pathname, { inclusive: true }) !== null;
+```
+
+## `useMatch`
+
+```ts
+function useMatch<P extends MatchablePattern>(
+  pattern: P,
+  options?: MatchOptions,
+): ParamsOf<P> | null;
+```
+
+`matchPath(pattern, usePathname(), options)`.
+
+### Behavior
+
+- It re-renders when the pathname changes, never for the search.
+- It needs no table in the browser, so it works under `@k8ordo/framework`, where `useParams` has no match.
+
+### Example
+
+```tsx
+function ProductsLink() {
+  const here = useMatch('/products') !== null;
+  const below = useMatch('/products/*') !== null;
+  return (
+    <a
+      aria-current={here ? 'page' : below ? 'true' : undefined}
+      href={href('/products')}
+    >
+      Products
+    </a>
+  );
+}
+```
+
+## `usePendingPathname`
+
+```ts
+function usePendingPathname(): string | null;
+```
+
+The pathname a page change in progress is going to, without the base, or `null`.
+
+### Behavior
+
+- It is set when a page change is intercepted. It returns to `null` in the commit that puts that page on screen, or when the change is aborted or its load fails.
+- Only the latest navigation clears it.
+- A navigation that keeps the pathname sets nothing, unless the host loads the page again for it.
+- It needs no provider. Every component in the document reads the same value.
+- In a server render it is `null`.
+
+### Example
+
+```tsx
+function Progress() {
+  const pending = usePendingPathname();
+  return pending === null ? null : (
+    <progress aria-label={`Loading ${pending}`} />
+  );
+}
+```
+
+## Types
+
+| Type               | Description                                                              |
+| ------------------ | ------------------------------------------------------------------------ |
+| `MatchablePattern` | A registered pattern, or a registered linkable pattern followed by `/*`. |
+| `MatchOptions`     | `{ inclusive?: boolean }`.                                               |

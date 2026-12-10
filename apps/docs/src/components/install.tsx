@@ -5,13 +5,23 @@ import { CodeBlock } from './code-block';
 import { InstallTabs } from './install-tabs';
 import { Rich } from './rich';
 
-/** The same packages as `npm install`, `pnpm add` and `yarn add`, in tabs. */
-export function InstallCommand({ packages }: { packages: string }) {
+/**
+ * The same packages as `npm install`, `pnpm add` and `yarn add`, in tabs;
+ * with `dev`, as dev dependencies.
+ */
+export function InstallCommand({
+  packages,
+  dev = false,
+}: {
+  packages: string;
+  dev?: boolean;
+}) {
+  const flag = dev ? '-D ' : '';
   return (
     <InstallTabs
-      npm={<CodeBlock code={`npm install ${packages}`} lang="bash" />}
-      pnpm={<CodeBlock code={`pnpm add ${packages}`} lang="bash" />}
-      yarn={<CodeBlock code={`yarn add ${packages}`} lang="bash" />}
+      npm={<CodeBlock code={`npm install ${flag}${packages}`} lang="bash" />}
+      pnpm={<CodeBlock code={`pnpm add ${flag}${packages}`} lang="bash" />}
+      yarn={<CodeBlock code={`yarn add ${flag}${packages}`} lang="bash" />}
     />
   );
 }
@@ -66,10 +76,19 @@ export const peerSeriesOf = (name: string, peer: string): string => {
  * Where the guide for AI agents ships in an installed package, for an
  * AGENTS.md to point at. Every `get-started` page says it under the install.
  */
-export const agentDocs = (name: string) =>
+export const agentDocs = () =>
   text({
-    ja: `エージェント向けのガイドは\`node_modules/${name}/docs/GUIDE.md\`に入っています。AGENTS.mdなどからこのパスを参照させてください。`,
-    en: `The guide for AI agents ships at \`node_modules/${name}/docs/GUIDE.md\`. Point your AGENTS.md or the like at that path.`,
+    ja: 'AIのコーディングエージェント向けのガイドは、パッケージの`docs/GUIDE.md`に入っています。`AGENTS.md`などに次の文を足して、エージェントに読ませます。',
+    en: 'The guide for AI agents ships in the package as `docs/GUIDE.md`. Add these lines to your `AGENTS.md` or the like, so the agent reads it.',
+  });
+
+const agentDocsLines = (name: string) =>
+  `Before writing code with ${name}, read\nnode_modules/${name}/docs/GUIDE.md.`;
+
+export const getStartedIntroduction = (name: string) =>
+  text({
+    ja: `\`${name}\`を入れて、アプリで使えるようにします。`,
+    en: `Install \`${name}\` and set it up in your application.`,
   });
 
 /**
@@ -112,8 +131,8 @@ export function Requirements({ name }: { name: string }) {
       versionOf('typescript'),
       (version: string) =>
         text({
-          ja: `TypeScriptで書くなら、TypeScript ${version}以上`,
-          en: `TypeScript ${version} or later, when you write TypeScript`,
+          ja: `TypeScript ${version}以上`,
+          en: `TypeScript ${version} or later`,
         }),
     ],
   ] as const;
@@ -134,20 +153,29 @@ export function Requirements({ name }: { name: string }) {
  * The install command of a `@k8ordo/*` package and what it runs with. The
  * command adds the package's required peers, apart from what the application
  * already has (React, Vite); an optional peer belongs on the page of the
- * feature that needs it.
+ * feature that needs it. `dev` installs them as dev dependencies, for a
+ * package whose build leaves nothing of it to install where the
+ * application runs.
  */
-export function PackageInstall({ name }: { name: string }) {
+export function PackageInstall({
+  name,
+  dev = false,
+}: {
+  name: string;
+  dev?: boolean;
+}) {
   const required = peersOf(name)
     .filter((peer) => !peer.optional && !HOST.has(peer.name))
     .map((peer) => peer.name);
 
   return (
     <>
-      <InstallCommand packages={[name, ...required].join(' ')} />
+      <InstallCommand dev={dev} packages={[name, ...required].join(' ')} />
       <Requirements name={name} />
       <p>
-        <Rich>{agentDocs(name)}</Rich>
+        <Rich>{agentDocs()}</Rich>
       </p>
+      <CodeBlock code={agentDocsLines(name)} lang="md" title="AGENTS.md" />
     </>
   );
 }

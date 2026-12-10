@@ -1,54 +1,18 @@
 # @k8ordo/effects
 
-> An application's synchronization with the systems outside React, owned:
-> the browser's state (online, fullscreen, scroll direction), the events
-> `window` and `document` receive, the other tabs (`BroadcastChannel`), the
-> clock, a server to poll, and values that load in the browser — so the application's components write no `useEffect`. Every
-> hook names the system it talks to; there is no `useMount`. Value hooks
-> return the server's value while hydrating, so hydration never mismatches,
-> and every callback is the latest render's.
->
-> Like every k8ordo package it assumes React 19 and Server Components, uses
-> only what has reached Baseline newly available, and ships no polyfills or
-> legacy fallbacks.
+> Hooks that keep a React component in step with the systems outside React without writing `useEffect`: `useOnline`, `useFullscreen`, `useScrollDirection`, `useWindowEvent`, `useDocumentEvent`, `useBroadcastChannel`, `useInterval`, `useTimeout`, `useAnimationFrame`, `usePolling`, and `defineResource` with `useResource` for values that load in the browser.
 
 When installed via npm, these docs live under `node_modules/@k8ordo/effects/docs/`.
 
-## Guide
+Start with the [guide](GUIDE.md), then open the reference for the system you are talking to.
 
-- [Design Guide](GUIDE.md): what it does not own and what to write instead
-  (React 19's `<title>` and ref-callback cleanup, CSS media and container
-  queries, `popover` / `<dialog>` / `command`, `use(browser())` under a
-  `<Suspense>` for a part only the browser can render, so there is no
-  `useHydrated`, a Server Component's promise with `use()`, Actions, error
-  boundaries), the argument order (what a hook attaches to first, `null` or
-  `false` there to stop it, the callback last), the browser's state with its
-  server and hydration values, events on `window`
-  and `document`, other tabs with a required `parse`, the clock (an interval,
-  a timeout with `restart` for a watchdog, and a callback every frame), polling whose interval is
-  `poll`'s answer, reading in the browser with a resource (once per key,
-  the server's `<Suspense>` fallback, reads not Server Functions,
-  `useDeferredValue` and `refresh` inside a transition), what it guarantees,
-  and testing.
+## Docs
 
-## Entry points
-
-- `@k8ordo/effects` — `useOnline()` (`true` on the server and while
-  hydrating), `useFullscreen()` returns `[fullscreen, setFullscreen]` where `setFullscreen(true)` puts
-  `<html>` fullscreen and returns the browser's promise,
-  `useScrollDirection({ threshold? })` returns `'up' | 'down' | null` and
-  shares one record per threshold. `useWindowEvent(type | null, handler)` and
-  `useDocumentEvent(type | null, handler)`. `useBroadcastChannel(name | null,
-  { parse, onMessage? })` returns `post`. `useInterval(ms | null, callback)`;
-  `useTimeout(ms | null, callback)` returns `restart`;
-  `useAnimationFrame(running, callback)` calls back every frame.
-  `usePolling(key | null, (key, signal) => Promise<ms | null>)`, where `key`
-  is a string, number or boolean. `defineResource({ load })` returns a resource with
-  `refresh(key)`, and is not a client module, so any module can define one —
-  one a Server Component imports included; `useResource(resource, key)` reads
-  it with `use()` under a `<Suspense>` in a Client Component and leaves the
-  server's HTML to the fallback. Types:
-  `BroadcastChannelOptions`, `PollingKey`, `Resource`, `ResourceKey`,
-  `ResourceOptions`, `ScrollDirection`, `ScrollDirectionOptions`.
-- `@k8ordo/effects/testing` — `resetResources()` empties every resource's
-  cache, for between tests.
+- [Guide](GUIDE.md): what the package owns, install, a quick start, the hooks, the rules and what needs no hook
+- [Browser state](references/browser-state.md): `useOnline`, `useFullscreen`, `useScrollDirection`
+- [Events](references/events.md): `useWindowEvent`, `useDocumentEvent`
+- [Other tabs](references/other-tabs.md): `useBroadcastChannel`
+- [Time](references/time.md): `useInterval`, `useTimeout`, `useAnimationFrame`
+- [Polling](references/polling.md): `usePolling`
+- [Resources](references/resources.md): `defineResource`, `useResource`
+- [Testing](references/testing.md): `resetResources`

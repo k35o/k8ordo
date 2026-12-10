@@ -1,23 +1,15 @@
 import { text } from '@k8ordo/i18n';
-import { Anchor, CheckboxGroup, Heading, Separator } from '@k8ordo/ui';
+import { CheckboxGroup } from '@k8ordo/ui';
 
-import { CodeBlock } from '../../../../../components/code-block';
 import {
-  importTitle,
-  propsTitle,
-  storybookLink,
-  usageTitle,
+  ComponentExample,
+  ComponentPage,
+  basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { PageTitle } from '../../../../../components/page-title';
-import { PropsTable } from '../../../../../components/props-table';
-import { Rich } from '../../../../../components/rich';
-import { STORYBOOK_URL } from '../../../../../constants';
-import { inheritsOf, propsOf } from '../../../../../data/component-props';
 import { pages } from '../../../../../data/components-nav';
 import { CheckboxGroupControlledPreview } from '../../../../../demos/ui/components/checkbox-group-previews';
 
-import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/checkbox-group.module.css';
 
 const FRAMEWORKS = [
@@ -34,42 +26,15 @@ const FRAMEWORKS_CODE = `const FRAMEWORKS = [
 
 export default function CheckboxGroupPage() {
   return (
-    <div className={page.page}>
-      <PageTitle name="CheckboxGroup" />
-      <div className={page.stack}>
-        <Heading level="h1">CheckboxGroup</Heading>
-        <p className={page.lead}>
-          <Rich>{pages.CheckboxGroup.description()}</Rich>
-        </p>
-        <div>
-          <Anchor
-            href={`${STORYBOOK_URL}/?path=/story/components-form-checkbox-group--default`}
-            openInNewTab
-          >
-            <Rich>{storybookLink()}</Rich>
-          </Anchor>
-        </div>
-      </div>
-      <Separator color="mute" />
-
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>{importTitle()}</Rich>
-        </Heading>
-        <CodeBlock
-          code="import { CheckboxGroup } from '@k8ordo/ui';"
-          lang="ts"
-        />
-      </section>
-      <Separator color="mute" />
-
-      <section className={page.stackLg}>
-        <div className={page.stack}>
-          <Heading level="h2">
-            <Rich>{usageTitle()}</Rich>
-          </Heading>
-          <ComponentPreview
-            code={`${FRAMEWORKS_CODE}
+    <ComponentPage
+      description={pages.CheckboxGroup.description()}
+      importCode="import { CheckboxGroup } from '@k8ordo/ui';"
+      name="CheckboxGroup"
+      story="components-form-checkbox-group--default"
+    >
+      <ComponentExample title={basicUsageTitle()}>
+        <ComponentPreview
+          code={`${FRAMEWORKS_CODE}
 
 const [value, setValue] = useState(['react']);
 
@@ -81,44 +46,48 @@ const [value, setValue] = useState(['react']);
   options={FRAMEWORKS}
   value={value}
 />`}
-          >
-            <CheckboxGroupControlledPreview />
-          </ComponentPreview>
-        </div>
+        >
+          <CheckboxGroupControlledPreview />
+        </ComponentPreview>
+      </ComponentExample>
 
-        <div className={page.stack}>
-          <Heading level="h3">
-            <Rich>{text({ ja: '既定値', en: 'Default value' })}</Rich>
-          </Heading>
-          <ComponentPreview
-            code={`<p id="frameworks-default-label">Frameworks</p>
+      <ComponentExample
+        title={text({
+          ja: 'デフォルト値',
+          en: 'Default value',
+        })}
+      >
+        <ComponentPreview
+          code={`<p id="frameworks-default-label">Frameworks</p>
 <CheckboxGroup
   aria-labelledby="frameworks-default-label"
   defaultValue={['vue']}
   name="frameworks-default"
   options={FRAMEWORKS}
 />`}
-          >
-            <div>
-              <p className={styles.groupLabel} id="frameworks-default-label">
-                Frameworks
-              </p>
-              <CheckboxGroup
-                aria-labelledby="frameworks-default-label"
-                defaultValue={['vue']}
-                name="frameworks-default"
-                options={FRAMEWORKS}
-              />
-            </div>
-          </ComponentPreview>
-        </div>
+        >
+          <div>
+            <p className={styles.groupLabel} id="frameworks-default-label">
+              Frameworks
+            </p>
+            <CheckboxGroup
+              aria-labelledby="frameworks-default-label"
+              defaultValue={['vue']}
+              name="frameworks-default"
+              options={FRAMEWORKS}
+            />
+          </div>
+        </ComponentPreview>
+      </ComponentExample>
 
-        <div className={page.stack}>
-          <Heading level="h3">
-            <Rich>{text({ ja: '無効', en: 'Disabled' })}</Rich>
-          </Heading>
-          <ComponentPreview
-            code={`<p id="frameworks-disabled-label">Frameworks</p>
+      <ComponentExample
+        title={text({
+          ja: '無効',
+          en: 'Disabled',
+        })}
+      >
+        <ComponentPreview
+          code={`<p id="frameworks-disabled-label">Frameworks</p>
 <CheckboxGroup
   aria-labelledby="frameworks-disabled-label"
   defaultValue={['vue']}
@@ -126,33 +95,21 @@ const [value, setValue] = useState(['react']);
   name="frameworks-disabled"
   options={FRAMEWORKS}
 />`}
-          >
-            <div>
-              <p className={styles.groupLabel} id="frameworks-disabled-label">
-                Frameworks
-              </p>
-              <CheckboxGroup
-                aria-labelledby="frameworks-disabled-label"
-                defaultValue={['vue']}
-                disabled
-                name="frameworks-disabled"
-                options={FRAMEWORKS}
-              />
-            </div>
-          </ComponentPreview>
-        </div>
-      </section>
-      <Separator color="mute" />
-
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>{propsTitle()}</Rich>
-        </Heading>
-        <PropsTable
-          inherits={inheritsOf('CheckboxGroup')}
-          items={propsOf('CheckboxGroup')}
-        />
-      </section>
-    </div>
+        >
+          <div>
+            <p className={styles.groupLabel} id="frameworks-disabled-label">
+              Frameworks
+            </p>
+            <CheckboxGroup
+              aria-labelledby="frameworks-disabled-label"
+              defaultValue={['vue']}
+              disabled
+              name="frameworks-disabled"
+              options={FRAMEWORKS}
+            />
+          </div>
+        </ComponentPreview>
+      </ComponentExample>
+    </ComponentPage>
   );
 }

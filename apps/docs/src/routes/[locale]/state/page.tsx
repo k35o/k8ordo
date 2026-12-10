@@ -1,129 +1,248 @@
 import { text } from '@k8ordo/i18n';
+import { Carousel } from '@k8ordo/ui';
 
-import { CodeBlock } from '../../../components/code-block';
-import { LandingClaim, LandingHero } from '../../../components/landing';
-import { Playground } from '../../../components/playground';
-import { StateDemo } from '../../../demos/state/state-demo';
+import { CodeCard } from '../../../components/code-card';
+import { CodeToggle } from '../../../components/code-toggle';
+import { codeLines } from '../../../components/code-tokens';
+import {
+  LandingSection,
+  PackageLanding,
+} from '../../../components/package-landing';
+import { PageLink } from '../../../components/page-link';
+import { Rich } from '../../../components/rich';
+import { PlaceDemo } from '../../../demos/state/place-demo';
+import {
+  placeOf,
+  memoryWhere,
+  pageWhere,
+} from '../../../demos/state/place-states';
+import type { Place } from '../../../demos/state/place-states';
 
 import styles from '../../../styles/pages/state.module.css';
 
-const HERO_DEFINE = `export const listState = definePageState('product-list', {
+const DECLARE = `export const listState = definePageState('list', {
   url: {
     q: field.string(),
     page: field.integer({ min: 1, default: 1 }),
   },
-});`;
-
-const HERO_USE = `const [{ q, page }, update] = useAppState(listState);
-
-update({ page: page + 1 }, { history: 'push' });`;
-
-const HERO_URL = `/products?q=lamp&page=2`;
-
-const CLAIM_PLACES = `export const listState = definePageState('product-list', {
-  url: {
-    q: field.string(),
-    page: field.integer({ min: 1, default: 1 }),
-  },
-  entry: {
-    expanded: field.list(field.string()),
-  },
 });
 
-export const prefs = defineLocalState('prefs', {
-  fields: {
-    view: field.enum(['grid', 'table'], { default: 'grid' }),
-  },
+const [{ page }, update] = useAppState(listState);`;
+
+const BEFORE = `function Notice() {
+  const [dismissed, setDismissed] = useState(false);
+  useEffect(() => {
+    const read = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem('notice') ?? '{}');
+        setDismissed(saved?.dismissed === true);
+      } catch {
+        setDismissed(false);
+      }
+    };
+    read();
+    addEventListener('storage', read);
+    return () => removeEventListener('storage', read);
+  }, []);
+  const dismiss = () => {
+    localStorage.setItem('notice', JSON.stringify({ dismissed: true }));
+    setDismissed(true);
+  };
+  if (dismissed) return null;
+  return <Banner onClose={dismiss} />;
+}`;
+
+const AFTER = `const noticeState = defineLocalState('notice', {
+  fields: { dismissed: field.boolean() },
 });
 
-export const density = defineCookieState('density', {
-  fields: {
-    density: field.enum(['cozy', 'compact'], { default: 'cozy' }),
-  },
-});`;
+function Notice() {
+  const [{ dismissed }, update] = useAppState(noticeState);
+  if (dismissed) return null;
+  return <Banner onClose={() => update({ dismissed: true })} />;
+}`;
 
-export default function StatePage() {
+const placeCode = async ({ state, definer, key, field }: Place) =>
+  codeLines(
+    `const ${state} = ${definer}('${key}', { … });\nconst [{ ${field} }, update] = useAppState(${state});`,
+  );
+
+const PLACES = [
+  {
+    definer: 'definePageState',
+    where: pageWhere,
+    use: () =>
+      text({
+        ja: '検索条件、ページ番号、選んだタブ',
+        en: 'Search conditions, page numbers, the selected tab',
+      }),
+  },
+  {
+    definer: 'defineLocalState',
+    where: () => 'localStorage',
+    use: () =>
+      text({
+        ja: '閉じたお知らせ、表示の好み',
+        en: 'A dismissed notice, display preferences',
+      }),
+  },
+  {
+    definer: 'defineSessionState',
+    where: () => 'sessionStorage',
+    use: () =>
+      text({
+        ja: '入力途中の下書き、手順の進み具合',
+        en: 'A half-written draft, progress through steps',
+      }),
+  },
+  {
+    definer: 'defineCookieState',
+    where: () => 'Cookie',
+    use: () =>
+      text({
+        ja: 'サイドバーの開閉、文字の大きさ',
+        en: 'A collapsed sidebar, the text size',
+      }),
+  },
+  {
+    definer: 'defineMemoryState',
+    where: memoryWhere,
+    use: () =>
+      text({
+        ja: 'パレットの開閉、選択中の項目',
+        en: 'An open palette, the selected item',
+      }),
+  },
+];
+
+export default async function StatePage() {
+  const comparedWithTheCode = text({
+    ja: 'これまでのコードと比べる',
+    en: 'Compared with the code before',
+  });
+  const kindsOfState = text({
+    ja: 'stateの種類',
+    en: 'Kinds of state',
+  });
+  const codes = {
+    url: await placeCode(placeOf('url')),
+    local: await placeCode(placeOf('local')),
+    session: await placeCode(placeOf('session')),
+    cookie: await placeCode(placeOf('cookie')),
+    memory: await placeCode(placeOf('memory')),
+  };
   return (
-    <div className={styles.root}>
-      <LandingHero
-        code={
+    <PackageLanding
+      demo={<PlaceDemo codes={codes} />}
+      install="pnpm add @k8ordo/state @k8ordo/field"
+      name="@k8ordo/state"
+      start="/:locale/state/get-started"
+      tagline={text({
+        ja: 'URLやlocalStorage、Cookieの値を、Reactの`useState`と同じ形で読み書きします。',
+        en: 'A React library for values kept in the URL, localStorage or a cookie, read and written the way `useState` is.',
+      })}
+    >
+      <LandingSection
+        body={text({
+          ja: '型とデフォルト値は、定義に1回だけ書きます。',
+          en: 'Types and defaults are written once, in the definition.',
+        })}
+        title={text({
+          ja: '型とデフォルト値を1か所に',
+          en: 'Types and defaults in one place',
+        })}
+      >
+        <CodeCard
+          code={DECLARE}
+          lang="ts"
+          notes={{
+            definePageState: text({
+              ja: 'URLと履歴エントリに置くstateを定義する',
+              en: 'Defines a state kept in the URL and a history entry',
+            }),
+            integer: text({
+              ja: '数値で返る。?page=abcのような読めない値は1になる',
+              en: 'Comes back as a number; an unreadable ?page=abc reads as 1',
+            }),
+            useAppState: text({
+              ja: 'useStateと同じく、値と更新する関数の組を返す',
+              en: 'Returns the value and an updater, as useState does',
+            }),
+          }}
+          title="src/state.ts"
+        />
+      </LandingSection>
+      <LandingSection
+        body={text({
+          ja: '手で書くと、JSONの解析や壊れた値の扱い、ほかのタブへの追従をコンポーネントごとに書くことになります。',
+          en: 'By hand, every component parses the JSON, handles a broken value and follows other tabs itself.',
+        })}
+        title={comparedWithTheCode}
+      >
+        <CodeToggle
+          defaultId="after"
+          label={comparedWithTheCode}
+          options={[
+            {
+              id: 'before',
+              label: text({
+                ja: 'これまで',
+                en: 'Before',
+              }),
+              content: <CodeCard code={BEFORE} lang="tsx" />,
+            },
+            {
+              id: 'after',
+              label: '@k8ordo/state',
+              content: <CodeCard code={AFTER} lang="tsx" />,
+            },
+          ]}
+        />
+      </LandingSection>
+      <LandingSection
+        body={
           <>
-            <CodeBlock code={HERO_DEFINE} lang="ts" title="src/state.ts" />
-            <CodeBlock
-              code={HERO_USE}
-              lang="tsx"
-              title="src/components/filters.tsx"
-            />
-            <CodeBlock code={HERO_URL} lang="text" title="URL" />
+            <Rich>
+              {text({
+                ja: 'よく置く値で比べます。いつまで残るかや、サーバーが読めるかは、',
+                en: 'Compared by the values each usually holds. How long each value lasts and whether the server reads it are on the ',
+              })}
+            </Rich>
+            <PageLink path="/:locale/state/kinds" />
+            {text({
+              ja: 'のページにあります。',
+              en: ' page.',
+            })}
           </>
         }
-        directory="state"
-        install="@k8ordo/state @k8ordo/field"
-        name="@k8ordo/state"
-        tagline={text({
-          ja: 'URLやlocalStorage、Cookieの値を`useState`のように読み書きするReactの状態管理',
-          en: 'React state management that reads and writes values in the URL, localStorage and cookies like `useState`',
-        })}
-      />
-      <LandingClaim
-        body={[
-          text({
-            ja: '`definePageState`はURLと履歴エントリに、`defineLocalState`はlocalStorageに、`defineCookieState`はCookieに状態を置きます。',
-            en: '`definePageState` keeps state in the URL and the history entry, `defineLocalState` in localStorage, and `defineCookieState` in a cookie.',
-          }),
-          text({
-            ja: '再読み込みで残るか、ほかのタブやサーバーから読めるかは置き場所で決まります。どこに置いた状態も、同じ`useAppState`で読み書きします。',
-            en: 'Whether it survives a reload, and whether other tabs or the server can read it, follows from the place. Wherever it lives, `useAppState` reads and writes it.',
-          }),
-        ]}
-        title={text({
-          ja: '置き場所で決まる保存期間と共有範囲',
-          en: 'Lifetime and reach, set by the place',
-        })}
+        title={kindsOfState}
       >
-        <CodeBlock code={CLAIM_PLACES} lang="ts" title="src/state.ts" />
-      </LandingClaim>
-      <LandingClaim
-        body={[
-          text({
-            ja: 'URLやストレージから読み戻した値は、宣言したフィールドを通ります。合わないフィールドだけが既定値に戻り、ほかのフィールドはそのまま残ります。',
-            en: 'Values read back from the URL or storage pass through the declared fields. A field that does not fit falls back to its default, and the other fields keep theirs.',
-          }),
-          text({
-            ja: '`update()`で書く値も同じ宣言で検証されます。TypeScriptの型も宣言から作られるので、型を別に書くことはありません。',
-            en: '`update()` runs the values it writes through the same fields. The TypeScript types come from the declaration too, so nothing is written twice.',
-          }),
-        ]}
-        title={text({
-          ja: '`field`で宣言した値',
-          en: 'Values declared with `field`',
-        })}
-      >
-        <Playground
-          description={text({
-            ja: 'このページのURLを実際に書き換える`definePageState`です。',
-            en: 'A `definePageState` that rewrites this page’s URL for real.',
-          })}
-          id="demo"
-          steps={[
-            text({
-              ja: 'アドレスバーで`page`を`0`に書き換えて開き直すと、`page`だけが`1`に戻り、`tab`はそのまま残ります。',
-              en: 'Change `page` to `0` in the address bar and reload. Only `page` falls back to `1`; `tab` stays.',
-            }),
-            text({
-              ja: '`page`の`+`を何度か押してから、ブラウザの戻るを押してください。`page`が1つずつ戻ります。',
-              en: 'Press `+` beside `page` a few times, then the browser’s back button. `page` steps back one at a time.',
-            }),
-            text({
-              ja: '`tab`を切り替えても、戻るの履歴は増えません。いまの履歴エントリを書き換えるだけです。',
-              en: 'Switching `tab` adds nothing to the back history. It rewrites the current entry.',
-            }),
-          ]}
-          title={text({ ja: 'URLの値のデモ', en: 'URL values demo' })}
-        >
-          <StateDemo />
-        </Playground>
-      </LandingClaim>
-    </div>
+        <Carousel.Root label={kindsOfState} slideSize="sm">
+          {PLACES.map((place) => (
+            <Carousel.Slide key={place.definer} label={place.definer}>
+              <div className={styles.frame}>
+                <article className={styles.place}>
+                  <p className={styles.definer}>{place.definer}</p>
+                  <p className={styles.where}>{place.where()}</p>
+                  <dl className={styles.facts}>
+                    <div className={styles.fact}>
+                      <dt className={styles.term}>
+                        {text({
+                          ja: 'よく置く値',
+                          en: 'Typical values',
+                        })}
+                      </dt>
+                      <dd className={styles.detail}>
+                        <Rich>{place.use()}</Rich>
+                      </dd>
+                    </div>
+                  </dl>
+                </article>
+              </div>
+            </Carousel.Slide>
+          ))}
+        </Carousel.Root>
+      </LandingSection>
+    </PackageLanding>
   );
 }

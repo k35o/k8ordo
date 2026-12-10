@@ -32,13 +32,13 @@ export const ErrorFallback: FC<ErrorFallbackProps> = ({
       </Heading>
       <p className={styles.description}>
         {text({
-          ja: '予期しないエラーが発生しました。',
-          en: 'An unexpected error occurred.',
+          ja: 'もう一度試すと表示できることがあります。',
+          en: 'Trying again may fix it.',
         })}
       </p>
     </div>
     <Button onClick={resetErrorBoundary} variant="outline">
-      {text({ ja: '再読み込み', en: 'Retry' })}
+      {text({ ja: 'もう一度試す', en: 'Retry' })}
     </Button>
   </div>
 );

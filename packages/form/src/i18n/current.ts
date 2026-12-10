@@ -32,11 +32,11 @@ export const resetMessages = (): void => {
 /**
  * Registers the words a form shows for a refused value in one locale — a
  * locale `ja` and `en` do not cover, or one of them with some flags replaced
- * (`{ ...en, valueMissing: () => 'Required.' }`). Call it in a module both
- * the server and the browser import — next to `@k8ordo/i18n`'s
- * `defineLocales` when the application has one; the last registration for a
- * locale wins. The locale is one of the set `@k8ordo/i18n`'s `Register`
- * declares, so a tag the application does not serve is a type error; without
+ * (`{ ...en, valueMissing: () => 'Required.' }`). Call it in a module the
+ * server loads before `prepareForm` and `parseForm` run — next to
+ * `@k8ordo/i18n`'s `defineLocales` when the application has one; the browser
+ * never reads the words. The last registration for a locale wins. The locale
+ * is one of the set `@k8ordo/i18n`'s `Register` declares, so a tag the application does not serve is a type error; without
  * `@k8ordo/i18n` a form speaks `ja`, and any tag type-checks. A tag that is
  * not BCP 47 is refused.
  */
