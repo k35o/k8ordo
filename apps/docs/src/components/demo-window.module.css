@@ -1,0 +1,205 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+  width: min(100%, calc(var(--spacing) * 176));
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--spacing) * 1);
+  border-radius: var(--radius-2xl);
+  background-color: var(--color-bg-mute);
+  padding: calc(var(--spacing) * 1);
+}
+
+.tab {
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: none;
+  padding-inline: calc(var(--spacing) * 2);
+  padding-block: calc(var(--spacing) * 2);
+  cursor: pointer;
+  color: var(--color-fg-mute);
+  font: inherit;
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  transition-property: background-color, color, box-shadow;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--easing-out);
+
+  @media (width >= 40rem) {
+    padding-inline: calc(var(--spacing) * 4);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-sm);
+  }
+
+  &[aria-pressed='true'] {
+    background-color: var(--color-card);
+    box-shadow: var(--shadow-card);
+    color: var(--color-fg-base);
+    font-weight: var(--font-weight-bold);
+  }
+}
+
+.tab:focus-visible {
+  outline-style: none;
+  box-shadow: var(--shadow-ring-info);
+}
+
+.window {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  /* ライトでは地と同じ色で見えない。影が見えないダークでだけ、窓の縁として見える */
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-2xl);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-card);
+  text-align: start;
+}
+
+.chrome {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  background-color: var(--color-bg-subtle);
+  padding-inline: calc(var(--spacing) * 4);
+  padding-block: calc(var(--spacing) * 2.5);
+}
+
+.dots {
+  display: flex;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.dot {
+  width: calc(var(--spacing) * 2.5);
+  height: calc(var(--spacing) * 2.5);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-emphasize);
+}
+
+.address {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background-color: var(--color-card);
+  padding-inline: calc(var(--spacing) * 3);
+  padding-block: calc(var(--spacing) * 1);
+  color: var(--color-fg-mute);
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.host {
+  color: var(--color-fg-subtle);
+}
+
+.change,
+.valueText {
+  color: var(--color-primary-fg);
+  font-weight: var(--font-weight-bold);
+  transition-property: opacity;
+  transition-duration: var(--duration-moderate);
+  transition-timing-function: var(--easing-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.viewport {
+  display: flex;
+  justify-content: center;
+  padding-inline: calc(var(--spacing) * 4);
+  padding-block: calc(var(--spacing) * 8);
+}
+
+.panel {
+  display: grid;
+  min-width: 0;
+  background-color: var(--color-bg-subtle);
+  padding-inline: calc(var(--spacing) * 5);
+  padding-block: calc(var(--spacing) * 4);
+}
+
+.layers {
+  display: grid;
+  min-width: 0;
+}
+
+.layer {
+  grid-area: 1 / 1;
+  min-width: 0;
+
+  &[inert] {
+    visibility: hidden;
+  }
+}
+
+.code {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 3);
+  min-width: 0;
+}
+
+.pre {
+  margin: 0;
+  overflow-x: auto;
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-loose);
+
+  @media (width >= 40rem) {
+    font-size: var(--font-size-sm);
+  }
+}
+
+.lines {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+}
+
+.line {
+  display: block;
+}
+
+.value {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 3);
+  margin: 0;
+}
+
+.valueLabel {
+  flex-shrink: 0;
+  color: var(--color-fg-mute);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+}
+
+.valueText {
+  min-width: 0;
+  overflow-x: auto;
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  white-space: nowrap;
+}

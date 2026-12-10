@@ -1,14 +1,13 @@
 .root {
   overflow: hidden;
-  border: 1px solid var(--color-border-mute);
-  border-radius: var(--radius-lg);
+  /* ライトでは地と同じ色で見えない。影が見えないダークでだけ、カードの縁として見える */
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-2xl);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-card);
 }
 
-/* 下のコードは、上の線だけでプレビューと区切る。CodeBlock は className を
-   受け取らず、自分の角丸のクラスに @scope からは勝てないので、包みに線を
-   引き、CodeBlock の面と同じ色を敷いて角丸のすき間を埋める。サイトの
-   CodeBlock の包み（枠線）は使わない */
+/* CodeBlock は className を受け取らず、自分の角丸のクラスに @scope からは勝てないので、包みに CodeBlock の面と同じ色を敷いて角丸のすき間を埋める */
 .code {
-  border-top: 1px solid var(--color-border-mute);
   background-color: var(--color-bg-surface);
 }

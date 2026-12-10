@@ -7,57 +7,60 @@ import { MenuIcon } from '@k8ordo/ui/icons';
 
 import { PACKAGES } from '../data/packages';
 import type { PackageEntry } from '../data/packages';
-import type { SitePath } from '../links';
-import { FRAME } from './frame';
 import { LanguageSwitcher } from './language-switcher';
 import { LocaleAnchor } from './locale-anchor';
 import { ThemeSwitcher } from './theme-switcher';
 
 import styles from './navigation.module.css';
 
-// パッケージの区画にいるか: そのランディングか、その下のどこか
 const packageOf = (pathname: string): PackageEntry | undefined =>
   PACKAGES.find(
     (pkg) => matchPath(`${pkg.path}/*`, pathname, { inclusive: true }) !== null,
   );
 
-const itemClass = (isActive: boolean) =>
-  isActive ? styles.current : styles.item;
+const directoryOf = (pkg: PackageEntry): string =>
+  pkg.path.replace('/:locale/', '');
 
 export function Navigation() {
   const pathname = usePathname();
   const current = packageOf(pathname);
 
-  // ページの一覧はサイドバー（狭い幅ではドロワー）が持つので、メニューは
-  // パッケージだけを並べる
-  const mobileEntries: Array<{ path: SitePath; label: string }> = PACKAGES.map(
-    (pkg) => ({ path: pkg.path, label: pkg.label }),
-  );
-
   return (
     <header className={styles.header}>
-      <nav className={`${FRAME} ${styles.nav}`}>
-        <LocaleAnchor className={styles.logo} path="/:locale" unstyled>
-          <span className={styles.wordmark}>k8ordo</span>
-          <span aria-hidden className={styles.dot} />
-        </LocaleAnchor>
+      <nav
+        aria-label={text({
+          ja: 'サイト',
+          en: 'Site',
+        })}
+        className={styles.nav}
+      >
+        <p className={styles.brand}>
+          <LocaleAnchor className={styles.home} path="/:locale" unstyled>
+            k8ordo
+          </LocaleAnchor>
+          {current !== undefined && (
+            <>
+              <span aria-hidden className={styles.slash}>
+                /
+              </span>
+              <a className={styles.here} href={href(current.path)}>
+                {directoryOf(current)}
+              </a>
+            </>
+          )}
+        </p>
         <ul className={styles.packages}>
-          {PACKAGES.map((pkg) => {
-            const isHere = pkg === current;
-            return (
-              <li key={pkg.path}>
-                <a
-                  aria-current={
-                    matchPath(pkg.path, pathname) === null ? undefined : 'page'
-                  }
-                  className={itemClass(isHere)}
-                  href={href(pkg.path)}
-                >
-                  {pkg.label}
-                </a>
-              </li>
-            );
-          })}
+          {PACKAGES.map((pkg) => (
+            <li key={pkg.path}>
+              <a
+                aria-current={pkg === current ? 'true' : undefined}
+                className={styles.item}
+                href={href(pkg.path)}
+              >
+                /{directoryOf(pkg)}
+              </a>
+            </li>
+          ))}
         </ul>
         <div className={styles.tools}>
           <ThemeSwitcher />
@@ -66,14 +69,17 @@ export function Navigation() {
             <DropdownMenu.Root>
               <DropdownMenu.IconTrigger
                 icon={<MenuIcon />}
-                label={text({ ja: 'メニューを開く', en: 'Open menu' })}
+                label={text({
+                  ja: 'メニューを開く',
+                  en: 'Open menu',
+                })}
               />
               <DropdownMenu.Content>
-                {mobileEntries.map((entry) => (
+                {PACKAGES.map((pkg) => (
                   <DropdownMenu.Item
-                    href={href(entry.path)}
-                    key={entry.path}
-                    label={entry.label}
+                    href={href(pkg.path)}
+                    key={pkg.path}
+                    label={`/${directoryOf(pkg)}`}
                   />
                 ))}
               </DropdownMenu.Content>

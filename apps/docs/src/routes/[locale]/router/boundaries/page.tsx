@@ -1,20 +1,35 @@
 import { text } from '@k8ordo/i18n';
 
-import { Note, Pitfall } from '../../../../components/callout';
-import { CodeBlock } from '../../../../components/code-block';
-import { DocPage, DocSection } from '../../../../components/doc-page';
-import { PageLink } from '../../../../components/page-link';
-import { Rich } from '../../../../components/rich';
+import { CodeCard } from '../../../../components/code-card';
+import { LearnPage, LearnSection } from '../../../../components/learn-page';
+import { LocaleAnchor } from '../../../../components/locale-anchor';
+import { InlineCode, Rich } from '../../../../components/rich';
 
-const ERROR_COMPONENT = `import type { ErrorProps } from '@k8ordo/router';
+const LOADING = `export const routes = defineRoutes({
+  '/products': {
+    layout: ProductsLayout,
+    loading: ProductsLoading,
+    children: {
+      '/': lazy(() => import('./pages/product-list')),
+      '/:id': lazy(() => import('./pages/product-page')),
+    },
+  },
+});`;
 
-export function ProductsError({ error, reset }: ErrorProps) {
-  const message =
-    error instanceof Error ? error.message : 'Something went wrong';
+const ERROR_TABLE = `export const routes = defineRoutes({
+  '/products': {
+    layout: ProductsLayout,
+    error: ProductsError,
+    children: { '/': ProductList, '/:id': ProductPage },
+  },
+});`;
 
+const ERROR = `import type { ErrorProps } from '@k8ordo/router';
+
+export function ProductsError({ reset }: ErrorProps) {
   return (
     <div role="alert">
-      <p>{message}</p>
+      <p>Something went wrong.</p>
       <button onClick={reset} type="button">
         Try again
       </button>
@@ -22,204 +37,167 @@ export function ProductsError({ error, reset }: ErrorProps) {
   );
 }`;
 
-const ERROR_TABLE = `export const routes = defineRoutes({
-  '/products': {
-    layout: ProductsLayout,
-    error: ProductsError,
-    children: {
-      '/': ProductList,
-      '/:id': ProductPage,
-    },
-  },
-});`;
+const NOT_FOUND_PAGE = `import { notFound, useParams } from '@k8ordo/router';
+import { use } from 'react';
 
-const LOADING_TABLE = `export const routes = defineRoutes({
-  '/products': {
-    layout: ProductsLayout,
-    error: ProductsError,
-    loading: ProductsLoading,
-    children: {
-      '/': ProductList,
-      '/:id': ProductPage,
-    },
-  },
-});`;
+import { productOf } from '../lib/products';
 
-const LOADING_COMPONENT = `export function ProductsLoading() {
-  return <p role="status">Loading products…</p>;
+export function ProductPage() {
+  const { id } = useParams('/products/:id');
+  const product = use(productOf(id));
+  if (product === undefined) notFound();
+  return <h1>{product.name}</h1>;
 }`;
 
-const LAZY = `import { defineRoutes } from '@k8ordo/router';
-import { lazy } from 'react';
+const NOT_FOUND_ERROR = `import { isNotFound } from '@k8ordo/router';
+import type { ErrorProps } from '@k8ordo/router';
 
-const Settings = lazy(() => import('./pages/settings'));
-
-export const routes = defineRoutes({
-  '/': {
-    layout: Shell,
-    loading: PageLoading,
-    children: {
-      '/': Home,
-      '/settings': Settings,
-    },
-  },
-});`;
+export function ProductsError({ error, reset }: ErrorProps) {
+  if (isNotFound(error)) return <p>No such product.</p>;
+  return (
+    <button onClick={reset} type="button">
+      Try again
+    </button>
+  );
+}`;
 
 export default function RouterBoundariesPage() {
+  const loadingTitle = text({ ja: '読み込み中', en: 'Loading' });
+  const errors = text({ ja: 'エラー', en: 'Errors' });
+  const pagesNotFound = text({
+    ja: '見つからないページ',
+    en: 'Pages not found',
+  });
   return (
-    <DocPage
+    <LearnPage
       introduction={text({
-        ja: 'ルート表の`error`と`loading`で、ページの描画中に例外が起きたときの表示と、ページの準備ができるまでの表示を出せるようになります。`React.lazy`で分けたページの待ち方も扱います。',
-        en: 'With `error` and `loading` in the route table, you can show an error view when a page throws while rendering, and a loading view until it is ready. Pages split out with `React.lazy` are covered too.',
+        ja: 'ページを読み込んでいるあいだの表示と、エラーのときの表示を、対応表の枝に付けます。',
+        en: 'Give a branch of the table what shows while its pages load, and what shows when one fails.',
       })}
       path="/:locale/router/boundaries"
     >
-      <DocSection
-        id="error"
-        title={text({ ja: 'エラーの表示', en: 'Error display' })}
-      >
-        <CodeBlock
+      <LearnSection id="loading" title={loadingTitle}>
+        <CodeCard code={LOADING} lang="ts" marks={[4]} title="src/routes.ts" />
+        <p>
+          <Rich>
+            {text({
+              ja: '`loading`に渡したコンポーネントは、`<Suspense>`の`fallback`として`ProductsLayout`の中に置かれます。',
+              en: 'The component given as `loading` becomes the fallback of a `<Suspense>` inside `ProductsLayout`.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '`ProductsLoading`が出るのは、`/products`の下のページを最初に開いたときと、`/products`の外から移ってきたときです。例では、`lazy`のページのコードを読み込むあいだ表示されます。',
+              en: '`ProductsLoading` shows on the first load of a page under `/products`, and on a page change into `/products` from outside it. Here, it shows while a `lazy` page’s code loads.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '`/products`から`/products/42`へ移るときは、`ProductsLoading`を表示しません。次のページの準備ができるまで、現在のページが表示されたままです。',
+              en: 'Moving from `/products` to `/products/42` shows no `ProductsLoading`. The current page stays on screen until the next one is ready.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection id="error" title={errors}>
+        <CodeCard
           code={ERROR_TABLE}
           lang="ts"
-          marks={{ 4: 'highlight' }}
+          marks={[4]}
           title="src/routes.ts"
         />
-        <CodeBlock
-          callouts={{
-            3: text({
-              ja: '`error`は起きた例外、`reset`は再描画する関数',
-              en: '`error` is what was thrown, `reset` renders again',
-            }),
-          }}
-          code={ERROR_COMPONENT}
+        <CodeCard
+          code={ERROR}
           lang="tsx"
-          marks={{ 3: 'highlight' }}
-          title="src/products-error.tsx"
+          marks={[7]}
+          title="src/pages/products-error.tsx"
         />
         <p>
           <Rich>
             {text({
-              ja: '`children`を持つオブジェクトには`error`を書けます。その下のページの描画中に例外が起きると、ページの代わりに`error`のコンポーネントを表示します。表示する位置はレイアウトの`<Outlet />`で、レイアウトはそのまま残ります。',
-              en: 'An object with `children` can have an `error`. When a page below it throws while rendering, the `error` component shows in its place. It renders where the layout puts `<Outlet />`, and the layout stays on screen.',
+              ja: '`/products`の下のページがレンダー中にエラーを投げると、ページの代わりに`ProductsError`が表示されます。`ProductsError`は`ProductsLayout`の中に表示されるので、レイアウトは画面に残ります。',
+              en: 'When a page under `/products` throws as it renders, `ProductsError` shows in its place. It shows inside `ProductsLayout`, so the layout stays on screen.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '`error`の型は`unknown`です。`reset()`を呼ぶと、その場で下のページを再描画します。また例外が起きれば、`error`のコンポーネントに戻ります。',
-              en: '`error` is typed `unknown`. Calling `reset()` renders the page below again, in place. If it throws again, the `error` component comes back.',
+              ja: '`reset`を呼ぶと、エラーを消して同じページを再レンダーします。',
+              en: 'Calling `reset` clears the error and renders the same page again.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: 'エラーの表示は、別のページに移って次のページが画面に出たときに消えます。このオブジェクトの下にあるレイアウトも作り直されず、状態を保ちます。クエリだけを変える状態の更新はページの切り替えではないので、エラーの表示は残ります。',
-              en: 'The error goes away when you move to another page, at the moment that page is on screen. Layouts below the object are not recreated either, and keep their state. An update that changes only the query is not a page change, so the error stays.',
+              ja: 'ほかのページへ移ると、エラーは消えます。`/products`の下のページどうしで移るときは、レイアウトがマウントされたまま残ります。',
+              en: 'Moving to another page clears the error. Between pages under `/products`, the layouts stay mounted.',
             })}
           </Rich>
         </p>
-        <Note>
-          <p>
-            <Rich>
-              {text({
-                ja: 'レイアウト自身で例外が起きたときは、同じオブジェクトの`error`は表示されません。`error`のコンポーネントはレイアウトの内側に表示するためです。その例外は外側のオブジェクトの`error`が表示し、どこにも無ければ`<Router>`の外まで伝わります。',
-                en: 'A layout that throws is not caught by its own object’s `error`, because the `error` component renders inside the layout. The error is caught by the `error` of an object further out, and propagates out of `<Router>` when there is none.',
-              })}
-            </Rich>
-          </p>
-        </Note>
-      </DocSection>
-
-      <DocSection
-        id="loading"
-        title={text({ ja: '読み込み中の表示', en: 'Loading display' })}
-      >
-        <CodeBlock
-          code={LOADING_TABLE}
-          lang="ts"
-          marks={{ 5: 'highlight' }}
-          title="src/routes.ts"
-        />
-        <CodeBlock
-          code={LOADING_COMPONENT}
+        <p>
+          <Rich>
+            {text({
+              ja: '`error`を付けた枝の下の`lazy`のページは、最初に開いたときに上の枝の`loading`を表示しません。コードを読み込むあいだ、画面は空のままです。読み込み中の表示が要るときは、`error`と同じ枝に`loading`も付けます。',
+              en: 'A `lazy` page below a branch with `error` shows no `loading` of a branch above when it first opens, and the screen stays empty while its code loads. To show something meanwhile, give the branch with `error` a `loading` too.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection id="not-found" title={pagesNotFound}>
+        <CodeCard
+          code={NOT_FOUND_PAGE}
           lang="tsx"
-          title="src/products-loading.tsx"
+          marks={[9, 10]}
+          title="src/pages/product-page.tsx"
+        />
+        <CodeCard
+          code={NOT_FOUND_ERROR}
+          lang="tsx"
+          marks={[5]}
+          title="src/pages/products-error.tsx"
         />
         <p>
           <Rich>
             {text({
-              ja: '`loading`には、その下のページがサスペンドしている間に出すコンポーネントを書きます。propsは受け取りません。',
-              en: '`loading` names the component to show while a page below it suspends. It receives no props.',
+              ja: '`notFound()`は、ページに表示するものが無いことを表すエラーを投げます。例では、`productOf(id)`が商品を返さなかったときに呼びます。',
+              en: '`notFound()` throws an error that says the page has nothing to show. Here, it is called when `productOf(id)` finds no product.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '`loading`を書いた位置に`<Suspense>`が置かれ、`loading`のコンポーネントがその`fallback`になります。`error`も書いたときは、この`<Suspense>`は`error`のエラーバウンダリの内側に置かれます。',
-              en: 'A `<Suspense>` goes where `loading` is written, with the `loading` component as its `fallback`. With an `error` beside it, this `<Suspense>` sits inside the `error` boundary.',
+              ja: '`notFound()`の戻り値の型は`never`なので、その後の行では`product`が`undefined`ではない型になります。',
+              en: '`notFound()` returns `never`, so on the lines after it `product` is no longer `undefined`.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '`fallback`が出るのは、ページを最初に開いたときと、ほかのページからこのオブジェクトの下へ移ってきたときです。すでにこのオブジェクトの下にいて別のページへ移るときは、次のページの準備ができるまで前のページを出したままにします。その間に読み込み中を表示したいときは、`usePendingPathname`を使います。使い方は',
-              en: 'The `fallback` shows when the page is first opened, and when you arrive from a page outside this object. Moving between pages already inside the object keeps the previous page on screen until the next one is ready. To show a loading state during that time, use `usePendingPathname`, covered in ',
-            })}
-          </Rich>
-          <PageLink path="/:locale/router/location" />
-          <Rich>{text({ ja: 'を見てください。', en: '.' })}</Rich>
-        </p>
-      </DocSection>
-
-      <DocSection
-        id="lazy"
-        title={text({ ja: 'ページのコード分割', en: 'Code splitting a page' })}
-      >
-        <CodeBlock
-          code={LAZY}
-          lang="ts"
-          marks={{ 4: 'highlight', 9: 'highlight' }}
-          title="src/routes.ts"
-        />
-        <p>
-          <Rich>
-            {text({
-              ja: 'ページのコンポーネントは、`React.lazy`で包んでルート表に書けます。そのページを初めて描画するときにコードが読み込まれます。',
-              en: 'A page component can be wrapped in `React.lazy` and written into the route table. Its code loads the first time the page renders.',
+              ja: '`<Router>`を使うアプリでは、このエラーもほかのエラーと同じく`ProductsError`が受け取ります。`isNotFound`で、`notFound()`のエラーかどうかを見分けます。',
+              en: 'Under `<Router>`, `ProductsError` catches it like any other error. `isNotFound` tells it apart.',
             })}
           </Rich>
         </p>
         <p>
+          <LocaleAnchor path="/:locale/framework">
+            <InlineCode>@k8ordo/framework</InlineCode>
+          </LocaleAnchor>
           <Rich>
             {text({
-              ja: '読み込みの間は、上にある`<Suspense>`の`fallback`が出ます。`loading`を書くか、レイアウトで`<Outlet />`を`<Suspense>`で包んで、`fallback`を出す場所を用意してください。',
-              en: 'While the code loads, the `fallback` of the nearest `<Suspense>` above shows. Write a `loading`, or wrap `<Outlet />` in a `<Suspense>` inside a layout, so there is somewhere to fall back to.',
+              ja: 'を使うアプリでは、ページのファイルから一番近い`not-found.tsx`がステータス404で表示されます。',
+              en: ' answers it with the nearest `not-found.tsx`, under a 404 status.',
             })}
           </Rich>
         </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '`fallback`が出る場面は`loading`と同じです。上の例では`/`のオブジェクトがすべてのページを包んでいます。`/settings`を直接開いたときは`fallback`が出て、ホームから`/settings`へ移ったときはコードが読み込まれるまでホームが出たままです。',
-              en: 'The `fallback` shows at the same moments as `loading`. In the example, the `/` object wraps every page. Opening `/settings` directly shows the `fallback`, while moving there from the home page keeps the home page on screen until the code has loaded.',
-            })}
-          </Rich>
-        </p>
-        <Pitfall>
-          <p>
-            <Rich>
-              {text({
-                ja: '`error`を書いたオブジェクトは、下のページを`fallback`が`null`の`<Suspense>`でも包みます。その下で`React.lazy`のページがサスペンドしても、上のレイアウトの`<Suspense>`までは伝わらず、何も表示されません。`fallback`を出したいときは、同じオブジェクトに`loading`を書くか、それより下に`<Suspense>`を置いてください。',
-                en: 'An object with an `error` also wraps what is below in a `<Suspense>` whose `fallback` is `null`. A `React.lazy` page that suspends below it never reaches a layout’s `<Suspense>` above, and nothing shows. To show a `fallback`, give the same object a `loading`, or put a `<Suspense>` further down.',
-              })}
-            </Rich>
-          </p>
-        </Pitfall>
-      </DocSection>
-    </DocPage>
+      </LearnSection>
+    </LearnPage>
   );
 }

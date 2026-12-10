@@ -1,15 +1,23 @@
 import { text } from '@k8ordo/i18n';
-import { Code } from '@k8ordo/ui';
 
-import { Note, Pitfall } from '../../../../components/callout';
-import { CodeBlock } from '../../../../components/code-block';
-import { DocPage, DocSection } from '../../../../components/doc-page';
+import { CodeCard } from '../../../../components/code-card';
+import { LearnPage, LearnSection } from '../../../../components/learn-page';
 import { PageLink } from '../../../../components/page-link';
 import { Rich } from '../../../../components/rich';
 
-import styles from '../../../../styles/pages/router/routes.module.css';
+const PARAMS = `export const routes = defineRoutes({
+  '/': Home,
+  '/products/:id': ProductPage,
+});`;
 
-const SHAPE = `export const routes = defineRoutes({
+const PRODUCT_PAGE = `import { useParams } from '@k8ordo/router';
+
+export function ProductPage() {
+  const { id } = useParams('/products/:id');
+  return <h1>Product {id}</h1>;
+}`;
+
+const LAYOUT = `export const routes = defineRoutes({
   '/': Home,
   '/products': {
     layout: ProductsLayout,
@@ -20,394 +28,292 @@ const SHAPE = `export const routes = defineRoutes({
   },
 });`;
 
-const PARAM = `const routes = defineRoutes({ '/products/:id': ProductPage });
+const PRODUCTS_LAYOUT = `import { Outlet } from '@k8ordo/router';
 
-routes.match('/products/42')?.params; // { id: '42' }
-routes.match('/products/a%2Fb')?.params; // { id: 'a/b' }
-routes.match('/products/a/b'); // null
-routes.match('/products/'); // null`;
-
-const REST = `const routes = defineRoutes({
-  '/files': FileIndex,
-  '/files/:path+': FilePage,
-});
-
-routes.match('/files/a/b')?.params; // { path: ['a', 'b'] }
-routes.match('/files/a%2Fb/c')?.params; // { path: ['a/b', 'c'] }
-routes.match('/files')?.pattern; // '/files'`;
-
-const REST_LINK = `href('/files/:path+', { path: ['a/b', 'c'] }); // '/files/a%2Fb/c'`;
-
-const WILDCARD = `const routes = defineRoutes({
-  '/': Home,
-  '/products/:id': ProductPage,
-  '/*': NotFound,
-});
-
-routes.match('/products/42/reviews')?.pattern; // '/*'
-routes.match('/no/such/page')?.pattern; // '/*'`;
+export function ProductsLayout() {
+  return (
+    <section>
+      <ProductsNav />
+      <Outlet />
+    </section>
+  );
+}`;
 
 const GROUP = `export const routes = defineRoutes({
-  '/(marketing)': {
-    layout: MarketingLayout,
-    children: {
-      '/': Home,
-      '/pricing': Pricing,
-    },
+  '/(shop)': {
+    layout: ShopLayout,
+    children: { '/': Home, '/products': ProductList },
   },
-  '/(docs)': {
-    layout: DocsLayout,
-    children: { '/guide': Guide },
+  '/(account)': {
+    layout: AccountLayout,
+    children: { '/settings': Settings },
   },
 });`;
 
-const ORDER_WRONG = `defineRoutes({
-  '/products/:id': ProductPage,
-  '/products/new': NewProduct,
+const REST = `export const routes = defineRoutes({
+  '/files/:path+': FileView,
 });`;
 
-const ORDER_RIGHT = `defineRoutes({
+const FILE_VIEW = `import { useParams } from '@k8ordo/router';
+
+export function FileView() {
+  const { path } = useParams('/files/:path+');
+  return <h1>{path.join(' / ')}</h1>;
+}`;
+
+const ORDER = `export const routes = defineRoutes({
   '/products/new': NewProduct,
   '/products/:id': ProductPage,
+  '/*': NotFound,
 });`;
 
-type Refused = { label: string; error: string };
+const OPTIONAL = `export const routes = defineRoutes({
+  '/posts': PostList,
+  '/posts/:id': PostPage,
+});`;
 
 export default function RouterRoutesPage() {
-  const refused: readonly Refused[] = [
-    {
-      label: text({
-        ja: '`/`で始まらないキー',
-        en: 'A key that does not start with `/`',
-      }),
-      error: 'defineRoutes: route pattern "products" must start with "/"',
-    },
-    {
-      label: text({
-        ja: 'グループの形になっていない括弧（`/(admin)/new`など）',
-        en: 'Parentheses that are not exactly a group, such as `/(admin)/new`',
-      }),
-      error:
-        'defineRoutes: route group "/(admin)/new" must be "/(name)" and nothing else — a regular expression is not part of the grammar',
-    },
-    {
-      label: text({
-        ja: '`children`を持たないグループ',
-        en: 'A group without `children`',
-      }),
-      error: 'defineRoutes: route group "/(oops)" must have children',
-    },
-    {
-      label: text({
-        ja: '同じパターンの2度目の宣言（入れ子の位置が違っても数えます）',
-        en: 'The same pattern declared twice, wherever the copies nest',
-      }),
-      error: 'defineRoutes: route pattern "/x" is declared twice',
-    },
-    {
-      label: text({
-        ja: 'ここまでの書き方に無い区間（`/:id?`、`/files/:path*`、`/foo-:bar`、`/files/*.pdf`など）',
-        en: 'A segment none of the forms above spells, such as `/:id?`, `/files/:path*`, `/foo-:bar` or `/files/*.pdf`',
-      }),
-      error:
-        'defineRoutes: route pattern "/:id?" has the segment ":id?", which is not part of the grammar — a segment is a literal holding none of : * ? + { } ( ) \\, a ":name", or — last — a ":name+" or a "*"',
-    },
-    {
-      label: text({
-        ja: 'パターンの最後以外に置いた`:name+`と`*`（枝のキーの最後でも、子のキーが後ろに続けば最後ではありません）',
-        en: 'A `:name+` or a `*` anywhere but at the end of the full pattern, including at the end of a branch’s key that its children continue',
-      }),
-      error:
-        'defineRoutes: route pattern "/files/:path+/edit" puts ":path+" before the end — a rest param must be the last segment',
-    },
-    {
-      label: text({
-        ja: '空の区間（`/a//b`、`/a/`）',
-        en: 'An empty segment, as in `/a//b` or `/a/`',
-      }),
-      error: 'defineRoutes: route pattern "/a/" has an empty segment — …',
-    },
-  ];
-
+  const paramsText = text({ ja: 'パラメータ', en: 'Params' });
+  const layoutsText = text({ ja: 'レイアウト', en: 'Layouts' });
+  const groups = text({ ja: 'グループ', en: 'Groups' });
+  const restParams = text({ ja: '残りのパス', en: 'Rest params' });
+  const matchingOrder = text({
+    ja: '照らし合わせる順番',
+    en: 'Matching order',
+  });
+  const refusedPatterns = text({
+    ja: '書けないパターン',
+    en: 'Refused patterns',
+  });
   return (
-    <DocPage
+    <LearnPage
       introduction={text({
-        ja: '`defineRoutes`でルート表を書き、どのパスがどのページになるかを決められるようになります。',
-        en: 'Write the route table with `defineRoutes` and decide which page each path becomes.',
+        ja: 'パラメータとレイアウト、グループ、残りのパスを表に書きます。',
+        en: 'Write params, layouts, groups and rest params into the table.',
       })}
       path="/:locale/router/routes"
     >
-      <DocSection
-        id="shape"
-        title={text({ ja: 'ページとレイアウト', en: 'Pages and layouts' })}
-      >
-        <CodeBlock
-          code={SHAPE}
+      <LearnSection id="params" title={paramsText}>
+        <CodeCard code={PARAMS} lang="ts" marks={[3]} title="src/routes.ts" />
+        <CodeCard
+          code={PRODUCT_PAGE}
+          lang="tsx"
+          marks={[4]}
+          title="src/pages/product-page.tsx"
+        />
+        <p>
+          <Rich>
+            {text({
+              ja: 'パスを`/`で分けた1つ1つを区切りと呼びます。`:`で始まる区切りは、パラメータになります。',
+              en: 'Each part of a path between slashes is a segment. A segment that starts with `:` is a param.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '`useParams`は、パラメータを文字列で返します。`%20`のようにエンコードされた文字は、デコードしてから返します。',
+              en: '`useParams` returns the params as strings, decoded from a spelling such as `%20`.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: "`useParams`には、そのページのパターンを渡します。`ProductPage`は`/products/:id`のページなので、`useParams('/products/:id')`と書きます。",
+              en: "Pass `useParams` the pattern of its own page. `ProductPage` is the page of `/products/:id`, so it calls `useParams('/products/:id')`.",
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: "ヘッダーのようにどのページにも出るコンポーネントでは、`useParams`を使えません。`/`を開いているときに`useParams('/products/:id')`を呼ぶと、パターンが現在のページと合わずにエラーになるためです。",
+              en: "A component on every page, such as a header, cannot use `useParams`. Calling `useParams('/products/:id')` while `/` is open throws, because the pattern is not the current page’s.",
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: 'そうしたコンポーネントは`useMatch`で読みます。`useMatch`は、現在のパスがパターンに合うとパラメータを、合わないと`null`を返します。使い方は、',
+              en: 'Such a component reads `useMatch` instead, which returns the params when the current path matches the pattern and `null` when it does not, as ',
+            })}
+          </Rich>
+          <PageLink path="/:locale/router/links" />
+          <Rich>
+            {text({
+              ja: 'にあります。',
+              en: ' shows.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection id="layout" title={layoutsText}>
+        <CodeCard
+          code={LAYOUT}
           lang="ts"
-          marks={{ 4: 'highlight', 5: 'highlight' }}
+          marks={[4, 5, 6]}
+          title="src/routes.ts"
+        />
+        <CodeCard
+          code={PRODUCTS_LAYOUT}
+          lang="tsx"
+          marks={[7]}
+          title="src/pages/products-layout.tsx"
+        />
+        <p>
+          <Rich>
+            {text({
+              ja: '`children`を持つ値は枝になり、`children`のページをまとめます。`layout`に渡したコンポーネントは、枝の下のどのページも囲みます。',
+              en: 'A value with `children` is a branch that groups the pages in `children`. The component given as `layout` wraps every page below it.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: 'ページは、レイアウトの`<Outlet />`の位置にレンダーされます。`children`の`/`は、`/products`そのもののページです。',
+              en: 'The page renders where the layout puts `<Outlet />`. The `/` in `children` is the page of `/products` itself.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '`/products`と`/products/42`を行き来しても、`ProductsLayout`はマウントされたまま残ります。',
+              en: 'Moving between `/products` and `/products/42` keeps `ProductsLayout` mounted.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection id="group" title={groups}>
+        <CodeCard code={GROUP} lang="ts" marks={[2, 6]} title="src/routes.ts" />
+        <p>
+          <Rich>
+            {text({
+              ja: '`/(name)`の形のキーはグループです。URLに区切りを足さずに、一部のページだけにレイアウトを付けられます。',
+              en: 'A `/(name)` key is a group. It gives some pages a layout without adding a segment to the URL.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '`Settings`のパターンは`/settings`で、`(account)`は入りません。',
+              en: 'The pattern of `Settings` is `/settings`, without `(account)`.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection id="rest" title={restParams}>
+        <CodeCard code={REST} lang="ts" marks={[2]} title="src/routes.ts" />
+        <CodeCard
+          code={FILE_VIEW}
+          lang="tsx"
+          marks={[4]}
+          title="src/pages/file-view.tsx"
+        />
+        <p>
+          <Rich>
+            {text({
+              ja: '`:name+`は、1つ以上の区切りを受け取ります。値は、区切りごとにデコードした配列です。',
+              en: 'A `:name+` takes one segment or more. Its value is an array, each segment decoded.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: "`/files/a%2Fb/c`では、`path`が`['a/b', 'c']`になります。`/files`には合いません。",
+              en: "On `/files/a%2Fb/c`, `path` is `['a/b', 'c']`. It does not match `/files`.",
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '残りのパスと`*`は、パターンの最後にだけ書けます。',
+              en: 'A rest param and `*` go last in a pattern.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection id="order" title={matchingOrder}>
+        <CodeCard code={ORDER} lang="ts" marks={[2, 4]} title="src/routes.ts" />
+        <p>
+          <Rich>
+            {text({
+              ja: 'パスは、表に書いた順にパターンと照らし合わせます。最初に合ったページが選ばれます。',
+              en: 'A path is matched against the patterns in the order the table is written. The first fit wins.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '`/products/new`を先に書くと、`/products/new`は`NewProduct`になり、`new`が`id`として読まれることはありません。',
+              en: 'With `/products/new` written first, `/products/new` renders `NewProduct`, and `new` is never read as an `id`.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '`/*`は、ほかのどれにも合わないパスを受けます。`/*`が無いと、表に合わないパスはブラウザが読み込み、サーバーの404になります。',
+              en: '`/*` takes any path nothing else matches. Without it, the browser loads a path the table does not match, and the server answers 404.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '末尾の`/`は無視します。`/products/`は`/products`と同じです。',
+              en: 'Trailing slashes are ignored: `/products/` is `/products`.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection id="refused" title={refusedPatterns}>
+        <CodeCard
+          code={OPTIONAL}
+          lang="ts"
+          marks={[2, 3]}
           title="src/routes.ts"
         />
         <p>
           <Rich>
             {text({
-              ja: 'ルート表の値は、ページのコンポーネントか、`children`を持つオブジェクトです。オブジェクトは下のページをまとめ、`layout`があればそのコンポーネントで包みます。',
-              en: 'A value in the route table is either a page component or an object with `children`. The object groups the pages below it and wraps them in its `layout` when it has one.',
+              ja: '文法に合わないパターンは、モジュールを読み込んだときにエラーになります。',
+              en: 'A pattern outside the grammar fails when the module loads.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '`children`のキーは、親のパターンに続けて読みます。`/:id`は`/products/:id`のページで、`/`は`/products`のページです。`/products/42`を開くと、`ProductsLayout`の`<Outlet />`の位置に`ProductPage`が表示されます。',
-              en: 'A key in `children` continues the parent’s pattern: `/:id` is the page at `/products/:id`, and `/` is the page at `/products`. At `/products/42`, `ProductPage` renders where `ProductsLayout` places its `<Outlet />`.',
+              ja: '`/posts/:id?`と書くと、`:id?`が文法に無いことと、書ける区切りの規則がエラーメッセージに出ます。',
+              en: 'For `/posts/:id?`, the message says that `:id?` is not part of the grammar, followed by the rule for a segment.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: 'オブジェクトは入れ子にでき、レイアウトも外側から順に入れ子になります。末尾のスラッシュは無いものとして照合するので、`/products/`は`/products`と同じページです。',
-              en: 'Objects nest, and their layouts nest with them from the outside in. A trailing slash is ignored when matching, so `/products/` is the same page as `/products`.',
-            })}
-          </Rich>
-        </p>
-        <Note>
-          <p>
-            <Rich>
-              {text({
-                ja: 'オブジェクトには`error`と`loading`も書けます。書き方は',
-                en: 'The object can also hold `error` and `loading`. See ',
-              })}
-            </Rich>
-            <PageLink path="/:locale/router/boundaries" />
-            <Rich>
-              {text({ ja: 'を見てください。', en: ' for how to write them.' })}
-            </Rich>
-          </p>
-        </Note>
-      </DocSection>
-
-      <DocSection
-        id="param"
-        title={text({ ja: 'パスのparam', en: 'Path params' })}
-      >
-        <CodeBlock code={PARAM} lang="ts" />
-        <p>
-          <Rich>
-            {text({
-              ja: '`:name`の区間は、パスのその位置にある文字列を受け取ります。受け取るのは空でない1区間だけで、`/`をまたぎません。値はデコードされるので、`%2F`は`/`に戻ります。',
-              en: 'A `:name` segment takes the string at that position in the path: exactly one non-empty segment, never across a `/`. The value is decoded, so `%2F` comes back as `/`.',
+              ja: '省略できるパラメータや正規表現は、書けません。パラメータを省略したいときは、上のようにパターンを2つ書きます。',
+              en: 'There are no optional params and no regular expressions. Where a param may be left out, write two patterns, as above.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: 'paramの型はパターンの文字列から決まります。`/:locale/products/:id`なら`{ locale: string; id: string }`です。',
-              en: 'The type of the params comes from the pattern string. `/:locale/products/:id` gives `{ locale: string; id: string }`.',
+              ja: '同じパターンを2回書いても、エラーになります。',
+              en: 'A pattern declared twice fails too.',
             })}
           </Rich>
         </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '`match`は、`<Router>`が内部で行う照合をそのまま呼ぶ関数です。ブラウザが無くても動くので、パスがどのページになるかをこうして確かめられます。',
-              en: '`match` is the same matching `<Router>` performs, as a plain function. It needs no browser, so it is a quick way to check which page a path becomes.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <DocSection id="rest" title={text({ ja: '`:name+`', en: '`:name+`' })}>
-        <CodeBlock code={REST} lang="ts" marks={{ 3: 'highlight' }} />
-        <p>
-          <Rich>
-            {text({
-              ja: '`:name+`の区間は、パスのその位置から後ろの区間をすべて受け取ります。パターンの最後に書きます。値は区間の配列で、区間ごとにデコードされます。',
-              en: 'A `:name+` segment takes every segment of the path from its position on. It goes at the end of a pattern. The value is an array of segments, each decoded on its own.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '受け取る区間は1つ以上です。`/files`は`/files/:path+`に合わないので、`/files`のページは別のパターンで書きます。',
-              en: 'It takes one segment or more. `/files` does not match `/files/:path+`, so the page at `/files` is a pattern of its own.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: 'paramの型は`readonly string[]`です。`:name`が受け取る1区間のパスにも合うので、`/files/:id`と並べるときは`/files/:id`を先に書きます。',
-              en: 'The type of the param is `readonly string[]`. It also matches the one-segment path a `:name` takes, so beside `/files/:id`, write `/files/:id` first.',
-            })}
-          </Rich>
-        </p>
-        <CodeBlock code={REST_LINK} lang="ts" />
-        <p>
-          <Rich>
-            {text({
-              ja: '`href`には同じ配列を渡します。区間ごとにエスケープして`/`でつなぎます。空の配列と空文字の区間は`TypeError`になります。',
-              en: '`href` takes the same array, escapes each segment and joins them with `/`. An empty array or an empty segment throws a `TypeError`.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <DocSection id="wildcard" title={text({ ja: '`/*`', en: '`/*`' })}>
-        <CodeBlock code={WILDCARD} lang="ts" marks={{ 4: 'highlight' }} />
-        <p>
-          <Rich>
-            {text({
-              ja: '`/*`は、それより前のどのパターンにも合わなかったパスに合います。`:name`と違って区間の数を問いません。`/*`に合った部分は`params`に入りません。',
-              en: '`/*` takes every path no pattern above it matched. Unlike `:name`, it takes any number of segments. What it takes does not become a param.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '`/products/*`のように前に区間を付けて書くと、`/products`より下のパスだけに合います。`/products`そのものには合いません。',
-              en: 'Written after a prefix, as in `/products/*`, it matches only the paths below `/products`, not `/products` itself.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '`/*`は照合のためのパターンで、リンク先にはなりません。`href`に渡すと、実行時に`TypeError`になります（`href: "/*" is a wildcard, which matches pathnames but names none`）。',
-              en: '`/*` is a pattern to match, not one to link to. Passed to `href`, it throws a `TypeError` at runtime (`href: "/*" is a wildcard, which matches pathnames but names none`).',
-            })}
-          </Rich>
-        </p>
-        <Pitfall>
-          <p>
-            <Rich>
-              {text({
-                ja: '表の最後に`/*`を置くときは、ファイルへのリンクに`download`属性を付けます。詳しくは',
-                en: 'With `/*` at the end of the table, give a link to a file the `download` attribute. See ',
-              })}
-            </Rich>
-            <PageLink path="/:locale/router/links" />
-            <Rich>
-              {text({ ja: 'を見てください。', en: ' for the details.' })}
-            </Rich>
-          </p>
-        </Pitfall>
-      </DocSection>
-
-      <DocSection id="group" title={text({ ja: 'グループ', en: 'Groups' })}>
-        <CodeBlock
-          code={GROUP}
-          lang="ts"
-          marks={{ 2: 'highlight', 9: 'highlight' }}
-          title="src/routes.ts"
-        />
-        <p>
-          <Rich>
-            {text({
-              ja: '`/(name)`のキーはグループです。下のページをレイアウトで包みますが、パスには何も足しません。`/pricing`は`MarketingLayout`の中に、`/guide`は`DocsLayout`の中に表示されます。',
-              en: 'A `/(name)` key is a group. It wraps the pages below it in a layout but adds nothing to the path: `/pricing` renders inside `MarketingLayout` and `/guide` inside `DocsLayout`.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: 'グループは、同じ深さにある2つのまとまりに別々のレイアウトを付けるときに使います。1つのオブジェクトに`/`のキーは1度しか書けないので、`/`のオブジェクトを2つ並べられません。',
-              en: 'Use a group when two sets of pages at the same depth need different layouts. An object can hold the `/` key only once, so two `/` objects cannot sit side by side.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <DocSection
-        id="order"
-        title={text({ ja: '照合の順序', en: 'Match order' })}
-      >
-        <CodeBlock
-          callouts={{
-            3: text({
-              ja: 'このパターンが選ばれることはない',
-              en: 'This pattern is never chosen',
-            }),
-          }}
-          code={ORDER_WRONG}
-          lang="ts"
-        />
-        <p>
-          <Rich>
-            {text({
-              ja: "照合は表を上から順にたどり、最初に合ったパターンを選びます。具体的なパターンを優先する規則は無く、書いた順がそのまま優先順位です。この順では`/products/new`も`/products/:id`に合い、`id`が`'new'`の`ProductPage`が表示されます。",
-              en: "Matching walks the table from the top and takes the first pattern that fits. No rule prefers the more specific pattern: the order you wrote is the precedence. In this order, `/products/new` matches `/products/:id` too, so `ProductPage` renders with `id` set to `'new'`.",
-            })}
-          </Rich>
-        </p>
-        <CodeBlock code={ORDER_RIGHT} lang="ts" marks={{ 2: 'highlight' }} />
-        <p>
-          <Rich>
-            {text({
-              ja: '決まった区間のパターンを先に書けば、`/products/new`は`NewProduct`になります。`/*`を最後に置くのも同じ理由です。',
-              en: 'Write the literal pattern first, and `/products/new` becomes `NewProduct`. `/*` goes last for the same reason.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <DocSection
-        id="unmatched"
-        title={text({ ja: '表に無いパス', en: 'Paths outside the table' })}
-      >
-        <p>
-          <Rich>
-            {text({
-              ja: '`/*`を置かない表では、どのパターンにも合わないパスがあります。`<Router>`はそのパスへの移動を処理しません。ブラウザが通常どおりページを読み込み、サーバーが返す404が表示されます。',
-              en: 'A table without `/*` leaves some paths unmatched. `<Router>` does not handle navigation to such a path, so the browser loads the page normally and shows the server’s 404.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '表に無いパスでアプリを開いたとき、`<Router>`は何も表示しません。',
-              en: 'When the app opens at a path outside the table, `<Router>` renders nothing.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <DocSection
-        id="refused"
-        title={text({ ja: '拒まれる書き方', en: 'Rejected patterns' })}
-      >
-        <p>
-          <Rich>
-            {text({
-              ja: 'ルート表は、`defineRoutes`を呼んだ時点で検査されます。書き間違いはアプリを起動したときに分かります。エラーはどれも`defineRoutes:`で始まる`TypeError`です。',
-              en: 'The route table is checked when `defineRoutes` runs, so a mistake shows up as soon as the app starts. Every error is a `TypeError` starting with `defineRoutes:`.',
-            })}
-          </Rich>
-        </p>
-        <ul>
-          {refused.map((item) => (
-            <li key={item.label}>
-              <Rich>{item.label}</Rich>
-              <span className={styles.error}>
-                <Code>{item.error}</Code>
-              </span>
-            </li>
-          ))}
-        </ul>
-        <p>
-          <Rich>
-            {text({
-              ja: '`URLPattern`はこのページの書き方より多くの書き方を読みます。けれども、paramの型とリンクはこのページの書き方だけを前提にしているので、それ以外の書き方では型と照合の結果が食い違います。`/:id?`の型は`{ "id?": string }`ですが、照合の結果は`{ id }`です。括弧を拒むのは、`URLPattern`が`(…)`を正規表現として読むからです。`children`の無いグループは、親の`/`のページの2度目の宣言になります。',
-              en: '`URLPattern` reads more than the forms on this page, but the param types and links assume these forms alone, so any other spelling makes the types and the matching disagree: `/:id?` types as `{ "id?": string }` and matches as `{ id }`. Parentheses are refused because `URLPattern` reads `(…)` as a regular expression. A group without `children` would declare its parent’s `/` page a second time.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-    </DocPage>
+      </LearnSection>
+    </LearnPage>
   );
 }

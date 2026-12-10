@@ -8,3 +8,8 @@ export type SitePath = Exclude<
   Extract<RegisteredNavigablePattern, `/:locale${string}`>,
   `/:locale${string}:${string}`
 >;
+
+export type ReferenceTopicPath = Extract<
+  RegisteredNavigablePattern,
+  `/:locale/${string}/reference/:topic`
+>;

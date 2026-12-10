@@ -1,0 +1,93 @@
+.frame {
+  width: min(100%, 52rem);
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 6);
+  width: 100%;
+  padding-inline: calc(var(--spacing) * 4);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+.who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.name {
+  font-weight: var(--font-weight-bold);
+}
+
+.sub {
+  color: var(--color-fg-mute);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.body {
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+  padding-block-start: calc(var(--spacing) * 6);
+
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 5);
+}
+
+.groupTitle {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+}
+
+.meterHead {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.meterValue {
+  color: var(--color-fg-mute);
+}
+
+.history {
+  margin: 0;
+  padding-block-start: calc(var(--spacing) * 6);
+  color: var(--color-fg-mute);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+  margin-inline-start: auto;
+}

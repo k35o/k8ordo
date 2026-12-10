@@ -1,0 +1,34 @@
+.word {
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  padding: 0;
+  cursor: help;
+  font: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--color-primary-border);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .word:hover {
+    background-color: var(--color-primary-bg-subtle);
+  }
+}
+
+.word:focus-visible {
+  outline-style: none;
+  background-color: var(--color-primary-bg-subtle);
+  box-shadow: var(--shadow-ring-info);
+}
+
+.note {
+  display: block;
+  max-width: calc(var(--spacing) * 64);
+  font-family: var(--font-family-noto-sans-jp);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-relaxed);
+  white-space: normal;
+}

@@ -1,17 +1,3 @@
-.root {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 12);
-  padding-block: calc(var(--spacing) * 12);
-}
-
-.description {
-  max-width: 42rem;
-  color: var(--color-fg-mute);
-  font-size: var(--font-size-lg);
-  line-height: var(--line-height-relaxed);
-}
-
 .cards {
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));

@@ -1,0 +1,15 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 3);
+}
+
+.title {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.row {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+}

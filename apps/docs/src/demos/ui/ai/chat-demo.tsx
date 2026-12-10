@@ -62,7 +62,7 @@ export function ChatDemo() {
     text({ ja: 'ツール呼び出しの表示例', en: 'Show me a tool call example' }),
   ];
   const seedAnswer = text({
-    ja: 'まずはConversation、Message、PromptInputの3つで会話の骨組みを作ります。そのあとで、MarkdownのResponseやToolInvocationを足していくのがおすすめです。',
+    ja: 'まずはConversationとMessage、PromptInputの3つで会話の画面を作ります。そのあとで、MarkdownのResponseやToolInvocationを足していくのがおすすめです。',
     en: 'Start with Conversation, Message, and PromptInput to frame the conversation, then add Response (Markdown) and ToolInvocation on top.',
   });
   const isAnswered = toolState !== 'approval-requested';
@@ -116,7 +116,7 @@ export function ChatDemo() {
           <AssistantRow answer={isAnswered ? seedAnswer : undefined}>
             <Reasoning>
               {text({
-                ja: '土台は会話の領域と吹き出し、入力欄の3つ。Markdownやツールの表示はあとから足せる。',
+                ja: 'まずは会話の領域と吹き出し、入力欄の3つ。Markdownやツールの表示はあとから足せる。',
                 en: 'The conversation area, message bubbles, and the input are the foundation. Markdown and tool views can come later.',
               })}
             </Reasoning>

@@ -11,9 +11,8 @@ the writing-mode preference is a `defineLocalState` (`src/theme/state.ts`),
 the colour scheme is `@k8ordo/color-scheme`'s (one `defineColorScheme` in
 `src/color-scheme.ts`, whose script and provider the framework places,
 `useColorScheme()` in the header's switcher),
-`/state`'s live demo is a real `definePageState` on the page's own URL,
-`/form`'s live demo is a GET filter form whose fields are a page state's url
-declaration (`defineForm({ fields: … .url })`, `src/demos/form/`), and every word on the
+each package's landing demo runs that package for real in the browser
+(`src/demos/<package>/`), and every word on the
 site is a `text({ ja, en })` call in the component that shows it — the locale
 set in `src/i18n.ts` is what the framework reads `[locale]` with, the root
 layout's `<html lang>`, `vite.config.ts`'s path expansion, the `/` redirect,
@@ -127,12 +126,12 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   `react-error-boundary` and no `<ErrorBoundary>` in the layout.
 - **Titles**: every `page.tsx` renders its own `<title>` through
   `src/components/page-title.tsx` (`<PageTitle name="Button" />` →
-  `Button · k8ordo`); `LandingHero` does it
-  for the landings and `DocPage` for guide pages (`Links and navigation — @k8ordo/router · k8ordo`), `not-found.tsx` renders its own, and the home page and the
+  `Button · k8ordo`); `PackageLanding` does it
+  for the landings, and `LearnPage` and `ReferencePage` for the other package pages (`リンクと現在地 — @k8ordo/router · k8ordo`), `not-found.tsx` renders its own, and the home page and the
   `/` redirect page write a bare `<title>k8ordo</title>`. The root layout
   renders none — React 19 hoists a `<title>` from anywhere, and two on screen
   is two, not a fallback. A new page without one is a regression:
-  `grep -L "<PageTitle\|<LandingHero\|<DocPage\|<title" src/routes/**/page.tsx` should
+  `grep -L "<PageTitle\|<PackageLanding\|<LearnPage\|<ReferencePage\|<title" src/routes/**/page.tsx` should
   print nothing (the built HTML is the proof: every `index.html` under
   `dist/client/` carries exactly one `<title>`).
 - **Markdown for agents**: nothing here lists packages for it, and nothing
@@ -154,7 +153,7 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   it names `GUIDE.md` outside a link in words other than
   `Start with GUIDE.md,` (the one phrasing it rewords for the site). `src/routes/design.md/route.ts`
   builds `@k8ordo/ui`'s design spec from `src/theme/design-tokens.ts`, the
-  same token view `/ui/theming` renders, plus the design rationale CSS does
+  token data the package ships as `@k8ordo/ui/tokens`, plus the design rationale CSS does
   not hold.
 - **Sitemap**: `framework({ mode: 'static', site: 'https://ordo.k8o.me' })` in
   `vite.config.ts` makes the build write `dist/client/sitemap.xml` listing
@@ -179,29 +178,33 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   `text()` call against it (`.k8ordo/register.gen.ts`; never write one
   here), and `getLocale`. Every word is a `text({ ja, en })` call in the
   component that shows it — a page's words in the page, the pager's in
-  `DocPage` — so there is no messages directory, no key and no namespace;
+  `LearnPage` — so there is no messages directory, no key and no namespace;
   the same call works in a Server Component and in a `'use client'`
   component, with no provider and no hook. A text two or more components
   show is a function that calls `text()`, kept where those components meet:
-  a guide page's name is its `label` in `PACKAGES`, which the sidebar, the
-  breadcrumb, the pager, `DocPage`'s title and every link to the page read
+  a page's name is its `label` in `PACKAGES`, which the sidebar, the
+  breadcrumb, the pager, `LearnPage`'s title and every link to the page read
   (`<PageLink path="/:locale/…" />`, or `labelOf(path)` where the name is
   not a link); a component's description is its entry in `pages`
   (`src/data/components-nav.ts`), which the catalog and the component's
-  page both read; the headings every catalog page shares are
-  `src/components/component-page.ts`; the agent-guide sentence is
-  `agentDocs(name)` in `src/components/install.tsx`. Data at module scope —
-  `PACKAGES`, the catalog's `pages`, a form definition's `messages` and
-  rules — holds `() => text(…)` and is called where it renders, because
-  `text()` at module scope runs once, as the module loads, and keeps that
-  locale. A text used twice in one component is a `const` at the top of
-  that component. A prop that carries text is a `string` (`title`,
-  `introduction`, `steps`), so a Server Component hands it to a Client
-  Component as any other value. `<Rich>` takes the text as children and
-  renders its backtick spans as `<Code>`. Text a Server Component writes
-  never reaches the client; a Client Component's ships in both locales —
-  measure it with `grep -c "ja:" dist/client/assets/*.js` after a build.
-  Every link is `href` from
+  page both read; the headings the component pages share are
+  `basicUsageTitle` and `propsLink` in `src/components/component-page.tsx`;
+  a word a demo and its page both show is exported from the demo
+  (`systemLabel` in `src/demos/color-scheme/scheme-demo.tsx`); the
+  agent-guide sentence is `agentDocs()` and the introduction every
+  `get-started` page opens with is `getStartedIntroduction(name)`, both in
+  `src/components/install.tsx`.
+  Data at module scope — `PACKAGES`, the catalog's `pages`, a landing's
+  cards, a form definition's `messages` and rules — holds `() => text(…)`
+  and is called where it renders, because `text()` at module scope runs
+  once, as the module loads, and keeps that locale. A text used twice in one
+  component is a `const` at the top of that component. A prop that carries
+  text is a `string` (`title`, `introduction`), so a Server
+  Component hands it to a Client Component as any other value. `<Rich>`
+  takes the text as children and renders its backtick spans as `<Code>`.
+  Text a Server Component writes never reaches the client; a Client
+  Component's ships in both locales — measure it with
+  `grep -c "ja:" dist/client/assets/*.js` after a build. Every link is `href` from
   `@k8ordo/framework`, which fills `[locale]` with the current locale, so a
   path is a `/:locale/…` pattern of the generated table (`SitePath` in
   `src/links.ts` for the ones navigation data may name) and a typo fails to
@@ -218,7 +221,7 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   module next to it (`foo.tsx` + `foo.module.css`). A route file cannot —
   `routes/` holds only route files — so a page's module is
   `src/styles/pages/<URL path without [locale]>.module.css`
-  (`ui/theming.module.css`, `home.module.css`), and the layout most pages share
+  (`router.module.css`, `home.module.css`), and the layout most pages share
   is `src/styles/page.module.css` (`page`, `stack`, `stackLg`, `lead`, `mute`).
   `@k8ordo/ui` components take no `className`: style the element around them,
   or reach their markup from `.x { @scope (&) { … } }` as
@@ -251,21 +254,23 @@ src/
       error.tsx        # a page threw: ErrorFallback inside the shell
       page.tsx         # /:locale
       not-found.tsx    # /:locale/* — becomes 404.html
-      <package>/<section>/page.tsx  # a guide page: <DocPage> + <DocSection>s
+      <package>/page.tsx            # a landing: <PackageLanding> + <LandingSection>s
+      <package>/<page>/page.tsx     # get-started or a ガイド page: <LearnPage> + <LearnSection>s
+      <package>/reference/…         # <ReferencePage>, the shipped references
       ui/components/<name>/page.tsx
   constants.ts         # Shared constants (e.g. STORYBOOK_URL)
-  components/          # Shared doc components (ComponentPreview, PropsTable, etc.)
+  components/          # Shared doc components (PackageLanding, LearnPage, ComponentPage, …)
     locale-shell.tsx   # the [locale] layout's client part: the writing-mode provider, header, sidebar, footer
   demos/               # live demos and previews, at the URL path they appear on, minus [locale]
     form/              # the /form GET-form demo: state definition + form
     <package>/<section>/  # that page's live demo, if it has one
     ui/components/     # the catalog's interactive previews, <name>-previews.tsx
-  data/                # PACKAGES (packages.ts), which packages ship docs (shipped-docs), the sidebars (components-nav, ai-nav), generated props (component-props)
+  data/                # PACKAGES (packages.ts), which packages ship docs (shipped-docs), the sidebars (components-nav, ai-nav)
   color-scheme.ts      # defineColorScheme — found by the framework, which places its script and provider
   i18n.ts              # defineLocales — the locale set (its Register is generated)
   links.ts             # SitePath, the patterns navigation data may name
   styles/              # globals.css (the CSS entry), page.module.css, pages/<path>.module.css
-  theme/               # state.ts (writing-mode defineLocalState) + its context, design-tokens.ts (/ui/theming and /design.md)
+  theme/               # state.ts (writing-mode defineLocalState) + its context, design-tokens.ts (/design.md)
 scripts/
   copy-reference-docs.ts  # the markdown twins, into public/ (git-ignored)
 tests/
@@ -277,164 +282,108 @@ tests/
 ### Component Documentation Page
 
 Each component is a directory under `src/routes/[locale]/ui/components/`
-whose `page.tsx` default-exports the page, following this structure:
-
-1. **Title**: `<PageTitle name="Button" />` as the first child (see Titles above)
-2. **Header**: `Heading` + description via `<Rich>{pages.Button.description()}</Rich>` (the catalog's entry in `src/data/components-nav.ts`) + Storybook link (`storybookLink()` from `src/components/component-page.ts`, as are the section headings)
-3. **Import section**: `CodeBlock` (the site's, from `src/components/code-block`) showing the import statement
-4. **Usage section**: Multiple `ComponentPreview` blocks demonstrating variants, sizes, states, etc.
-5. **Props table**: `<PropsTable items={propsOf('Button')} inherits={inheritsOf('Button')} />` — read from the generated `@k8ordo/ui/props.json` through `src/data/component-props.ts`, never written by hand
-
-```tsx
-import page from '../../../../../styles/page.module.css';
-
-export default function ButtonPage() {
-  return (
-    <div className={page.page}>
-      <PageTitle name="Button" />
-      {/* Header */}
-      {/* Import */}
-      {/* Usage examples with ComponentPreview */}
-      {/* Props table */}
-    </div>
-  );
-}
-```
-
-### Package Guide Page
-
-Every package documents itself as a guide: a `get-started` page, then topic
-pages, each a directory under `src/routes/[locale]/<package>/` listed in one
-of that package's `groups` in `PACKAGES`. `@k8ordo/ui`'s guide is
-`get-started`, `theming`, `i18n` and `form`; its catalog pages keep their own
-layout (below). The page is a Server Component:
+whose `page.tsx` is a `ComponentPage` (`src/components/component-page.tsx`):
+the name, the description (its entry in `pages`, `src/data/components-nav.ts`,
+which the catalog reads too), the import line, a link to the component's props in the shipped reference
+(`/:locale/ui/reference/components#<name>`, found from its `### <name>`
+heading — `## Icons` for the icons —, so a missing section fails the build) and its Storybook story, then a
+`ComponentExample` per example, each holding `ComponentPreview`s — the live
+component beside the code that draws it. The props are listed in the
+reference alone, generated from the types into `components.md`.
 
 ```tsx
-export default function RouterLinksPage() {
+export default function SwitchPage() {
   return (
-    <DocPage
-      introduction={text({
-        ja: '`href`でページへのリンクを作ります。',
-        en: 'Build a link to a page with `href`.',
-      })}
-      path="/:locale/router/links"
+    <ComponentPage
+      description={pages.Switch.description()}
+      importCode="import { Switch } from '@k8ordo/ui';"
+      name="Switch"
+      story="components-form-switch--default"
     >
-      <DocSection id="href" title={text({ ja: 'リンク', en: 'Links' })}>
-        <CodeBlock code={HREF_EXAMPLE} lang="tsx" />
-        <p>
-          <Rich>{text({ ja: '…', en: '…' })}</Rich>
-        </p>
-      </DocSection>
-    </DocPage>
+      <ComponentExample title={basicUsageTitle()}>
+        <ComponentPreview code='<Switch label="Email notifications" />'>
+          <Switch label="Email notifications" />
+        </ComponentPreview>
+      </ComponentExample>
+    </ComponentPage>
   );
 }
 ```
 
-- `DocPage` takes its title from the section's label in `PACKAGES`, so the
-  sidebar, breadcrumb, pager and `<title>` cannot disagree; it renders the
-  prev/next pager itself, and the contents on the right from its own
-  `DocSection`, `DocSubsection`, `Playground` and `ApiEntry` children.
-- A package's guide documents that package alone. What it does together with
-  another package of the family — `@k8ordo/framework` handing a page its
-  `search` or seeding its states, say — belongs in that other package's guide,
-  not here; a page here may name it in one sentence. A framework outside the
-  family has no guide here to host it, so wiring the package into one gets a
-  page of the package's own (`/state/nextjs`). A `get-started` page is
-  the introduction and nothing more: install, define, read and update in a
-  component, and the demo.
-- A `how-it-works` page (仕組み) has one job in every package: the premises
-  of the package's behaviour — when and where it does what — and what it
-  guarantees and does not. It is what a reader opens when something behaves
-  unexpectedly or to learn why a constraint exists, so it holds no usage (that
-  is the guide's), no API listing and no fixes (troubleshooting's); where one
-  of those touches it, one sentence and a link. Its `introduction` is one
-  sentence, 「`@k8ordo/<name>`が〈主題〉をいつ、どこで行うかと、保証することとしないことが分かります。」,
-  and it ends with the sections 保証すること (`guarantees`) and 保証しないこと
-  (`non-guarantees`), each a list of facts the package's source backs.
-- The shape of a page (`@k8ordo/state`'s pages are the model): `introduction`
-  is one or two sentences saying what the page lets the reader do, never an
-  announcement of what the page explains. A section leads with its code and
-  explains after it, in one to three paragraphs that point at the code's lines
-  (`marks`, `callouts`); a section with no code is its paragraphs alone. At
-  most one `Note` or `Pitfall` per section. A page
-  ends with its last section — no 次のステップ list, since the pager and the
-  sidebar already give the order.
-- Titles are short noun phrases naming the subject, never a claim: a page's
-  label in `PACKAGES` (置き場所, URL, 履歴エントリ, Cookie, 更新, テスト,
-  API, トラブルシューティング) is at most about eight characters, a
-  `DocSection` heading about twelve (6つの置き場所, 既定値, 拒まれる書き方).
-  An `ApiEntry` is headed by its export's name; a troubleshooting entry by the
-  error text alone when there is one. No title is a sentence — not the
-  landing's tagline or claims, not a `Playground`'s, not a troubleshooting
-  entry's: `戻るボタンのデモ`, not `戻るボタンで元に戻す`;
-  `再読み込みで既定値に戻る日付`, not `日付が再読み込みで既定値に戻る`. A
-  reader skims titles to decide what to read, and a sentence gives no gist.
-- A landing is `LandingHero` (name, tagline, install, the point in code and
-  the `get-started` button) and two or three `LandingClaim`s, one of which
-  may hold the `Playground`: what the package alone promises its user, never
-  what it does with another package of the family. It has no 次に読む list
-  and no link to the agent guide.
-- Its words are `text()` calls in the page itself, with `introduction` as
-  the page's lead. A link to another guide page is `<PageLink path="…" />`,
-  worded with that page's label in `PACKAGES`.
-- Code samples carry no natural-language comments — both locales see the same
-  sample — and the explanation belongs in the text around them. A file
-  name goes in the `CodeBlock`'s `title`; point at lines with `marks`, and
-  with `callouts` when a line needs a localized note. Keep lines short enough
-  not to scroll in the 46rem column (about 70 characters).
+The catalog's other pages (`/ui/components`, `/ui/ai` and the AI pages) are
+`CatalogArticle`s (`src/components/catalog-article.tsx`), with the same title
+and lead.
+
+### Package pages
+
+Every package has the same pages, each a Server Component: a landing at
+`/<package>`, `get-started`, three to six task-based pages under ガイド, and a
+reference. `@k8ordo/state`'s pages are the model; open them before writing
+another package's.
+
+- **The landing** is `PackageLanding` (`src/components/package-landing.tsx`):
+  the package's name, its tagline, the はじめる button with the install
+  command, and a live demo, then two or three `LandingSection`s. A package
+  whose work a reader cannot watch in a window has no demo: the router's
+  page changes cannot run inside a page this site's own router already
+  intercepts, its types exist only at build time, and the framework's
+  build and server run outside the browser. A section's
+  title is a short noun phrase and its body one sentence; it holds a
+  `CodeCard` (with `notes` on the words worth a note), a `CodeToggle` that
+  compares the code before with the package's, or a `Carousel` of cards. A
+  landing says what the package alone gives its user, never what it does
+  with another package of the family, and lists no pages: the sidebar does.
+- **The demo** runs the real package in the browser: a `'use client'`
+  component under `src/demos/<package>/`, built from `DemoRoot`,
+  `DemoTabs`, `DemoWindow` and `DemoLayers` (`src/components/demo-window.tsx`).
+  Every tab's view and code is drawn into one grid cell with
+  `DemoLayers`, so the window is as tall as its tallest tab and switching
+  moves nothing below. The window's panel shows the code in two lines or so
+  (`DemoCode`, highlighted on the server by `codeLines` and passed down as
+  data) and the value it reads now, printed as source spells it with
+  `jsLiteral`. The site is static, so a demo that needs a server simulates
+  it in the browser with the package's real functions, and says so; one that
+  would change the page's own URL draws its URL in the window's address
+  bar instead (`host`).
+- **get-started** and the ガイド pages are `LearnPage` and `LearnSection`
+  (`src/components/learn-page.tsx`). `LearnPage` takes its title from the
+  section's label in `PACKAGES`, so the sidebar, breadcrumb, pager and
+  `<title>` cannot disagree; its `introduction` is one sentence that says
+  what the reader does on the page. A
+  section leads with its code (`CodeCard`, with `marks` on the lines the
+  text points at) and explains after it in one to three short paragraphs.
+  `get-started` installs the package with `PackageInstall`, then defines,
+  uses, and ends with a `TryIt` holding the landing's demo, or a part of it,
+  with steps to follow. `@k8ordo/ui`'s ends with the section that uses a
+  component instead: a few components in one window show nothing a reader
+  needs before starting, and each component is tried on its own page in the
+  catalog, which that section links to.
+- **The reference** is `ReferencePage` (`src/components/reference-page.tsx`)
+  at `/<package>/reference` and `/<package>/reference/:topic`, rendering the
+  package's shipped `docs/references/*.md` through `src/components/markdown.tsx`
+  in the order `GUIDE.md` links them. The site writes no API listing of its
+  own: what an export takes and throws is said once, in the shipped docs.
+- A package's pages document that package alone. What it does together with
+  another package of the family belongs in that other package's pages; a
+  page here may name it in one sentence.
+- Code samples carry no natural-language comments — both locales see the
+  same sample — and the explanation belongs in the text around them. A
+  file name goes in the card's `title`. Keep lines short enough not to scroll
+  (about 70 characters).
 - A sample that shows a framework application's files places them as
   `examples/static-basic` and `examples/server-basic` do: route files in
-  `src/routes/`, components in `src/components/`, and every other module —
-  Server Actions, form definitions, state definitions, data, helpers — in `src/lib/`,
-  both flat. Two files that would collide in one sample are named by their
-  feature (`talk-actions.ts`). What a package's docs give a place of its own
-  keeps it: `src/i18n.ts` and `src/state.ts` at the root. A sample's words
-  are `text({ ja, en })` in the component that shows them, and a sample that
-  calls `text()` shows `import { text } from '@k8ordo/i18n'`; a text two
-  of its files share is a function in `src/lib/`. A title names a file by its path from the project root
-  (`src/routes/page.tsx`, `src/i18n.ts`, `vite.config.ts`); a bare name
-  (`talk-form.tsx`) is for a file whose place the sample does not depend on.
-  The site's own `src/` — `demos/`, `components/`, `data/` and the
-  rest — is its implementation, not a sample, and keeps its own layout.
-- Asides are `Note` and `Pitfall` (`src/components/callout.tsx`), which render
-  `@k8ordo/ui`'s `Callout`.
-- A live demo is a `'use client'` component under `src/demos/` at the page's
-  URL path without the locale (`/form/get-started` →
-  `src/demos/form/get-started/`), shown in a `Playground` with `steps` the
-  reader can follow, and only where
-  touching it teaches something the prose cannot. The site is static, so a
-  demo simulates the server in the browser and says so. A demo that prints
-  a value prints it as source would spell it, with `jsLiteral`
-  (`src/components/js-literal.ts`): `{ page: 1 }`, not `JSON.stringify`'s
-  `{"page":1}`.
-- An API reference page is a run of `ApiEntry`s (name, entry point,
-  signature, params, returns, fields).
-- A `get-started` page installs the package with `PackageInstall`
-  (`src/components/install.tsx`): the command adds the package's required
-  peers apart from what an application already has (React, Vite), and below
-  it `Requirements` lists what it runs with (React, Vite, Node.js,
-  TypeScript), and one sentence says where the agent guide ships
-  (`node_modules/@k8ordo/<name>/docs/GUIDE.md`) so an AGENTS.md can point at
-  it — a path to copy, not a link. The site shows no table of peers — no library's
-  documentation does — and never mentions the `@types/*` peers, which go
-  with TypeScript. An optional peer that a feature needs is installed on that
-  feature's page (`InstallCommand`). The versions are read from the package
-  README's generated `<!-- peers -->` table and its `engines`
-  (`src/data/peers.ts`), never written on the site; a range that is not a
-  bare lower bound fails the build, since the list can only say "or later".
-  These stay Server Components: the READMEs they read must not reach the
-  client bundle.
-- `@k8ordo/framework` documents both of its modes in one guide, and
-  `/framework/modes` is where a reader chooses between them. A section that
-  holds for one mode only says so in its first sentence
-  (「serverモードだけで使えます。」); where the modes differ inside a section,
-  each mode gets its own paragraph beginning 「staticモードでは」 or
-  「serverモードでは」, or, on a page that is two halves
-  (`/framework/csp`, `/framework/deploy`), its own `DocSection` with the topics
-  as `DocSubsection`s. Code samples import as an application does: the
-  router's names from `@k8ordo/framework`, the plugin from
-  `@k8ordo/framework/vite`, the request API from `@k8ordo/framework/server` —
-  never from `@k8ordo/router`.
+  `src/routes/`, components in `src/components/`, and every other module in
+  `src/lib/`. What a package's docs give a place of its own keeps it:
+  `src/i18n.ts`, `src/state.ts`, `src/env.ts` at the root.
+- `@k8ordo/framework` documents both of its modes in one set of pages: its
+  landing compares them, and `/framework/static` and `/framework/server`
+  hold what each mode alone does. Code samples import as an application does:
+  the router's names from `@k8ordo/framework`, the plugin from
+  `@k8ordo/framework/vite`, the request API from `@k8ordo/framework/server`.
+- The look: the ground is `--color-page`, and code and demos sit on white
+  cards (`--color-card`, `--shadow-card`) with no border, except the window's
+  edge, which shows only in dark. No numbered headings, no grid or gradient
+  grounds, no slogan titles. A page never scrolls sideways at phone width.
 
 ### Preview Components
 
@@ -447,71 +396,87 @@ shows them.
 ## Writing the Japanese copy
 
 The site's Japanese reads like k8o's blog (`k35o/k8o`,
-`apps/main/src/app/blog/(articles)/*/page.mdx`); read two or three articles
-there before writing a page, and read two or three of `@k8ordo/state`'s pages,
-which were rewritten to this standard. Concretely:
+`apps/main/src/content/blog/*/article.mdx`); read two or three of
+`@k8ordo/state`'s pages before writing one. Concretely:
 
-- です/ます. One fact per sentence: at most two 読点 and about seventy
-  characters; split a sentence rather than joining three things with 、. Do
-  not stack short assertions either — a sentence says one thing in full.
+- です/ます. One fact per sentence, at most two 読点. A clause stays short:
+  about 26 characters on a landing and 36 on a ガイド page.
+- Body text wraps between any two characters, and `line-break: strict`
+  keeps punctuation, small kana and ー off the start of a line. A heading or
+  a lead goes through `<Phrases>`, which wraps only between phrases (BudouX);
+  `LearnPage`, `LearnSection`, `PackageLanding` and the other page components
+  already do. Never place a `<wbr>` by hand.
+- Short and exact. A fact that takes long to say goes to a ガイド page or the
+  reference, not into a landing.
 - Say it with the API's names and the ordinary technical words, never a
-  metaphor or a paraphrase: not 型の付いた箱 but フィールドを持たない状態, not
-  受け持つ but 扱う (or what it does), not 残り方 but いつまで残るか, not
-  〜がそこから決まる but a sentence with its subject (〜から作る), not
-  隠れた面／2つの面 but `url`と`entry`, not 境界を越える but
-  URLやストレージから読み戻す, not 黙って共有 but 同じストアを共有, not 拾う
-  but 読めたフィールドだけを残す, not 行 (a storage row) but 保存した値.
-  置き場所 is the package's own concept and stays.
-- Give a reason (〜からです, 〜ためです, 〜のです) only where the reader
-  cannot use the feature correctly without it: at most once per `text()`, and
-  never as a paragraph's closing flourish.
-- No translationese: 投げる is エラーになる with the error text quoted, 描画に出る
-  is 次の描画に反映される, 履歴エントリを積む is 追加する, 言語の交渉 is
-  言語の選択, and 届く only where nothing more precise (受け取る, 発火する)
-  fits. Prefer the words a Japanese developer would say: 展開する (spread),
-  作る (derive), 入力欄 (a form field), 検証する／確かめる (validate, check).
-- The same word for the same thing on every page: 既定値 (never デフォルト;
-  初期値 only for memory state's `initial`), 宣言に合わない値,
-  フィールドごとに既定値に戻る, 履歴エントリ, 購読する／再描画,
-  クエリ／パラメータ, Server Component／Client Component.
-- No space between Japanese and Latin letters, digits, or inline code:
-  `field`の宣言1つで`, `` `useForm`が返す ``. Keep the spaces inside code.
-- List words with 、 or と, never 中黒 (・). Define a term with a full-width
-  colon (`用語：説明`), never a dash. No bold, tables or dashes in prose; no
-  runs of seven or more kanji; none of the stock phrases (重要なのは、
-  シームレス、強力な、することができる、このページでは〜を説明します).
-- Say a fact once per page. Where another page explains it, one sentence and
-  a `LocaleAnchor` to that page.
+  metaphor, a coined phrase or translationese. A word the reader may not know
+  (フラグメント) is said another way (URLの`#`の後ろ).
+- The same word for the same thing on every page: デフォルト値, 履歴エントリ, クエリ／パラメータ, Server Component／Client Component, フィールド (a form's field, never 欄 alone; 入力欄 only names a component's control).
+- The words ja.react.dev uses for React's own ideas: レンダー for what React
+  does (再レンダー, レンダー中) and 表示 for what the browser shows, never
+  描く or 描画 for either, since a page on the first paint has to tell the
+  two apart; サーバーレンダリング as the name of the technique;
+  クリーンアップ, never 片付ける; reject for a Promise. The person using the
+  page is ユーザー, never 訪問者, and the one building the application is
+  開発者. 現在の, never 今の.
+- None of the stock phrases: 「〜なら〜で足ります」「〜に向いています」
+  「重要なのは」「することができる」「このページでは〜を説明します」.
+- No space between Japanese and Latin letters, digits, or inline code. List
+  words with 、 or と, never 中黒 (・). No bold, tables or dashes in prose.
+- Titles are short noun phrases, never a sentence or a slogan, and carry no
+  numbers. A title names what the section is about (パッケージの分け方,
+  TypeScript), not a claim about it (関心ごとに1つ, 書き方は1つ).
+  A page's `label` in `PACKAGES` is read in the sidebar as a list, so it
+  names what a reader comes looking for, in the words they would look for
+  it with (フォームの初期値, ポーリング, ストレージとCookie), not the
+  action the page walks through (値から始める, ブラウザに保存する).
+  The steps of a `get-started` page are the one exception: they say what
+  to do next (配色を定義する), as ja.react.dev's steps do.
+- The English terms of these docs are not carried over word for word:
+  「関心のパッケージ」「土台」「宣言の言葉」「約束」「届けます」 read as
+  translation, and so does 拒む for refuse: a value that fails a check is
+  an エラー (エラーの理由), and a declaration a package does not take is one
+  it cannot use (使えない宣言). Say what the thing does for the reader
+  instead.
+- Name things, never point at them by position (「最初の6つは」).
+- No katakana ルート: it reads as root and as route. The root layout is
+  一番外側のレイアウト, a route file is `src/routes/`のファイル or its own name
+  (`route.ts`), a route's `[locale]` is パスの`[locale]`, and the router's
+  table is URLとページの対応表. ルーティング reads as neither and is the
+  word a reader searches for, so it names the framework's page on it.
+- Write what sets a package apart, not what any library already does: a
+  sentence an application developer takes for granted (`'use client'` only
+  where it is needed) is cut, and a claim says how it differs from the usual
+  way (passing a zod schema) or is not made.
+- An introduction (the home page, a landing's tagline and sections) names no
+  other framework, no version number, and in a principle no package: the
+  family is not built for Next.js, a version number goes stale, and a
+  principle is about the idea before the package that carries it.
 
-The English copy says the same things in natural English — the same
-structure, short sentences, the API's names, no metaphors; it is not a word
-for word translation of the Japanese, nor the other way round.
+The English copy says the same things in natural English — short sentences,
+the API's names, no metaphors; it is not a word for word translation of the
+Japanese, nor the other way round.
 
 ## Shared Doc Components
 
-| Component          | Purpose                              |
-| ------------------ | ------------------------------------ |
-| `PageTitle`        | The page's `<title>` (`… · k8ordo`)  |
-| `LandingHero`      | A package landing's opening          |
-| `LandingClaim`     | A landing's claim with its example   |
-| `DocPage`          | A package guide page, with its pager |
-| `DocSection`       | A guide page's h2 section            |
-| `DocSubsection`    | An h3 inside a `DocSection`          |
-| `Playground`       | A live demo with steps to follow     |
-| `ApiEntry`         | One export on an API reference page  |
-| `Note` / `Pitfall` | An aside, as `@k8ordo/ui`'s Callout  |
-| `ComponentPreview` | Live preview + code block combo      |
-| `PropsTable`       | Props documentation table            |
-| `PackageInstall`   | Install command and requirements     |
-| `Rich`             | Text with backtick spans as `<Code>` |
-| `PageLink`         | A link worded with a page's label    |
-| `InstallTabs`      | Package manager install command tabs |
-| `TokenCard`        | Design token display card            |
-
-Code samples are `@k8ordo/ui`'s own `CodeBlock` (`@k8ordo/ui/code-block`),
-highlighted on the server; the site keeps no highlighter of its own. Pages
-import it through `src/components/code-block`, which frames it with the
-site's border.
+| Component                 | Purpose                                                                  |
+| ------------------------- | ------------------------------------------------------------------------ |
+| `PageTitle`               | The page's `<title>` (`… · k8ordo`)                                      |
+| `PackageLanding`          | A package's landing: hero, install, demo, sections                       |
+| `LandingSection`          | A landing's section                                                      |
+| `DemoWindow` and the rest | A landing demo's window, tabs, layers and code panel                     |
+| `LearnPage`               | get-started and the ガイド pages, with the pager                         |
+| `LearnSection`            | A learn page's h2 section                                                |
+| `TryIt`                   | A live demo with steps to follow                                         |
+| `ReferencePage`           | A shipped reference, rendered from its markdown                          |
+| `CodeCard`                | A code sample, with `marks` and `notes`                                  |
+| `CodeToggle`              | Code before and after, in tabs                                           |
+| `PackageInstall`          | Install command and requirements                                         |
+| `Rich`                    | Text with backtick spans as `<Code>`                                     |
+| `Phrases`                 | A heading or lead, wrapped only between phrases (Server Components only) |
+| `ComponentPreview`        | A ui component page's live preview and code                              |
+| `ComponentPage`           | A ui component's page, with its examples                                 |
+| `CatalogArticle`          | A ui catalog page that is not one component's                            |
 
 ## The framework it runs on
 

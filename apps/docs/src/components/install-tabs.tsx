@@ -11,7 +11,10 @@ export const InstallTabs: FC<{
 }> = ({ npm, yarn, pnpm }) => (
   <Tabs.Root defaultSelectedId="npm">
     <Tabs.List
-      label={text({ ja: 'パッケージマネージャー', en: 'Package manager' })}
+      label={text({
+        ja: 'パッケージマネージャー',
+        en: 'Package manager',
+      })}
     >
       <Tabs.Tab id="npm">npm</Tabs.Tab>
       <Tabs.Tab id="yarn">yarn</Tabs.Tab>

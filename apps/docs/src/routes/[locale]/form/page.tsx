@@ -1,148 +1,101 @@
 import { prepareForm } from '@k8ordo/form/server';
 import { text } from '@k8ordo/i18n';
 
-import { CodeBlock } from '../../../components/code-block';
-import { LandingClaim, LandingHero } from '../../../components/landing';
-import { Playground } from '../../../components/playground';
-import { searchForm } from '../../../demos/form/demo-state';
+import { CodeCard } from '../../../components/code-card';
+import { codeLines } from '../../../components/code-tokens';
+import {
+  LandingSection,
+  PackageLanding,
+} from '../../../components/package-landing';
 import { FormDemo } from '../../../demos/form/form-demo';
+import { talkForm } from '../../../demos/form/forms';
 
-import styles from '../../../styles/pages/form.module.css';
-
-const HERO_DEFINITION = `export const talkForm = defineForm({
+const BUILD = `const talkForm = defineForm({
   fields: {
-    title: field.string({ required: true, maxLength: 120 }),
+    title: field.string({ required: true, maxLength: 20 }),
+    email: field.email({ required: true }),
   },
-});`;
+});
 
-const HERO_FORM = `const { title } = form.fields;
+function TalkForm({ prepared }: Props) {
+  const form = useForm(prepared);
+  const { title, email } = form.fields;
+  return (
+    <form {...form.props}>
+      <input {...title.props} />
+      {title.error && <p>{title.error}</p>}
+      <input {...email.props} />
+      {email.error && <p>{email.error}</p>}
+      <button>Send</button>
+    </form>
+  );
+}
 
-<input {...title.props} />`;
+<TalkForm prepared={prepareForm(talkForm)} />`;
 
-const HERO_HTML = `<input name="title" required maxlength="120">`;
-
-const CLAIM_DEFINITION = `export default function NewTalkPage() {
-  const { title } = prepareForm(talkForm).fields;
-
-  title.props;
-  // { name: 'title', required: true, maxLength: 120 }
-
-  title.messages.tooLong;
-  // 'Use 120 characters or fewer.'
-  …
-}`;
-
-const CLAIM_SERVER = `export async function createTalk(
-  _prev: FormState,
-  formData: FormData,
-) {
+const SERVER = `async function submitTalk(previous: FormState, formData: FormData) {
   const parsed = parseForm(talkForm, formData);
   if (!parsed.success) return parsed.state;
-
-  await insertTalk(parsed.data);
-  redirect(href('/talks'));
+  await saveTalk(parsed.data);
+  return parsed.state;
 }`;
 
-export default function FormPage() {
+export default async function FormPage() {
+  const code = await codeLines(
+    'const form = useForm(prepared);\n<input {...form.fields.title.props} />',
+  );
   return (
-    <div className={styles.root}>
-      <LandingHero
-        code={
-          <>
-            <CodeBlock
-              code={HERO_DEFINITION}
-              lang="ts"
-              title="talk-definition.ts"
-            />
-            <CodeBlock code={HERO_FORM} lang="tsx" title="talk-form.tsx" />
-            <CodeBlock code={HERO_HTML} lang="html" title="HTML" />
-          </>
-        }
-        directory="form"
-        install="@k8ordo/form @k8ordo/field"
-        name="@k8ordo/form"
-        tagline={text({
-          ja: '入力欄の宣言1つからHTMLの制約属性とサーバーの検証を作るReactのフォームライブラリ',
-          en: 'A React form library that derives HTML constraint attributes and server-side validation from one declaration of its fields',
+    <PackageLanding
+      demo={<FormDemo code={code} prepared={prepareForm(talkForm)} />}
+      install="pnpm add @k8ordo/form @k8ordo/field"
+      name="@k8ordo/form"
+      start="/:locale/form/get-started"
+      tagline={text({
+        ja: '必須や文字数のような入力のルールを1か所に書き、ブラウザとサーバーの両方で確かめるReactのフォームを作れます。',
+        en: 'Write input rules such as required and length in one place, and build React forms that check them in both the browser and the server.',
+      })}
+    >
+      <LandingSection
+        body={text({
+          ja: '`defineForm`でフィールドと制約を定義し、`useForm`でフォームに付けます。',
+          en: '`defineForm` declares the fields and their constraints, and `useForm` puts them on the form.',
         })}
-      />
-      <LandingClaim
-        body={[
-          text({
-            ja: '`prepareForm`は`defineForm`の定義から、`required`や`maxlength`といった入力欄の属性とエラーの文言を作ります。文言は日本語と英語を組み込みで持ち、今のロケールで選びます。',
-            en: 'From the `defineForm` definition, `prepareForm` derives the input attributes (such as `required` and `maxlength`) and the error messages. The messages are built in, in Japanese and English, and follow the current locale.',
-          }),
-          text({
-            ja: '`parseForm`は、送信された`FormData`を同じ定義で検証します。JSXとサーバーに制約を書き写すことはありません。',
-            en: '`parseForm` checks the submitted `FormData` against the same definition. No constraint is copied into JSX or the server.',
-          }),
-        ]}
         title={text({
-          ja: '定義に1度だけ書く制約',
-          en: 'Constraints written once, in the definition',
+          ja: 'フォームの作り方',
+          en: 'Building a form',
         })}
       >
-        <CodeBlock code={CLAIM_DEFINITION} lang="ts" title="page.tsx" />
-      </LandingClaim>
-      <LandingClaim
-        body={[
-          text({
-            ja: '制約は、サーバーが返すHTMLに属性として入っています。ページの読み込みが終わる前から、ブラウザが入力を確かめます。',
-            en: 'The constraints are attributes in the server-rendered HTML, so the browser checks the input before the page finishes loading.',
-          }),
-          text({
-            ja: '読み込みが終わると、入力欄から離れたときと送信のときに、同じ定義の文言でエラーを表示します。入力した値はReactのstateに保存しないので、キー入力のたびに再描画されることはありません。',
-            en: 'Once the page has loaded, leaving a field and submitting both show the error in the definition’s words. Values are not kept in React state, so typing does not re-render on every keystroke.',
-          }),
-        ]}
+        <CodeCard
+          code={BUILD}
+          lang="tsx"
+          notes={{
+            useForm: text({
+              ja: 'ブラウザで送る前に確かめ、エラーを出す',
+              en: 'Checks in the browser before sending, and shows the errors',
+            }),
+            input: text({
+              ja: '定義から作ったname、required、maxLengthが入っている',
+              en: 'Holds the name, required and maxLength the definition made',
+            }),
+            prepareForm: text({
+              ja: 'サーバーで、定義からフィールドの属性と文言を作る',
+              en: 'Makes the fields’ attributes and words from the definition, on the server',
+            }),
+          }}
+        />
+      </LandingSection>
+      <LandingSection
+        body={text({
+          ja: '送られた値は、`parseForm`が同じ定義で確かめます。`useActionState`でフォームにつなぐと、サーバーのエラーも同じフィールドの下に出ます。',
+          en: '`parseForm` checks what was sent against the same definition. Wired to the form with `useActionState`, the server’s errors show under the same fields.',
+        })}
         title={text({
-          ja: 'JavaScriptの読み込み前に動く検証',
-          en: 'Validation before JavaScript loads',
+          ja: 'サーバーでの確認',
+          en: 'Checking on the server',
         })}
       >
-        <Playground
-          description={text({
-            ja: 'page stateのurlの宣言をそのまま欄にしたGETのフォームで、送信するとこのページのURLが書き換わります。',
-            en: 'A GET form whose fields are a page state’s url declaration; submitting it rewrites this page’s URL.',
-          })}
-          id="demo"
-          steps={[
-            text({
-              ja: '「最小値」に`-1`と入力して入力欄から離れると、「0以上の値を入力してください」と表示されます。組み込みの文言です。',
-              en: 'Type `-1` into “Minimum” and leave the field. “Enter 0 or more.” appears, in the built-in words.',
-            }),
-            text({
-              ja: 'そのまま「絞り込む」を押すと、送信が止まり、フォーカスがその入力欄に戻ります。',
-              en: 'Press “Filter” anyway. The submission stops, and focus returns to that field.',
-            }),
-            text({
-              ja: '正しい値にして送ると、URLとその下の`state`に同じ値が表示されます。',
-              en: 'Submit valid values. The URL and the `state` below it show the same values.',
-            }),
-          ]}
-          title={text({ ja: '絞り込みフォームのデモ', en: 'Filter form demo' })}
-        >
-          <FormDemo fields={prepareForm(searchForm)} />
-        </Playground>
-      </LandingClaim>
-      <LandingClaim
-        body={[
-          text({
-            ja: '`parseForm`は、検証に失敗した理由を入力欄ごとのエラーとして返します。送信された値も一緒に返します。',
-            en: '`parseForm` returns each failure keyed by its field, together with the submitted values.',
-          }),
-          text({
-            ja: '`useForm`はエラーを該当する入力欄に表示し、最初に失敗した入力欄へフォーカスを移します。入力した値は残るので、直してすぐに送り直せます。',
-            en: '`useForm` shows each error on its field and moves focus to the first field that failed. What was typed stays, ready to be fixed and sent again.',
-          }),
-        ]}
-        title={text({
-          ja: '入力欄ごとに出るサーバーのエラー',
-          en: 'Server errors shown on their fields',
-        })}
-      >
-        <CodeBlock code={CLAIM_SERVER} lang="ts" title="actions.ts" />
-      </LandingClaim>
-    </div>
+        <CodeCard code={SERVER} lang="ts" />
+      </LandingSection>
+    </PackageLanding>
   );
 }

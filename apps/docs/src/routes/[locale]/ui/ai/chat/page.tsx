@@ -1,19 +1,20 @@
 import { text } from '@k8ordo/i18n';
-import { Heading, Separator } from '@k8ordo/ui';
 
-import { Note } from '../../../../../components/callout';
-import { CodeBlock } from '../../../../../components/code-block';
-import { propsTitle } from '../../../../../components/component-page';
+import { Remark } from '../../../../../components/aside';
+import { CatalogArticle } from '../../../../../components/catalog-article';
+import { CodeCard } from '../../../../../components/code-card';
+import {
+  ComponentExample,
+  propsLink,
+} from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import {
   InstallCommand,
   peerVersionOf,
 } from '../../../../../components/install';
 import { LocaleAnchor } from '../../../../../components/locale-anchor';
-import { PageTitle } from '../../../../../components/page-title';
-import { PropsTable } from '../../../../../components/props-table';
+import { ReferenceAnchor } from '../../../../../components/reference-anchor';
 import { Rich } from '../../../../../components/rich';
-import { inheritsOf, propsOf } from '../../../../../data/component-props';
 import { ChatDemo } from '../../../../../demos/ui/ai/chat-demo';
 
 import page from '../../../../../styles/page.module.css';
@@ -288,30 +289,24 @@ const CONVERT_DATA_PART = `const modelMessages = await convertToModelMessages(me
 });`;
 
 export default function AiChat() {
-  const aiChat = text({ ja: 'AIチャット', en: 'AI Chat' });
-
+  const streamdownVersion = peerVersionOf('@k8ordo/ui', 'streamdown');
   return (
-    <div className={page.page}>
-      <PageTitle name={aiChat} />
-      <div className={page.stack}>
-        <Heading level="h1">
-          <Rich>{aiChat}</Rich>
-        </Heading>
-        <p className={page.lead}>
-          <Rich>
-            {text({
-              ja: 'AIのチャット画面を組み立てるコンポーネントです。通信とメッセージの状態はアプリが持ち、コンポーネントはメッセージの配列を表示します。AI SDKにも自前のバックエンドにもつなげます。',
-              en: 'Components for building an AI chat screen. Your application holds the requests and the message state, and the components display the message array. They work with the AI SDK and with a backend of your own.',
-            })}
-          </Rich>
-        </p>
-      </div>
-      <Separator color="mute" />
-
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>{text({ ja: 'チャット画面のデモ', en: 'Chat demo' })}</Rich>
-        </Heading>
+    <CatalogArticle
+      description={text({
+        ja: 'AIのチャット画面を組み立てるコンポーネントです。通信とメッセージの状態はアプリが持ち、コンポーネントはメッセージの配列を表示します。AI SDKにも自前のバックエンドにもつなげます。',
+        en: 'Components for building an AI chat screen. Your application holds the requests and the message state, and the components display the message array. They work with the AI SDK and with a backend of your own.',
+      })}
+      title={text({
+        ja: 'AIチャット',
+        en: 'AI Chat',
+      })}
+    >
+      <ComponentExample
+        title={text({
+          ja: 'チャット画面のデモ',
+          en: 'Chat demo',
+        })}
+      >
         <ComponentPreview code={DEMO}>
           <ChatDemo />
         </ComponentPreview>
@@ -323,18 +318,15 @@ export default function AiChat() {
             })}
           </Rich>
         </p>
-      </section>
-      <Separator color="mute" />
+      </ComponentExample>
 
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>{text({ ja: '基本の構成', en: 'Basic structure' })}</Rich>
-        </Heading>
-        <CodeBlock
-          code={SKELETON}
-          lang="tsx"
-          marks={{ 15: 'highlight', 18: 'highlight', 39: 'highlight' }}
-        />
+      <ComponentExample
+        title={text({
+          ja: '基本の構成',
+          en: 'Basic structure',
+        })}
+      >
+        <CodeCard code={SKELETON} lang="tsx" marks={[15, 18, 39]} />
         <p className={page.mute}>
           <Rich>
             {text({
@@ -359,14 +351,15 @@ export default function AiChat() {
             })}
           </Rich>
         </p>
-      </section>
-      <Separator color="mute" />
+      </ComponentExample>
 
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>{text({ ja: '入力欄', en: 'Prompt input' })}</Rich>
-        </Heading>
-        <CodeBlock code={INPUT} lang="tsx" />
+      <ComponentExample
+        title={text({
+          ja: '入力欄',
+          en: 'Prompt input',
+        })}
+      >
+        <CodeCard code={INPUT} lang="tsx" />
         <p className={page.mute}>
           <Rich>
             {text({
@@ -383,18 +376,15 @@ export default function AiChat() {
             })}
           </Rich>
         </p>
-      </section>
-      <Separator color="mute" />
+      </ComponentExample>
 
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>{text({ ja: 'ファイルの添付', en: 'Attaching files' })}</Rich>
-        </Heading>
-        <CodeBlock
-          code={ATTACHMENTS}
-          lang="tsx"
-          marks={{ 2: 'highlight', 4: 'highlight', 5: 'highlight' }}
-        />
+      <ComponentExample
+        title={text({
+          ja: 'ファイルの添付',
+          en: 'Attaching files',
+        })}
+      >
+        <CodeCard code={ATTACHMENTS} lang="tsx" marks={[2, 4, 5]} />
         <p className={page.mute}>
           <Rich>
             {text({
@@ -419,14 +409,15 @@ export default function AiChat() {
             })}
           </Rich>
         </p>
-      </section>
-      <Separator color="mute" />
+      </ComponentExample>
 
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>{text({ ja: '質問の候補', en: 'Suggested prompts' })}</Rich>
-        </Heading>
-        <CodeBlock code={SUGGESTION} lang="tsx" />
+      <ComponentExample
+        title={text({
+          ja: '質問の候補',
+          en: 'Suggested prompts',
+        })}
+      >
+        <CodeCard code={SUGGESTION} lang="tsx" />
         <p className={page.mute}>
           <Rich>
             {text({
@@ -435,14 +426,15 @@ export default function AiChat() {
             })}
           </Rich>
         </p>
-      </section>
-      <Separator color="mute" />
+      </ComponentExample>
 
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>{text({ ja: 'Markdownの表示', en: 'Markdown' })}</Rich>
-        </Heading>
-        <CodeBlock code={RESPONSE} lang="tsx" />
+      <ComponentExample
+        title={text({
+          ja: 'Markdownの表示',
+          en: 'Markdown',
+        })}
+      >
+        <CodeCard code={RESPONSE} lang="tsx" />
         <p className={page.mute}>
           <Rich>
             {text({
@@ -454,13 +446,13 @@ export default function AiChat() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: `\`streamdown\`の${peerVersionOf('@k8ordo/ui', 'streamdown')}以上を入れます。`,
-              en: `Install \`streamdown\` ${peerVersionOf('@k8ordo/ui', 'streamdown')} or later.`,
+              ja: `\`streamdown\`の${streamdownVersion}以上を入れます。`,
+              en: `Install \`streamdown\` ${streamdownVersion} or later.`,
             })}
           </Rich>
         </p>
         <InstallCommand packages="streamdown" />
-        <Note>
+        <Remark>
           <p>
             <Rich>
               {text({
@@ -469,17 +461,16 @@ export default function AiChat() {
               })}
             </Rich>
           </p>
-        </Note>
-      </section>
-      <Separator color="mute" />
+        </Remark>
+      </ComponentExample>
 
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>
-            {text({ ja: 'ツールと思考の表示', en: 'Tool calls and reasoning' })}
-          </Rich>
-        </Heading>
-        <CodeBlock code={TOOL} lang="tsx" />
+      <ComponentExample
+        title={text({
+          ja: 'ツールと思考の表示',
+          en: 'Tool calls and reasoning',
+        })}
+      >
+        <CodeCard code={TOOL} lang="tsx" />
         <p className={page.mute}>
           <Rich>
             {text({
@@ -496,22 +487,19 @@ export default function AiChat() {
             })}
           </Rich>
         </p>
-      </section>
-      <Separator color="mute" />
+      </ComponentExample>
 
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>{text({ ja: 'ツールの承認', en: 'Tool approval' })}</Rich>
-        </Heading>
-        <CodeBlock
-          code={APPROVAL}
-          lang="tsx"
-          marks={{ 5: 'highlight', 12: 'highlight', 13: 'highlight' }}
-        />
+      <ComponentExample
+        title={text({
+          ja: 'ツールの承認',
+          en: 'Tool approval',
+        })}
+      >
+        <CodeCard code={APPROVAL} lang="tsx" marks={[5, 12, 13]} />
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '`state`が`approval-requested`のときは、`approval`と`onApprovalResponse`を渡します。折りたたみの外に、問いと「拒否」「許可」のボタンが出ます。問いは`approval.requestReason`で、無ければ既定の文言です。押すと`onApprovalResponse({ id, approved })`が呼ばれます。',
+              ja: '`state`が`approval-requested`のときは、`approval`と`onApprovalResponse`を渡します。折りたたみの外に、問いと「拒否」「許可」のボタンが出ます。問いは`approval.requestReason`で、無ければデフォルトの文言です。押すと`onApprovalResponse({ id, approved })`が呼ばれます。',
               en: 'When `state` is `approval-requested`, pass `approval` and `onApprovalResponse`. A question with Deny and Allow buttons appears outside the folded panel. The question is `approval.requestReason`, or the default wording without one. Pressing a button calls `onApprovalResponse({ id, approved })`.',
             })}
           </Rich>
@@ -532,20 +520,19 @@ export default function AiChat() {
             })}
           </Rich>
         </p>
-      </section>
-      <Separator color="mute" />
+      </ComponentExample>
 
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>
-            {text({ ja: '添付ファイルと出典', en: 'Attachments and sources' })}
-          </Rich>
-        </Heading>
-        <CodeBlock code={PARTS} lang="tsx" />
+      <ComponentExample
+        title={text({
+          ja: '添付ファイルと出典',
+          en: 'Attachments and sources',
+        })}
+      >
+        <CodeCard code={PARTS} lang="tsx" />
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '`Attachment.Item`は、メッセージに添えられたファイルです。画像は`filename`を代替テキストにしたサムネイルに、それ以外は名前と種類のチップになります。画像の`url`は描画と同時に読み込まれるので、自分のサーバーが作ったURLかdata URLを渡します。',
+              ja: '`Attachment.Item`は、メッセージに添えられたファイルです。画像は`filename`を代替テキストにしたサムネイルに、それ以外は名前と種類のチップになります。画像の`url`は表示と同時に読み込まれるので、アプリのサーバーが作ったURLかdata URLを渡します。',
               en: '`Attachment.Item` is a file attached to a message. An image shows as a thumbnail with `filename` as its alt text, and anything else as a chip with the name and media type. An image `url` is loaded as soon as it renders, so pass a URL your own server produced or a data URL.',
             })}
           </Rich>
@@ -558,14 +545,15 @@ export default function AiChat() {
             })}
           </Rich>
         </p>
-      </section>
-      <Separator color="mute" />
+      </ComponentExample>
 
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>{text({ ja: 'メッセージの操作', en: 'Message actions' })}</Rich>
-        </Heading>
-        <CodeBlock code={ACTIONS} lang="tsx" />
+      <ComponentExample
+        title={text({
+          ja: 'メッセージの操作',
+          en: 'Message actions',
+        })}
+      >
+        <CodeCard code={ACTIONS} lang="tsx" />
         <p className={page.mute}>
           <Rich>
             {text({
@@ -582,24 +570,19 @@ export default function AiChat() {
             })}
           </Rich>
         </p>
-      </section>
-      <Separator color="mute" />
+      </ComponentExample>
 
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>
-            {text({ ja: 'AI SDKとの連携', en: 'AI SDK integration' })}
-          </Rich>
-        </Heading>
-        <CodeBlock
-          code={AI_SDK}
-          lang="tsx"
-          marks={{ 6: 'highlight', 7: 'highlight', 8: 'highlight' }}
-        />
+      <ComponentExample
+        title={text({
+          ja: 'AI SDKとの連携',
+          en: 'AI SDK integration',
+        })}
+      >
+        <CodeCard code={AI_SDK} lang="tsx" marks={[6, 7, 8]} />
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '`@k8ordo/ui/ai`の型は、AI SDKの値と同じ形です。そのためAI SDKの値をそのまま部品に渡せ、`@k8ordo/ui`はAI SDKに依存しません。',
+              ja: '`@k8ordo/ui/ai`の型は、AI SDKの値と同じ形です。そのためAI SDKの値をそのままコンポーネントに渡せ、`@k8ordo/ui`はAI SDKに依存しません。',
               en: 'The types of `@k8ordo/ui/ai` take the AI SDK’s own shapes. The SDK’s values pass to the components as they are, and `@k8ordo/ui` does not depend on the SDK.',
             })}
           </Rich>
@@ -620,23 +603,19 @@ export default function AiChat() {
             })}
           </Rich>
         </p>
-      </section>
-      <Separator color="mute" />
+      </ComponentExample>
 
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>
-            {text({
-              ja: 'チャットの中の生成UI',
-              en: 'Generative UI in a chat',
-            })}
-          </Rich>
-        </Heading>
-        <CodeBlock code={GENERATIVE_UI} lang="tsx" />
+      <ComponentExample
+        title={text({
+          ja: 'チャットの中の生成UI',
+          en: 'Generative UI in a chat',
+        })}
+      >
+        <CodeCard code={GENERATIVE_UI} lang="tsx" />
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: 'AI SDKでは、モデルが画面の中身を入力にしてツールを呼び、チャットがそのツールのパートを描きます。描くのは、使う形式のつなぎです。パートの`input`は呼び出しが流れてくる間にも増えるので、届いた分から描けます。`output-error`のパートは、サーバーが退けた呼び出しです。',
+              ja: 'AI SDKでは、モデルが画面の中身を入力にしてツールを呼び、チャットがそのツールのパートを表示します。表示するのは、使う形式のつなぎです。パートの`input`は呼び出しが流れてくる間にも増えるので、届いた分から表示できます。`output-error`のパートは、サーバーがエラーにした呼び出しです。',
               en: 'With the AI SDK, the model calls a tool with the screen as its input, and the chat draws the tool part with the glue of the format you use. The part’s `input` grows while the call streams in, so the screen can appear as it arrives. A part in `output-error` is a call the server refused.',
             })}
           </Rich>
@@ -644,12 +623,12 @@ export default function AiChat() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '画面で押した操作は、利用者の次の発言として送ります。`data`のパートにすると、チャットには短い文を出し、モデルには操作と画面の状態を渡せます。',
+              ja: '画面で押した操作は、ユーザーの次の発言として送ります。`data`のパートにすると、チャットには短い文を出し、モデルには操作と画面の状態を渡せます。',
               en: 'What the user presses on the screen goes back as their next message. As a `data` part, it shows a short line in the chat, and the model reads the action and the state of the screen.',
             })}
           </Rich>
         </p>
-        <CodeBlock code={CONVERT_DATA_PART} lang="ts" />
+        <CodeCard code={CONVERT_DATA_PART} lang="ts" />
         <p className={page.mute}>
           <Rich>
             {text({
@@ -661,7 +640,7 @@ export default function AiChat() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: 'リポジトリの`examples/ui-integrations`に、この形のチャットがあります。ClaudeがA2UIで書いた画面を描き、押された画面をその場で書き換えて答えます。',
+              ja: 'リポジトリの`examples/ui-integrations`に、この形のチャットがあります。ClaudeがA2UIで書いた画面を表示し、押された画面をその場で書き換えて答えます。',
               en: '`examples/ui-integrations` in the repository keeps a chat built this way: Claude writes screens in A2UI and answers a press by changing the screen in place. ',
             })}
           </Rich>
@@ -672,59 +651,29 @@ export default function AiChat() {
             })}
           </Rich>
           <LocaleAnchor path="/:locale/ui/ai/generative-ui">
-            Generative UI
+            {text({ ja: '生成UI', en: 'Generative UI' })}
           </LocaleAnchor>
-          <Rich>{text({ ja: 'を見てください。', en: '.' })}</Rich>
-        </p>
-      </section>
-      <Separator color="mute" />
-
-      <section className={page.stack}>
-        <Heading level="h2">
-          <Rich>{propsTitle()}</Rich>
-        </Heading>
-        <p className={page.mute}>
           <Rich>
             {text({
-              ja: 'コンポーネントの型から作ったpropsの一覧です。`label`や`sendLabel`を省くと、`@k8ordo/i18n`の現在のロケールの辞書の文言になります。`Reasoning`と`ToolInvocation`の開閉、`Message.Feedback`の値は、制御と非制御のどちらでも使えます。',
-              en: 'The props, derived from the component types. Leave out `label` or `sendLabel` and the text comes from the current `@k8ordo/i18n` locale’s dictionary. The open state of `Reasoning` and `ToolInvocation` and the value of `Message.Feedback` work controlled or uncontrolled.',
+              ja: 'を見てください。',
+              en: '.',
             })}
           </Rich>
         </p>
-        {(
-          [
-            'Conversation.Root',
-            'Conversation.Messages',
-            'Conversation.ScrollButton',
-            'Message.Root',
-            'Message.Content',
-            'Message.Actions',
-            'Message.Action',
-            'Message.Copy',
-            'Message.Regenerate',
-            'Message.Feedback',
-            'PromptInput.Root',
-            'PromptInput.Attachments',
-            'PromptInput.Attach',
-            'PromptInput.Textarea',
-            'PromptInput.Submit',
-            'Suggestion.List',
-            'Suggestion.Item',
-            'Response',
-            'Reasoning',
-            'ToolInvocation',
-            'Attachment.List',
-            'Attachment.Item',
-            'Source.List',
-            'Source.Item',
-          ] as const
-        ).map((name) => (
-          <div className={page.stack} key={name}>
-            <Heading level="h3">{name}</Heading>
-            <PropsTable inherits={inheritsOf(name)} items={propsOf(name)} />
-          </div>
-        ))}
-      </section>
-    </div>
+      </ComponentExample>
+
+      <ComponentExample
+        title={text({
+          ja: 'Props',
+          en: 'Props',
+        })}
+      >
+        <p>
+          <ReferenceAnchor path="/:locale/ui/reference/:topic" topic="ai-chat">
+            {propsLink()}
+          </ReferenceAnchor>
+        </p>
+      </ComponentExample>
+    </CatalogArticle>
   );
 }

@@ -5,7 +5,6 @@ import { text } from '@k8ordo/i18n';
 import { Button, Heading } from '@k8ordo/ui';
 
 import { PageTitle } from '../../components/page-title';
-import { labelOf } from '../../data/packages';
 
 import page from '../../styles/page.module.css';
 import styles from '../../styles/pages/not-found.module.css';
@@ -20,7 +19,7 @@ export default function NotFound() {
         <Heading level="h1">{title}</Heading>
         <p className={page.mute}>
           {text({
-            ja: 'URLが変わったか、削除された可能性があります。',
+            ja: 'ページのURLが変わったか、ページが削除された可能性があります。',
             en: 'The URL may have changed, or the page may no longer exist.',
           })}
         </p>
@@ -31,11 +30,11 @@ export default function NotFound() {
         </Button>
         <Button
           color="base"
-          href={href('/:locale/ui/get-started')}
+          href={`${href('/:locale')}#packages`}
           size="md"
           variant="outline"
         >
-          {labelOf('/:locale/ui/get-started')}
+          {text({ ja: 'パッケージを選ぶ', en: 'Choose a package' })}
         </Button>
       </div>
     </div>

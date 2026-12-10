@@ -1,135 +1,158 @@
 import { text } from '@k8ordo/i18n';
 
-import { CodeBlock } from '../../../../components/code-block';
-import { DocPage, DocSection } from '../../../../components/doc-page';
+import { Remark } from '../../../../components/aside';
+import { CodeCard } from '../../../../components/code-card';
+import { LearnPage, LearnSection } from '../../../../components/learn-page';
 import { Rich } from '../../../../components/rich';
 
-const POLL = `usePolling(threadId, async (id, signal) => {
-  const response = await fetch(\`/api/threads/\${id}\`, { signal });
-  const thread = await parseThread(response);
-  if (thread.status === 'running') return 2000;
-  onSettled(thread);
-  return null;
+const POLL = `'use client';
+
+import { usePolling } from '@k8ordo/effects';
+import { useState } from 'react';
+
+export function JobStatus({ jobId }: { jobId: string }) {
+  const [done, setDone] = useState(false);
+  usePolling(jobId, async (id, signal) => {
+    const response = await fetch(\`/api/jobs/\${id}\`, { signal });
+    const job: { done: boolean } = await response.json();
+    setDone(job.done);
+    return job.done ? null : 1000;
+  });
+  return <p>{done ? 'Done' : 'Running…'}</p>;
+}`;
+
+const KEY = `usePolling(paused ? null : jobId, async (id, signal) => {
+  …
 });`;
 
-const KEY = `const key = mode === null ? null : \`\${threadId}:\${mode}\`;
-
-usePolling(key, poll);`;
-
-const FAILURE = `usePolling(threadId, async (id, signal) => {
+const RETRY = `usePolling(jobId, async (id, signal) => {
   try {
-    const response = await fetch(\`/api/threads/\${id}\`, { signal });
-    onUpdate(await parseThread(response));
-    return 2000;
+    const response = await fetch(\`/api/jobs/\${id}\`, { signal });
+    const job: { done: boolean } = await response.json();
+    setDone(job.done);
+    return job.done ? null : 1000;
   } catch {
-    return 10_000;
+    return 5000;
   }
 });`;
 
 export default function EffectsPollingPage() {
+  const untilDone = text({
+    ja: '終わるまでの問い合わせ',
+    en: 'Polling until done',
+  });
+  const abortAndRestart = text({
+    ja: '中断とやり直し',
+    en: 'Aborting and restarting',
+  });
+  const whenACallFails = text({
+    ja: '失敗したとき',
+    en: 'When a call fails',
+  });
   return (
-    <DocPage
+    <LearnPage
       introduction={text({
-        ja: 'サーバーへの問い合わせを、返ってきた答えに合わせた間隔で繰り返せるようになります。間隔を延ばすのも止めるのも、`poll`の戻り値で書きます。',
-        en: 'Ask a server again and again, at intervals its answers set. Backing off and stopping are both return values of `poll`.',
+        ja: '時間のかかるジョブを、終わるまでサーバーに問い合わせます。',
+        en: 'Ask a server about a long job until it is done.',
       })}
       path="/:locale/effects/polling"
     >
-      <DocSection
-        id="poll"
-        title={text({ ja: '`poll`の戻り値', en: 'What `poll` returns' })}
-      >
-        <CodeBlock
-          callouts={{
-            4: text({
-              ja: '2秒後にもう一度呼ぶ',
-              en: 'Asks again in two seconds',
-            }),
-            6: text({ ja: 'ポーリングを終える', en: 'Stops polling' }),
-          }}
+      <LearnSection id="next" title={untilDone}>
+        <CodeCard
           code={POLL}
           lang="tsx"
-          marks={{ 4: 'highlight', 6: 'highlight' }}
-          title="thread-status.tsx"
+          marks={[8, 12]}
+          title="src/components/job-status.tsx"
         />
         <p>
           <Rich>
             {text({
-              ja: '`usePolling(key, poll)`は、マウントしたときに`poll`を呼びます。そのあとは`poll`が返したミリ秒だけ待ってもう一度呼び、`null`を返すまで繰り返します。',
-              en: '`usePolling(key, poll)` calls `poll` once the component mounts, then again as many milliseconds later as it resolves to, until it resolves to `null`.',
+              ja: '`usePolling`は、コンポーネントがマウントされるとすぐに2つ目の引数の関数を呼びます。その関数が返したミリ秒だけ待って、また呼びます。例では、1秒ごとにジョブの状態を問い合わせ、終わったら`null`を返して止めます。',
+              en: '`usePolling` calls the function given as the second argument as soon as the component mounts. It waits the milliseconds the function resolves to, then calls it again. Here, it asks about the job every second, and resolves to `null` to stop once the job is done.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '次に呼ぶまでの間隔は、毎回`poll`が返します。失敗のあとに間隔を延ばすのも、終わりそうなときに早めに聞くのも、戻り値を変えるだけです。',
-              en: 'Each answer sets the wait until the next call, so backing off after a failure, or asking sooner while something is about to finish, is a return value.',
+              ja: '待ち始めるのは、前の問い合わせが終わってからです。そのため、問い合わせは重なりません。間隔を延ばすのも縮めるのも、返す値で決めます。',
+              en: 'The wait starts after the previous call resolves, so calls never overlap. Backing off or asking sooner is just the value it resolves to.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '`poll`は最新の描画のものが呼ばれ、いまのpropsとstateを読みます。1つ目の引数のキーは、その回のポーリングを始めたときのキーです。',
-              en: '`poll` is the latest render’s, so it reads current props and state. The key it receives is the one this round started with.',
+              ja: '`usePolling`は何も返しません。問い合わせの結果は、例の`setDone`のように関数の中でstateに入れます。',
+              en: '`usePolling` returns nothing. Put what a call learns into state inside the function, as `setDone` does here.',
             })}
           </Rich>
         </p>
-      </DocSection>
-
-      <DocSection id="key" title={text({ ja: 'キー', en: 'The key' })}>
-        <CodeBlock code={KEY} lang="tsx" title="thread-status.tsx" />
+      </LearnSection>
+      <LearnSection id="key" title={abortAndRestart}>
+        <CodeCard code={KEY} lang="tsx" marks={[1]} />
         <p>
           <Rich>
             {text({
-              ja: 'キーが変わると、実行中の`poll`を`signal`で中断し、最初からやり直します。`null`を渡すとポーリングを止めます。上の例は、`mode`が`null`の間は問い合わせません。',
-              en: 'A new key aborts the call in flight through `signal` and starts again, and `null` stops polling. The example asks nothing while `mode` is `null`.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: 'キーは文字列か数値、真偽値で、`Object.is`で比べます。描画のたびに作るオブジェクトは毎回やり直しを起こすので、型エラーになります。やり直したい値から文字列を作って渡します。',
-              en: 'A key is a string, a number or a boolean, compared with `Object.is`. An object made during render would restart polling every render, so it is a type error. Build a string from what should restart it.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <DocSection id="failure" title={text({ ja: '失敗', en: 'Failures' })}>
-        <CodeBlock
-          code={FAILURE}
-          lang="tsx"
-          marks={{ 6: 'highlight', 7: 'highlight' }}
-          title="thread-status.tsx"
-        />
-        <p>
-          <Rich>
-            {text({
-              ja: '`poll`がrejectされると、ポーリングは止まります。次の描画でコンポーネントがそのエラーで失敗し、いちばん近いエラーバウンダリが受け取ります。',
-              en: 'A rejected `poll` stops polling, and the component fails with that error in its next render, for the nearest error boundary.',
+              ja: '1つ目の引数は、問い合わせをやり直すきっかけになるキーです。`jobId`が変わると、実行中の問い合わせを`signal`で中断し、新しい`jobId`で最初から問い合わせます。アンマウントされたときも、同じように中断します。',
+              en: 'The first argument is the key that polling restarts on. When `jobId` changes, the call in flight is aborted through `signal`, and polling starts again with the new `jobId`. Unmounting aborts it the same way.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '負の数や有限でない数を返したときも同じです。エラーは`usePolling: poll must resolve to a non-negative number of milliseconds or null`で始まります。',
-              en: 'So does a `poll` that resolves to a negative or non-finite number, with an error starting with `usePolling: poll must resolve to a non-negative number of milliseconds or null`.',
+              ja: '`paused`が`true`の間のように、キーが`null`のときは問い合わせません。',
+              en: 'While the key is `null`, as when `paused` is `true` here, nothing is polled.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '失敗のあとも続けるなら、上のように`poll`の中でエラーを捕まえて、次までの間隔を返します。',
-              en: 'To keep polling after a failure, catch it inside `poll` and return the delay, as above.',
+              ja: 'キーは、文字列か数か真偽値です。オブジェクトを渡すと型エラーになります。レンダーのたびに作ったオブジェクトは毎回別の値になり、そのたびにやり直してしまうためです。',
+              en: 'A key is a string, a number or a boolean. An object is a type error, since one built during a render would be a new value, and restart polling, on every render.',
             })}
           </Rich>
         </p>
-      </DocSection>
-    </DocPage>
+        <Remark>
+          <p>
+            <Rich>
+              {text({
+                ja: '開発中の`<StrictMode>`では、マウントの直後に関数が2回呼ばれます。1回目の`signal`は、すぐに中断されます。',
+                en: 'In development under `<StrictMode>`, the function is called twice on mount, and the first call’s `signal` is aborted at once.',
+              })}
+            </Rich>
+          </p>
+        </Remark>
+      </LearnSection>
+      <LearnSection id="fail" title={whenACallFails}>
+        <CodeCard code={RETRY} lang="tsx" marks={[7, 8]} />
+        <p>
+          <Rich>
+            {text({
+              ja: '関数がエラーを投げるか、返したPromiseがrejectされると、問い合わせは止まります。エラーは次のレンダーで投げられ、一番近いエラーバウンダリに渡ります。',
+              en: 'When the function throws or its promise rejects, polling stops. The error is thrown again in the next render, to the nearest error boundary.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '失敗しても続けるときは、関数の中でエラーを捕まえて、次まで待つミリ秒を返します。例では、失敗すると5秒後にまた問い合わせます。',
+              en: 'To keep polling after a failure, catch it inside the function and resolve to a delay. Here, a failed call is tried again five seconds later.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '中断した後のrejectは無視され、エラーバウンダリには渡りません。`fetch`が中断で投げる`AbortError`も同じです。',
+              en: 'A rejection after the abort is ignored and never reaches an error boundary, the `AbortError` that `fetch` throws on an abort included.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+    </LearnPage>
   );
 }

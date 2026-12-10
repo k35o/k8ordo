@@ -1,132 +1,179 @@
 import { text } from '@k8ordo/i18n';
 
-import { CodeBlock } from '../../../../components/code-block';
-import { DocPage, DocSection } from '../../../../components/doc-page';
+import { CodeCard } from '../../../../components/code-card';
+import { LearnPage, LearnSection } from '../../../../components/learn-page';
+import { PageLink } from '../../../../components/page-link';
 import { Rich } from '../../../../components/rich';
 
-const RESET = `import { resetResources } from '@k8ordo/effects/testing';
-import { afterEach } from 'vitest';
+const CLOCK = `import { afterEach, expect, test, vi } from 'vitest';
+import { render } from 'vitest-browser-react';
 
-afterEach(() => {
-  resetResources();
-});`;
-
-const TIMERS = `import { afterEach, beforeEach, vi } from 'vitest';
-
-beforeEach(() => {
-  vi.useFakeTimers();
-});
+import { Countdown } from './countdown';
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+test('counts down every second', async () => {
+  vi.useFakeTimers();
+  const screen = await render(<Countdown from={5} />);
+  await vi.advanceTimersByTimeAsync(1000);
+  await expect.element(screen.getByText('4')).toBeVisible();
 });`;
 
-const OFFLINE = `import { afterEach } from 'vitest';
+const NETWORK = `import { afterEach, expect, test } from 'vitest';
+import { render } from 'vitest-browser-react';
 
-const goOffline = () => {
+import { OfflineNotice } from './offline-notice';
+
+afterEach(() => {
+  Reflect.deleteProperty(navigator, 'onLine');
+});
+
+test('shows a notice when offline', async () => {
+  const screen = await render(<OfflineNotice />);
   Object.defineProperty(navigator, 'onLine', {
     configurable: true,
     get: () => false,
   });
   window.dispatchEvent(new Event('offline'));
-};
+  await expect
+    .element(screen.getByText('You are offline.'))
+    .toBeVisible();
+});`;
+
+const TABS = `const otherTab = new BroadcastChannel('player');
+otherTab.postMessage('playing');`;
+
+const RESET = `import { resetResources } from '@k8ordo/effects/testing';
+import { afterEach } from 'vitest';
+import { cleanup } from 'vitest-browser-react';
 
 afterEach(() => {
-  Reflect.deleteProperty(navigator, 'onLine');
+  cleanup();
+  resetResources();
 });`;
 
 export default function EffectsTestingPage() {
+  const advancingTime = text({ ja: 'タイマー', en: 'Advancing time' });
+  const goingOffline = text({ ja: 'オフライン', en: 'Going offline' });
+  const fromAnotherTab = text({
+    ja: 'ほかのタブからのメッセージ',
+    en: 'Sending from another tab',
+  });
+  const cleaningUpResources = text({
+    ja: 'リソースのクリーンアップ',
+    en: 'Cleaning up resources',
+  });
   return (
-    <DocPage
+    <LearnPage
       introduction={text({
-        ja: 'リソースのキャッシュをテストごとに空にし、タイマーとネットワークの状態をテストから動かせるようになります。',
-        en: 'Empty the resource cache between tests, and drive the timers and the network state from a test.',
+        ja: 'タイマーやネットワーク、ほかのタブをテストから動かし、リソースをテストごとにクリーンアップします。',
+        en: 'Drive timers, the network and other tabs from a test, and clear resources after each one.',
       })}
       path="/:locale/effects/testing"
     >
-      <DocSection
-        id="resources"
-        title={text({ ja: 'リソースのキャッシュ', en: 'The resource cache' })}
-      >
-        <CodeBlock code={RESET} lang="ts" marks={{ 5: 'highlight' }} />
-        <p>
-          <Rich>
-            {text({
-              ja: 'リソースは読み込んだ値をページを開いている間ずっと残すので、テストをまたいでも残ります。`resetResources()`はすべてのリソースのキャッシュを空にし、次の読み取りでもう一度読み込ませます。',
-              en: 'A resource keeps what it loaded for the life of the page, which in a test run means across tests. `resetResources()` empties every resource’s cache, so the next read loads again.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '同じリソースを読むテストの間で呼びます。`resetResources()`は、テスト用の入り口`@k8ordo/effects/testing`からimportします。',
-              en: 'Call it between tests that read the same resource. It comes from `@k8ordo/effects/testing`, the entry for tests.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <DocSection
-        id="others"
-        title={text({ ja: 'ほかのフック', en: 'The other hooks' })}
-      >
-        <p>
-          <Rich>
-            {text({
-              ja: 'ほかのフックは、テストの間に何も残しません。リスナーとチャンネル、タイマーは、コンポーネントのアンマウントで消えます。',
-              en: 'The other hooks keep nothing between tests: their listeners, channels and timers go when the component unmounts.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <DocSection id="timers" title={text({ ja: 'タイマー', en: 'Timers' })}>
-        <CodeBlock code={TIMERS} lang="ts" marks={{ 4: 'highlight' }} />
-        <p>
-          <Rich>
-            {text({
-              ja: '`useInterval`と`useTimeout`、`usePolling`の待ち時間は、Vitestのフェイクタイマーで進められます。`vi.advanceTimersByTime()`で時間を進めると、その間に呼ばれるはずだったコールバックが呼ばれます。',
-              en: 'Vitest’s fake timers drive the delays of `useInterval`, `useTimeout` and `usePolling`. Advance them with `vi.advanceTimersByTime()`, and the callbacks due in that time run.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '`poll`はPromiseを返すので、`usePolling`は`vi.advanceTimersByTimeAsync()`で進めます。Promiseの解決を待ちながら時間を進めます。',
-              en: '`poll` returns a promise, so advance `usePolling` with `vi.advanceTimersByTimeAsync()`, which lets promises settle as it goes.',
-            })}
-          </Rich>
-        </p>
-      </DocSection>
-
-      <DocSection
-        id="online"
-        title={text({ ja: 'オフライン', en: 'Going offline' })}
-      >
-        <CodeBlock
-          code={OFFLINE}
-          lang="ts"
-          marks={{ 4: 'highlight', 8: 'highlight', 12: 'highlight' }}
+      <LearnSection id="clock" title={advancingTime}>
+        <CodeCard
+          code={CLOCK}
+          lang="tsx"
+          marks={[11, 13]}
+          title="src/components/countdown.test.tsx"
         />
         <p>
           <Rich>
             {text({
-              ja: 'ブラウザのテストでは、ネットワークを切れません。`useOnline`を確かめるときは、`navigator.onLine`を定義し直してから`offline`イベントを発火させます。',
-              en: 'A browser test cannot take the network away. To test `useOnline`, define `navigator.onLine` and dispatch the `offline` event.',
+              ja: '`useInterval`と`useTimeout`、`usePolling`の待ち時間は、偽のタイマーで進めます。例では、`vi.advanceTimersByTimeAsync`で1秒進めると、`Countdown`が5から4に減ります。',
+              en: 'Fake timers drive `useInterval`, `useTimeout` and the waits of `usePolling`. Here, advancing one second with `vi.advanceTimersByTimeAsync` takes `Countdown` from 5 to 4.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: 'テストのあとは、定義したプロパティを消して元の`navigator.onLine`に戻します。',
-              en: 'After each test, delete the property to get the real `navigator.onLine` back.',
+              ja: '`usePolling`は関数が返したPromiseを待つので、`vi.advanceTimersByTimeAsync`で進めます。`useAnimationFrame`を進めるときは、`vi.useFakeTimers`の`toFake`に`requestAnimationFrame`と`cancelAnimationFrame`、`performance`も足します。',
+              en: '`usePolling` waits for the promise its function returns, so advance it with `vi.advanceTimersByTimeAsync`. To drive `useAnimationFrame`, add `requestAnimationFrame`, `cancelAnimationFrame` and `performance` to the `toFake` of `vi.useFakeTimers` too.',
             })}
           </Rich>
         </p>
-      </DocSection>
-    </DocPage>
+        <p>
+          <Rich>
+            {text({
+              ja: '例の`Countdown`は、1秒ごとに数を1つ減らすコンポーネントです。作り方は、',
+              en: 'The `Countdown` here goes down by one every second. It is built in ',
+            })}
+          </Rich>
+          <PageLink path="/:locale/effects/time" />
+          <Rich>
+            {text({
+              ja: 'のページにあります。',
+              en: '.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection id="network" title={goingOffline}>
+        <CodeCard
+          code={NETWORK}
+          lang="tsx"
+          marks={[7, 12, 16]}
+          title="src/components/offline-notice.test.tsx"
+        />
+        <p>
+          <Rich>
+            {text({
+              ja: 'テストのブラウザは、オフラインにできません。`navigator.onLine`をgetterで定義し直して、`window`に`offline`のイベントを送ります。',
+              en: 'A test browser cannot go offline. Define `navigator.onLine` again with a getter, and dispatch `offline` on `window`.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: 'テストの後は、定義した`navigator.onLine`を消して元に戻します。',
+              en: 'After the test, delete the `navigator.onLine` you defined to put it back.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection id="tabs" title={fromAnotherTab}>
+        <CodeCard code={TABS} lang="ts" />
+        <p>
+          <Rich>
+            {text({
+              ja: '同じページで同じ名前の`BroadcastChannel`を作ると、ほかのタブの代わりになります。このチャンネルの`postMessage`で送ったメッセージは、フックの`onMessage`に渡ります。',
+              en: 'A second `BroadcastChannel` of the same name in the same page stands in for another tab. What its `postMessage` sends reaches the hook’s `onMessage`.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: 'フックが`post`で送ったメッセージは、このチャンネルの`onmessage`で受け取れます。',
+              en: 'What the hook sends with `post` arrives at this channel’s `onmessage`.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection id="reset" title={cleaningUpResources}>
+        <CodeCard code={RESET} lang="ts" marks={[7]} title="vitest.setup.ts" />
+        <p>
+          <Rich>
+            {text({
+              ja: 'リソースは、ページを開いている間、読み込んだ値を持ち続けます。`@k8ordo/effects/testing`の`resetResources`は、どのリソースの値も消します。次に読むときは、`load`がまた呼ばれます。',
+              en: 'A resource keeps what it loaded for the life of the page. `resetResources` from `@k8ordo/effects/testing` empties every resource, so the next read calls `load` again.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: 'ほかのフックは、次のテストに何も残しません。リスナーとチャンネル、タイマーは、`cleanup`でアンマウントすると外れます。',
+              en: 'Nothing else is kept between tests: listeners, channels and timers go when `cleanup` unmounts the component.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+    </LearnPage>
   );
 }

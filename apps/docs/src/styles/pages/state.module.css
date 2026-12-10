@@ -1,5 +1,53 @@
-.root {
+/* カルーセルのトラックは中身をはみ出させないので、カードの影が切れないだけの余白を内側に取る */
+.frame {
+  height: 100%;
+  padding-block: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+}
+
+.place {
   display: flex;
-  flex: 1;
   flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  height: 100%;
+  border-radius: var(--radius-2xl);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-card);
+  padding-inline: calc(var(--spacing) * 6);
+  padding-block: calc(var(--spacing) * 6);
+}
+
+.definer {
+  margin: 0;
+  color: var(--color-primary-fg);
+  font-family: var(--font-family-code);
+  font-weight: var(--font-weight-bold);
+}
+
+.where {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.facts {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding-block-start: calc(var(--spacing) * 2);
+}
+
+.fact {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+}
+
+.term {
+  color: var(--color-fg-mute);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+}
+
+.detail {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
 }

@@ -16,11 +16,11 @@ export function WritingModeSwitcher() {
       label={
         isVertical
           ? text({
-              ja: '横書きプレビューに切り替え',
+              ja: '横書きプレビューに切り替える',
               en: 'Switch to horizontal preview',
             })
           : text({
-              ja: '縦書きプレビューに切り替え',
+              ja: '縦書きプレビューに切り替える',
               en: 'Switch to vertical preview',
             })
       }

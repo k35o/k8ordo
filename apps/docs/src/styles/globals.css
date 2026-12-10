@@ -11,6 +11,7 @@
  */
 @import '@fontsource-variable/m-plus-2';
 @import '@fontsource-variable/noto-sans-jp';
+@import '@fontsource-variable/jetbrains-mono';
 
 /*
  * フォントを読み込むのは利用側なので、そのトークンもここで定義する。
@@ -20,15 +21,19 @@
   --font-family-noto-sans-jp: 'Noto Sans JP Variable', sans-serif;
   --font-family-m-plus-2:
     'M PLUS 2 Variable', 'Noto Sans JP Variable', sans-serif;
+  --font-family-code:
+    'JetBrains Mono Variable', ui-monospace, 'Noto Sans JP Variable', monospace;
 }
 
 /*
- * サイトのページの地（--color-page）。ライトは bg-base（白）、ダークはいちばん
- * 暗い bg-surface。部品を見せる面（bg-surface）はダークで地と同じ色になるので、
- * どちらのモードでも枠線で区切る。
+ * サイトのページの地（--color-page）は薄いグレーの bg-subtle で、コードや
+ * デモは白い bg-raised のカードとして影で浮かせる。枠線では区切らない。
  */
 :root {
-  --color-page: light-dark(var(--color-bg-base), var(--color-bg-surface));
+  --color-page: var(--color-bg-subtle);
+  --color-card: var(--color-bg-raised);
+  --shadow-card: 0 10px 30px rgb(20 40 50 / 0.07);
+  --shadow-card-hover: 0 14px 36px rgb(20 40 50 / 0.11);
 }
 
 /*
@@ -49,14 +54,23 @@
     font-family: var(--font-family-noto-sans-jp);
   }
 
+  /* auto のままだと、Chromium と WebKit は小さい仮名や「ー」を行頭に置く */
+  :root:lang(ja) {
+    line-break: strict;
+    overflow-wrap: anywhere;
+  }
+
   h1,
   h2,
   h3,
   h4 {
+    font-feature-settings: 'palt' 1;
     text-wrap: balance;
   }
 
-  p {
-    text-wrap: pretty;
+  /* 見出しへのリンクで、固定したヘッダーの下に見出しが隠れないようにする */
+  :where(h2, h3)[id] {
+    /* better-css-modules-disable-next-line tokens/spacing -- --header-h は LocaleShell が測ったヘッダーの実寸で、どの尺度の段でもない */
+    scroll-margin-top: calc(var(--header-h, 0px) + calc(var(--spacing) * 6));
   }
 }

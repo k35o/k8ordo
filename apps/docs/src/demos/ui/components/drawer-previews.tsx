@@ -58,11 +58,11 @@ export function DrawerCustomContentPreview() {
         <a className={styles.link} href={href('/:locale/ui/get-started')}>
           Get Started
         </a>
-        <a className={styles.link} href={href('/:locale/ui/theming')}>
-          Theming
+        <a className={styles.link} href={href('/:locale/ui/styling')}>
+          Styling
         </a>
         <a className={styles.link} href={href('/:locale/ui/i18n')}>
-          i18n
+          Localization
         </a>
         <a className={styles.link} href={href('/:locale/ui/components')}>
           Components

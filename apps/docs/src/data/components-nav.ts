@@ -12,7 +12,7 @@ export const pages = {
     path: '/:locale/ui/components/accordion',
     description: () =>
       text({
-        ja: '開閉できる節です。見出しを押すと本文が開きます。`<details>`で描くので、JavaScriptが動く前にも開きます。`Accordion.Button`は`<summary>`の中に`level`の見出しを描きます。',
+        ja: '開閉できる節です。見出しを押すと本文が開きます。`<details>`でレンダーするので、JavaScriptが動く前にも開きます。`Accordion.Button`は`<summary>`の中に`level`の見出しをレンダーします。',
         en: 'A collapsible section. Pressing its heading opens the body. It is drawn as a `<details>`, so it opens before JavaScript runs. `Accordion.Button` draws a heading of the given `level` inside the `<summary>`.',
       }),
   },
@@ -60,7 +60,7 @@ export const pages = {
     path: '/:locale/ui/components/breadcrumb',
     description: () =>
       text({
-        ja: '今のページまでの階層を示すパンくずリストです。',
+        ja: '現在のページまでの階層を示すパンくずリストです。',
         en: 'A breadcrumb trail showing the path to the current page.',
       }),
   },
@@ -92,7 +92,7 @@ export const pages = {
     path: '/:locale/ui/components/card',
     description: () =>
       text({
-        ja: '内容をまとめるカードです。既定は影の付いた見た目で、`bg-subtle`のページに置くことを想定しています。',
+        ja: '内容をまとめるカードです。デフォルトは影の付いた見た目で、`bg-subtle`のページに置くことを想定しています。',
         en: 'A card that groups content. By default it has a shadow, meant for a `bg-subtle` page.',
       }),
   },
@@ -212,7 +212,7 @@ export const pages = {
     path: '/:locale/ui/components/drawer',
     description: () =>
       text({
-        ja: '画面の端から出るパネルです。ナビゲーションや補助の操作を、ページを離れずに出すときに使います。開け閉めは`Dialog`と同じで、`renderTrigger`のボタンはJavaScriptが動く前にも開きます。',
+        ja: '画面の端から出るパネルです。ナビゲーションや補助の操作を、ページを離れずに出すときに使います。開閉は`Dialog`と同じで、`renderTrigger`のボタンはJavaScriptが動く前にも開きます。',
         en: 'A panel that slides in from the edge of the screen. Use it for navigation or secondary actions without leaving the page. It opens and closes like `Dialog`: the `renderTrigger` button opens it before JavaScript runs.',
       }),
   },
@@ -252,7 +252,7 @@ export const pages = {
     path: '/:locale/ui/components/form-control',
     description: () =>
       text({
-        ja: '入力欄にラベルとヘルプ、エラーの表示を付けるラッパーです。入力欄は`renderInput`で描きます。`Radio`のようなグループには`labelAs="group"`を付け、ラベルをグループの名前にします。Client Componentではないので、Server Componentからも`renderInput`を渡せます。',
+        ja: '入力欄にラベルとヘルプ、エラーの表示を付けるラッパーです。入力欄は`renderInput`でレンダーします。`Radio`のようなグループには`labelAs="group"`を付け、ラベルをグループの名前にします。Client Componentではないので、Server Componentからも`renderInput`を渡せます。',
         en: 'A wrapper that gives a field its label, help text and error text. The field itself is drawn in `renderInput`. For a group such as `Radio`, `labelAs="group"` makes the label the group’s name. It is not a Client Component, so a Server Component can pass it `renderInput` too.',
       }),
   },
@@ -284,7 +284,7 @@ export const pages = {
     path: '/:locale/ui/components/icons',
     description: () =>
       text({
-        ja: '`@k8ordo/ui/icons`のアイコンの一覧です。どれも`aria-hidden`の`<svg>`で、名前は周りのボタンなどが持ちます。名前は用途でなく、描いてある形から付けています。',
+        ja: '`@k8ordo/ui/icons`のアイコンの一覧です。どれも`aria-hidden`の`<svg>`で、名前は周りのボタンなどが持ちます。アイコンの名前は、用途でなく形から付けています。',
         en: 'The icons in `@k8ordo/ui/icons`. Each is an `aria-hidden` `<svg>`, and the control around it carries the name. An icon is named for the shape it draws, not for a use.',
       }),
     component: 'CheckIcon',
@@ -293,7 +293,7 @@ export const pages = {
     path: '/:locale/ui/components/kbd',
     description: () =>
       text({
-        ja: 'キーボードのキーを1つ、キーキャップとして描きます。ショートカットの説明に使います。',
+        ja: 'キーボードのキーを1つ、キーキャップの形で表示します。ショートカットの説明に使います。',
         en: 'One keyboard key, drawn as a key cap. Use it when describing a shortcut.',
       }),
   },
@@ -333,7 +333,7 @@ export const pages = {
     path: '/:locale/ui/components/popover',
     description: () =>
       text({
-        ja: 'トリガーの要素の近くに開くパネルです。いつも`role="dialog"`で開き、`label`が名前になります。地と角丸と影は`Popover.Content`が描くので、中身の余白は中に置く要素で作ります。位置はCSS Anchor Positioningで決めます。トリガーは`popovertarget`で開くので、JavaScriptが動く前にも開きます。',
+        ja: 'トリガーの要素の近くに開くパネルです。いつも`role="dialog"`で開き、`label`が名前になります。地と角丸と影は`Popover.Content`が付けるので、中身の余白は中に置く要素で作ります。位置はCSS Anchor Positioningで決めます。トリガーは`popovertarget`で開くので、JavaScriptが動く前にも開きます。',
         en: 'A panel that opens next to its trigger. It always opens as `role="dialog"`, named by `label`. `Popover.Content` draws the ground, the corners and the shadow, so the padding comes from what you put inside. CSS Anchor Positioning places it. The trigger opens it with `popovertarget`, so it opens before JavaScript runs.',
       }),
   },
@@ -349,7 +349,7 @@ export const pages = {
     path: '/:locale/ui/components/prose',
     description: () =>
       text({
-        ja: 'MarkdownやMDXから描いたHTMLに、本文の組版を戻すコンテナです。記事の本文を包みます。',
+        ja: 'MarkdownやMDXから変換したHTMLに、本文の組版を戻すコンテナです。記事の本文を包みます。',
         en: 'A container that puts the typesetting of body text back into HTML rendered from Markdown or MDX. Wrap an article’s body in it.',
       }),
   },
@@ -405,7 +405,7 @@ export const pages = {
     path: '/:locale/ui/components/side-nav',
     description: () =>
       text({
-        ja: '見出しごとにまとめたリンクのサイドナビです。今のページは傍線で示します。',
+        ja: '見出しごとにまとめたリンクのサイドナビです。現在のページは傍線で示します。',
         en: 'Side navigation with links grouped under titles. The current page is marked with a bar.',
       }),
   },

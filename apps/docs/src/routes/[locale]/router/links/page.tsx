@@ -1,389 +1,237 @@
 import { text } from '@k8ordo/i18n';
 
-import { Note } from '../../../../components/callout';
-import { CodeBlock } from '../../../../components/code-block';
-import { DocPage, DocSection } from '../../../../components/doc-page';
-import { PageLink } from '../../../../components/page-link';
-import { Rich } from '../../../../components/rich';
+import { CodeCard } from '../../../../components/code-card';
+import { LearnPage, LearnSection } from '../../../../components/learn-page';
+import { LocaleAnchor } from '../../../../components/locale-anchor';
+import { InlineCode, Rich } from '../../../../components/rich';
 
-const HREF = `href('/products'); // '/products'
-href('/products/:id', { id: '42' }); // '/products/42'
-href('/products/:id', { id: 42 }); // '/products/42'
-href('/products/:id', { id: 'a/b' }); // '/products/a%2Fb'`;
+const HREF = `<a href={href('/products/:id', { id: product.id })}>{product.name}</a>
+<a href={href('/')}>Home</a>`;
 
-const ANCHOR = `import { href } from '@k8ordo/router';
+const BIND = `import { bindParams } from '@k8ordo/router';
 
-type Props = { id: string; name: string };
+import { locales } from './i18n';
 
-export function ProductCard({ id, name }: Props) {
-  return <a href={href('/products/:id', { id })}>{name}</a>;
-}`;
+export const href = bindParams(() => ({ locale: locales.getLocale() }));`;
 
-const NAVIGATE = `navigation.navigate(href('/products/:id', { id: '42' }));
-navigation.navigate(href('/products'), { history: 'replace' });`;
+const BOUND = `<a href={href('/:locale/products/:id', { id: '42' })}>Product</a>`;
 
-const FINISHED = `import { href } from '@k8ordo/router';
-import { useTransition } from 'react';
+const CURRENT = `import { href, useMatch } from '@k8ordo/router';
 
-const isAbort = (error: unknown) =>
-  error instanceof DOMException && error.name === 'AbortError';
-
-export function OpenButton({ id }: { id: string }) {
-  const [isPending, startTransition] = useTransition();
-  const open = () => {
-    startTransition(async () => {
-      try {
-        await navigation.navigate(href('/products/:id', { id })).finished;
-      } catch (error) {
-        if (!isAbort(error)) throw error;
-      }
-    });
-  };
-
+export function ProductsLink() {
+  const here = useMatch('/products') !== null;
+  const below = useMatch('/products/*') !== null;
   return (
-    <button disabled={isPending} onClick={open} type="button">
-      {isPending ? 'Opening…' : 'Open'}
-    </button>
+    <a
+      aria-current={here ? 'page' : below ? 'true' : undefined}
+      href={href('/products')}
+    >
+      Products
+    </a>
   );
 }`;
 
-const DOWNLOAD = `<a download href="/report.pdf">
-  Download the report
-</a>`;
+const PENDING = `import { usePendingPathname } from '@k8ordo/router';
+
+export function Progress() {
+  const pending = usePendingPathname();
+  if (pending === null) return null;
+  return <progress aria-label={\`Loading \${pending}\`} />;
+}`;
+
+const BASE = `import { href, withBase } from '@k8ordo/router';
+
+const products = href('/products');
+const logo = withBase('/logo.svg');`;
 
 export default function RouterLinksPage() {
-  const see = text({ ja: 'を見てください。', en: '.' });
-
+  const hrefText = text({ ja: '`href`', en: '`href`' });
+  const sharedParam = text({ ja: '共通のパラメータ', en: 'A shared param' });
+  const currentPage = text({ ja: '現在のページ', en: 'The current page' });
+  const pageLoading = text({
+    ja: '読み込み中のページ',
+    en: 'The page loading',
+  });
+  const basePath = text({ ja: 'ベースのパス', en: 'The base path' });
   return (
-    <DocPage
+    <LearnPage
       introduction={text({
-        ja: 'ルート表のパターンから`href`でリンクのURLを作り、ふつうの`<a>`に渡します。ボタンを押したあとなど、コードからページを移るときは、同じURLを`navigation.navigate()`に渡します。',
-        en: 'Build a link’s URL with `href` from a pattern in the route table and hand it to a plain `<a>`. To change pages from code, after a button press for instance, hand the same URL to `navigation.navigate()`.',
+        ja: 'パターンからリンクを作り、現在のページに印を付けます。',
+        en: 'Build links from patterns, and mark the page the visitor is on.',
       })}
       path="/:locale/router/links"
     >
-      <DocSection
-        id="href"
-        title={text({ ja: 'リンク先のURL', en: 'Link URLs' })}
-      >
-        <CodeBlock code={HREF} lang="ts" />
+      <LearnSection id="href" title={hrefText}>
+        <CodeCard code={HREF} lang="tsx" />
         <p>
           <Rich>
             {text({
-              ja: '`href`は、パターンとparamからURLの文字列を作ります。paramの無いパターンには、2つ目の引数を渡しません。',
-              en: '`href` builds a URL string from a pattern and its params. A pattern without params takes no second argument.',
+              ja: '`href`は、パターンとパラメータからURLを作ります。パラメータの無いパターンには、2つ目の引数を渡しません。',
+              en: '`href` builds a URL from a pattern and its params. A pattern without params takes no second argument.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: 'paramの値には、文字列のほかに数値と`bigint`と真偽値を渡せます。値は`encodeURIComponent`で符号化されるので、`/`を含む値もパスの1つの区間になります。',
-              en: 'A param value is a string, a number, a `bigint` or a boolean. Values are encoded with `encodeURIComponent`, so one containing `/` still becomes a single path segment.',
+              ja: '値は`encodeURIComponent`でエスケープします。数や真偽値も、そのまま渡せます。',
+              en: 'Each value is escaped with `encodeURIComponent`. Numbers and booleans go in as they are.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '返り値は、`<a>`の`href`属性にそのまま渡せます。アプリをベースパスの下で配信しているときは、ベースパスが先頭に付きます。詳しくは',
-              en: 'The result goes straight into an `<a>`’s `href` attribute. When the app is served under a base path, the base path comes first. See ',
+              ja: 'コードからページを切り替えるときは、`href(…)`で作ったURLを`navigation.navigate()`に渡します。',
+              en: 'To change the page from code, pass the URL `href(…)` builds to `navigation.navigate()`.',
             })}
           </Rich>
-          <PageLink path="/:locale/router/base" />
-          <Rich>{see}</Rich>
         </p>
-        <Note>
-          <p>
-            <Rich>
-              {text({
-                ja: '型エラーを無視して呼ぶと、次の3つの場合に実行時に`href:`で始まる`TypeError`になります。',
-                en: 'If a call gets past the type checks, it throws a `TypeError` starting with `href:` at run time in three cases:',
-              })}
-            </Rich>
-          </p>
-          <ul>
-            {[
-              text({
-                ja: '`/*`を含むパターン：`is a wildcard, which matches pathnames but names none`',
-                en: 'A pattern containing `/*`: `is a wildcard, which matches pathnames but names none`',
-              }),
-              text({
-                ja: '値の無いparam：`needs a value for ":id"`',
-                en: 'A param without a value: `needs a value for ":id"`',
-              }),
-              text({
-                ja: 'オブジェクトなど、URLに書けない値：`has no URL spelling`',
-                en: 'A value with no URL form, such as an object: `has no URL spelling`',
-              }),
-            ].map((item) => (
-              <li key={item}>
-                <Rich>{item}</Rich>
-              </li>
-            ))}
-          </ul>
-        </Note>
-      </DocSection>
-
-      <DocSection
-        id="anchor"
-        title={text({ ja: 'リンクの書き方', en: 'Writing a link' })}
-      >
-        <CodeBlock
-          code={ANCHOR}
+      </LearnSection>
+      <LearnSection id="bind" title={sharedParam}>
+        <CodeCard code={BIND} lang="ts" marks={[5]} title="src/links.ts" />
+        <CodeCard code={BOUND} lang="tsx" />
+        <p>
+          <Rich>
+            {text({
+              ja: '`bindParams`は、どのリンクにも入るパラメータを省ける`href`を作ります。例では、`:locale`を書かずにリンクを作れます。',
+              en: '`bindParams` makes an `href` that leaves out a param every link shares. Here, a link needs no `:locale`.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '`bindParams`に渡した関数は、`href`を呼ぶたびに呼ばれるので、その時点のロケールが入ります。`href`に渡した値は、関数が返す値より優先します。',
+              en: 'The function given to `bindParams` runs at every `href` call, so the current locale goes in. A value passed to `href` wins over the function’s.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '例の`locales`は、',
+              en: 'The `locales` here is the locale set defined with ',
+            })}
+          </Rich>
+          <LocaleAnchor path="/:locale/i18n">
+            <InlineCode>@k8ordo/i18n</InlineCode>
+          </LocaleAnchor>
+          <Rich>
+            {text({
+              ja: 'で定義したロケールの一覧です。',
+              en: '.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection id="current" title={currentPage}>
+        <CodeCard
+          code={CURRENT}
           lang="tsx"
-          marks={{ 6: 'highlight' }}
-          title="src/product-card.tsx"
+          marks={[4, 5, 8]}
+          title="src/components/products-link.tsx"
         />
         <p>
           <Rich>
             {text({
-              ja: 'このルーターに`<Link>`コンポーネントはありません。`<a>`をクリックするとブラウザが`navigate`イベントを発火し、ルーターがそれを受け取ってページを切り替えます。パターンの検査は`href`が行うので、リンクは`<a>`のまま書きます。',
-              en: 'This router has no `<Link>` component. Clicking an `<a>` fires the browser’s `navigate` event, and the router handles that event and changes the page. `href` checks the pattern, so links stay plain `<a>` elements.',
+              ja: '`useMatch`は、現在のパスがパターンに合うとパラメータを、合わないと`null`を返します。',
+              en: '`useMatch` returns the params when the current path matches the pattern, and `null` when it does not.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: 'ほかのオリジンやルート表に無いパスへのリンクは、ブラウザがふつうに読み込みます（',
-              en: 'A link to another origin, or to a path missing from the route table, is an ordinary page load (see ',
-            })}
-          </Rich>
-          <PageLink path="/:locale/router/how-it-works" />
-          <Rich>{text({ ja: '）。', en: ').' })}</Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '今開いているページへのリンクに印を付けるには、`useMatch`を使います。書き方は',
-              en: 'To mark the link to the page that is open, use `useMatch`. See ',
-            })}
-          </Rich>
-          <PageLink path="/:locale/router/location" />
-          <Rich>{see}</Rich>
-        </p>
-      </DocSection>
-
-      <DocSection
-        id="navigate"
-        title={text({ ja: 'コードからの遷移', en: 'Navigation from code' })}
-      >
-        <CodeBlock code={NAVIGATE} lang="ts" />
-        <p>
-          <Rich>
-            {text({
-              ja: 'コードからページを移るときは、`href`で作ったURLをNavigation APIの`navigation.navigate()`に渡します。リンクと同じURLなので、ルーターもリンクと同じように扱います。別のURLへ移るときは履歴に新しいエントリを追加するので、ブラウザの戻るボタンで前のページに戻れます。移るための関数をルーターが別に持たないのは、`href`が型とベースパスをすでに受け持っていて、同じことの2つ目の書き方になるからです。',
-              en: 'To change pages from code, hand a URL from `href` to the Navigation API’s `navigation.navigate()`. It is the same URL a link points at, and the router handles it the way it handles the link. Going to another URL adds a new history entry, so the browser’s back button returns to the previous page. The router has no function of its own for this: `href` already covers the types and the base path, and a second one would be a second way to write the same thing.',
+              ja: '`/*`を足したパターンは、その下のページに合います。`{ inclusive: true }`を渡すと、そのページ自身にも合います。',
+              en: 'A pattern with `/*` added matches the pages below it. With `{ inclusive: true }`, it matches the page itself too.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: "今のエントリを置き換えるには、`navigation.navigate()`の2つ目の引数に`{ history: 'replace' }`を渡します。",
-              en: "To replace the current entry instead, pass `{ history: 'replace' }` as `navigation.navigate()`’s second argument.",
+              ja: '`useMatch`はフックなので、Server Componentでは`matchPath(pattern, pathname)`に現在のパスを渡して使います。',
+              en: '`useMatch` is a hook, so a Server Component passes the current path to `matchPath(pattern, pathname)` instead.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: 'ページを変えるのは`navigation.navigate(href(…))`、ページの中の状態だけを変えるのは`@k8ordo/state`の`update()`です。詳しくは',
-              en: 'A page change is `navigation.navigate(href(…))`; a change of state within the page is `@k8ordo/state`’s `update()`. See ',
-            })}
-          </Rich>
-          <PageLink path="/:locale/state/url" />
-          <Rich>{see}</Rich>
-        </p>
-      </DocSection>
-
-      <DocSection
-        id="one-way"
-        title={text({ ja: 'URLの書き方', en: 'One way per URL' })}
-      >
-        <p>
-          <Rich>
-            {text({
-              ja: 'URLを扱う操作は、`@k8ordo/router`と`@k8ordo/state`と`@k8ordo/framework`のどれでも、書き方が操作ごとに1つです。',
-              en: 'Each thing an application does with a URL has one way to write it, the same under `@k8ordo/router`, `@k8ordo/state` and `@k8ordo/framework`.',
-            })}
-          </Rich>
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th>{text({ ja: 'すること', en: 'To' })}</th>
-              <th>{text({ ja: '書き方', en: 'Write' })}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[
-              {
-                to: text({ ja: 'ページへのリンク', en: 'Link to a page' }),
-                write: '`href(pattern, params)`',
-              },
-              {
-                to: text({
-                  ja: 'ページへの状態つきのリンク',
-                  en: 'Link to a page with its state',
-                }),
-                write: '`def.href(href(pattern, params), values)`',
-              },
-              {
-                to: text({
-                  ja: '今のページの状態だけを変えるリンク',
-                  en: 'Link to the page itself with other state',
-                }),
-                write: "`def.href('', values)`",
-              },
-              {
-                to: text({
-                  ja: '表示中のページを調べる',
-                  en: 'Ask which page is showing',
-                }),
-                write: text({
-                  ja: 'Server Componentでは`matchPath(pattern, pathname)`、Client Componentでは`useMatch(pattern)`',
-                  en: '`matchPath(pattern, pathname)` in a Server Component, `useMatch(pattern)` in a Client Component',
-                }),
-              },
-              {
-                to: text({
-                  ja: 'コードからページを変える',
-                  en: 'Change the page from code',
-                }),
-                write: '`navigation.navigate(href(pattern, params))`',
-              },
-              {
-                to: text({ ja: '状態を変える', en: 'Change the state' }),
-                write: '`update(values)`',
-              },
-              {
-                to: text({
-                  ja: 'ページの場所を恒久的に移す',
-                  en: 'Move a page for good',
-                }),
-                write: text({
-                  ja: '`redirect.ts`（`to`は表のパターン）',
-                  en: '`redirect.ts`, its `to` a table pattern',
-                }),
-              },
-              {
-                to: text({
-                  ja: 'Server Action、`guard.ts`、`route.ts`からリダイレクトする',
-                  en: 'Redirect from a Server Action, a `guard.ts` or a `route.ts`',
-                }),
-                write: '`redirect(href(pattern, params))`',
-              },
-              {
-                to: text({
-                  ja: '表示中のページを別のロケールで開く',
-                  en: 'Show the page on screen in another locale',
-                }),
-                write: '`withBase(locales.localize(pathname, locale))`',
-              },
-            ].map(({ to, write }) => (
-              <tr key={to}>
-                <td>
-                  <Rich>{to}</Rich>
-                </td>
-                <td>
-                  <Rich>{write}</Rich>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p>
-          <Rich>
-            {text({
-              ja: '最後の行だけは、パターンでなく`pathname`からURLを作ります。ほかの場面では、`pathname`と`href()`を比べたりつないだりしません。`pathname`はViteの`base`を含まず、`href()`は含むからです。',
-              en: 'The last row is the one URL built from a pathname rather than a pattern. Nowhere else compare or combine `pathname` and `href()`: `pathname` leaves Vite’s `base` out, and `href()` includes it.',
+              ja: '`usePathname`は、ベースのパスと末尾の`/`を除いた現在のパスを返します。クエリと`#`の後ろは含みません。',
+              en: '`usePathname` returns the current path without the base and trailing slashes. It never includes the search or the `#` part.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '`[locale]`のアプリでは、ロケールを束ねた`href`を置いたモジュールからだけ`href`をimportします。ルーターの`href`も同じ名前で、型検査も通ってしまいます。束ね方は',
-              en: 'In a `[locale]` application, import `href` only from the module that binds the locale: the router’s own `href` has the same name and type-checks too. For binding it, see ',
+              ja: '現在のページかどうかを、`usePathname() === href(…)`のように比べないでください。ベースのパスや末尾の`/`で食い違います。',
+              en: 'Never tell the current page by comparing `usePathname() === href(…)`: the base path and trailing slashes would differ.',
             })}
           </Rich>
-          <PageLink path="/:locale/router/bind-params" />
-          <Rich>{see}</Rich>
         </p>
-      </DocSection>
-
-      <DocSection
-        id="finished"
-        title={text({ ja: '`finished`の待ち方', en: 'Awaiting `finished`' })}
-      >
-        <CodeBlock
-          code={FINISHED}
+      </LearnSection>
+      <LearnSection id="pending" title={pageLoading}>
+        <CodeCard
+          code={PENDING}
           lang="tsx"
-          marks={{ 12: 'highlight' }}
-          title="src/open-button.tsx"
+          marks={[4]}
+          title="src/components/progress.tsx"
         />
         <p>
           <Rich>
             {text({
-              ja: '`navigation.navigate()`は`{ committed, finished }`を返します。ルーターがインターセプトしたページの変更では、`finished`は新しいページが画面に表示されたときに解決します。',
-              en: '`navigation.navigate()` returns `{ committed, finished }`. For a page change the router intercepts, `finished` resolves once the new page is on screen.',
+              ja: '`usePathname`は、URLが変わった時点で変わります。次のページが画面に出るのは、その後です。',
+              en: '`usePathname` changes when the URL changes. The next page reaches the screen after that.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '`useTransition`のアクションの中で`finished`を待つと、ページが表示されるまで`isPending`が`true`になります。',
-              en: 'Await `finished` inside a `useTransition` action, and `isPending` is `true` until the page is on screen.',
+              ja: '`usePendingPathname`は、読み込み中のページのパスを返します。次のページが画面に出ると、`null`に戻ります。',
+              en: '`usePendingPathname` returns the path of the page loading. It goes back to `null` once that page is on screen.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '待っている間に別のナビゲーションが始まると、`finished`は`AbortError`という名前の`DOMException`でrejectします。例のように中断だけを無視して、ほかのエラーは`throw`し直します。',
-              en: 'If another navigation starts while you wait, `finished` rejects with a `DOMException` named `AbortError`. As in the example, ignore the abort and rethrow anything else.',
+              ja: 'Providerで囲む必要は無く、どのコンポーネントから読んでも同じ値です。パスが変わらないナビゲーションでは、`null`のままです。',
+              en: 'It needs no provider, and every component reads the same value. A navigation that keeps the path leaves it `null`.',
             })}
           </Rich>
         </p>
-      </DocSection>
-
-      <DocSection
-        id="download"
-        title={text({ ja: 'ファイルへのリンク', en: 'File links' })}
-      >
-        <CodeBlock code={DOWNLOAD} lang="tsx" />
+      </LearnSection>
+      <LearnSection id="base" title={basePath}>
+        <CodeCard code={BASE} lang="ts" marks={[3, 4]} />
         <p>
           <Rich>
             {text({
-              ja: 'ルート表の最後に`/*`を置くと、表はどのパスにも一致します。ホストが配信するファイルへのリンクもルーターが扱うので、`/report.pdf`を開くとファイルでなく`/*`のページが描画されます。',
-              en: 'With `/*` at the end of the route table, the table matches every path. The router then handles a link to a file the host serves too, so opening `/report.pdf` renders the `/*` page instead of the file.',
+              ja: "Viteの`base`を`/docs/`にすると、`href('/products')`は`/docs/products`を返します。",
+              en: "With Vite’s `base` set to `/docs/`, `href('/products')` returns `/docs/products`.",
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '`download`属性を付けると、`navigate`イベントの`downloadRequest`が`null`でなくなります。ルーターはこのイベントを扱わないので、ファイルがそのまま保存されます。',
-              en: 'With the `download` attribute, the `navigate` event’s `downloadRequest` is no longer `null`. The router does not handle that event, so the file is saved as is.',
+              ja: '表にはベースを書きません。`usePathname`が返すパスにも、表と照らし合わせるパスにも、ベースは入りません。',
+              en: 'The table never spells the base. `usePathname` and the matching both read the path without it.',
             })}
           </Rich>
         </p>
-        <Note>
-          <p>
-            <Rich>
-              {text({
-                ja: '`@k8ordo/framework`の下でも、`download`を付けると読み込み直しの往復を省けます。詳しくは',
-                en: 'Under `@k8ordo/framework`, `download` also saves a reload. See ',
-              })}
-            </Rich>
-            <PageLink path="/:locale/framework/deploy" />
-            <Rich>{see}</Rich>
-          </p>
-        </Note>
-      </DocSection>
-    </DocPage>
+        <p>
+          <Rich>
+            {text({
+              ja: '`public/`のファイルのような表の外のパスには、`withBase`を使います。',
+              en: 'For a path outside the table, such as a file in `public/`, use `withBase`.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+    </LearnPage>
   );
 }
