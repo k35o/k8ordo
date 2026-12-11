@@ -24,7 +24,7 @@ Run from the repository root:
 pnpm build              # Build all packages and apps
 pnpm build:examples     # Build all examples
 pnpm test               # Run all tests
-pnpm test:examples      # Run the examples' tests, which read their builds
+pnpm test:examples      # Run the examples' tests, which build what they read
 pnpm typecheck          # Type check all packages
 pnpm check              # Lint/format check (Oxlint/Oxfmt via vp)
 pnpm check:write        # Lint/format check with auto-fix

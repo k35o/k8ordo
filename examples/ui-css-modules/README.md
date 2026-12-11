@@ -43,13 +43,13 @@ pnpm --filter example-ui-css-modules dev
 
 ## Scripts
 
-| Command          | Description                             |
-| ---------------- | --------------------------------------- |
-| `pnpm dev`       | 開発サーバーを起動                      |
-| `pnpm build`     | プロダクションビルド                    |
-| `pnpm test`      | 配布 CSS の消費契約テスト（先に build） |
-| `pnpm typecheck` | 型チェック                              |
-| `pnpm check`     | lint / format チェック                  |
+| Command          | Description                               |
+| ---------------- | ----------------------------------------- |
+| `pnpm dev`       | 開発サーバーを起動                        |
+| `pnpm build`     | プロダクションビルド                      |
+| `pnpm test`      | ビルドして、配布 CSS の消費契約を確かめる |
+| `pnpm typecheck` | 型チェック                                |
+| `pnpm check`     | lint / format チェック                    |
 
 ## Structure
 

@@ -224,10 +224,7 @@ jobs:
       # ビルドが通るだけでは「生成 UI のデモが実は何も描画しない」
       # 「フレームワークが 1 枚も書き出していない」を検出できないため、
       # デモの spec / DSL を実パーサに通し、フレームワークの出力とハンドラを
-      # 主張する test も併せて回す。
-      - name: Build examples
-        run: pnpm build:examples
-
+      # 主張する test を回す。ビルドは、その出力を読むテストがそれぞれ走らせる
       - name: Verify examples
         run: pnpm test:examples
 
