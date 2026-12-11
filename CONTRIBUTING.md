@@ -83,7 +83,7 @@ The catalog's prop schemas (`packages/ui/src/catalog/schemas.ts`) are not just v
 
 Every package's `docs/**` is published to npm (see `files` in its manifest) and is read by AI coding assistants out of `node_modules/@k8ordo/<name>/docs/`. Stale examples there are shipped defects, not just documentation debt.
 
-Any pull request that changes a package's public API must update, **in the same PR**, that package's `docs/GUIDE.md`, `docs/llms.txt` and `README.md` (and `docs/references/*.md` where the package has them — `@k8ordo/ui`, `@k8ordo/framework` — plus, for `@k8ordo/ui`, `.claude/skills/ui-design/SKILL.md` when a path or section it points to changes — it only bridges to the shipped docs), plus its landing page under `apps/docs/src/routes/[locale]/<name>/`.
+Any pull request that changes a package's public API must update, **in the same PR**, that package's `docs/GUIDE.md`, `docs/references/*.md`, `docs/llms.txt` and `README.md` (plus, for `@k8ordo/ui`, `.claude/skills/ui-design/SKILL.md` when a path or section it points to changes — it only bridges to the shipped docs), plus its pages under `apps/docs/src/routes/[locale]/<name>/`.
 
 ## Testing `@k8ordo/ui`: writing a story is writing a test
 
