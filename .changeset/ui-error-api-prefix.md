@@ -10,6 +10,6 @@
 - これまで`Tooltip.Trigger`と`Tooltip.Content`、`SubMenu`はPopoverの文で拒んでいました。いまは`Tooltip`とメニューの文で拒みます。
 - `useToast`を`ToastProvider`の外で呼んだときの文は`useToast: no <ToastProvider> above it`です。
 
-`Calendar`と`DatePicker`が`YYYY-MM-DD`の暦日でない値で投げる`RangeError`の文も、`Calendar: "2023-02-30" is not a YYYY-MM-DD calendar date`のように`Calendar:`で始まる形にしました。`Calendar`がサーバーで描かずにブラウザに任せる理由の文は、日本語から英語の`Calendar: decides today in the visitor's time zone`にしました。
+`Calendar`と`DatePicker`が`YYYY-MM-DD`の暦日でない値で投げるエラーは、`RangeError`から`TypeError`にし、文も`Calendar: "2023-02-30" is not a YYYY-MM-DD calendar date`のように`Calendar:`で始まる形にしました。渡した値の誤りは、どのパッケージでも`TypeError`で拒みます。`Calendar`がサーバーで描かずにブラウザに任せる理由の文は、日本語から英語の`Calendar: decides today in the visitor's time zone`にしました。
 
 エラー文を文字列で照らし合わせているテストは、新しい文に合わせてください。

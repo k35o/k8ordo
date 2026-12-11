@@ -45,7 +45,7 @@ export const isIsoDate = (value: string): boolean => toUtcDate(value) !== null;
 const parts = (value: IsoDate): [number, number, number] => {
   const date = toUtcDate(value);
   if (date === null) {
-    throw new RangeError(
+    throw new TypeError(
       `Calendar: ${JSON.stringify(value)} is not a YYYY-MM-DD calendar date`,
     );
   }
@@ -176,9 +176,9 @@ if (import.meta.vitest) {
   });
 
   describe('addDays', () => {
-    it('実在しない日付は英語の RangeError にする', () => {
+    it('実在しない日付は英語の TypeError にする', () => {
       expect(() => addDays('2023-02-30', 1)).toThrow(
-        new RangeError(
+        new TypeError(
           'Calendar: "2023-02-30" is not a YYYY-MM-DD calendar date',
         ),
       );

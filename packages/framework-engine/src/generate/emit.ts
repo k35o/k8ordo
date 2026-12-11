@@ -564,7 +564,7 @@ export const emitRoutesModule = (
   const catchAllStacks = new Map<string, readonly string[]>();
   // Per page pattern that exports `search`, what reads it, made from the
   // page's module.
-  const searchReaders = new Map<string, string>();
+  const searchDefinitions = new Map<string, string>();
   for (const [file, name] of namer.names) {
     const belief = byFile.get(file);
     if (belief === undefined) continue;
@@ -594,9 +594,9 @@ export const emitRoutesModule = (
       }
       if (belief.kind === 'route') continue;
       if (withSearch.has(file)) {
-        searchReaders.set(
+        searchDefinitions.set(
           pattern,
-          `(page: Loaded<typeof ${name}>) => urlReader(page.search)`,
+          `(page: Loaded<typeof ${name}>) => page.search satisfies SearchDefinition`,
         );
       }
       const typedBy = stacks.has(pattern)
@@ -678,7 +678,7 @@ export const emitRoutesModule = (
     routeFiles.length > 0 ||
     shells.length > 0 ||
     supplies.length > 0 ||
-    searchReaders.size > 0 ||
+    searchDefinitions.size > 0 ||
     [...namer.names.keys()].some(
       (file) => withParams.has(file) && isLate(file),
     );
@@ -717,9 +717,6 @@ export const emitRoutesModule = (
     bannerFrom('routes/'),
     '',
     `import { defineRoutes } from '${GENERATED_FROM}';`,
-    ...(searchReaders.size > 0
-      ? [`import { urlReader } from '@k8ordo/state/internal';`]
-      : []),
     `import type { ${typeImports.join(', ')} } from '${GENERATED_FROM}';`,
     ...(hasLazy ? [`import { lazy } from 'react';`] : []),
     `import type { ComponentType${hasLayout ? ', ReactNode' : ''} } from 'react';`,
@@ -854,17 +851,28 @@ export const emitRoutesModule = (
           '',
         ]
       : []),
-    '// Per page pattern that exports `search`, what reads it out of the URL —',
-    "// @k8ordo/state's reading of a url declaration, made from the page's module.",
-    '// The page receives what it read, and a client navigation that changes',
-    '// the search loads it again.',
-    'export const searchReaders = {',
-    ...toFunctions(searchReaders),
+    ...(searchDefinitions.size > 0
+      ? [
+          '// What a page exports as `search`: a page state of @k8ordo/state that',
+          '// declares url fields.',
+          'type SearchDefinition = {',
+          "  readonly kind: 'page';",
+          '  readonly url: object;',
+          '  readonly parseUrl: (input: URLSearchParams) => object;',
+          '};',
+          '',
+        ]
+      : []),
+    '// Per page pattern that exports `search`, the page state it exports, whose',
+    '// `parseUrl` reads the search. The page receives what it read, and a',
+    '// client navigation that changes the search loads it again.',
+    'export const searchDefinitions = {',
+    ...toFunctions(searchDefinitions),
     '} as const;',
     '',
     '// What each of those pages receives as `search`.',
     'export type SearchReads = {',
-    '  readonly [P in keyof typeof searchReaders]: (typeof searchReaders)[P] extends (...args: never) => (...args: never) => infer R ? R : never;',
+    '  readonly [P in keyof typeof searchDefinitions]: (typeof searchDefinitions)[P] extends (...args: never) => { readonly parseUrl: (...args: never) => infer R } ? R : never;',
     '};',
     '',
     '// Per pattern, what reads the page or the not-found that answers it. The',

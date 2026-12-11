@@ -59,9 +59,7 @@ export async function POST({ request }: RouteContext<'/events'>) {
 
 const SEARCH = `import type { PageProps } from '@k8ordo/framework';
 
-import { listState } from '../../state';
-
-export const search = listState.url;
+export { listState as search } from '../../state';
 
 export default async function ProductsPage({
   search: { q, page },
@@ -241,7 +239,7 @@ export default function FrameworkServerPage() {
         <CodeCard
           code={SEARCH}
           lang="tsx"
-          marks={[5, 8]}
+          marks={[3, 6]}
           title="src/routes/products/page.tsx"
         />
         <p>
@@ -256,7 +254,7 @@ export default function FrameworkServerPage() {
           <Rich>
             {text({
               ja: '`search`には、',
-              en: 'Set `search` to the `url` of a state defined with ',
+              en: 'Export a state defined with ',
             })}
           </Rich>
           <LocaleAnchor path="/:locale/state">
@@ -264,8 +262,8 @@ export default function FrameworkServerPage() {
           </LocaleAnchor>
           <Rich>
             {text({
-              ja: 'で定義したstateの`url`を渡します。アプリの依存に、`@k8ordo/state`が要ります。',
-              en: '. The application needs `@k8ordo/state` as a dependency.',
+              ja: 'で定義したstateを、定義のままexportします。',
+              en: ' as `search`, the definition itself.',
             })}
           </Rich>
         </p>

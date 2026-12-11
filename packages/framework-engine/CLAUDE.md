@@ -853,14 +853,15 @@ pnpm check         # check:write to auto-fix
   `text()` calls — and neither a refused pattern's locale nor any other reaches the
   handler's caller, which under static mode is one context for every page.
 - **Only a page that declared it reads the search.** A page exporting
-  `search` (a `@k8ordo/state` url declaration) is found by parsing, like
-  `params`; the generated table reads it through state's
-  `urlReader` (`@k8ordo/state/internal`, the entry no application imports)
-  in `searchReaders`, made from the page's module (the handler
-  keeps one per module), types the page's `search` by what that returns
-  (`SearchReads`), and the generated `Register` carries it for `PageProps` — which is
-  why the generator refuses the export in an application that does not
-  depend on `@k8ordo/state`. The handler hands the leaf what it read from
+  `search` (a `@k8ordo/state` page state, the definition itself) is found
+  by parsing, like `params`; the generated table lists it per pattern in
+  `searchDefinitions`, each checked against `SearchDefinition` (a page
+  state with `url` fields, written out structurally so the table imports
+  nothing of state), types the page's `search` by what its `parseUrl`
+  returns (`SearchReads`), and the generated `Register` carries it for
+  `PageProps`. The handler checks the export again before reading
+  (`runtime/search.ts`, since a type error does not stop `vite dev`) and
+  calls its `parseUrl`. The handler hands the leaf what it read from
   the request's own search (a payload is asked for with the page's search on
   its URL) and puts the search it was rendered with on the payload
   (`Payload.search`, absent for every other page); `app-router.tsx` keeps the
@@ -1210,6 +1211,7 @@ src/
   runtime/recover.tsx        a failed client render falls back to a document load
   runtime/reload.ts          location.reload, the one seam a test can watch
   runtime/params.ts          reads the params declarations along a matched stack, and above a not-found; hands acceptLocale what each read
+  runtime/search.ts          the page state a page exports as search, checked before its parseUrl reads the search
   runtime/mount.tsx          hydrate the HTML as rendered; renderedHere, whether it was rendered where the browser is
   runtime/hydrating-pathname.ts  the pathname @k8ordo/i18n reads while HTML rendered elsewhere is hydrated, and when it is
   runtime/pathname.ts        decodePathname, before a pathname may name a file
@@ -1271,8 +1273,7 @@ fixtures/
                              awaiting it under a client component's
                              <Suspense>, under an error.tsx, and in a prop
                              never rendered), which runtime/streaming.test.ts
-                             streams to each engine; state.ts stands in for
-                             @k8ordo/state
+                             streams to each engine
   client-css/src/routes/     a layout rendering a client component that imports
                              CSS, whose HTML runtime/client-css.test.ts reads
   css-targets/src/routes/    a layout importing CSS that uses light-dark() and

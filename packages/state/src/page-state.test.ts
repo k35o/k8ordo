@@ -10,7 +10,7 @@ import {
   vi,
 } from 'vite-plus/test';
 
-import { definePageState, urlReader } from './page-state';
+import { definePageState } from './page-state';
 
 const listState = definePageState('list', {
   url: {
@@ -19,31 +19,6 @@ const listState = definePageState('list', {
     tags: field.list(field.string()),
     sort: field.enum(['new', 'old']),
   },
-});
-
-describe('urlReader', () => {
-  it('reads a search the way the definition its fields came from does', () => {
-    const read = urlReader(listState.url);
-    const search = new URLSearchParams('q=shoes&page=zero&tags=a&tags=b');
-    expect(read(search)).toStrictEqual(listState.parseUrl(search));
-    expect(read(search)).toStrictEqual({
-      q: 'shoes',
-      page: 1,
-      tags: ['a', 'b'],
-      sort: undefined,
-    });
-  });
-
-  it('is offered from the internal entry the framework imports, never from the main one', async () => {
-    expect(Object.keys(await import('./index'))).not.toContain('urlReader');
-    expect((await import('./internal')).urlReader).toBe(urlReader);
-  });
-
-  it('refuses fields a URL cannot hold, when it is built', () => {
-    expect(() =>
-      urlReader({ tags: field.list(field.string(), { default: ['a'] }) }),
-    ).toThrow(/^urlReader: url field "tags" is a list with a default/u);
-  });
 });
 
 describe('parseUrl', () => {

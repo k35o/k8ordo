@@ -1,8 +1,10 @@
+import { field } from '@k8ordo/field';
+import { definePageState } from '@k8ordo/state';
+
 import { wait } from '../../lib/wait';
 
-// フィクスチャのビルドは @k8ordo/state をこの読み方そのものに差し替える
-export const search = (params: URLSearchParams): { q: string } => ({
-  q: params.get('q') ?? '',
+export const search = definePageState('search', {
+  url: { q: field.string() },
 });
 
 // search を読む、loading.tsx の無いページ。q が slow で始まると待つ

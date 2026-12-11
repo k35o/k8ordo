@@ -37,13 +37,17 @@ describe('framework', () => {
         routesDir: 'app/routes',
       }),
     ).toThrow(
-      "framework() takes no routesDir — under mode: 'static' it takes mode, reactCompiler, headers, csp, site",
+      new TypeError(
+        "framework() takes no routesDir — under mode: 'static' it takes mode, reactCompiler, headers, csp, site",
+      ),
     );
     expect(() =>
       // @ts-expect-error a key spelt wrong is no option
       framework({ mode: 'server', reactcompiler: true, paths: [] }),
     ).toThrow(
-      "framework() takes no reactcompiler, paths — under mode: 'server' it takes mode, reactCompiler, headers, csp",
+      new TypeError(
+        "framework() takes no reactcompiler, paths — under mode: 'server' it takes mode, reactCompiler, headers, csp",
+      ),
     );
   });
 
@@ -61,7 +65,9 @@ describe('framework', () => {
       // @ts-expect-error a build into files asks for its pages under site
       framework({ mode: 'static' }),
     ).toThrow(
-      "framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and got none",
+      new TypeError(
+        "framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and got none",
+      ),
     );
   });
 
@@ -76,7 +82,9 @@ describe('framework', () => {
     ['https://example.com/#top', 'has a fragment, #top'],
   ])('says what keeps %s from being an origin', (site, reason) => {
     expect(() => framework({ mode: 'static', site })).toThrow(
-      `framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and '${site}' ${reason}`,
+      new TypeError(
+        `framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and '${site}' ${reason}`,
+      ),
     );
   });
 
@@ -90,7 +98,7 @@ describe('framework', () => {
     'never writes a site that may carry a username or a password, nor any part of it, into the error: %s',
     (site) => {
       expect(() => framework({ mode: 'static', site })).toThrow(
-        new Error(
+        new TypeError(
           "framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and the site has an @, which no origin has (a username or a password comes before one, so the value is left out)",
         ),
       );
@@ -107,7 +115,9 @@ describe('framework', () => {
       // @ts-expect-error site is the origin as a string
       framework({ mode: 'static', site }),
     ).toThrow(
-      `framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and the value is not a string but ${kind}`,
+      new TypeError(
+        `framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and the value is not a string but ${kind}`,
+      ),
     );
   });
 
@@ -135,7 +145,9 @@ describe('framework', () => {
       // @ts-expect-error a server renders whatever pathname it is asked for
       framework({ mode: 'server', site: 'https://example.test' }),
     ).toThrow(
-      "framework() under mode: 'server' takes no site — only mode: 'static' writes files for it to describe",
+      new TypeError(
+        "framework() under mode: 'server' takes no site — only mode: 'static' writes files for it to describe",
+      ),
     );
   });
 
@@ -152,7 +164,9 @@ describe('framework', () => {
     expect(() =>
       framework({ mode: 'server', csp: { 'img-src': ["'self' https:"] } }),
     ).toThrow(
-      `framework() cannot add the "csp" it was given to the page's Content-Security-Policy:\n  "'self' https:" in img-src is not one source — give each its own entry`,
+      new TypeError(
+        `framework() cannot add the "csp" it was given to the page's Content-Security-Policy:\n  "'self' https:" in img-src is not one source — give each its own entry`,
+      ),
     );
   });
 
@@ -167,7 +181,9 @@ describe('framework', () => {
         csp: { 'frame-ancestors': ["'none'"] },
       }),
     ).toThrow(
-      `framework() cannot add the "csp" it was given to the page's Content-Security-Policy:\n  frame-ancestors is ignored in a <meta> — set it as a header at the host`,
+      new TypeError(
+        `framework() cannot add the "csp" it was given to the page's Content-Security-Policy:\n  frame-ancestors is ignored in a <meta> — set it as a header at the host`,
+      ),
     );
   });
 
@@ -180,15 +196,21 @@ describe('framework', () => {
   it('refuses a missing or misspelt mode, rather than building neither', () => {
     // @ts-expect-error the mode is always chosen, never assumed
     expect(() => framework({})).toThrow(
-      "framework() needs mode: 'static' or 'server', and got undefined",
+      new TypeError(
+        "framework() needs mode: 'static' or 'server', and got undefined",
+      ),
     );
     // @ts-expect-error the mode is always chosen, never assumed
     expect(() => framework()).toThrow(
-      "framework() needs mode: 'static' or 'server', and got undefined",
+      new TypeError(
+        "framework() needs mode: 'static' or 'server', and got undefined",
+      ),
     );
     // @ts-expect-error a mode is one of the two names, spelt as they are
     expect(() => framework({ mode: 'Static' })).toThrow(
-      "framework() needs mode: 'static' or 'server', and got 'Static'",
+      new TypeError(
+        "framework() needs mode: 'static' or 'server', and got 'Static'",
+      ),
     );
   });
 });

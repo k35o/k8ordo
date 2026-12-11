@@ -336,7 +336,7 @@ describe('the build’s refusal of the request API', () => {
     await handlerAnswering({});
 
     await expect(finish()).rejects.toThrow(
-      "static build cannot answer a request — a file is written once for every visitor, and these import @k8ordo/framework/server:\n  src/routes/page.tsx\nthis application wants mode: 'server'",
+      "framework: static build cannot answer a request — a file is written once for every visitor, and these import @k8ordo/framework/server:\n  src/routes/page.tsx\nthis application wants mode: 'server'",
     );
   });
 });
@@ -414,7 +414,7 @@ const clientFile = (file: string): Promise<string> =>
   readFile(path.join(root, 'dist', 'client', file), 'utf8');
 
 const TAKEN =
-  'static build writes a route.ts as the file its GET answers, and these cannot be written — remove the route.ts, or what else is written there:';
+  'framework: static build writes a route.ts as the file its GET answers, and these cannot be written — remove the route.ts, or what else is written there:';
 
 describe('the shells a build writes', () => {
   it('writes each shell’s HTML and payload under its shell pathname, and leaves it out of the sitemap', async () => {
@@ -458,7 +458,7 @@ describe('the shells a build writes', () => {
     );
 
     await expect(hooks().build()).rejects.toThrow(
-      'the shell for /posts/:id called notFound() while it rendered, and a shell has no value to disown — call notFound() from the client component that reads the value in the browser',
+      'framework: the shell for /posts/:id called notFound() while it rendered, and a shell has no value to disown — call notFound() from the client component that reads the value in the browser',
     );
   });
 
@@ -472,7 +472,7 @@ describe('the shells a build writes', () => {
     });
 
     await expect(hooks().build()).rejects.toThrow(
-      'static build could not render /posts/:id — see the error above',
+      'framework: static build could not render /posts/:id — see the error above',
     );
     expect(logged).toHaveBeenCalledWith(
       'k8ordo: https://example.com/posts/!fallback — the shell threw',
@@ -505,7 +505,7 @@ describe('the shells a build writes', () => {
     );
 
     await expect(hooks().build()).rejects.toThrow(
-      'the shell for /posts/:id (posts/[id]/fallback.tsx) was answered by another route, which took "!fallback" as a value',
+      'framework: the shell for /posts/:id (posts/[id]/fallback.tsx) was answered by another route, which took "!fallback" as a value',
     );
     await expect(clientFile('posts/!fallback/index.html')).rejects.toThrow(
       /ENOENT/u,
@@ -531,7 +531,7 @@ describe('the shells a build writes', () => {
     );
 
     await expect(hooks().build()).rejects.toThrow(
-      'the shell for /posts/:id (posts/[id]/fallback.tsx) was answered by [a]/[b]/fallback.tsx, which the table tries first — put the shell where that pattern cannot match, with a paths.ts above it',
+      'framework: the shell for /posts/:id (posts/[id]/fallback.tsx) was answered by [a]/[b]/fallback.tsx, which the table tries first — put the shell where that pattern cannot match, with a paths.ts above it',
     );
   });
 

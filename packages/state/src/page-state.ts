@@ -209,18 +209,3 @@ export function definePageState(
   });
   return def;
 }
-
-/**
- * Reads the url slot a declaration describes out of a URL's search, the way
- * `parseUrl` reads it for the definition the declaration came from —
- * defaults applied, repeated params gathered, a refused field salvaged to
- * its default. For code handed the declaration alone: `@k8ordo/framework`
- * reads the search of a page that exports `search = listState.url` through
- * it. The codec is built once, when this is called.
- */
-export const urlReader = <const Url extends UrlFields>(
-  fields: Url,
-): ((input: UrlInput) => ValuesOf<Url>) => {
-  const codec = createUrlCodec('urlReader', fields);
-  return (input) => codec.parse(input) as ValuesOf<Url>;
-};

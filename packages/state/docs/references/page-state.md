@@ -30,7 +30,7 @@ Declare at least one of `url`, `entry` and `hash`.
 
 ### Returns
 
-A `PageState`: the declarations as given (`url`, `entry`, `hash`), and the functions `parseUrl` and `href` below. The `url` declaration can be handed on as it is: to `defineForm({ fields })` for a GET form, or as a page's `export const search` under `@k8ordo/framework`.
+A `PageState`: the declarations as given (`url`, `entry`, `hash`), and the functions `parseUrl` and `href` below. The `url` declaration can be handed on as it is, to `defineForm({ fields })` for a GET form. Under `@k8ordo/framework`, a page exports the definition itself as `search`.
 
 ### Behavior
 

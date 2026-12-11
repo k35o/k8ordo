@@ -43,10 +43,17 @@ export default function ProductPage({
 
 - `params` is typed by the [params declarations](params.md) along its directories. `pathname` is the page's path, without Vite's `base`.
 - `export const params = field.object({ … })` declares how the page reads its params.
-- `export const search = someState.url` hands the page the search, read by a `@k8ordo/state` url declaration. Server mode only, and the application must depend on `@k8ordo/state`. The page renders again on a navigation that changes only the search.
+- `export { listState as search } from '../../state'` hands the page the search, read by that page state's `parseUrl`. `search` is the definition itself, a `definePageState` from `@k8ordo/state` that declares `url` fields. Server mode only. The page renders again on a navigation that changes only the search.
 - A page answers `GET`, `HEAD` and `POST`, the last for Server Actions. Any other method gets `405`.
 - Each page is loaded when a request reaches it, so the client components and CSS it imports load only with it.
 - No route file receives the request as a prop. Read it with `cookies()` and `requestHeaders()` (server mode).
+
+### Errors
+
+- `search: a page exports <kind> as search, which takes the page state itself, as definePageState from @k8ordo/state returns it`, for anything else, the `url` fields alone included.
+- `search: a page exports a page state with no url fields as search, which has nothing of the search to read`
+
+The generated table refuses both as a type error.
 
 ## `layout.tsx`
 

@@ -85,7 +85,7 @@ const checked = (options: unknown): FrameworkOptions => {
   const given = (options ?? {}) as Partial<Record<string, unknown>>;
   const { mode } = given;
   if (mode !== 'static' && mode !== 'server') {
-    throw new Error(
+    throw new TypeError(
       `framework() needs mode: 'static' or 'server', and got ${shown(mode)}`,
     );
   }
@@ -97,21 +97,21 @@ const checked = (options: unknown): FrameworkOptions => {
       !(STATIC_ONLY as readonly string[]).includes(name),
   );
   if (unknown.length > 0) {
-    throw new Error(
+    throw new TypeError(
       `framework() takes no ${unknown.join(', ')} — under mode: '${mode}' it takes ${taken.join(', ')}`,
     );
   }
   const notOrigin = mode === 'static' ? notAnOrigin(given.site) : null;
   if (notOrigin !== null) {
-    throw new Error(
+    throw new TypeError(
       `framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — ${notOrigin}`,
     );
   }
   const refused = headersRefusal(given.headers);
-  if (refused !== null) throw new Error(refused);
+  if (refused !== null) throw new TypeError(refused);
   const staticOnly = STATIC_ONLY.filter((name) => given[name] !== undefined);
   if (mode === 'server' && staticOnly.length > 0) {
-    throw new Error(
+    throw new TypeError(
       `framework() under mode: 'server' takes no ${staticOnly.join(', ')} — only mode: 'static' writes files for ${staticOnly.length === 1 ? 'it' : 'them'} to describe`,
     );
   }
@@ -122,7 +122,7 @@ const checked = (options: unknown): FrameworkOptions => {
     ...(mode === 'static' ? metaProblems(csp) : []),
   ];
   if (refusedPolicy.length > 0) {
-    throw new Error(
+    throw new TypeError(
       `framework() cannot add the "csp" it was given to the page's Content-Security-Policy:\n${refusedPolicy
         .map((problem) => `  ${problem}`)
         .join('\n')}`,

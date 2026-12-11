@@ -47,7 +47,7 @@ export const registerMessages = (
   try {
     Intl.getCanonicalLocales(locale);
   } catch {
-    throw new RangeError(
+    throw new TypeError(
       `registerMessages: ${JSON.stringify(locale)} is not a BCP 47 language tag`,
     );
   }

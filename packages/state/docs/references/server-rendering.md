@@ -15,9 +15,7 @@ The application renders nothing for state.
 ```tsx title="src/routes/products/page.tsx"
 import type { PageProps } from '@k8ordo/framework';
 
-import { listState } from '../../lib/state';
-
-export const search = listState.url;
+export { listState as search } from '../../lib/state';
 
 export default function Products({
   search: { q, page },
