@@ -87,9 +87,10 @@ jobs:
 
       # 型を使う lint も typecheck と同じ .k8ordo/ を読む。表が無いと
       # PageProps の params が文字列に落ち、String(params.id) を余計な変換と
-      # 誤読する。TypeScript ジョブと同じ手順で先に生成する。
+      # 誤読する。TypeScript ジョブと同じ手順で先に生成する。生成だけなら
+      # k8ordo generate で足り、全ページの prerender や Storybook の build は要らない
       - name: Generate the route tables of the framework applications
-        run: pnpm --filter docs --filter example-static-basic --filter example-server-basic build
+        run: pnpm --filter docs --filter example-static-basic --filter example-server-basic exec k8ordo generate
 
       # Next.js の例も、ページの PageProps を next typegen が書く .next/types から読む。
       # TypeScript ジョブは typecheck のスクリプトが自分で生成する
@@ -135,9 +136,9 @@ jobs:
 
       # route ファイルの型は生成される .k8ordo/ から来る (server-basic の
       # PageProps は Register の request を読む)。docs も同じ表で SitePath を
-      # 検査するので、フレームワークの上に載っているものは先にビルドする。
+      # 検査するので、フレームワークの上に載っているものは先に表を生成する。
       - name: Generate the route tables of the framework applications
-        run: pnpm --filter docs --filter example-static-basic --filter example-server-basic build
+        run: pnpm --filter docs --filter example-static-basic --filter example-server-basic exec k8ordo generate
 
       - name: Run typecheck
         run: pnpm typecheck

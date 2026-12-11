@@ -173,7 +173,7 @@ for (const app of applications) {
   const dir = join(app, '.k8ordo');
   if (!existsSync(dir)) {
     findings.push(
-      `${relative(ROOT, app)}: .k8ordo/ が無い。先にビルドする（pnpm --filter ${manifest.name} build）`,
+      `${relative(ROOT, app)}: .k8ordo/ が無い。先に生成する（pnpm --filter ${manifest.name} exec k8ordo generate）`,
     );
     continue;
   }
