@@ -8,9 +8,7 @@ import { InlineCode, Rich } from '../../../../components/rich';
 
 const FRAMEWORK_SEARCH = `import type { PageProps } from '@k8ordo/framework';
 
-import { listState } from '../../state';
-
-export const search = listState.url;
+export { listState as search } from '../../state';
 
 export default function Products({
   search: { q, page },
@@ -128,7 +126,7 @@ export default function StateServerPage() {
         <CodeCard
           code={FRAMEWORK_SEARCH}
           lang="tsx"
-          marks={[5, 8]}
+          marks={[3, 6]}
           title="src/routes/products/page.tsx"
         />
         <p>

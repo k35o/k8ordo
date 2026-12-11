@@ -11,7 +11,7 @@ export type ParsedParams = {
   readonly enter: <T>(fn: () => T) => T;
 };
 
-const kindOf = (value: unknown): string => {
+export const kindOf = (value: unknown): string => {
   if (value === null) return 'null';
   if (Array.isArray(value)) return 'an array';
   return typeof value === 'object' ? 'an object' : `a ${typeof value}`;

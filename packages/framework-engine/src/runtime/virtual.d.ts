@@ -67,14 +67,11 @@ declare module 'virtual:k8ordo/routes' {
     Record<string, Declarations | undefined>
   >;
   /**
-   * Per page pattern, what reads the search a page declared it reads, made
+   * Per page pattern, the page state the page exports as `search`, taken
    * from the page's module.
    */
-  export const searchReaders: Readonly<
-    Record<
-      string,
-      ((leaf: Leaf) => (input: URLSearchParams) => unknown) | undefined
-    >
+  export const searchDefinitions: Readonly<
+    Record<string, ((leaf: Leaf) => unknown) | undefined>
   >;
   /** Per pattern, what reads the page or the not-found that answers it. */
   export const pageModules: Readonly<Record<string, Load | undefined>>;
