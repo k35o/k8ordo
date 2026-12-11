@@ -191,7 +191,7 @@ export default {
 
     expect(code).toBe(1);
     expect(stderr).toMatch(
-      /^the Vite config in \S+ does not use framework\(\) from @k8ordo\/framework\/vite, so there is nothing to generate\n$/u,
+      /^k8ordo generate: the Vite config in \S+ does not use framework\(\) from @k8ordo\/framework\/vite, so there is nothing to generate\n$/u,
     );
   });
 

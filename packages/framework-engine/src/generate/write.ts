@@ -126,7 +126,7 @@ export const readExports = async (
   );
 
 /**
- * The pages that export `search` — a url declaration of `@k8ordo/state` saying
+ * The pages that export `search` — a page state of `@k8ordo/state` saying
  * what of the search they read. Only a page: a layout renders under pages
  * that read different searches, or none.
  */
@@ -138,17 +138,6 @@ export const pagesReadingSearch = (
       .filter(([file, names]) => slotOf(file) === 'page' && names.has('search'))
       .map(([file]) => file),
   );
-
-/**
- * The search is read through `@k8ordo/state`'s `urlReader`, which the table
- * imports; an application that does not depend on it cannot build that.
- */
-const searchWithoutState = (pages: ReadonlySet<string>): Problem[] =>
-  [...pages].map((file) => ({
-    path: file,
-    message:
-      'exports search, which is read through @k8ordo/state — add it to the application’s dependencies',
-  }));
 
 /** A route.ts that exports no method answers every request with a 405. */
 export const silentRoutes = (
@@ -278,13 +267,11 @@ export const generate = async (
   // (`(foo` など)は URLPattern にならないので、壊れた木の上で走らせると報告
   // ではなく例外になる。だから文法が通ってからだけ見る。
   const exported = await readExports(options.routesDir, files);
-  const withState = await dependsOn(options.root, '@k8ordo/state');
   const withSearch = pagesReadingSearch(exported);
   const problems = [
     ...parsed.problems,
     ...(parsed.problems.length > 0 ? [] : unreachableRoutes(parsed.tree)),
     ...silentRoutes(exported),
-    ...(withState ? [] : searchWithoutState(withSearch)),
   ];
   const { tree } = parsed;
   // 壊れた木から作った表を置いていくと、次のビルドがそれを読んで別の失敗を

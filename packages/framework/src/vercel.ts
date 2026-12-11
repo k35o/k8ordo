@@ -72,12 +72,12 @@ export const vercel = (options: VercelOptions = {}): Plugin => {
         !isStatic &&
         (beforeFiles !== undefined || beforeNotFound !== undefined)
       ) {
-        throw new Error(
+        throw new TypeError(
           "vercel() takes beforeFiles and beforeNotFound under mode: 'static' only — under mode: 'server' the handler answers every URL no file names",
         );
       }
       if (isStatic && (maxDuration !== undefined || regions !== undefined)) {
-        throw new Error(
+        throw new TypeError(
           "vercel() takes maxDuration and regions under mode: 'server' only — under mode: 'static' there is no function for them to configure",
         );
       }
@@ -86,7 +86,7 @@ export const vercel = (options: VercelOptions = {}): Plugin => {
         maxDuration !== 'max' &&
         !(Number.isInteger(maxDuration) && maxDuration > 0)
       ) {
-        throw new Error(
+        throw new TypeError(
           `vercel() takes maxDuration as a whole number of seconds or 'max', and got ${String(maxDuration)}`,
         );
       }
@@ -117,7 +117,7 @@ export const vercel = (options: VercelOptions = {}): Plugin => {
           const outDir = builder.environments[name]?.config.build.outDir;
           if (outDir === undefined) {
             throw new Error(
-              `the build for Vercel ran without the ${name} build`,
+              `vercel(): the build ran without the ${name} environment`,
             );
           }
           return path.resolve(builder.config.root, outDir);

@@ -66,7 +66,7 @@ Registers the words for a locale. A registered dictionary wins over the built-in
 
 ### Errors
 
-A tag that is not BCP 47 throws `registerMessages: "en_US" is not a BCP 47 language tag` (`RangeError`).
+A tag that is not BCP 47 throws `registerMessages: "en_US" is not a BCP 47 language tag` (`TypeError`).
 
 ## Under Next.js
 

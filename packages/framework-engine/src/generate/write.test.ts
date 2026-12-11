@@ -118,21 +118,21 @@ describe('exportsOf', () => {
   });
 });
 
-// search は @k8ordo/state の urlReader で読むので、アプリの依存が要る
-const generateWith = async (
-  dependencies: Record<string, string>,
-): Promise<{ problems: readonly Problem[]; register: string | null }> => {
+const generateSearchPage = async (): Promise<{
+  problems: readonly Problem[];
+  written: string;
+}> => {
   const root = await mkdtemp(path.join(tmpdir(), 'k8ordo-search-'));
   try {
     const routesDir = path.join(root, 'src/routes');
     await mkdir(path.join(routesDir, 'products'), { recursive: true });
     await writeFile(
       path.join(root, 'package.json'),
-      JSON.stringify({ dependencies }),
+      JSON.stringify({ dependencies: { '@k8ordo/framework': '*' } }),
     );
     await writeFile(
       path.join(routesDir, 'products/page.tsx'),
-      'export const search = listState.url;\nexport default function Page() { return null; }\n',
+      'export const search = listState;\nexport default function Page() { return null; }\n',
     );
     const outDir = path.join(root, '.k8ordo');
     const { problems } = await generate({
@@ -141,49 +141,23 @@ const generateWith = async (
       outDir,
       mode: 'server',
     });
-    return {
-      problems,
-      register:
-        problems.length > 0
-          ? null
-          : await readFile(path.join(outDir, 'register.gen.ts'), 'utf8'),
-    };
+    const written = await Promise.all(
+      ['routes.gen.ts', 'register.gen.ts'].map((file) =>
+        readFile(path.join(outDir, file), 'utf8'),
+      ),
+    );
+    return { problems, written: written.join('\n') };
   } finally {
     await rm(root, { recursive: true, force: true });
   }
 };
 
 describe('generate, for a page that exports search', () => {
-  it('refuses it by name in an application that does not depend on @k8ordo/state', async () => {
-    const { problems } = await generateWith({ '@k8ordo/framework': '*' });
-    expect(problems).toStrictEqual([
-      {
-        path: 'products/page.tsx',
-        message:
-          'exports search, which is read through @k8ordo/state — add it to the application’s dependencies',
-      },
-    ]);
-  });
-
-  it('accepts it once the application depends on @k8ordo/state', async () => {
-    const { problems } = await generateWith({
-      '@k8ordo/framework': '*',
-      '@k8ordo/state': '*',
-    });
+  it('writes a table that imports nothing of @k8ordo/state, which the page imports itself', async () => {
+    const { problems, written } = await generateSearchPage();
     expect(problems).toStrictEqual([]);
-  });
-});
-
-describe('generate, for an application that depends on @k8ordo/state', () => {
-  it('registers nothing with it, since its links take the URL the router built', async () => {
-    const { register } = await generateWith({
-      '@k8ordo/framework': '*',
-      '@k8ordo/state': '*',
-    });
-    expect(register).toContain(
-      "declare module '@k8ordo/framework/generated' {",
-    );
-    expect(register).not.toContain('@k8ordo/state');
+    expect(written).toContain('export const searchDefinitions = {');
+    expect(written).not.toMatch(/from '@k8ordo\/state/u);
   });
 });
 

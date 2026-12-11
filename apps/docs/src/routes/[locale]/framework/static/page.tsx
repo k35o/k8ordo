@@ -43,7 +43,7 @@ export function GET({ request }: RouteContext<'/feed.xml'>) {
   });
 }`;
 
-const REFUSED = `static build cannot run guard.ts — a file has no request to guard,
+const REFUSED = `framework: static build cannot run guard.ts — a file has no request to guard,
 and these are guards:
   src/routes/members/guard.ts
 this application wants mode: 'server'`;

@@ -17,7 +17,7 @@ Calls `callback` every `ms` milliseconds while the component is mounted.
 
 ### Errors
 
-An `ms` that is negative, infinite or `NaN` throws `useInterval: ms must be a non-negative number of milliseconds or null, got -5` (`RangeError`).
+An `ms` that is negative, infinite or `NaN` throws `useInterval: ms must be a non-negative number of milliseconds or null, got -5` (`TypeError`).
 
 ### Example
 
@@ -47,7 +47,7 @@ Calls `callback` once, `ms` milliseconds after the component mounts.
 
 ### Errors
 
-The same `RangeError` as `useInterval`, starting with `useTimeout:`.
+The same `TypeError` as `useInterval`, starting with `useTimeout:`.
 
 ### Example
 

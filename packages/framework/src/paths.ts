@@ -212,8 +212,8 @@ export const planPaths = (
     }
     const shape = shapes.get(pattern);
     if (shape === undefined) {
-      throw new TypeError(
-        `${location} is a shell location for ${pattern}, whose page has no fallback.tsx`,
+      throw new Error(
+        `framework: ${location} is a shell location for ${pattern}, whose page has no fallback.tsx`,
       );
     }
     offered.add(pattern);
@@ -613,10 +613,14 @@ export const planRefusals = (
 export const dirFor = (pathname: string): string => {
   const decoded = decodePathname(pathname);
   if (decoded === null) {
-    throw new Error(`a pathname to write has a malformed escape: ${pathname}`);
+    throw new TypeError(
+      `framework: a pathname to write has a malformed escape: ${pathname}`,
+    );
   }
   if (decoded.split('/').some((segment) => segment === '..')) {
-    throw new Error(`a pathname to write leaves the output: ${pathname}`);
+    throw new TypeError(
+      `framework: a pathname to write leaves the output: ${pathname}`,
+    );
   }
   return decoded;
 };

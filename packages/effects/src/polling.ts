@@ -35,7 +35,7 @@ export const usePolling = <K extends PollingKey>(
       try {
         delay = await run(key, controller.signal);
         if (delay !== null && !(Number.isFinite(delay) && delay >= 0)) {
-          throw new RangeError(
+          throw new TypeError(
             `usePolling: poll must resolve to a non-negative number of milliseconds or null, got ${String(delay)}`,
           );
         }

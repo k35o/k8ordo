@@ -35,7 +35,7 @@ Nothing.
 
 ### Errors
 
-A delay that is not `null` and not a non-negative finite number throws `usePolling: poll must resolve to a non-negative number of milliseconds or null, got -1` (`RangeError`), in the next render.
+A delay that is not `null` and not a non-negative finite number throws `usePolling: poll must resolve to a non-negative number of milliseconds or null, got -1` (`TypeError`), in the next render.
 
 ### Example
 

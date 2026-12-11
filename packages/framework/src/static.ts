@@ -177,6 +177,9 @@ const messageOf = (error: unknown): string =>
 
 const WANTS_SERVER = "this application wants mode: 'server'";
 
+const refusing = (refusals: readonly string[]): Error =>
+  new Error(refusals.map((refusal) => `framework: ${refusal}`).join('\n\n'));
+
 /** The entry whose every export answers a request. */
 const SERVER_ENTRY = '@k8ordo/framework/server';
 
@@ -322,7 +325,7 @@ export const staticMode = (
   ): Promise<Asked> => {
     const environment = devServer?.environments.rsc;
     if (environment === undefined || !('runner' in environment)) {
-      throw new Error('the rsc environment cannot run a paths.ts');
+      throw new Error('framework: the rsc environment cannot run a paths.ts');
     }
     const { runner } = environment as RunnableDevEnvironment;
     const { pathValues } = await runner.import<{ pathValues: PathValues }>(
@@ -647,7 +650,7 @@ export const staticMode = (
         const file = path.relative(root, module);
         // vite dev は使われた時点で、ビルドは全部集めてから名指しする
         if (this.environment.mode === 'dev') {
-          throw new Error(serverImportRefusal([file]));
+          throw refusing([serverImportRefusal([file])]);
         }
         serverImporters.add(file);
         return null;
@@ -677,27 +680,28 @@ export const staticMode = (
         const file = path.relative(routesDir, module).split(path.sep).join('/');
         const slot = file.startsWith('..') ? null : slotOf(file);
         const restDir = file.startsWith('..') ? null : restDirOf(file);
-        if (restDir !== null) throw new Error(restRefusal([fromRoot(restDir)]));
+        if (restDir !== null)
+          throw refusing([restRefusal([fromRoot(restDir)])]);
         if (slot === 'guard') {
-          throw new Error(guardRefusal([path.relative(root, module)]));
+          throw refusing([guardRefusal([path.relative(root, module)])]);
         }
         const names = READ_BY_NAME.has(slot ?? '')
           ? exportsOf(await readFile(module, 'utf8'), file)
           : new Set<string>();
         if (names.has(REEXPORTS_ALL)) {
-          throw new Error(reexportRefusal([path.relative(root, module)]));
+          throw refusing([reexportRefusal([path.relative(root, module)])]);
         }
         const methods = slot === 'route' ? unwritable(names) : [];
         if (methods.length > 0) {
-          throw new Error(
+          throw refusing([
             routeRefusal([[path.relative(root, module), methods]]),
-          );
+          ]);
         }
         if (slot === 'page' && names.has('search')) {
-          throw new Error(searchRefusal([path.relative(root, module)]));
+          throw refusing([searchRefusal([path.relative(root, module)])]);
         }
         if (!isServerActionModule({ plugins }, id)) return null;
-        throw new Error(actionRefusal([path.relative(root, id)]));
+        throw refusing([actionRefusal([path.relative(root, id)])]);
       },
     },
 
@@ -708,7 +712,9 @@ export const staticMode = (
         const rscOut = builder.environments.rsc?.config.build.outDir;
         const client = builder.environments.client?.config;
         if (rscOut === undefined || client === undefined) {
-          throw new Error('static build ran without the rsc/client builds');
+          throw new Error(
+            'framework: the build ran without the rsc and client environments',
+          );
         }
         // 値を返す paths.ts も、ページと同じく組み上がったバンドルから読む
         const built = (await import(
@@ -736,7 +742,7 @@ export const staticMode = (
           ...(importers.length > 0 ? [serverImportRefusal(importers)] : []),
           ...routeFileRefusals(tree, plan, answers, { named: fromRoot }),
         ];
-        if (refusals.length > 0) throw new Error(refusals.join('\n\n'));
+        if (refusals.length > 0) throw refusing(refusals);
 
         // outDir はすでに絶対パスのことがあるので resolve で受ける
         const clientDir = path.resolve(root, client.build.outDir);
@@ -770,7 +776,7 @@ export const staticMode = (
           )),
         ];
         const failures = failureMessages(rendered);
-        if (failures.length > 0) throw new Error(failures.join('\n\n'));
+        if (failures.length > 0) throw refusing(failures);
 
         for (const location of await leakingShells(clientDir, plan.shells)) {
           builder.config.logger.warn(
@@ -873,7 +879,7 @@ export const staticMode = (
           ...(searching.length > 0 ? [searchRefusal(searching)] : []),
           ...(reexporting.length > 0 ? [reexportRefusal(reexporting)] : []),
         ];
-        if (refusals.length > 0) throw new Error(refusals.join('\n\n'));
+        if (refusals.length > 0) throw refusing(refusals);
       },
     },
   };
@@ -1279,7 +1285,7 @@ const writeHtml = async (
   const nonce = response.headers.get(NONCE_HEADER);
   if (nonce === null) {
     throw new Error(
-      `${url} answered HTML without saying the nonce it signed its scripts with`,
+      `framework: ${url} answered HTML without saying the nonce it signed its scripts with`,
     );
   }
   await writeFile(file, asFile(await response.text(), nonce, policy));

@@ -96,7 +96,9 @@ export const serverMode = (): Plugin => ({
       const { root, logger } = builder.config;
       const clientOut = builder.environments.client?.config.build.outDir;
       if (clientOut === undefined) {
-        throw new Error('server build ran without the client build');
+        throw new Error(
+          'framework: the build ran without the client environment',
+        );
       }
       const client = path.resolve(root, clientOut);
       const count = await precompress(client);

@@ -126,7 +126,7 @@ export const answerAction = async (
 let readPayload: (
   stream: ReadableStream<Uint8Array>,
 ) => Promise<Payload> = () =>
-  Promise.reject(new Error('k8ordo: payloads are read in the browser only'));
+  Promise.reject(new Error('framework: payloads are read in the browser only'));
 
 export const setPayloadReader = (
   read: (stream: ReadableStream<Uint8Array>) => Promise<Payload>,

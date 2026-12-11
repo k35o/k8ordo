@@ -32,7 +32,7 @@ import {
   redirects,
   routeModules,
   routes,
-  searchReaders,
+  searchDefinitions,
 } from 'virtual:k8ordo/routes';
 import type { Leaf } from 'virtual:k8ordo/routes';
 
@@ -78,6 +78,7 @@ import {
 } from './request-scope';
 import type { HandlerContext } from './request-scope';
 import { methodNotAllowed, routeAnswerFor, runRoute } from './route';
+import { searchDefinitionOf } from './search';
 import { shellParams } from './shell';
 
 type ActionResult = {
@@ -168,7 +169,7 @@ export const pathValues = async (
 ): Promise<{ readonly values: unknown } | null> => {
   const supply = paths[file];
   if (supply === undefined) {
-    throw new Error(`pathValues: ${file} is not a paths.ts of this build`);
+    throw new TypeError(`pathValues: ${file} is not a paths.ts of this build`);
   }
   const accepted = parseParams(supply.declarations, above);
   if (accepted === null) return null;
@@ -279,23 +280,6 @@ const withNotFound = async (match: Match): Promise<Match> => {
   return leaf === undefined
     ? match
     : { ...match, stack: [...match.stack.slice(0, -1), componentOf(leaf)] };
-};
-
-/**
- * Per page module, what reads its search: `urlReader` builds the codec each
- * time it is called, and a page's is the same for every request.
- */
-const searchReads = new WeakMap<Leaf, (input: URLSearchParams) => unknown>();
-
-const searchReaderOf = (
-  pattern: string,
-  leaf: Leaf,
-): ((input: URLSearchParams) => unknown) | undefined => {
-  const make = searchReaders[pattern];
-  if (make === undefined) return undefined;
-  const made = searchReads.get(leaf) ?? make(leaf);
-  searchReads.set(leaf, made);
-  return made;
 };
 
 /**
@@ -543,13 +527,14 @@ const respond = async (request: Request): Promise<Response> => {
   );
 
   // Only a page that declared what of the search it reads is handed it, read
-  // the way @k8ordo/state reads a url declaration; the payload says which search
-  // it was rendered with, so the browser loads the page again when it moves.
-  const readSearch =
-    match === null || missing || leaf === undefined
+  // by the page state it exports; the payload says which search it was
+  // rendered with, so the browser loads the page again when it moves.
+  const definitionOf =
+    match === null || missing ? undefined : searchDefinitions[match.pattern];
+  const search =
+    definitionOf === undefined || leaf === undefined
       ? undefined
-      : searchReaderOf(match.pattern, leaf);
-  const search = readSearch?.(url.searchParams);
+      : searchDefinitionOf(definitionOf(leaf)).parseUrl(url.searchParams);
   // ページの描画と同じ Cookie を読む。ガードとアクションが書いた後の値
   const seed =
     import.meta.env.K8ORDO_MODE === 'server'
@@ -646,7 +631,7 @@ const respond = async (request: Request): Promise<Response> => {
         : null
       : disownedBy.tree,
     enter,
-    readSearch === undefined ? undefined : url.search,
+    search === undefined ? undefined : url.search,
     // A shell carries the nearest not-found, rendered with it in the context
     // its layouts' declarations left: its client code finds out only in the
     // browser that the value has nothing behind it, and a file cannot be

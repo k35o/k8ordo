@@ -77,7 +77,9 @@ describe('vercel', () => {
 
     await expect(
       buildApp({ config: { root }, environments: {} }),
-    ).rejects.toThrow('the build for Vercel ran without the client build');
+    ).rejects.toThrow(
+      new Error('vercel(): the build ran without the client environment'),
+    );
   });
 
   it('writes a static build from its own config: the client build it names, at the base, under the root', async () => {
@@ -135,7 +137,11 @@ describe('vercel', () => {
       await expect(
         resolved([framework({ mode: 'server' }), vercel(options)]),
       ).rejects.toThrow(
-        "vercel() takes beforeFiles and beforeNotFound under mode: 'static' only — under mode: 'server' the handler answers every URL no file names",
+        expect.objectContaining({
+          name: 'TypeError',
+          message:
+            "vercel() takes beforeFiles and beforeNotFound under mode: 'static' only — under mode: 'server' the handler answers every URL no file names",
+        }),
       );
     },
   );
@@ -152,7 +158,11 @@ describe('vercel', () => {
           vercel(options),
         ]),
       ).rejects.toThrow(
-        "vercel() takes maxDuration and regions under mode: 'server' only — under mode: 'static' there is no function for them to configure",
+        expect.objectContaining({
+          name: 'TypeError',
+          message:
+            "vercel() takes maxDuration and regions under mode: 'server' only — under mode: 'static' there is no function for them to configure",
+        }),
       );
     },
   );
@@ -163,7 +173,10 @@ describe('vercel', () => {
       await expect(
         resolved([framework({ mode: 'server' }), vercel({ maxDuration })]),
       ).rejects.toThrow(
-        "vercel() takes maxDuration as a whole number of seconds or 'max'",
+        expect.objectContaining({
+          name: 'TypeError',
+          message: `vercel() takes maxDuration as a whole number of seconds or 'max', and got ${String(maxDuration)}`,
+        }),
       );
     },
   );

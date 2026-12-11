@@ -65,7 +65,7 @@ class ResponseHeaders extends Headers {
 
 const refusePolicy = (name: string): void => {
   if (name.toLowerCase() !== POLICY) return;
-  throw new Error(
+  throw new TypeError(
     "responseHeaders(): the Content-Security-Policy is the framework's — add sources to it with framework({ csp }) in vite.config.ts",
   );
 };

@@ -217,7 +217,11 @@ describe('prepareForm', () => {
     expect(() => {
       // @ts-expect-error -- a tag that is not BCP 47 is no locale of a set either; at run time it is refused by name
       registerMessages('not a tag', en);
-    }).toThrow(/^registerMessages: "not a tag" is not a BCP 47 language tag$/u);
+    }).toThrow(
+      new TypeError(
+        'registerMessages: "not a tag" is not a BCP 47 language tag',
+      ),
+    );
   });
 
   it('spells the values a form starts from as a submission echoes them', () => {

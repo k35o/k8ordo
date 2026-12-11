@@ -35,9 +35,9 @@ const LIST_STATE = `export const listState = definePageState('list', {
   url: { q: field.string() },
 });`;
 
-const SEARCH_PAGE = `const searchForm = defineForm({ fields: listState.url });
+const SEARCH_PAGE = `export { listState as search } from '../../state';
 
-export const search = listState.url;
+const searchForm = defineForm({ fields: listState.url });
 
 export default function TalksPage({ search }: PageProps<'/talks'>) {
   const prepared = prepareForm(searchForm, { values: search });
@@ -132,7 +132,7 @@ export default function FormValuesPage() {
         <p>
           <Rich>
             {text({
-              ja: 'ページが受け取った現在のクエリ`search`を`values`に渡すと、フォームはその値から始まります。`search`は、serverモードで`export const search`を書いたページが受け取ります。',
+              ja: 'ページが受け取った現在のクエリ`search`を`values`に渡すと、フォームはその値から始まります。`search`は、serverモードで`search`をexportしたページが受け取ります。',
               en: 'Pass the current query the page received, `search`, as `values`, and the form starts from it. In server mode, a page that exports `search` receives it.',
             })}
           </Rich>

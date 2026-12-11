@@ -61,7 +61,7 @@ export const useScrollDirection = ({
   threshold = 0,
 }: ScrollDirectionOptions = {}): ScrollDirection | null => {
   if (!Number.isFinite(threshold) || threshold < 0) {
-    throw new RangeError(
+    throw new TypeError(
       `useScrollDirection: threshold must be a non-negative number of pixels, got ${String(threshold)}`,
     );
   }

@@ -77,7 +77,9 @@ describe('responseHeaders()', () => {
               "script-src 'self'",
             ),
           ).toThrow(
-            "responseHeaders(): the Content-Security-Policy is the framework's — add sources to it with framework({ csp }) in vite.config.ts",
+            new TypeError(
+              "responseHeaders(): the Content-Security-Policy is the framework's — add sources to it with framework({ csp }) in vite.config.ts",
+            ),
           );
         });
       });

@@ -121,7 +121,7 @@ describe('a synchronous Server Component', () => {
     expect(errors).toMatchObject([
       {
         message:
-          '@k8ordo/i18n/next: the root layout has no [locale] segment — it has to be app/[locale]/layout.tsx',
+          'text: the root layout has no [locale] segment — it has to be app/[locale]/layout.tsx',
       },
     ]);
   });
@@ -155,9 +155,9 @@ describe('an async Server Component', () => {
     const { errors } = await render(<Page />);
     expect(errors).toMatchObject([
       {
-        name: 'TypeError',
+        name: 'Error',
         message:
-          '@k8ordo/i18n/next: text was read after an await — an async Server Component or generateMetadata awaits accept() first, before anything else',
+          'text: read after an await — an async Server Component or generateMetadata awaits accept() first, before anything else',
       },
     ]);
   });
