@@ -20,6 +20,10 @@
 //    パッケージマネージャーが警告しない。生成コードは、ビルド済みの
 //    framework のアプリ（apps/*, examples/*）の .k8ordo/ から読むので、
 //    アプリが使っていない生成の機能は見えない。
+// 6. 公開するパッケージの dist/ は、private なパッケージ（contracts、
+//    framework-engine）を import しない。npm に無いので、利用者の install が
+//    解決できない。同梱するかは各パッケージの vite.config.ts の alwaysBundle
+//    次第で、書き忘れてもテストも publint も attw も通る。
 //
 // import は正規表現で拾う。コメントの中のコード例も拾うので、出荷する
 // ソースのコメントに @k8ordo/router などの import を書くと誤検知になる。
@@ -90,6 +94,7 @@ const valueImportsOf = (file: string): string[] =>
 
 type Manifest = {
   name: string;
+  private?: boolean;
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
@@ -135,6 +140,32 @@ for (const { dir, name, manifest } of packages) {
         why === '土台'
           ? `${relative(ROOT, file)}: 関心のパッケージ ${manifest.name} が土台の ${specifier} を import している`
           : `${relative(ROOT, file)}: ${manifest.name} が optional peer の ${specifier} を import している（協調は @k8ordo/contracts を通す）`,
+      );
+    }
+  }
+}
+
+const unpublished = new Set(
+  packages
+    .filter(({ manifest }) => manifest.private === true)
+    .map(({ manifest }) => manifest.name),
+);
+let built = 0;
+for (const { dir, manifest } of packages) {
+  if (manifest.private === true) continue;
+  const dist = join(dir, 'dist');
+  if (!existsSync(dist)) {
+    findings.push(
+      `${relative(ROOT, dir)}: dist/ が無い。先にビルドする（pnpm --filter ${manifest.name} build）`,
+    );
+    continue;
+  }
+  for (const file of walk(dist)) {
+    built += 1;
+    for (const specifier of new Set(importsOf(file))) {
+      if (!unpublished.has(specifier)) continue;
+      findings.push(
+        `${relative(ROOT, file)}: 公開する ${manifest.name} が npm に無い ${specifier} を import している（vite.config.ts の deps.alwaysBundle に入れる）`,
       );
     }
   }
@@ -194,7 +225,7 @@ for (const app of applications) {
 
 if (findings.length === 0) {
   console.warn(
-    `原則の違反なし（${String(packages.length)} パッケージのソース、${String(everywhere.length)} ファイルの Symbol.for、${String(generated)} 個の生成ファイルを確認）`,
+    `原則の違反なし（${String(packages.length)} パッケージのソース、${String(built)} 個の公開する dist のファイル、${String(everywhere.length)} ファイルの Symbol.for、${String(generated)} 個の生成ファイルを確認）`,
   );
   process.exit(0);
 }
