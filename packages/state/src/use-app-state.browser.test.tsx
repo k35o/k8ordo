@@ -431,7 +431,7 @@ it('drops the fragment when the hash value goes back to its default', async () =
   expect(location.href).not.toContain('#');
 });
 
-it('a fragment the schema rejects reads as the default and stays in the URL', async () => {
+it('a fragment the field refuses reads as the default and stays in the URL', async () => {
   await moveToFragment('main');
   const screen = await render(<Deck />);
 
@@ -698,7 +698,7 @@ it('a url-only update carries entry and foreign state forward', async () => {
   });
 });
 
-it('entry state written by an older schema parses to defaults', async () => {
+it('entry state written by an older declaration parses to defaults', async () => {
   navigation.updateCurrentEntry({ state: { panel: { expanded: 'nope' } } });
 
   const screen = await render(<Panel />);
@@ -776,7 +776,7 @@ it('corrupt localStorage JSON resets to defaults instead of crashing', async () 
   await expect.element(screen.getByTestId('view')).toHaveTextContent('grid');
 });
 
-it('a field an older schema wrote salvages alone', async () => {
+it('a field an older declaration wrote salvages alone', async () => {
   localStorage.setItem(
     'k8ordo-state:prefs',
     JSON.stringify({ view: 'nope', pageSize: 50 }),
