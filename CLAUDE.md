@@ -115,7 +115,7 @@ pnpm check              # lint/format check (pnpm check:write to auto-fix)
 - Use `type`, not `interface` — except `Register` (router, i18n, and the generated `.k8ordo/register.gen.ts`), which exists to be merged.
 - No `@ts-ignore` — use `@ts-expect-error` with an explanation.
 - No skipped tests (`test.skip`, `describe.skip`).
-- The pre-commit hook (`vp staged`) runs `vp check --fix` and auto-stages the fixes.
+- The pre-commit hook (`vp staged`) runs `vp check --fix` and auto-stages the fixes. `pnpm install` installs it, unless the clone's `core.hooksPath` points elsewhere; `pnpm exec vp hooks status` says whether it is active, and when it is not, run `vp check` on what you changed before committing.
 
 ## Storybook
 

@@ -2,7 +2,7 @@
 
 Thanks for your interest in contributing! This document explains how to set up the repository, the development workflow, and how changes get released.
 
-k8ordo is a set of packages under `@k8ordo/*` — the table in [`README.md`](README.md) lists them. Setup, commands, documentation, release, and commit conventions below apply to every package; the component workflow, story-based tests, and VRT sections are specific to `@k8ordo/ui`. Adding a *new* package is a different task with its own steps — see [`CLAUDE.md`](CLAUDE.md).
+k8ordo is a set of packages under `@k8ordo/*` — the table in [`README.md`](README.md) lists them. Setup, commands, documentation, release, and commit conventions below apply to every package; the component workflow, story-based tests, and VRT sections are specific to `@k8ordo/ui`. Adding a _new_ package is a different task with its own steps — see [`CLAUDE.md`](CLAUDE.md).
 
 ## Setup
 
@@ -33,7 +33,7 @@ pnpm check:peer-copies  # Fail if a peer shared with @k8ordo/* resolves to two c
 ```
 
 `check:no-polyfills` guards one half of the shared discipline: k8ordo assumes
-Baseline *newly available* and carries no polyfills. Checking Baseline *usage* would take a linter
+Baseline _newly available_ and carries no polyfills. Checking Baseline _usage_ would take a linter
 of its own (JS and CSS both), so the dependency check is what CI can enforce
 today.
 
@@ -131,4 +131,4 @@ Versioning uses pnpm's built-in release management (the `versioning` key in [`pn
 
 - Follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `ci:`, `chore:`, …, with `!` for breaking changes).
 - Write commit messages, PR titles, and issue text in the majority language of the existing history (bot commits excluded) — this repository contains both English and Japanese.
-- The pre-commit hook (`vp staged`) runs `vp check --fix` on staged files and auto-stages the fixes.
+- The pre-commit hook (`vp staged`) runs `vp check --fix` on staged files and auto-stages the fixes. `pnpm install` installs it (`vp config`), except in a clone whose `core.hooksPath` already points elsewhere, which it leaves alone: there, `git config --unset core.hooksPath` and run `pnpm exec vp hooks enable`. `pnpm exec vp hooks status` says whether it is active.

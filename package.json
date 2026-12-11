@@ -10,6 +10,7 @@
   },
   "type": "module",
   "scripts": {
+    "prepare": "vp config --no-agent",
     "build": "vp run --filter './packages/*' --filter './apps/*' build",
     "build:examples": "vp run --filter './examples/*' build",
     "test": "vp run -r test",
