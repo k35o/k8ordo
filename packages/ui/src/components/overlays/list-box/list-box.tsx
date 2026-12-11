@@ -100,7 +100,6 @@ const MenuProvider: FC<
     activeId,
     setActiveId,
     selectedIndex,
-    loop: true,
   });
 
   // 開閉はブラウザの popover が持つ。combobox の役割は aria-expanded を属性で

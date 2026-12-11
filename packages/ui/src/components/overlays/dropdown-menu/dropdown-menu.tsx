@@ -56,7 +56,6 @@ const MenuProvider: FC<PropsWithChildren> = ({ children }) => {
   const nav = useListNavigation({
     activeId,
     setActiveId,
-    loop: true,
   });
   usePopoverToggle((open) => {
     if (open) {

@@ -51,7 +51,6 @@ const MenuRoot: FC<PropsWithChildren> = ({ children }) => {
   const nav = useListNavigation({
     activeId,
     setActiveId,
-    loop: true,
   });
 
   // メニューの anchor は見えない点なので、Popover はそこへフォーカスを戻せない。
