@@ -24,6 +24,8 @@
 //    framework-engine）を import しない。npm に無いので、利用者の install が
 //    解決できない。同梱するかは各パッケージの vite.config.ts の alwaysBundle
 //    次第で、書き忘れてもテストも publint も attw も通る。
+// 7. 公開するパッケージは、ルートと同じ LICENSE を持つ。tarball に入るのは
+//    パッケージのディレクトリだけで、ルートの LICENSE は npm に届かない。
 //
 // import は正規表現で拾う。コメントの中のコード例も拾うので、出荷する
 // ソースのコメントに @k8ordo/router などの import を書くと誤検知になる。
@@ -150,9 +152,16 @@ const unpublished = new Set(
     .filter(({ manifest }) => manifest.private === true)
     .map(({ manifest }) => manifest.name),
 );
+const license = readFileSync(join(ROOT, 'LICENSE'), 'utf8');
 let built = 0;
 for (const { dir, manifest } of packages) {
   if (manifest.private === true) continue;
+  const own = join(dir, 'LICENSE');
+  if (!existsSync(own) || readFileSync(own, 'utf8') !== license) {
+    findings.push(
+      `${relative(ROOT, dir)}: ルートと同じ LICENSE が無い（cp LICENSE ${relative(ROOT, own)}）`,
+    );
+  }
   const dist = join(dir, 'dist');
   if (!existsSync(dist)) {
     findings.push(

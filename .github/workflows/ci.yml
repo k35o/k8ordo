@@ -97,24 +97,11 @@ jobs:
       - name: Generate the route types of the Next.js example
         run: pnpm --filter example-nextjs exec next typegen
 
+      # lint と整形に加えて、peer の表、ポリフィル、peer のコピー、パッケージ間の
+      # 原則も見る（それぞれの理由は scripts/ の各ファイルの頭にある）。原則の
+      # 検査は、上で生成した .k8ordo/ と install の段で build した dist/ を読む
       - name: Run lint and format check
         run: pnpm check
-
-      # 血縁のうち機械的に守れる一点。Baseline 入りだけを前提にする以上、
-      # ポリフィルを依存に足した時点で規律が破れている。
-      - name: Check no polyfills are pulled in
-        run: pnpm check:no-polyfills
-
-      # peer の範囲を満たしたまま 2 コピーに割れると、アダプタが読む React
-      # context が別物になり、型もビルドもテストも通ったまま描画時だけ落ちる。
-      - name: Check shared peers resolve to a single copy
-        run: pnpm check:peer-copies
-
-      # 関心のパッケージが土台や optional peer を import しない、Symbol.for の名前は
-      # @k8ordo/contracts にだけある、生成コードは framework の peer しか import
-      # しない。生成コードは上でビルドしたアプリの .k8ordo/ を読む。
-      - name: Check the principles between packages
-        run: pnpm check:principles
 
       # fixed グループは次のリリースで最高版にそろえるだけなので、manifest の
       # ずれは公開されるまで誰も気づかない。ずれを入れた PR で止める。

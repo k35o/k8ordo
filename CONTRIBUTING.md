@@ -26,10 +26,11 @@ pnpm build:examples     # Build all examples
 pnpm test               # Run all tests
 pnpm test:examples      # Run the examples' tests, which build what they read
 pnpm typecheck          # Type check all packages
-pnpm check              # Lint/format check (Oxlint/Oxfmt via vp)
+pnpm check              # Lint/format check (Oxlint/Oxfmt via vp), then the three checks below
 pnpm check:write        # Lint/format check with auto-fix
 pnpm check:no-polyfills # Fail if a polyfill dependency has crept in
 pnpm check:peer-copies  # Fail if a peer shared with @k8ordo/* resolves to two copies
+pnpm check:principles   # Fail if a package breaks a rule between packages
 ```
 
 `check:no-polyfills` guards one half of the shared discipline: k8ordo assumes

@@ -18,7 +18,7 @@
     "test:ui": "vp run -r test:ui",
     "test:coverage": "vp run -r test:coverage",
     "typecheck": "vp run -r typecheck",
-    "check": "vp run -r check && node scripts/sync-peer-tables.ts --check",
+    "check": "vp run -r check && node scripts/sync-peer-tables.ts --check && pnpm check:no-polyfills && pnpm check:peer-copies && pnpm check:principles",
     "check:write": "vp run -r check:write && node scripts/sync-peer-tables.ts",
     "check:no-polyfills": "node scripts/check-no-polyfills.mjs",
     "check:peer-copies": "node scripts/check-peer-copies.mjs",
