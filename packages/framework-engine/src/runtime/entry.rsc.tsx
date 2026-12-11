@@ -168,7 +168,7 @@ export const pathValues = async (
 ): Promise<{ readonly values: unknown } | null> => {
   const supply = paths[file];
   if (supply === undefined) {
-    throw new Error(`pathValues: ${file} is not a paths.ts of this build`);
+    throw new TypeError(`pathValues: ${file} is not a paths.ts of this build`);
   }
   const accepted = parseParams(supply.declarations, above);
   if (accepted === null) return null;

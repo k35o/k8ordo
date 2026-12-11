@@ -372,7 +372,7 @@ export const engine = (
       // ページは base の下に置かれ、リンクもペイロードもそこから数える。
       // 相対（'./'）や別オリジンの base では、どの URL がページかが決まらない
       if (!config.base.startsWith('/') || config.base.startsWith('//')) {
-        throw new Error(
+        throw new TypeError(
           `framework: the pages are served under Vite's base, so base has to be a path from the root, like '/docs/' — got '${config.base}'`,
         );
       }

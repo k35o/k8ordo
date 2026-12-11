@@ -64,14 +64,17 @@ export default paths;
 
 ### Errors
 
-The build stops naming every problem:
+The build stops naming every problem, each starting with `framework:`:
 
-- `static build needs the values of /products/:id — a paths.ts in each parameter's directory returns them, and a fallback.tsx beside a page answers the ones the build does not write`
-- `<file> has to return an array of the values of :id, each a non-empty string, a number, a bigint or a boolean`
-- `<file> is asked for its values once per value of the parameters above it, and <at> still holds one — give that parameter's directory a paths.ts too`
-- `a paths.ts returned values a params declaration refused: …`
-- `a paths.ts returned values whose page called notFound(): …`
-- `the paths.ts files returned pathnames no route wants: …`
+- `framework: static build needs the values of /products/:id — a paths.ts in each parameter's directory returns them, and a fallback.tsx beside a page answers the ones the build does not write`
+- `framework: <file> has to return an array of the values of :id, each a non-empty string, a number, a bigint or a boolean`
+- `framework: <file> is asked for its values once per value of the parameters above it, and <at> still holds one — give that parameter's directory a paths.ts too`
+- `framework: a paths.ts returned values a params declaration refused: …`
+- `framework: a paths.ts returned values whose page called notFound(): …`
+- `framework: the paths.ts files returned pathnames no route wants: …`
+
+A `paths.ts` outside a `[param]` directory is a problem of `routes/`, listed under `framework: routes/ is not a valid pathname space:`:
+
 - `paths.ts gives the values of its directory's parameter, and "<here>" is not a [param] directory — move it into the parameter's directory`
 
 ## `fallback.tsx`

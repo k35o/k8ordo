@@ -34,9 +34,9 @@ The variant for the current locale, typed as the union of the variants given.
 
 ### Errors
 
-Thrown when it is called, as `TypeError`s:
+Thrown when it is called:
 
-- With no locale set defined in this environment, whatever the URL or `run` names, it names where to import the set. In the browser:
+- With no locale set defined in this environment, whatever the URL or `run` names, an `Error` names where to import the set. In the browser:
 
   ```
   text: no locale set is defined in this browser — import the module that calls defineLocales from a client module that loads before any text() call: a Client Component the root layout renders (with Next.js, the client providers), a test's setupFiles, or .storybook/preview.tsx. Under @k8ordo/framework, export the set as locales from src/i18n.ts
@@ -48,7 +48,7 @@ Thrown when it is called, as `TypeError`s:
   text: no locale set is defined on this server — import the module that calls defineLocales from the root layout, or from a test's setupFiles. Under @k8ordo/framework, export the set as locales from src/i18n.ts
   ```
 
-- With no variant for the current locale, from a call the types did not check: `text: no text for "en" in ["ja"]`.
+- With no variant for the current locale, from a call the types did not check: `text: no text for "en" in ["ja"]` (`TypeError`).
 
 ### Example
 

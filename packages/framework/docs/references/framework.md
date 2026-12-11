@@ -33,7 +33,7 @@ Returns the framework's plugins, React's Vite plugin and the RSC plugin among th
 
 ### Errors
 
-All are `Error`s thrown when the config loads:
+All are `TypeError`s thrown when the config loads:
 
 - `framework() needs mode: 'static' or 'server', and got 'spa'`
 - `framework() takes no reactcompiler — under mode: 'static' it takes mode, reactCompiler, headers, csp, site`
@@ -62,16 +62,16 @@ The request handler, `dist/rsc/index.js`, is the same function in both modes. A 
 
 ### What static mode refuses
 
-Each refusal names every file of its kind at once, in `vite build` and the moment `vite dev` compiles the module, and ends with `this application wants mode: 'server'`:
+Each refusal starts with `framework:`, names every file of its kind at once, in `vite build` and the moment `vite dev` compiles the module, and ends with `this application wants mode: 'server'`:
 
-- `static build cannot answer a request — a file is written once for every visitor, and these import @k8ordo/framework/server:`
-- `static build cannot ship Server Actions — a file cannot receive one, and these declare 'use server':`
-- `static build cannot run guard.ts — a file has no request to guard, and these are guards:`
-- `static build cannot write a [...name] directory — it answers a pathname of any depth, which only a request names, and these are:`
-- `static build cannot hand a page the search — a file is the same for every search, and these pages export search:`
-- `static build writes a route.ts as the file its GET answers, and a file cannot answer another method — these export one:`
+- `framework: static build cannot answer a request — a file is written once for every visitor, and these import @k8ordo/framework/server:`
+- `framework: static build cannot ship Server Actions — a file cannot receive one, and these declare 'use server':`
+- `framework: static build cannot run guard.ts — a file has no request to guard, and these are guards:`
+- `framework: static build cannot write a [...name] directory — it answers a pathname of any depth, which only a request names, and these are:`
+- `framework: static build cannot hand a page the search — a file is the same for every search, and these pages export search:`
+- `framework: static build writes a route.ts as the file its GET answers, and a file cannot answer another method — these export one:`
 
-`import type` from `@k8ordo/framework/server` is erased and passes. A dependency whose `dependencies` or `peerDependencies` list `@k8ordo/framework` is compiled with the application, so its import is named the same way, under `node_modules/`. A dependency imported only by one that does not list it is loaded by Node with a copy of `@k8ordo/framework/server` of its own: the build does not name it, and its `cookies()`, `requestHeaders()`, `responseHeaders()` and `nonce()` fail as if called outside a request. A page or a `404.html` that throws as it renders stops the build: `static build could not render /products/2 — see the error above`.
+`import type` from `@k8ordo/framework/server` is erased and passes. A dependency whose `dependencies` or `peerDependencies` list `@k8ordo/framework` is compiled with the application, so its import is named the same way, under `node_modules/`. A dependency imported only by one that does not list it is loaded by Node with a copy of `@k8ordo/framework/server` of its own: the build does not name it, and its `cookies()`, `requestHeaders()`, `responseHeaders()` and `nonce()` fail as if called outside a request. A page or a `404.html` that throws as it renders stops the build: `framework: static build could not render /products/2 — see the error above`.
 
 ## `scriptHash`
 
@@ -91,7 +91,7 @@ pnpm exec k8ordo generate
 
 Writes `.k8ordo/` from the Vite config in the working directory, as `vite build` does when it begins, and builds nothing. No `paths.ts` runs and no page's data is read, so a CI job with no database can write the types for `tsc`. Its success is not the build's: what static mode refuses is not checked.
 
-- Without `framework()` in the config: `the Vite config in <root> does not use framework() from @k8ordo/framework/vite, so there is nothing to generate`, exit code `1`.
+- Without `framework()` in the config: `k8ordo generate: the Vite config in <root> does not use framework() from @k8ordo/framework/vite, so there is nothing to generate`, exit code `1`.
 - With problems in `src/routes/`: the build's message, nothing written, exit code `1`.
 
 ## Types

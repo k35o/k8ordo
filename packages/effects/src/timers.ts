@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useReducer } from 'react';
 
 const assertDelay = (api: string, ms: number | null): void => {
   if (ms === null || (Number.isFinite(ms) && ms >= 0)) return;
-  throw new RangeError(
+  throw new TypeError(
     `${api}: ms must be a non-negative number of milliseconds or null, got ${String(ms)}`,
   );
 };

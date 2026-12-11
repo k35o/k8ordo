@@ -66,7 +66,9 @@ describe('getMessages', () => {
     expect(() => {
       // @ts-expect-error -- a tag that is not BCP 47 is no locale of a set either; at run time it is refused by name
       registerMessages('en_US', en);
-    }).toThrow(/^registerMessages: "en_US" is not a BCP 47 language tag$/u);
+    }).toThrow(
+      new TypeError('registerMessages: "en_US" is not a BCP 47 language tag'),
+    );
   });
 
   it("takes only a locale of @k8ordo/i18n's registered set", () => {

@@ -192,11 +192,19 @@ describe('dirFor', () => {
   });
 
   it('refuses a pathname that would leave the output directory', () => {
-    expect(() => dirFor('/products/%2e%2e/%2e%2e/etc')).toThrow(/leaves/u);
+    expect(() => dirFor('/products/%2e%2e/%2e%2e/etc')).toThrow(
+      new TypeError(
+        'framework: a pathname to write leaves the output: /products/%2e%2e/%2e%2e/etc',
+      ),
+    );
   });
 
   it('refuses a malformed escape instead of writing it verbatim', () => {
-    expect(() => dirFor('/products/%zz')).toThrow(/malformed escape/u);
+    expect(() => dirFor('/products/%zz')).toThrow(
+      new TypeError(
+        'framework: a pathname to write has a malformed escape: /products/%zz',
+      ),
+    );
   });
 });
 
