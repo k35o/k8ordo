@@ -3,7 +3,6 @@ export {
   formMessagesSlot,
   hydratingPathnameSlot,
   localeSetSlot,
-  localeSourcesSlot,
   localeStorageSlot,
   uiMessagesSlot,
 } from './globals';
