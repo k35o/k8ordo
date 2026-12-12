@@ -3,7 +3,6 @@ export {
   formMessagesSlot,
   hydratingPathnameSlot,
   localeSetSlot,
-  localeSourcesSlot,
   localeStorageSlot,
   uiMessagesSlot,
 } from './globals';
@@ -18,7 +17,7 @@ export {
   plugLocaleSource,
 } from './locale';
 export type { LocaleSource, LocaleStorage, RegisteredSet } from './locale';
-export { routerIntercepts } from './navigation';
+export { routerIntercepts, subscribeUrl } from './navigation';
 export type { NavigationFacts } from './navigation';
 export { NOT_FOUND_BRAND } from './not-found';
 export { normalizePathname } from './pathname';

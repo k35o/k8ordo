@@ -8,16 +8,7 @@ export const InView: FC<{
   onChange: (isInView: boolean) => void;
   root?: Element | null;
   rootMargin?: string;
-  threshold?: number;
-  once?: boolean;
-}> = ({
-  children,
-  onChange,
-  root = null,
-  rootMargin = '0px',
-  threshold = 0,
-  once = false,
-}) => {
+}> = ({ children, onChange, root = null, rootMargin = '0px' }) => {
   const [instance, setInstance] = useState<FragmentInstance | null>(null);
   const handleChange = useEffectEvent(onChange);
   // root などが変わると observer を張り直すが、そのたびに初回扱いすると同じ値を
@@ -25,7 +16,7 @@ export const InView: FC<{
   const reportedRef = useRef<boolean | undefined>(undefined);
 
   useEffect(() => {
-    if (!instance || (once && reportedRef.current === true)) {
+    if (!instance) {
       return undefined;
     }
 
@@ -41,12 +32,6 @@ export const InView: FC<{
       }
       reportedRef.current = next;
       handleChange(next);
-
-      if (once && next) {
-        stopped = true;
-        instance.unobserveUsing(observer);
-        observer.disconnect();
-      }
     };
 
     // React は外れた子の unobserve をペイント後まで遅らせ、その子が交差しなく
@@ -73,7 +58,7 @@ export const InView: FC<{
         }
         report();
       },
-      { root, rootMargin, threshold },
+      { root, rootMargin },
     );
 
     instance.observeUsing(observer);
@@ -86,7 +71,7 @@ export const InView: FC<{
       }
       observer.disconnect();
     };
-  }, [instance, root, rootMargin, threshold, once]);
+  }, [instance, root, rootMargin]);
 
   // ref を持つ Fragment は子を観測するための境界で、無駄な Fragment ではない。
   return <Fragment ref={setInstance}>{children}</Fragment>;
