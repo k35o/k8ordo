@@ -1,5 +1,19 @@
 # docs
 
+## 0.0.15
+
+### Patch Changes
+
+- Updated dependencies:
+  - @k8ordo/color-scheme@5.0.0
+  - @k8ordo/effects@5.0.0
+  - @k8ordo/field@5.0.0
+  - @k8ordo/form@5.0.0
+  - @k8ordo/i18n@5.0.0
+  - @k8ordo/router@5.0.0
+  - @k8ordo/state@5.0.0
+  - @k8ordo/ui@5.0.0
+
 ## 0.0.14
 
 ### Patch Changes

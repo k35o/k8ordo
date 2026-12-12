@@ -1,5 +1,113 @@
 # @k8ordo/color-scheme
 
+## 5.0.0
+
+### Major Changes
+
+- 配色の設定を、`defineColorScheme`の定義1つから導く形にしました。zodはpeerから外れます。
+
+  ```ts
+  // src/color-scheme.ts
+  import { defineColorScheme } from '@k8ordo/color-scheme';
+
+  export const colorScheme = defineColorScheme({
+    defaultPreference: 'system',
+    themeColor: { light: '#ffffff', dark: '#0b1020' },
+  });
+  ```
+
+  ```tsx
+  <ColorSchemeScript scheme={colorScheme} />
+  <ColorSchemeProvider scheme={colorScheme}>{children}</ColorSchemeProvider>
+  await colorSchemeScriptHash(colorScheme);
+  ```
+
+  これまでは`defaultPreference`を`ColorSchemeScript`と`ColorSchemeProvider`の両方に、`themeColor`を`ColorSchemeScript`と`colorSchemeScriptHash`の両方に渡していました。食い違うと、描く前のスクリプトと描いた後のProviderが違う配色を選びます。定義は関数を持たないデータなので、Server Componentのroot layoutからClient ComponentのScriptとProviderへpropsで渡せます。
+
+  移行:
+
+  - `defaultPreference`と`themeColor`を`defineColorScheme`に移し、`ColorSchemeScript`、`ColorSchemeProvider`、`colorSchemeScriptHash`には、その定義を`scheme`として渡します。
+  - 型の`ColorSchemeScriptOptions`は`ColorSchemeDefinition`になりました。
+  - Storybookのように既定の配色をストーリーごとに変えるときは、その場で`defineColorScheme({ defaultPreference: theme })`を作って`ColorSchemeProvider`に渡します。
+
+- `ColorSchemeProvider`の外で`useColorScheme`を呼んだときのエラー文を、`useColorScheme: no <ColorSchemeProvider> above it — put one in the root layout, inside <body>`にしました。開発者に向けたエラー文を、拒んだAPIの名前で始める形にそろえています。エラー文を文字列で照らし合わせているテストは、新しい文に合わせてください。
+
+- `useColorScheme()`が`[{ scheme, preference }, update]`を返すようにしました。配色を切り替える部品は、このフック1つで画面の配色と訪問者の選択を読み、選択を変えます。
+
+  ```tsx
+  const [{ scheme, preference }, update] = useColorScheme();
+  update({ preference: scheme === 'dark' ? 'light' : 'dark' });
+  update({ preference: undefined }); // 何も選んでいない状態（system）に戻す
+  ```
+
+  - `scheme`は画面の配色（`'light'`か`'dark'`）、`preference`は訪問者が選んだ値（`'light'`か`'dark'`、何も選んでいないときは`undefined`）です。
+  - `update`は、選択を保存する`@k8ordo/state`のローカル状態の`update`そのものです。今の値からパッチを作る関数も受け取り、`{ committed, finished }`を返します。
+  - `colorSchemeState`は公開から外しました。読み書きは`useColorScheme()`だけで行います。
+  - localStorageのキー（`k8ordo-state:color-scheme`）と保存する値の形は変わらないので、訪問者の選択はそのまま残ります。
+
+  移行:
+
+  - `const { scheme, preference, setPreference } = useColorScheme()`は、`const [{ scheme, preference }, update] = useColorScheme()`にします。
+  - `setPreference('dark')`は`update({ preference: 'dark' })`、`setPreference('system')`は`update({ preference: undefined })`です。
+  - 何も選んでいないときの`preference`は、`'system'`ではなく`undefined`になりました。以前の値は`preference ?? 'system'`です。
+  - `colorSchemeState.storageKey`で保存した値を消していたテストやStorybookは、`@k8ordo/color-scheme/testing`の`resetColorScheme()`を呼びます。
+  - 型の`UseColorScheme`は、`ColorSchemeValues`（`{ scheme, preference }`）と`ColorSchemeUpdate`になりました。
+
+- `@k8ordo/field`を追加しました。`@k8ordo/*`が値を宣言する語彙で、値の種類、制約、既定値、フォームが出す文言を書きます。`field`で1回書いた宣言を、受け取るどのパッケージも同じ規則で読むので、URLとフォームとルートのparamで`?page=abc`の読み方が食い違いません。`field`のimport元は、どのファイルでも`@k8ordo/field`の1つです。`@k8ordo/state`、`@k8ordo/form`、`@k8ordo/framework`は`field`を出さず、宣言を受け取ります。
+
+  ```ts
+  import { field } from '@k8ordo/field';
+  import type { ValuesOf } from '@k8ordo/field';
+  import { defineForm } from '@k8ordo/form';
+  import { definePageState } from '@k8ordo/state';
+
+  export const listState = definePageState('list', {
+    url: {
+      q: field.string({ maxLength: 100 }),
+      page: field.integer({ min: 1, default: 1, messages: { rangeUnderflow: '1以上' } }),
+    },
+  });
+  export const listForm = defineForm({ fields: listState.url });
+  export type List = ValuesOf<typeof listState.url>;
+  ```
+
+  - `field`は、`password`、`file`、`required`、`messages`を含むすべての種類とオプションを持つ1つのビルダーです。型は`Builders`です。
+  - 受け取るパッケージは、その置き場所に置けない宣言を、定義の時点で名前を挙げて拒みます。書いたとおりの宣言なら型エラーにもなります。stateは`password`と`file`と`required`を、urlのほかでは`messages`を拒みます。formは既定値が`true`の`boolean`を拒みます。frameworkのparamは`password`と`file`と`messages`を、環境変数はそれに加えて`list`と`object`を拒みます。
+  - urlの宣言に書いた`messages`は、その宣言を欄にしたGETフォームが出します。
+  - `@k8ordo/field`は、`@k8ordo/state`、`@k8ordo/form`、`@k8ordo/framework`、`@k8ordo/router`、`@k8ordo/i18n`、`@k8ordo/color-scheme`の必須のpeerです。
+  - 宣言を自分で読む`read`、URLに書く文字列を作る`write`、拒んだ理由を値を書かずに英語で説明する`explain`も、`@k8ordo/field`から出します。欄ごとの文言の型は`FieldMessages`です。
+
+  移行: `@k8ordo/field`をインストールします。`@k8ordo/color-scheme`、`@k8ordo/i18n`、`@k8ordo/router`だけを使うアプリも、必須のpeerとして入れます。
+
+### Minor Changes
+
+- テスト用の入口`@k8ordo/color-scheme/testing`を足しました。`resetColorScheme()`は、テストの間で文書を初めて訪れたときの状態に戻します。保存した選択と`<html>`の`dark`クラス、インラインスクリプトが書いたtheme-colorの`<meta>`を消し、好みのストアがある`@k8ordo/state`のレジストリを空にします（ほかのstateのストアも消えます）。これまでテストで書いていた`localStorage.clear()`、クラスの取り外し、`resetState()`の3つは、これ1つで済みます。
+
+### Patch Changes
+
+- `@k8ordo/color-scheme`を使うアプリでは、フレームワークが`src/color-scheme.ts`を見つけて、配色のスクリプトとプロバイダを置くようになりました。`src/i18n.ts`と同じ見つけ方です。ルートレイアウトには`ColorSchemeScript`も`ColorSchemeProvider`も書きません。
+
+  ```ts
+  // src/color-scheme.ts
+  import { defineColorScheme } from '@k8ordo/color-scheme';
+
+  export const colorScheme = defineColorScheme();
+  ```
+
+  - `ColorSchemeScript`は`<head>`の先頭に入ります。`<meta charSet>`とstaticモードのポリシーの`<meta>`の後ろで、スタイルシートとレイアウト自身のインラインスクリプトより前です。serverモードでは応答のnonceを付け、staticモードではハッシュをポリシーに足します。アプリが`nonce()`や`colorSchemeScriptHash()`を書く必要はありません。ルートレイアウトが`<head>`を書かないときは、フレームワークが`<html>`の直後に開きます。
+  - `ColorSchemeProvider`はページ全体を包むので、どのページでも`useColorScheme()`が使えます。
+  - スクリプトは`<html>`のクラスを変えるので、ルートレイアウトが返す`<html>`は`suppressHydrationWarning`付きでハイドレーションされます。ルートレイアウトがClient Componentのときだけ、自分で付けます。
+  - `@k8ordo/color-scheme`を任意のpeerとして宣言しました。依存していないアプリには何も置きません。
+  - `src/color-scheme.ts`が`colorScheme`を名前でexportしていないと何も置かず、ビルドと`vite dev`が警告します。
+
+  `@k8ordo/color-scheme`は、ドキュメントにフレームワークの下での置き方を書き足しました。動作は変わりません。
+
+  移行: 配色の定義を`src/color-scheme.ts`に置き、`colorScheme`としてexportします。ルートレイアウトから`ColorSchemeScript`と`ColorSchemeProvider`、`<html>`の`suppressHydrationWarning`を消します。staticモードの`csp`に足していた`colorSchemeScriptHash(colorScheme)`も消します。
+
+- Updated dependencies:
+  - @k8ordo/field@5.0.0
+  - @k8ordo/state@5.0.0
+
 ## 4.0.0
 
 ### Patch Changes

@@ -35,6 +35,23 @@
     - color-scheme-guide-high-contrast
     - framework-guide-preferences
     - state-reset-registry-to-testing
+"@k8ordo/color-scheme@5.0.0":
+  dir: packages/color-scheme
+  intents:
+    - color-scheme-definition
+    - color-scheme-error-api-prefix
+    - color-scheme-testing
+    - color-scheme-use-color-scheme-tuple
+    - field-public
+    - framework-places-color-scheme
+"@k8ordo/effects@5.0.0":
+  dir: packages/effects
+  intents:
+    - effects-package
+"@k8ordo/field@5.0.0":
+  dir: packages/field
+  intents:
+    - field-public
 "@k8ordo/form@0.1.1":
   dir: packages/form
   intents:
@@ -87,6 +104,16 @@
     - form-input-types-per-control
     - form-native-attributes-only
     - i18n-guide-zod-locale
+"@k8ordo/form@5.0.0":
+  dir: packages/form
+  intents:
+    - form-field-check
+    - form-field-declarations
+    - form-fields-tree
+    - form-fields-values
+    - form-hidden-value-field
+    - form-remove-aliases
+    - form-testing
 "@k8ordo/framework@1.0.0":
   dir: packages/framework
   intents:
@@ -187,6 +214,30 @@
     - router-drop-navigate-to
     - state-href-on-router-url
     - state-parse-cookies-get
+"@k8ordo/framework@5.0.0":
+  dir: packages/framework
+  intents:
+    - framework-compile-dependents
+    - framework-default-csp
+    - framework-effects-unbundled
+    - framework-env
+    - framework-error-api-prefix
+    - framework-field-declarations
+    - framework-i18n-client-unbundled
+    - framework-locale-param
+    - framework-optional-peers
+    - framework-places-color-scheme
+    - framework-places-toasts
+    - framework-redirect-target-typed
+    - framework-request-read-anywhere
+    - framework-search-page-state
+    - framework-testing
+    - framework-unregistered-warning
+    - framework-use-page-view
+    - router-framework-one-spelling-docs
+    - router-use-match-shown-page
+    - shared-contracts
+    - state-seed
 "@k8ordo/i18n@1.0.0":
   dir: packages/i18n
   intents:
@@ -233,6 +284,23 @@
     - i18n-message-throws-without-set
     - i18n-negotiate-request-chosen
     - i18n-negotiate-skips-nullish
+"@k8ordo/i18n@5.0.0":
+  dir: packages/i18n
+  intents:
+    - field-public
+    - i18n-define-locales-options
+    - i18n-error-api-prefix
+    - i18n-next
+    - i18n-params
+    - i18n-register-unregistered
+    - i18n-remove-current-locale
+    - i18n-testing
+    - i18n-text
+    - shared-contracts
+"@k8ordo/lint@5.0.0":
+  dir: packages/lint
+  intents:
+    - lint-package
 "@k8ordo/router@0.1.0":
   dir: packages/router
   intents:
@@ -311,6 +379,22 @@
     - router-match-path-server-safe
     - router-rest-params
     - state-href-on-router-url
+"@k8ordo/router@5.0.0":
+  dir: packages/router
+  intents:
+    - field-public
+    - framework-field-declarations
+    - framework-locale-param
+    - framework-request-read-anywhere
+    - router-error-api-prefix
+    - router-framework-one-spelling-docs
+    - router-host-entry
+    - router-register-unregistered
+    - router-remove-use-route
+    - router-testing
+    - router-use-match-shown-page
+    - router-use-page-view
+    - shared-contracts
 "@k8ordo/state@0.2.0":
   dir: packages/state
   intents:
@@ -371,6 +455,16 @@
     - state-parse-cookies-get
     - state-report-failing-migrate
     - state-reset-registry-to-testing
+"@k8ordo/state@5.0.0":
+  dir: packages/state
+  intents:
+    - shared-contracts
+    - state-export-types
+    - state-field-declarations
+    - state-migrate-error-api-prefix
+    - state-remove-url-reader
+    - state-reset-state
+    - state-seed
 "@k8ordo/ui@2.0.0":
   dir: packages/ui
   intents:
@@ -573,6 +667,52 @@
     - ui-tokens-css
     - ui-tokens-light-dark
     - ui-toolbar-pressed-ground-on-hover
+"@k8ordo/ui@5.0.0":
+  dir: packages/ui
+  intents:
+    - framework-places-toasts
+    - shared-contracts
+    - ui-accordion-details
+    - ui-ai-collapsible-details
+    - ui-aria-disabled-at-the-end
+    - ui-browser-overlays
+    - ui-button-aria-disabled
+    - ui-button-open-in-new-tab
+    - ui-button-width
+    - ui-carousel-narrow-track
+    - ui-catalog-dialog-trigger
+    - ui-catalog-field-required
+    - ui-catalog-form-no-validate
+    - ui-catalog-option-value-non-empty
+    - ui-catalog-select-placeholder
+    - ui-catalog-single-choice-unselected
+    - ui-catalog-stepper-value
+    - ui-catalog-value-schema
+    - ui-change-action
+    - ui-checkbox-switch-required-mark
+    - ui-code-color-in-identifier
+    - ui-color-picker-no-restore
+    - ui-combobox-pointer-at-rest
+    - ui-css-target
+    - ui-default-locale-ja
+    - ui-dialog-render-trigger
+    - ui-docs-types-testing
+    - ui-drawer-label
+    - ui-error-api-prefix
+    - ui-group-required-announced-once
+    - ui-ime-enter-key-code
+    - ui-overlay-on-change
+    - ui-pagination-value
+    - ui-popover-trigger-no-js
+    - ui-private-get-messages
+    - ui-prompt-input-restored-text
+    - ui-remove-chevron-alert-icon
+    - ui-remove-print-as-shown
+    - ui-slider-restored-thumb
+    - ui-suggestion-on-action
+    - ui-table-align-logical
+    - ui-tabs-transition-types
+    - ui-testing
 docs@0.0.11:
   dir: apps/docs
   intents:

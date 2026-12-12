@@ -1,5 +1,385 @@
 # @k8ordo/ui
 
+## 5.0.0
+
+### Major Changes
+
+- 開閉する部品が開いているかどうかを、ブラウザだけが持つようにしました。`Popover`、`DropdownMenu`、`ListBox`は`auto`のpopoverになり、枠外のクリック（light dismiss）とEscape（close watcher）でブラウザが閉じます。サブメニューはメニューと一緒に閉じ、Escapeは一番内側の1枚だけを閉じます。`Dialog`、`Drawer`、`CommandPalette`の`<dialog>`と、`Accordion`、`Reasoning`、`ToolInvocation`の`<details>`も、開閉をReactのstateに写さなくなりました。
+
+  `isOpen`、`defaultOpen`、`onChange(isOpen)`はこれまでどおり使えます。
+
+  - `isOpen`を渡さないときは、Reactは開閉を覚えません。
+  - `isOpen`を渡したときは、Reactが`showPopover()`、`hidePopover()`、`showModal()`、`close()`で開け閉めします。ブラウザで起きた開閉は`onChange`で知らせ、`isOpen`がそれに従わなければ、開け閉めが済んだあとで`isOpen`のとおりに戻します。これまでは従わないと、`isOpen`と画面が食い違ったままでした。`Accordion.Item`は、これまでどおり押しても親が`isOpen`を変えるまで開け閉めしません。
+  - `onChange`は、ブラウザで開閉が起きたその場（`beforetoggle`）で呼びます。`Dialog`、`Drawer`、`CommandPalette`は、`isOpen`を渡したときも、`showModal()`で開けば`true`で呼びます。
+
+  起動ボタンの変わったところ:
+
+  - `Popover`と`DropdownMenu`の起動ボタンは、`aria-expanded`と`aria-controls`を書かなくなりました。開いているかは、ブラウザが`popovertarget`から支援技術へ伝えます。`PopoverTriggerProps`は`ref`、`popoverTarget`、`aria-haspopup`だけになり、`onClick`と`onKeyDown`が無くなりました。開け閉めは`popovertarget`がします。
+  - hydrateの前に開いたパネルは、hydrateしても開いたままです。`isOpen`を渡したときは`isOpen`に合わせます。
+  - `ListBox`の起動ボタンは`role="combobox"`で、ARIAが`aria-expanded`を属性で求めるので、書き続けます。`ListBox`、`DatePicker`のカレンダー、`DataTable`の列の選択の起動ボタンは、hydrateしたあとに`popovertarget`を付けます。
+
+  `Tooltip`は`manual`のpopoverのままで、Escapeは自分で受けます。`popover="hint"`と`interestfor`はBaseline newly availableではなく、`auto`にすると開くたびにほかのメニューやパネルを閉じるためです。起動ボタンの`aria-describedby`は、開いていなくても中身を指すようになりました。`ContextMenu`も`manual`のままで、枠外のクリックとEscapeを自分で受けます。macOSとLinuxでは右ボタンを押したときにメニューが開き、FirefoxとWebKitは`auto`のpopoverを、ボタンを離したときのlight dismissで閉じるためです。
+
+  移行:
+
+  - テストで起動ボタンの`aria-expanded`を見ていたときは、`popovertarget`が指す要素の`:popover-open`で確かめます。
+  - Escapeや枠外のクリックで閉じることを確かめるテストは、合成のイベント（Testing Libraryの`userEvent`や`fireEvent`、Storybookのplay）ではブラウザが閉じません。Playwrightなどの本物の入力で押してください。
+  - `PopoverTriggerProps`の`onClick`や`onKeyDown`を自分の要素に渡していたときは、消せます。propsは`<button>`に展開してください。
+
+- `Button`と`IconButton`は、`href`を渡したときに`target`と`rel`を受け取らず、代わりに`openInNewTab`を受け取るようにしました。`Anchor`と`Card`と同じく、`target="_blank"`と`rel="noopener noreferrer"`を付けます。新しいタブで開くことは、組み込みの文言（`opensInNewTab`）でリンクの名前に足します。`Button`は見えない文言を中身に足し、`IconButton`は`label`の後ろに足します。`renderAnchor`には`target`と`rel`も渡します。
+
+  移行: `target="_blank"`と`rel`を消して、`openInNewTab`を渡します。
+
+- `Button`の`fullWidth`を`width`にしました。`Card`と同じく、`width="full"`で入れ物の幅いっぱいに広がります。既定値の`width="fit"`は中身の幅です。生成UIのカタログの`Button`も、`fullWidth`を`width`にしました。
+
+  移行: `fullWidth`は`width="full"`に、カタログのspecの`fullWidth: true`は`width: 'full'`に書き換えます。
+
+- 生成UIのカタログの`Stepper`の`current`を`value`にしました。部品の`Stepper`と同じ名前です。
+
+  移行: specの`current`を`value`に書き換えます。
+
+- 1回の操作で値が決まる部品の`onChange`を`changeAction`にしました。`Switch`、`Checkbox`、`CheckboxGroup`、`CheckboxCard`、`Radio`、`RadioCard`、`Select`、`Combobox`、`Autocomplete`、`DatePicker`、`Calendar`、`Tabs.Root`、`Pagination`、`Stepper`、`Tree`の選択、`Message.Feedback`が対象です。`DataTable`は`onSortChange`を`sortChangeAction`に、`onSelectedIdsChange`を`selectedIdsChangeAction`にしました。
+
+  `changeAction`は新しい値だけを受け取り、transitionの中で呼ばれます。部品は選んだ値をすぐに見せ（`useOptimistic`）、返したPromiseを待つ間は`aria-busy`を立てて次の変更を受け付けません。Promiseを返さなければ待ちません。throwすると値は元に戻り、エラーは最寄りのError Boundaryに届きます。Server Actionもそのまま渡せます。
+
+  打鍵やドラッグで値が流れ続ける部品（`TextField`、`Slider`、`ColorPicker`など）と、開いた、閉じたの知らせ（`Dialog`などの`onChange(isOpen)`）、`Tree`の`onExpandedIdsChange`、`DataTable`の`onHiddenColumnIdsChange`は変わりません。`Select`は値を1つ選ぶ部品として、`multiple`を受け取らなくなりました。生成UIのカタログの描画も`changeAction`で値を書きます。
+
+  移行: `onChange={setValue}`は`changeAction={setValue}`に書き換えます。`Checkbox`、`Switch`、`Radio`、`Select`が渡していたイベントは渡らないので、値だけを受け取る形にします（`Select`は`event.target.value`ではなく値そのもの）。フォームの中の欄は送信が値を運ぶので、`changeAction`を付けずに非制御のまま使います。
+
+- `@k8ordo/i18n`を任意のpeerにしました。入れていないアプリでも動きます。`@k8ordo/ui`は`@k8ordo/i18n`をimportせず、集合が決める今のロケールだけを読みます。
+
+  `@k8ordo/i18n`を入れていないアプリや、ロケールの集合を定義していないアプリでは、コンポーネントが自分で表示する文言（「閉じる」「必須」など）を英語から日本語にしました。集合を定義すると、これまでどおり今のロケールに従います。
+
+  - `registerMessages`は、BCP 47のタグでないロケールを`registerMessages: "en_US" is not a BCP 47 language tag`のエラーで拒みます。`locale`の型は、これまでどおり`@k8ordo/i18n`の`RegisteredLocale`です。`@k8ordo/i18n`を入れていないときは、どのタグも型検査を通ります。
+  - 辞書の無いロケールで表示したときのエラーは、`@k8ordo/ui:`ではなく`getMessages: no built-in text for "fr" — …`で始まります。
+
+  移行: 英語で表示するアプリは、`@k8ordo/i18n`を入れて`en`だけの集合を定義します（`defineLocales({ locales: { en: { timeZone: 'UTC', dir: 'ltr' } } })`）。集合なしで`registerMessages('en', …)`で文言を差し替えていたアプリも、`en`だけの集合を定義すればそのまま効きます。集合を定義しているアプリは変更不要です。
+
+- 複合コンポーネントの部品をRootの外に置いたときのエラー文を、内部のhookの名前ではなく、利用者が書いた部品の名前で始まる形にしました。文は足りない部品も名指します。
+
+  - `Toolbar: no <Toolbar.Root> above it`。`FileField`、`Tooltip`、`ContextMenu`、`ResizablePanels`、`Tabs`、`Message`、`PromptInput`、`Conversation`も同じ形です。
+  - `Tabs.Tab`を`Tabs.List`の外に置いたときは`Tabs: no <Tabs.List> above it`、`Accordion.Button`と`Accordion.Panel`を`Accordion.Item`の外に置いたときは`Accordion: no <Accordion.Item> above it`です。
+  - `ContextMenu`は`DropdownMenu`の`Content`、`Item`、`SubMenu`をそのまま使うので、この3つの文は`DropdownMenu, ContextMenu: no <DropdownMenu.Root> or <ContextMenu.Root> above it`です。`Popover`の部品と`DropdownMenu`の`Trigger`、`IconTrigger`の文は`Popover, DropdownMenu: no <Popover.Root> or <DropdownMenu.Root> above it`です。
+  - これまで`Tooltip.Trigger`と`Tooltip.Content`、`SubMenu`はPopoverの文で拒んでいました。いまは`Tooltip`とメニューの文で拒みます。
+  - `useToast`を`ToastProvider`の外で呼んだときの文は`useToast: no <ToastProvider> above it`です。
+
+  `Calendar`と`DatePicker`が`YYYY-MM-DD`の暦日でない値で投げるエラーは、`RangeError`から`TypeError`にし、文も`Calendar: "2023-02-30" is not a YYYY-MM-DD calendar date`のように`Calendar:`で始まる形にしました。渡した値の誤りは、どのパッケージでも`TypeError`で拒みます。`Calendar`がサーバーで描かずにブラウザに任せる理由の文は、日本語から英語の`Calendar: decides today in the visitor's time zone`にしました。
+
+  エラー文を文字列で照らし合わせているテストは、新しい文に合わせてください。
+
+- `Dialog`、`Drawer`、`CommandPalette`の`onClose`を`onChange`にしました。`Popover`や`Accordion.Item`と同じく、開閉を`onChange(isOpen)`で知らせます。
+
+  閉じたときは`false`で、起動ボタンや`<dialog>`の`showModal()`で開いたときは`true`で呼びます。`isOpen`を変えたときは呼びません。閉じたことは`<dialog>`が閉じるその場で知らせます。これまでは、閉じた後のタスクで届く`close`イベントで`onClose`を呼んでいました。`onChange`の中で`<dialog>`の`open`を読むと、まだ`true`です。
+
+  `<Activity>`で隠れたときも呼びません。これまでは隠れたことを閉じる操作として`onClose`に知らせていたので、`onClose`で`isOpen`を`false`にするダイアログは、表示し直しても閉じたままでした。開いたダイアログは、これまでどおり隠れるときにトップレイヤーから外れます。見えないダイアログの後ろで、ページが操作できないまま残ることはありません。`<Activity>`がまた表示すると、`isOpen`のとおりに開き直します。`isOpen`を渡していないときは、隠れる前に開いていれば開き直します。
+
+  移行: `onClose={() => setOpen(false)}`は`onChange={setOpen}`に書き換えます。閉じたときだけ処理するなら、`onChange={(isOpen) => { if (!isOpen) … }}`と書きます。隠れるときに`key`を変えて作り直したり、`useLayoutEffect`の後始末で`isOpen`を`false`にしたりして閉じている場合は、その処理を消せます。
+
+- `Pagination`を、ほかの部品と同じく`value`と`defaultValue`で使う形にしました。`currentPage`は`value`になり、ページを変える処理（この版で`onChange`から`changeAction`になりました）は省けるようになりました。`value`を渡さないときは、部品が自分でページを持ちます。ページは1から数えます。
+
+  生成UIのカタログの`Pagination`も、値を持つpropを`defaultPage`から`defaultValue`にしました。
+
+  移行: `currentPage={page}`は`value={page}`に書き換えます。カタログのspecは、`defaultPage`を`defaultValue`に書き換えます。
+
+- `@k8ordo/ui/i18n`から`getMessages`を外しました。アプリが自分で描く要素の文言はアプリが書くものなので、組み込みの辞書を読む入口を閉じ、文言の出どころを1つにしました。コンポーネントが自分で表示する文言の決まり方と、`registerMessages`、`ja`、`en`、`Messages`型は変わりません。
+
+  移行: `getMessages()`から読んでいた文言は、アプリで書きます。`@k8ordo/i18n`を使うアプリは`text({ ja: '閉じる', en: 'Close' })`のように書き、使わないアプリは文字列で書きます。
+
+- `@k8ordo/ui/icons`から`ChevronIcon`と`AlertIcon`を外しました。propで形を選ぶアイコンはこの2つだけで、ほかのアイコンは形ごとに1つずつあります。向きや状態に合う形のアイコンを使ってください。`ChevronIcon`だけが使っていた型`Direction`も、`@k8ordo/ui`から外しました。
+
+  移行:
+
+  - `<ChevronIcon direction="down" />`は`<ChevronDownIcon />`に書き換えます。`up`、`left`、`right`も同じです。
+  - `AlertIcon`は、`status="success"`なら`CircleCheckIcon`、`info`なら`InfoIcon`、`warning`なら`TriangleAlertIcon`、`error`なら`CircleAlertIcon`に書き換えます。
+
+- `print-as-shown`クラスを外しました。印刷では、`.dark`の要素はいつもライトの配色に戻ります。色のトークンが`light-dark()`になり、アプリのCSSで`color-scheme`を書き換えれば同じことができるので、やり方を1つにしました。
+
+  移行: `print-as-shown`を付けていた要素からクラスを外します。画面の配色のまま刷るには、レイヤーの外のCSSで、印刷のときの`.dark`の`color-scheme`を`dark`に戻します。OSの設定に合わせるときに`:root`の`color-scheme`を上書きするのと同じ書き方です。
+
+  ```css
+  @media print {
+    .dark {
+      color-scheme: dark;
+      print-color-adjust: exact;
+    }
+  }
+  ```
+
+  `tailwind.css`の`dark:`と`light:`は、印刷ではいつもライトの側になり、この上書きには追従しません。
+
+- `Suggestion.Item`の`onSelect`を`onAction`にしました。`DropdownMenu.Item`などと同じく、項目を押したときの処理は`onAction`で受け取ります。受け取る値は、これまでどおり`value`です。
+
+  移行: `onSelect`を`onAction`に書き換えます。
+
+- `Table.HeaderCell`と`Table.Cell`の`align`を、論理方向の`'start' | 'center' | 'end'`にしました（型は`CellAlign`）。`Stack`の`align`と同じく、文字の向きに従います。`DataTable`の列の`align`と、生成UIのカタログの`Table`と`DataTable`の列の`align`も同じ値にしました。
+
+  表の文字は、既定で文字の向きの始まりに揃います。右から左に書くページでは右に揃います。
+
+  移行: `align="right"`は`align="end"`に書き換えます。`align="left"`は既定値なので、消せます。
+
+### Minor Changes
+
+- `Accordion`を`<details>`と`<summary>`で描くようにしました。項目の開け閉めをブラウザ自身が行うので、サーバーで描いたページは、JavaScriptが読み込まれる前にも、JavaScriptが動かない環境でも開きます。ページ内検索で見つかった語が閉じた項目の中にあれば、ブラウザがその項目を開きます。
+
+  `Accordion.Item`が`<details>`、`Accordion.Button`が`<summary>`になり、`level`の見出しは`<summary>`の中に描きます。これまでは見出しの中に`<button>`を描いていました。開いているかは`<details>`の`open`属性が表し、`<summary>`の`aria-expanded`と`aria-controls`は書かなくなりました。
+
+  `isOpen`、`defaultOpen`、`onChange`はこれまでどおり使えます。`isOpen`で制御した項目は、押しても親が`isOpen`を変えるまで開け閉めしません。
+
+  移行: テストで`getByRole('button', { name })`で`Accordion.Button`を探していたときは、見出し（`getByRole('heading', { name })`）を押してください。開いているかは`aria-expanded`ではなく、`<details>`の`open`属性で確かめます。
+
+- `Reasoning`と`ToolInvocation`の折りたたみを`<details>`と`<summary>`で描くようにしました。サーバーで描いたページは、JavaScriptが動く前にも見出しを押すと開きます。`ToolInvocation`の承認の問いは、これまでどおり折りたたみの外にあり、閉じたままでも見えます。
+
+  開いているかは`<details>`の`open`属性が表し、見出しの`aria-expanded`と`aria-controls`は書かなくなりました。`isOpen`、`defaultOpen`、`onChange`はこれまでどおり使えます。
+
+  移行: テストで`getByRole('button', { name })`で見出しを探していたときは、名前の文字（`getByText`）を押してください。開いているかは`<details>`の`open`属性で確かめます。
+
+- `Button`と`IconButton`が`aria-disabled`を受け取るようにしました。押せないことを`aria-disabled`で伝え、押されても何もしません。`disabled`と違ってネイティブのdisabledを付けないので、ボタンはタブ順に残ってフォーカスを受けます。押した操作でそのボタンが押せなくなる場面（最後のページへの「次へ」など）に使うと、押した人のフォーカスがボタンに残ります。Firefoxは再読み込みのとき、読み込み後に有効になったボタンをhydrateの前に有効へ戻しますが、ネイティブのdisabledを持たないボタンは戻されません。
+
+  これまでは`aria-disabled`を渡しても、部品が自分の値で上書きしていました。
+
+- 生成UIのカタログの入力欄に、任意の`required`を足しました。4.0.0で`required`を書けたのは`DatePicker`、`ColorPicker`、`Combobox`、`Switch`の4つでした。ほかの入力欄に書くと、`catalogPropIssues`が`Unknown prop "required"`を返していました。3.0.0では`FormControl`の項目に書けた必須の印を、生成したフォームに出せませんでした。
+
+  `required`を書けるようになった項目は次のとおりです。
+
+  - 文字や数を入力する欄：`TextField`、`Textarea`、`PasswordInput`、`NumberField`
+  - 選ぶ欄：`Select`、`Radio`、`RadioCard`、`CheckboxGroup`、`CheckboxCard`、`Autocomplete`
+  - そのほか：`Checkbox`
+
+  `FormControl`で描く入力欄は、`required: true`でラベルに必須の印が出ます。印は読み上げず、必須であることは入力欄の側が伝えます。1つの入力でできた欄は、入力に`required`属性が付きます。`Autocomplete`と`Combobox`は、文字の入力欄に`aria-required`が付きます。`Radio`と`RadioCard`は、各ラジオに`required`属性が付きます。`CheckboxGroup`と`CheckboxCard`は`required`属性を描かず、グループの名前の後ろに必須の文言を足します。HTMLには「1つ以上」のチェックを求める属性が無いためです。`Checkbox`は`Switch`と同じで、自分のラベルの後ろに印を描きます。
+
+  `required`は検証をしません。空のまま`Button`を押しても`press`は伝わるので、値は操作を受け取った側で確かめます。モデルにそれを伝える1行を`catalogRules`に足しました。
+
+  `Slider`と`RangeSlider`はいつも値を持つので、`required`を持ちません。`ListBox`、`Calendar`、`Pagination`にも書けません。
+
+  `FileField`にも書けません。カタログの`FileField`は値も`name`も持たないので、ファイルが選ばれたかをアプリで確かめられないためです。
+
+  `required`は各項目のスキーマの末尾に足したので、OpenUI Langの位置引数では`helpText`の次に書きます。もとから`required`を持つ4つの並びは変えておらず、`required`の次が`helpText`です。
+
+- 生成UIのカタログで、選択肢の`value`に空文字を書けなくしました。空文字は、選ぶ欄が何も選んでいないときに持つ値です。選択肢が同じ値を持つと、`press`を受け取ったアプリは「何も選んでいない」と「その選択肢を選んだ」を見分けられません。
+
+  `value`が空文字の選択肢を持つspecは、検査を通らず、描かれなくなります。対象は選択肢を持つ8つの項目です。
+
+  - 1つを選ぶ欄：`Select`、`Radio`、`RadioCard`、`ListBox`、`Combobox`
+  - 複数を選ぶ欄：`CheckboxGroup`、`CheckboxCard`、`Autocomplete`
+
+  `Select`の先頭に`{ value: '', label: '選択してください' }`を置いて未選択を表していたspecは、`placeholder`に書き換えます。
+
+  ```ts
+  catalogPropIssues('Select', {
+    name: 'plan',
+    label: 'プラン',
+    options: [
+      { value: '', label: '選択してください' },
+      { value: 'pro', label: 'プロ' },
+    ],
+  });
+  // ['Select.options.0.value: Expected a non-empty value: an empty string stands for no choice, which a Select offers with placeholder']
+
+  catalogPropIssues('Select', {
+    name: 'plan',
+    label: 'プラン',
+    options: [{ value: 'pro', label: 'プロ' }],
+    placeholder: '選択してください',
+  });
+  // []
+  ```
+
+  各項目の`props`のスキーマをJSON Schemaにすると、選択肢の`value`に`minLength: 1`が出ます。
+
+- 生成UIのカタログの`Select`に、任意の`placeholder`を足しました。コンポーネントの`Select`の`placeholder`と同じで、値が空文字の選択肢を先頭に描きます。
+
+  これまでカタログの`Select`は、いつも先頭の選択肢を選んだ状態で描かれていました。必須の`Select`でも、利用者が何も選ばないうちから値を持つので、`press`を受け取ったアプリは「先頭を選んだ」と「触っていない」を見分けられませんでした。
+
+  ```ts
+  catalog.Select.value.initial({
+    name: 'plan',
+    label: 'プラン',
+    options: [
+      { value: 'free', label: '無料' },
+      { value: 'pro', label: 'プロ' },
+    ],
+    placeholder: '選択してください',
+  }); // ''
+  ```
+
+  `placeholder`を書いて`defaultValue`を書かなければ、`value.initial`は空文字を返し、`Select`は何も選んでいない状態から始まります。利用者は、選んだあとで`placeholder`に戻せます。`placeholder`を書かない`Select`はこれまでどおりで、`defaultValue`が無ければ先頭の選択肢から始まります。
+
+  `placeholder`を書いた`Select`では、`defaultValue`に空文字も書けます。`catalogPropIssues`は、`placeholder`が描く選択肢の値として受け取ります。
+
+  `placeholder`はスキーマの末尾に足したので、OpenUI Langの位置引数では`required`の次に書きます。
+
+- 生成UIのカタログの`Radio`、`RadioCard`、`ListBox`は、`defaultValue`を書かなければ何も選んでいない状態から始まるようになりました。これまでは先頭の選択肢を選んだ状態で描いていました。
+
+  `defaultValue`を書いていない`Radio`、`RadioCard`、`ListBox`は、描かれる画面と伝わる値が変わります。`value.initial(props)`は、先頭の選択肢の値ではなく空文字を返します。`Radio`と`RadioCard`はどの選択肢も選ばれず、`ListBox`のボタンには組み込みの文言が出ます。日本語では「選択してください」です。先頭を選んだ状態から始めるには、`defaultValue`に先頭の選択肢の値を書きます。
+
+  ```ts
+  const props = {
+    name: 'size',
+    label: 'サイズ',
+    options: [
+      { value: 's', label: 'S' },
+      { value: 'm', label: 'M' },
+    ],
+  };
+
+  catalog.Radio.value.initial(props); // ''（4.0.0では's'）
+  catalog.Radio.value.initial({ ...props, defaultValue: 's' }); // 's'
+  ```
+
+  コンポーネントの`Radio`、`RadioCard`、`ListBox`は、もとから`defaultValue`が無ければ何も選びません。先頭から始めていたのはカタログだけでした。`required`を書いた`Radio`と`RadioCard`も、利用者が選ぶ前から値を持つので、`press`を受け取ったアプリは「先頭を選んだ」と「触っていない」を見分けられませんでした。これからは、空文字が「まだ選んでいない」を表します。
+
+  `Select`は変わりません。`<select>`はいつもどれかの選択肢を見せるので、`placeholder`を書かないかぎり先頭の選択肢から始まります。
+
+  あわせて、カタログの`ListBox`の描画を直しました。選んだあとで形式の状態が空文字に戻っても、前に選んだ選択肢を表示し続けていました。空文字のときは、選ぶよう促す文言に戻ります。
+
+- 生成UIのカタログの入力欄に、状態が持てる値のスキーマ`value.schema`を足しました。あわせて、値を確かめる`catalogValueIssues(type, value)`を`@k8ordo/ui/catalog`から出しました。
+
+  入力欄の値を形式の状態に結び付けると、最初の値はモデルが書きます。json-renderではspecの`state`、A2UIではデータモデルです。結び付けた値は`catalogPropIssues`の`unresolved`に入れて検査から外すので、型の違う値がそのまま描画に渡っていました。`NumberField`の状態に文字列の`"2"`が入っていると、描画は`value.toFixed is not a function`のエラーになります。値を持つ20の入力欄のうち、型の違う値でエラーになるのは次の7つです。
+
+  - `NumberField`、`RangeSlider`、`ColorPicker`、`Combobox`
+  - `CheckboxCard`、`CheckboxGroup`、`Autocomplete`
+
+  `value.schema`は、入力欄の描画が`value`として受け取る型のzodのスキーマです。`TextField`は文字列、`NumberField`は数値か`null`、`CheckboxGroup`は文字列の配列です。確かめるのは値の型だけです。日付の書式や選択肢の値は、`props`のスキーマがモデルの書く値に求めるもので、利用者が入力している途中の値には求めません。
+
+  ```ts
+  import { catalog, catalogValueIssues } from '@k8ordo/ui/catalog';
+
+  catalog.NumberField.value.schema.safeParse('2').success; // false
+  catalogValueIssues('NumberField', '2');
+  // ['NumberField.defaultValue: Invalid input: expected number, received string']
+  ```
+
+  `catalogValueIssues`は誤りを英語の文で返します。誤りの位置は値を持つpropで、モデルが値を結び付けた場所です。モデルが書いた状態を検証するときと、入力欄を描く前の両方で呼びます。形式とのつなぎでの使い方は、同梱の`docs/references/generative-ui.md`の「Drawing」と「Checking what a model wrote」に書きました。
+
+  `CatalogValue`と`AnyCatalogEntry`の`value`の型にも`schema`が加わります。`schema`は省略できないプロパティです。カタログの項目を読むだけのコードは変わりません。これらの型の値を自分で作るコードは、`schema`を足さないと型検査を通らなくなります。
+
+- `Checkbox`と`Switch`が、`required`のときにラベルの後ろへ必須の印を描くようになりました。これまでは入力に`required`属性を付けるだけで、画面には何も出ませんでした。`FormControl`で包む入力欄には印が出るので、同じフォームに並べると、この2つだけ必須かどうかを見分けられませんでした。
+
+  ```tsx
+  <Checkbox label="規約に同意する" required />
+  <Switch label="2要素認証" required />
+  ```
+
+  印は`FormControl`が描くものと同じ文言と色です。文言は組み込みの`required`で、日本語では「必須」です。入力の`required`属性が必須を読み上げるので、印は`aria-hidden`にしていて、アクセシブルな名前はラベルだけのままです。ラベルを描かない`Checkbox`（`labelHidden`）と、`label`が空の`Switch`には印を描きません。
+
+  `@k8ordo/form`の`prepareForm`は、チェックしないと通らない宣言（`field.boolean({ required: true })`）の欄に`required`を出します。その`props`を展開している`Checkbox`には、印が出るようになります。
+
+  生成UIのカタログの`Checkbox`と`Switch`も、`required: true`で印を描きます。
+
+  あわせて、必須の印が途中で折り返さないようにしました。`FormControl`のラベルが長くて折り返すと、「必須」が1文字ずつに分かれていました。
+
+- Viteの設定に渡すCSSのビルドの対象を、新しい入口`@k8ordo/ui/css-target`から読めるようにしました。`cssTarget`を`build.cssTarget`に、`css.transformer`が`'lightningcss'`なら`lightningcssTargets`も`css.lightningcss.targets`に渡します。
+
+  ```ts
+  // vite.config.ts
+  import { cssTarget, lightningcssTargets } from '@k8ordo/ui/css-target';
+
+  export default defineConfig({
+    build: { cssTarget },
+    css: {
+      transformer: 'lightningcss',
+      lightningcss: { targets: lightningcssTargets },
+    },
+  });
+  ```
+
+  これまでは、GUIDEに書いたChrome 146、Edge 146、Firefox 151、Safari 26の版を設定に書き写していました。版は、設定を読み込んだときに`baseline-browser-mapping`から、browserslistの`baseline newly available`と同じ方法で求めます。`@k8ordo/framework`がアプリを向けるブラウザと同じで、ブラウザの新しい版が出るとそれに合わせて上がります。
+
+  Next.jsでは、`package.json`の`browserslist`を`["baseline newly available"]`にします。`@k8ordo/framework`のアプリは、これまでどおり何も書かなくて構いません。
+
+  ui自身のCSSも同じ版に向けてビルドします。Safari 27とiOS 27が対象になり、`styles.css`からSafari 26向けの`-webkit-text-decoration`が消えました。
+
+- `Dialog`と`Drawer`に`renderTrigger`を足しました。渡した関数が受け取るpropsを`<button>`（または`Button`）に展開すると、そのボタンがブラウザの`command="show-modal"`でダイアログを開きます。サーバーで描いたページは、JavaScriptが読み込まれる前にも、JavaScriptが動かない環境でも、ボタンでダイアログを開けます。
+
+  ```tsx
+  <Dialog
+    renderTrigger={(trigger) => <Button {...trigger}>確認する</Button>}
+    title="確認"
+  >
+    …
+  </Dialog>
+  ```
+
+  ボタンはダイアログのすぐ前に描きます。propsの型は`DialogTriggerProps`と`DrawerTriggerProps`で、`command`と`commandfor`だけを持ちます。`@types/react`がこの2つの属性を型に持たないので、JSXに直接書かずに展開してください。開いたことと閉じたことは`onChange`で受け取れ、`defaultOpen`もこれまでどおり使えます。
+
+  `renderTrigger`と`isOpen`は一緒に渡せず、型エラーになります。ボタンは`isOpen`を持つ親を待たずにダイアログを開くためです。ボタン以外のきっかけで開くときは、これまでどおり`isOpen`を使います。
+
+  見出しの横の閉じるボタンも`command="close"`で閉じるようにしました。JavaScriptが動く前にも閉じ、Escapeでも閉じます。枠外のクリックで閉じるのは、これまでどおりJavaScriptが動いてからです。
+
+- `Drawer`も`Dialog`と同じく、見出しを描かないときは`title`の代わりに`label`で名前を付けられるようにしました。`title`と`label`は、どちらか一方を渡します。`label`のときは見出しも閉じるボタンも描かないので、Escapeと枠外のクリックで閉じます。
+
+- `Popover`と`DropdownMenu`の起動ボタンが、ブラウザの`popovertarget`でも開け閉めするようにしました。サーバーで描いたページは、JavaScriptが読み込まれる前にも、JavaScriptが動かない環境でも、起動ボタンでパネルやメニューを開けます。位置はこれまでと同じく、起動ボタンを暗黙のアンカーにして決まります。`DropdownMenu`の`href`の項目は、JavaScriptが動く前にもたどれます。
+
+  `Popover.Trigger`の`renderItem`が受け取るprops（`PopoverTriggerProps`）に`popoverTarget`が加わりました。`popovertarget`は`<button>`にしか効かないので、propsはボタンに展開してください。
+
+  JavaScriptが動く前も、もう一度起動ボタンを押すか、Escapeか枠外のクリックで閉じます。Tabで抜けたときに閉じるのは、JavaScriptが動いてからです。
+
+  中身をJavaScriptで作る`DatePicker`のカレンダーと`DataTable`の列の選択、JavaScriptが無いと選べない`ListBox`は、JavaScriptが動く前には開きません。`DatePicker`は、入力欄自身の日付の選択がそのまま使えます。
+
+- `Tabs`のパネルの入れ替わりを、Tabsが付けるtransitionの種類のときだけ動かすようにしました。タブを選ぶと、transitionに`addTransitionType`で`tabs`と、並びで後ろのタブなら`tabs-forward`、前なら`tabs-backward`が付きます。パネルはそのときだけ、タブのある側から少しずれて入れ替わります。書字方向と縦書きに合わせて向きを変えます。
+
+  これまでのパネルは、どのtransitionでも入れ替わるたびにクロスフェードしていました。ページの移動（routerの`navigation-*`）やアプリ自身のtransitionでは動かなくなります。`prefers-reduced-motion`では、これまでどおり動きません。アプリの`<ViewTransition>`も同じ種類の名前で動きを付けられます。
+
+- テスト用の入口`@k8ordo/ui/testing`を足しました。`resetMessages()`は、`registerMessages`で登録した辞書をすべて消し、コンポーネントの文言を組み込みの`ja`と`en`に戻します。ロケールの一覧は`@k8ordo/i18n/testing`の`resetLocales()`で消します。
+
+### Patch Changes
+
+- `@k8ordo/ui`を使うアプリでは、フレームワークが`ToastProvider`でページ全体を包むようになりました。どのページでも`useToast()`が使えます。`@k8ordo/ui`を任意のpeerとして宣言し、依存していないアプリには何も置きません。`Modal`は、これまでどおりその中に自分の層を開きます。
+
+  `@k8ordo/ui`は、ドキュメントにフレームワークの下での置き方を書き足しました。動作は変わりません。
+
+  移行: アプリが自分で置いていた`ToastProvider`を消します。残すとプロバイダが入れ子になり、トーストは内側の領域に出ます。
+
+- パッケージ同士の約束を1か所にまとめました。`globalThis`に置く名前、ページの木のpathnameを配るcontext、pathnameの正規化、routerが横取りするナビゲーションの条件、現在のロケールの読み方です。これまでは2つのパッケージがそれぞれ同じ名前や同じ処理を書いていました。今はリポジトリの中の公開しないパッケージに1回だけ書き、各パッケージがビルド時に同梱します。公開APIは変わりません。
+
+  挙動が変わるのは次の2点です。
+
+  - `@k8ordo/state/testing`の`mountPageUrl`は、`@k8ordo/router`と同じ条件でナビゲーションを横取りします。再読み込み、JavaScriptなしのフォーム送信、ダウンロードはブラウザに任せます。これまではページ内のfragmentへの移動だけを任せていました。
+  - `notFound()`が投げる値の目印を`Symbol.for('@k8ordo/router/not-found')`に変えました。ほかの`@k8ordo/*`の名前と綴りを揃えたためです。`isNotFound()`は同じ版の`@k8ordo/router`が投げた値を見分けます。
+
+- `Carousel`の送りボタン、`Pagination`の最初と最後のページの送りボタン、`PromptInput.Submit`の空のときの送信、`Calendar`の`min`・`max`の外へ出る月送りを、ネイティブの`disabled`ではなく`aria-disabled`で無効にしました。押せないボタンもタブ順に残り、押されても何もしません。
+
+  Firefoxは再読み込みのとき、読み込み後に有効になったボタンを、hydrateの前に有効へ戻します。サーバーで描く`Carousel`、`Pagination`、`PromptInput`では、サーバーが`disabled`で送ったボタンがそこでサーバーのHTMLと食い違い、Reactは属性の食い違いを直さないので、無効のはずのボタンがネイティブのdisabledを失ったまま残ることがありました。押しても何も起きませんが、タブで止まり、`PromptInput.Submit`は押せる見た目になりました。開発中は「A tree hydrated but some attributes of the server rendered HTML didn't match」と警告が出ていました。
+
+  最後まで送るなどしてボタンが押せなくなると、押したボタンからフォーカスが外れていました。今はボタンにフォーカスが残ります。
+
+  移行: テストで`toBeDisabled()`を使ってこれらのボタンを確かめていた場合は、`toHaveAttribute('aria-disabled', 'true')`で確かめてください。
+
+- `Carousel`の`slideSize`が`md`と`sm`のとき、狭いトラックでもスライドが細くなりすぎないようにしました。これまでは幅を2枚、3枚で等分していたので、スマートフォンの幅では1枚が100px前後になり、中身が読めませんでした。等分した幅が下限より狭くなるトラックでは、`md`は20rem、`sm`は16rem（どちらもトラックの85%まで）の幅になり、次の1枚がのぞきます。
+
+  あわせて、勢いよくスワイプしてもスライドを飛び越さず、次の1枚で止まるようにしました。
+
+- 生成UIのカタログの`Dialog`と`Drawer`を、`renderTrigger`で開くボタンと一緒に描くようにしました。サーバーで描いた生成UIでも、JavaScriptが動く前にボタンでダイアログを開けます。
+
+- 生成UIのカタログの`Form`が、ブラウザの入力チェックを出さないようにしました。`Form`は何も送信しないのに、入力欄が1つだけのときはEnterでブラウザの入力チェックが走っていました。空の`required`の欄や、メールアドレスの形でない`type: 'email'`の欄で吹き出しが出ます。`Button`を押したときは吹き出しが出ずに`press`が伝わり、入力欄が2つ以上あるとEnterでは何も起きませんでした。
+
+  `Form`を`noValidate`で描くので、どの場合も吹き出しは出ません。値は`press`を受け取った側で確かめます。モデルが読む`Form`の説明文にも、検証しないことを書きました。
+
+- `Code`が、`--teal-500`のようなCSSの識別子の中にある色の名前に、色の見本を付けないようにしました。これまでは`-`と`_`を単語の区切りとみなしていたので、`--teal-500`の`teal`を色の値と取り違えていました。
+
+- `ColorPicker`の色の見本と、色相・彩度・明度のつまみを、再読み込みで戻さないようにしました。送る値を持つ文字の欄は前から戻らないので、Firefoxで再読み込みすると見本とつまみだけが前の色を指し、送る値と食い違っていました。
+
+- `Combobox`の一覧で、矢印キーで送った行が止まったポインタの下を流れても、指している行がポインタの下の行に引き戻されなくなりました。マウスは動かしたときだけ行を指します。`CommandPalette`と同じ振る舞いです。
+
+- 同梱のドキュメントを直しました。`docs/references/types.md`は、`BaseIconProps`と`IconRenderProps`を`@k8ordo/ui/icons`の型として挙げます。
+
+- 必須の`Radio`と`RadioCard`を`<FormControl labelAs="group" required>`で包むと、「必須」を二度読み上げていたのを直しました。見出しの必須の印がグループの名前に入るうえ、各ラジオの`required`も必須として読み上げられていました。
+
+  `labelAs="group"`で描く印を、`labelAs="label"`のときと同じく`aria-hidden`にしました。グループの名前はラベルの文字だけになり、たとえば「プラン 必須」は「プラン」になります。必須であることは、各ラジオの`required`が伝えます。見た目は変わりません。
+
+  `required`を付けられる要素を持たない部品は、必須の文言を自分で名前に足すようにしました。`CheckboxGroup`、`CheckboxCard`、`RangeSlider`、`FileField`の4つです。`required`と`aria-labelledby`を受け取ると、組み込みの`required`の文言を見えない要素に描き、受け取った`aria-labelledby`の後ろにその要素のidを足します。`FormControl`で包んだときの名前はこれまでと同じで、「フレームワーク 必須」や、`FileField`のボタンの「添付ファイル 必須 ファイルを選択」になります。`CheckboxGroup`と`CheckboxCard`のチェックボックスには、これまでどおり`required`属性を付けません。
+
+  `FormControl`を使わず、自分で描いた見出しを`aria-labelledby`で指して`required`を渡していたときは、名前の後ろに必須の文言が加わります。見出しに必須の印を書いていたなら、その印に`aria-hidden`を付けます。
+
+- `PromptInput`、`NumberField`、`Combobox`、`Autocomplete`、`CommandPalette`が、Safariで変換を確定したEnterに反応しないようにしました。Safariは確定のEnterの`keydown`を`compositionend`のあとに届けるので（WebKit bug 165004）、`keydown`を受けた時点で`isComposing`が`false`に戻っています。これまでは`isComposing`だけを見ていたので、日本語の変換を確定したEnterで送信、値の確定、候補の選択、コマンドの実行が動くことがありました。今は`keyCode`が229のEnterも変換中とみなします。`keyCode`を見るのはEnterだけなので、変換中でなくても229を送るスマートフォンの仮想キーボードでも、矢印キーやBackspaceはこれまでどおり効きます。
+
+- 非制御の`PromptInput`が、hydrateの前から欄にある文字を送るようになりました。Firefoxは再読み込みのとき、書きかけの文字をhydrateの前に欄へ戻します。スクリプトが動く前に打たれた文字も、同じく欄にだけあります。これまではReactの状態が空のまま残り、欄に文字が見えていても`PromptInput.Submit`は押せず、Enterでも送られませんでした。今はhydrateのときに欄の文字を取り込みます。hydrateの前の変更を知らせるのはReactの役目なので、`onChange`は呼びません。制御された`PromptInput`では、`PromptInput.Textarea`の`ref`で欄と`value`を比べて取り込んでください。
+
+- 非制御の`Slider`と`RangeSlider`で、再読み込みでFirefoxが戻したつまみや、hydrateの前に動かしたつまみに、塗りと`aria-valuenow`（`RangeSlider`では向かいのつまみの`aria-valuemin`・`aria-valuemax`）が合うようになりました。これまではサーバーが描いた値のまま残り、つまみと塗りが食い違い、読み上げも古い値でした。hydrateの前の変更を知らせるのはReactの役目なので、`onChange`は呼びません。
+
+- Updated dependencies:
+  - @k8ordo/i18n@5.0.0
+
 ## 4.0.0
 
 ### Major Changes

@@ -1,6 +1,6 @@
 {
   "name": "@k8ordo/form",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "description": "Declare a form's fields once: the HTML constraint attributes, the words for each refusal, and the server's reading of a submission come from it. Works without JavaScript.",
   "keywords": [
     "constraint-validation",
