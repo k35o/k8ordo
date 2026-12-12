@@ -20,7 +20,12 @@ export type AnyState =
   | CookieState
   | MemoryState;
 
-type StateOf<Def> =
+/**
+ * The state a definition holds, as the first item `useAppState` returns:
+ * `StateOf<typeof listState>`. A page state's url, entry and hash values
+ * share one object.
+ */
+export type StateOf<Def extends AnyState> =
   Def extends PageState<infer Url, infer Entry, infer Hash>
     ? SlotOf<Url> & SlotOf<Entry> & HashOf<Hash>
     : Def extends LocalState<infer Fields>

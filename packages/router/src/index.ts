@@ -1,6 +1,5 @@
-export { normalizePathname } from '@k8ordo/contracts';
+export { withBase } from '@k8ordo/contracts';
 
-export { withBase, withoutBase } from './base';
 export type { ErrorComponent, ErrorProps } from './boundary';
 export { defineRoutes } from './define-routes';
 export type {

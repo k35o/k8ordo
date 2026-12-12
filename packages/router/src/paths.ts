@@ -3,8 +3,6 @@ import type {
   ListData,
   ObjectData,
   ScalarData,
-  TextData,
-  TextKind,
   ValueOf,
 } from '@k8ordo/field';
 
@@ -37,13 +35,7 @@ export type ParamsOf<Pattern extends string> = Pattern extends `/${infer Rest}`
 
 // param は文字（rest param はその並び）なので、フォームの入力欄の種類（password、
 // file）と、訪問者に見せる messages の印を型で拒む
-type ParamScalar = Field<
-  unknown,
-  (
-    | Exclude<ScalarData, TextData>
-    | (TextData & { readonly '~kind': Exclude<TextKind, 'password'> })
-  ) & { readonly messages?: never }
->;
+type ParamScalar = Field<unknown, ScalarData & { readonly messages?: never }>;
 
 type ParamField =
   | ParamScalar

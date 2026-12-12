@@ -102,28 +102,6 @@ Puts the base's path in front of a pathname: `/products` becomes `/docs/products
 - A base that does not start with `/`, such as Vite's relative `./`, adds nothing.
 - Use it for a path outside the table, such as a file in `public/`. A URL of the table is `href`'s.
 
-## `withoutBase`
-
-```ts
-function withoutBase(pathname: string, base?: string): string | null;
-```
-
-Removes the base: `/docs/products` becomes `/products`, and `/docs` becomes `/`.
-
-### Behavior
-
-- A pathname not under the base gives `null`. `/docsify` is not under `/docs/`.
-- A relative or root base returns the pathname unchanged.
-- `withoutBase(withBase(p, b), b)` is `p`.
-
-## `normalizePathname`
-
-```ts
-function normalizePathname(pathname: string): string;
-```
-
-Drops trailing slashes, except the root's: `/products/` is `/products`, and `///` is `/`. This is how the table reads a pathname.
-
 ## Types
 
 | Type           | Description                                                       |

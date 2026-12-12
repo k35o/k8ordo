@@ -32,7 +32,6 @@ Its errors are the router's: `href: "/products/:id" needs a value for ":id"`, an
 | `usePageView`        | Calls back each time a page is shown.                                               |
 | `notFound`           | Throws, so the nearest `not-found.tsx` answers under 404.                           |
 | `isNotFound`         | Whether a caught error is `notFound()`'s.                                           |
-| `normalizePathname`  | Drops trailing slashes, the root's excepted.                                        |
 | `withBase`           | Puts Vite's base in front of a path outside the table, such as a file in `public/`. |
 
 Types: `PageProps`, `LayoutProps`, `RouteContext`, `ErrorProps`, `PageView`, `MatchablePattern`, `MatchOptions`, `BoundParams`, `BoundHref`, `RegisteredPattern`, `RegisteredNavigablePattern`, `RegisteredParams`, `RegisteredPageParams`.

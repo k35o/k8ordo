@@ -23,7 +23,6 @@ describe('defineColorScheme', () => {
   it('defaults to following the system, as plain data a client component takes as a prop', () => {
     const scheme = defineColorScheme();
     expect(scheme).toStrictEqual({
-      kind: 'color-scheme',
       defaultPreference: 'system',
     });
     expect(Object.isFrozen(scheme)).toBe(true);

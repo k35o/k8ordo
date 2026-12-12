@@ -1,5 +1,5 @@
+import { withBase } from '@k8ordo/contracts';
 import { FALLBACK_SEGMENT, payloadPathFor } from '@k8ordo/framework-engine';
-import { withBase } from '@k8ordo/router';
 
 import { isParamSegment } from './paths';
 import type { Shell } from './paths';

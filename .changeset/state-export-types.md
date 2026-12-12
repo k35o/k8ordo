@@ -2,14 +2,14 @@
 '@k8ordo/state': minor
 ---
 
-`UpdateFn`、`FieldValues`、`SlotOf`、`HashOf`の型をexportしました。`useAppState`が返す`update`を受け取る関数や、`parseCookies`が返す値を受け取る関数を、自分で型を組み立てずに書けます。
+`UpdateFn`と`StateOf`の型をexportしました。`useAppState`が返す`update`や値を受け取る関数を、自分で型を組み立てずに書けます。`StateOf`は定義が持つ値の型で、`parseCookies`が返す値もこの型です。
 
 ```ts
-import type { FieldValues, UpdateFn } from '@k8ordo/state';
+import type { StateOf, UpdateFn } from '@k8ordo/state';
 
 type Props = {
   update: UpdateFn<typeof listState>;
-  prefs: FieldValues<typeof prefsState.fields>;
+  prefs: StateOf<typeof prefsState>;
 };
 ```
 

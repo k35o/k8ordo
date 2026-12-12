@@ -139,7 +139,6 @@ export async function collapseSidebar() {
 
 ## Types
 
-| Type                  | What it is                             |
-| --------------------- | -------------------------------------- |
-| `CookieState<Fields>` | What `defineCookieState` returns.      |
-| `FieldValues<Fields>` | The values of a cookie state's fields. |
+| Type                  | What it is                        |
+| --------------------- | --------------------------------- |
+| `CookieState<Fields>` | What `defineCookieState` returns. |

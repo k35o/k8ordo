@@ -20,8 +20,8 @@ declare module './register' {
   }
 }
 
-const ja = { timeZone: 'Asia/Tokyo', dir: 'ltr' } as const;
-const en = { timeZone: 'America/New_York', dir: 'ltr' } as const;
+const ja = { timeZone: 'Asia/Tokyo' } as const;
+const en = { timeZone: 'America/New_York' } as const;
 const locales = defineLocales({ locales: { ja, en } });
 
 const request = (headers: Record<string, string>) =>
@@ -38,11 +38,11 @@ describe('defineLocales', () => {
     expectTypeOf(locales.all).toEqualTypeOf<ReadonlyArray<'ja' | 'en'>>();
   });
 
-  it("gives back each locale's time zone and text direction", () => {
+  it("gives back each locale's time zone, and the text direction its tag is written in", () => {
     const set = defineLocales({
       locales: {
         ja,
-        ar: { timeZone: 'Africa/Cairo', dir: 'rtl' },
+        ar: { timeZone: 'Africa/Cairo' },
       },
     });
     expect(set.definitions.ar).toStrictEqual({
@@ -73,22 +73,24 @@ describe('defineLocales', () => {
   it('refuses a time zone the runtime does not know, and a missing one that would fall back to its own', () => {
     expect(() =>
       defineLocales({
-        locales: { ja: { timeZone: 'Asia/Tokio', dir: 'ltr' } },
+        locales: { ja: { timeZone: 'Asia/Tokio' } },
       }),
     ).toThrow(/the timeZone of "ja", "Asia\/Tokio", is not a time zone/u);
     expect(() =>
       // @ts-expect-error -- timeZone is required; the runtime check is for JS callers
-      defineLocales({ locales: { ja: { dir: 'ltr' } } }),
+      defineLocales({ locales: { ja: {} } }),
     ).toThrow(/the timeZone of "ja", undefined, is not a time zone/u);
   });
 
-  it('refuses a direction other than ltr and rtl', () => {
+  it('refuses a setting a locale does not take, such as a declared direction', () => {
     expect(() =>
       defineLocales({
-        // @ts-expect-error -- dir is 'ltr' or 'rtl'; the runtime check is for JS callers
-        locales: { ja: { timeZone: 'Asia/Tokyo', dir: 'auto' } },
+        // @ts-expect-error -- the direction is read from the tag; the runtime check is for JS callers
+        locales: { ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' } },
       }),
-    ).toThrow(/the dir of "ja", "auto", is neither "ltr" nor "rtl"/u);
+    ).toThrow(
+      /^defineLocales: the settings of "ja" have dir, which a locale does not take — it takes timeZone$/u,
+    );
   });
 
   it('checks membership as a type guard', () => {

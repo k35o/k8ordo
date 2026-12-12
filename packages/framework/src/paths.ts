@@ -1,5 +1,6 @@
 import { posix } from 'node:path';
 
+import { normalizePathname } from '@k8ordo/contracts';
 import {
   CLIENT_FILES_PATH,
   declaredPatterns,
@@ -13,7 +14,6 @@ import type {
   FallbackShape,
   RouteDir,
 } from '@k8ordo/framework-engine';
-import { normalizePathname } from '@k8ordo/router';
 import type { ParamValue } from '@k8ordo/router';
 
 /**

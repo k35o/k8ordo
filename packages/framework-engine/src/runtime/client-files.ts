@@ -1,4 +1,4 @@
-import { withBase } from '@k8ordo/router';
+import { withBase } from '@k8ordo/contracts';
 import { preload } from 'react-dom';
 
 import { CLIENT_FILES_PATH } from './payload';

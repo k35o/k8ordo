@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
 import { field } from './field';
-import type { Field, ValueOf } from './kinds';
+import type { Field, ScalarData, ValueOf } from './kinds';
 
 describe('the value types builders declare', () => {
   it('types a value with a default, or required, without undefined', () => {
@@ -102,6 +102,15 @@ describe('what the types refuse', () => {
     // @ts-expect-error a boolean that defaults to true is marked
     const checked: FalseByDefault = field.boolean({ default: true });
     expect([plain, required, worded, list, unchecked, checked]).toHaveLength(6);
+  });
+
+  it('leaves a password out of what a URL or a variable can spell', () => {
+    const scalar: ScalarData = field.tel();
+    // @ts-expect-error a password is a form's control, never one string a URL shows
+    const password: ScalarData = field.password();
+    // @ts-expect-error a file is a form's control
+    const file: ScalarData = field.file();
+    expect([scalar, password, file]).toHaveLength(3);
   });
 
   it('refuses a hand-written declaration where a builder is expected', () => {

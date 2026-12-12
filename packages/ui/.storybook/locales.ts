@@ -2,8 +2,8 @@ import { defineLocales } from '@k8ordo/i18n';
 
 // preview.tsx がこの集合を定義する。
 export const definitions = {
-  ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
-  en: { timeZone: 'UTC', dir: 'ltr' },
+  ja: { timeZone: 'Asia/Tokyo' },
+  en: { timeZone: 'UTC' },
 } as const;
 
 /**

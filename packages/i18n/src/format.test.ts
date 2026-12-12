@@ -10,9 +10,9 @@ const numeric = { year: 'numeric', month: 'numeric', day: 'numeric' } as const;
 
 const locales = defineLocales({
   locales: {
-    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
-    en: { timeZone: 'America/New_York', dir: 'ltr' },
-    de: { timeZone: 'Europe/Berlin', dir: 'ltr' },
+    ja: { timeZone: 'Asia/Tokyo' },
+    en: { timeZone: 'America/New_York' },
+    de: { timeZone: 'Europe/Berlin' },
   },
 });
 

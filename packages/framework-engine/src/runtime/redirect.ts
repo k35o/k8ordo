@@ -1,4 +1,4 @@
-import { normalizePathname } from '@k8ordo/router';
+import { normalizePathname } from '@k8ordo/contracts';
 import type { PathFor, RegisteredNavigablePattern } from '@k8ordo/router';
 
 import { currentPhase } from './request-scope';

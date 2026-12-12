@@ -27,7 +27,7 @@ A page is any component, `React.lazy(…)` included. A branch is an object with 
 
 ### Returns
 
-`{ kind: 'routes', record, match, matchAll }`.
+`{ record, match, matchAll }`.
 
 ### Grammar
 

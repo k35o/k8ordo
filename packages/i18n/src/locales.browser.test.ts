@@ -25,8 +25,8 @@ declare module './register' {
 
 const locales = defineLocales({
   locales: {
-    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
-    en: { timeZone: 'America/New_York', dir: 'ltr' },
+    ja: { timeZone: 'Asia/Tokyo' },
+    en: { timeZone: 'America/New_York' },
   },
 });
 const home = () => text({ ja: 'ホーム', en: 'Home' });

@@ -43,8 +43,8 @@ const { LocaleProvider, accept } = await import('./server');
 
 const locales = defineLocales({
   locales: {
-    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
-    en: { timeZone: 'UTC', dir: 'ltr' },
+    ja: { timeZone: 'Asia/Tokyo' },
+    en: { timeZone: 'UTC' },
   },
 });
 const home = () => text({ ja: 'ホーム', en: 'Home' });

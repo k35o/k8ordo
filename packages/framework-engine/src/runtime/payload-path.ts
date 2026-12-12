@@ -1,4 +1,4 @@
-import { normalizePathname } from '@k8ordo/router';
+import { normalizePathname } from '@k8ordo/contracts';
 
 /**
  * Where a page's RSC payload lives. It has to be a plain path, not a header

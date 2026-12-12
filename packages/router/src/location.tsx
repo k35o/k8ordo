@@ -4,12 +4,11 @@ import {
   normalizePathname,
   subscribeUrl,
   TreePathname,
+  withoutBase,
 } from '@k8ordo/contracts';
 import { createContext, use, useMemo, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { browser } from 'react-dom';
-
-import { withoutBase } from './base';
 
 /** Below `BrowserPathname`: the render has no pathname, the browser does. */
 const IN_BROWSER = Symbol('k8ordo.browser-pathname');

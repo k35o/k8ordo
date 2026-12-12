@@ -16,7 +16,7 @@ afterEach(() => {
   resetMessages();
 });
 
-const utc = { timeZone: 'UTC', dir: 'ltr' } as const;
+const utc = { timeZone: 'UTC' } as const;
 
 describe('prepareForm', () => {
   it('derives the attributes HTML spells each kind with', () => {
@@ -193,7 +193,7 @@ describe('prepareForm', () => {
 
   it('refuses a locale with no words, naming where to register them', () => {
     defineLocales({
-      locales: { fr: { timeZone: 'Europe/Paris', dir: 'ltr' } },
+      locales: { fr: { timeZone: 'Europe/Paris' } },
     });
     expect(() =>
       prepareForm(defineForm({ fields: { title: field.string() } })),
