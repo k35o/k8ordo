@@ -385,7 +385,7 @@ import { ToastProvider, Button, Card } from '@k8ordo/ui';
 
 - **FormControl** — フィールドのラッパー。\`label\`（必須）, \`labelAs?: 'label'|'group'\`（Radio などのグループは \`'group'\`）, \`helpText?\`, \`errorText?\`, \`required?\`, \`renderInput\`
 - **TextField** / **Textarea** / **PasswordInput** / **NumberField** — テキスト系入力
-- **Select** / **Autocomplete** — \`options\` ベースの選択
+- **Select** / **Combobox** — \`options\` ベースの選択（Combobox は入力で絞り込み、\`multiple\` で複数）
 - **Checkbox** / **CheckboxGroup** / **CheckboxCard** — 複数選択
 - **Radio** / **RadioCard** — 単一選択（\`options\` ベース）
 - **Switch** — \`label\`（必須）, controlled \`checked: boolean\`

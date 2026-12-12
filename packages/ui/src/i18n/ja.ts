@@ -18,11 +18,6 @@ export const ja: Messages = {
   copied: 'コピーしました',
   copyFailed: 'コピーできませんでした',
 
-  autocompletePlaceholder: '入力して絞り込めます',
-  autocompleteRemoveTag: 'タグを削除',
-  autocompleteClear: 'すべて削除',
-  autocompleteEmpty: '該当なし',
-
   comboboxToggle: '候補を開く',
   comboboxEmpty: '該当なし',
   comboboxFailed: '候補を読み込めませんでした',

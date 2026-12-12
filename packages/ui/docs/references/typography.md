@@ -192,7 +192,7 @@ const [mode, setMode] = useState<'horizontal' | 'vertical'>('horizontal');
 ```
 
 - Components follow a `.writing-v` ancestor on their own, with no props.
-  `Tabs` (arrow keys and `aria-orientation`) and `Autocomplete` (the width of
+  `Tabs` (arrow keys and `aria-orientation`) and `Combobox` (the width of
   its list) also follow a class toggled while they are on screen. `Popover`,
   `Tooltip`, `DropdownMenu`, and `ListBox` read the writing mode each time
   they open, so a change made while one is open shows the next time it opens.

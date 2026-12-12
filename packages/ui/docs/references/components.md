@@ -756,7 +756,7 @@ Props:
 
 `renderInput` receives `{ id, 'aria-describedby', 'aria-labelledby', disabled, invalid, required }`.
 
-The wrapper is a `<div>`, and `labelAs` picks the element that draws the label. `'label'` (the default) gives a `<label htmlFor>` pointing at the field. `'group'` gives a `<span id>` with the same look, the required mark included, for a component that is a group itself — `Radio`, `RadioCard`, `CheckboxGroup`, `CheckboxCard`, and `RangeSlider` — and names it through `aria-labelledby`. A `<label>` cannot label a group, and a `<fieldset>` around one would nest a second group with the same name, so `'group'` renders neither. `FileField` takes `'group'` too: what a person reaches is its trigger, a button named through `aria-labelledby`, and a button cannot be required. `ColorPicker`, `DatePicker`, `Combobox`, and `Autocomplete` put the `id` on a text input, so they keep `'label'`.
+The wrapper is a `<div>`, and `labelAs` picks the element that draws the label. `'label'` (the default) gives a `<label htmlFor>` pointing at the field. `'group'` gives a `<span id>` with the same look, the required mark included, for a component that is a group itself — `Radio`, `RadioCard`, `CheckboxGroup`, `CheckboxCard`, and `RangeSlider` — and names it through `aria-labelledby`. A `<label>` cannot label a group, and a `<fieldset>` around one would nest a second group with the same name, so `'group'` renders neither. `FileField` takes `'group'` too: what a person reaches is its trigger, a button named through `aria-labelledby`, and a button cannot be required. `ColorPicker`, `DatePicker`, and `Combobox` put the `id` on a text input, so they keep `'label'`.
 
 ```tsx
 <FormControl
@@ -1044,7 +1044,7 @@ import { Select } from '@k8ordo/ui';
 ```
 
 `changeAction` receives the chosen option's `value`. A `Select` picks one
-option; for several, use `Autocomplete`.
+option; for several, use `Combobox` with `multiple`.
 
 Props:
 
@@ -1071,48 +1071,6 @@ choice; `@k8ordo/form`'s `parseForm` reads `''` as no choice either way.
 ```tsx
 <Select name="plan" options={plans} placeholder="Choose a plan" required />
 ```
-
-### Autocomplete
-
-A multi-select autocomplete over a fixed list of options, shown as removable
-tags. `value` and `changeAction`'s argument are `string[]`. To pick one option, or to search a
-list that lives on a server, use `Combobox`.
-
-Typing filters `options` by label. `ArrowDown` / `ArrowUp` open the list and
-move through it, `Enter` adds or removes the active option, `Backspace` in an
-empty field removes the last tag, and `Escape` closes the list. Keys pressed
-while an IME is composing belong to the IME.
-
-With a `name`, the selection is submitted through a visually hidden
-`<select multiple>`: one entry per selected value, and `required` means at
-least one. It is always present — nothing selected included — so native
-validation and a form library's rules reach it, and when a form moves focus to
-it after a failure, focus goes on to the text input.
-
-```tsx
-import { Autocomplete } from '@k8ordo/ui';
-
-<Autocomplete
-  id="tags"
-  options={options}
-  value={value}
-  changeAction={setValue}
-  invalid={false}
-  disabled={false}
-  required={false}
-/>;
-```
-
-Props:
-
-- `id`: `string` (required)
-- `options`: `readonly Option[]` (required)
-- `changeAction`: `(value: string[]) => void | Promise<void>`
-- `defaultValue`: `readonly string[]`
-- `invalid`: `boolean` (default: `false`)
-- `ref`: `Ref<HTMLInputElement>`
-- `value`: `readonly string[]`
-- Other props are forwarded to `InputHTMLAttributes<HTMLInputElement>`, except `type` / `role` / `className` / `style` / `onChange` / `children` / `autoComplete` / `aria-autocomplete` / `aria-controls` / `aria-expanded` / `aria-activedescendant`.
 
 ### ColorPicker
 
@@ -3133,7 +3091,6 @@ are `string`.
 - ToastProvider: `toastRegion`
 - CopyButton / Message.Copy: `copy`
 - CopyButton / CodeBlock / Message.Copy: `copied`, `copyFailed`
-- Autocomplete: `autocompletePlaceholder`, `autocompleteRemoveTag`, `autocompleteClear`, `autocompleteEmpty`
 - Combobox: `comboboxToggle`, `comboboxEmpty`, `comboboxFailed`, `comboboxRemoveTag`, `comboboxClear`
 - FileField: `fileFieldRemove`
 - FileField.Dropzone / FileField (generative UI): `fileFieldTrigger`, `fileFieldDrop`

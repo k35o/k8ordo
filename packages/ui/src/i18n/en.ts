@@ -18,11 +18,6 @@ export const en: Messages = {
   copied: 'Copied',
   copyFailed: 'Could not copy',
 
-  autocompletePlaceholder: 'Type to filter',
-  autocompleteRemoveTag: 'Remove tag',
-  autocompleteClear: 'Clear all',
-  autocompleteEmpty: 'No results',
-
   comboboxToggle: 'Show options',
   comboboxEmpty: 'No results',
   comboboxFailed: 'Could not load options',

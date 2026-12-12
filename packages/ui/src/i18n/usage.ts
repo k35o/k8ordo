@@ -32,11 +32,6 @@ export const messageUsage: Readonly<Record<keyof Messages, readonly string[]>> =
     copied: ['CopyButton', 'CodeBlock', 'Message.Copy'],
     copyFailed: ['CopyButton', 'CodeBlock', 'Message.Copy'],
 
-    autocompletePlaceholder: ['Autocomplete'],
-    autocompleteRemoveTag: ['Autocomplete'],
-    autocompleteClear: ['Autocomplete'],
-    autocompleteEmpty: ['Autocomplete'],
-
     comboboxToggle: ['Combobox'],
     comboboxEmpty: ['Combobox'],
     comboboxFailed: ['Combobox'],

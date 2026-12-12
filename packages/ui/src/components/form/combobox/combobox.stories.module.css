@@ -18,3 +18,7 @@
 .narrow {
   width: calc(var(--spacing) * 56);
 }
+
+.verticalFrame {
+  height: calc(var(--spacing) * 80);
+}

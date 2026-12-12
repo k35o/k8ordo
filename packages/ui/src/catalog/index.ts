@@ -432,9 +432,10 @@ export const catalog = {
       schema: z.array(z.string()),
     },
   }),
-  Autocomplete: entry({
-    description: 'Tag-style autocomplete for multiple choices.',
-    props: s.autocompleteProps,
+  MultiCombobox: entry({
+    description:
+      'Text field with a visible label that filters a list of options as you type, for picking several, shown as removable tags. Drawn by Combobox with multiple.',
+    props: s.multiComboboxProps,
     value: {
       prop: 'defaultValue',
       initial: (props): string[] => props.defaultValue ?? [],

@@ -281,7 +281,7 @@ const { title } = form.fields;
 A component whose value one action of the user settles — a switch flipped, an
 option picked, a tab, a page, a day, a step, a rating — takes `changeAction`
 instead of `onChange`: `Switch`, `Checkbox`, `CheckboxGroup`, `CheckboxCard`,
-`Radio`, `RadioCard`, `Select`, `Combobox`, `Autocomplete`, `DatePicker`,
+`Radio`, `RadioCard`, `Select`, `Combobox`, `DatePicker`,
 `Calendar`, `Tabs.Root`, `Pagination`, `Stepper`, `Tree`'s selection,
 `DataTable`'s sorting and selection (`sortChangeAction`,
 `selectedIdsChangeAction`), and `Message.Feedback`. The name follows React's

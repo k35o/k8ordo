@@ -16,7 +16,7 @@ describe('catalogValueIssues', () => {
     ['Checkbox', true],
     ['Select', 'pro'],
     ['CheckboxGroup', ['news', 'blog']],
-    ['Autocomplete', []],
+    ['MultiCombobox', []],
     ['Pagination', 3],
   ])('%s が受け取る値 %j には何も返さない', (type, value) => {
     expect(catalogValueIssues(type, value)).toStrictEqual([]);
@@ -44,9 +44,9 @@ describe('catalogValueIssues', () => {
       'Pagination.defaultValue: Invalid input: expected number, received string',
     ],
     [
-      'Autocomplete',
+      'MultiCombobox',
       'news',
-      'Autocomplete.defaultValue: Invalid input: expected array, received string',
+      'MultiCombobox.defaultValue: Invalid input: expected array, received string',
     ],
     [
       'CheckboxGroup',
@@ -207,7 +207,7 @@ describe('入力欄の値のスキーマ', () => {
     ['Combobox', {}],
     ['CheckboxCard', 5],
     ['CheckboxGroup', 5],
-    ['Autocomplete', 'm'],
+    ['MultiCombobox', 'm'],
   ] as const)(
     '%s の描画が例外を投げる値 %j は、スキーマが受け取らない',
     (name, value) => {

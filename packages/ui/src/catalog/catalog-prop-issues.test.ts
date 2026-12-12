@@ -137,7 +137,7 @@ describe('catalogPropIssues', () => {
     ['RadioCard', { name: 'plan', label: 'プラン', options: CHOICES }],
     ['CheckboxGroup', { name: 'plans', label: 'プラン', options: CHOICES }],
     ['CheckboxCard', { name: 'plans', label: 'プラン', options: CHOICES }],
-    ['Autocomplete', { name: 'plans', label: 'プラン', options: CHOICES }],
+    ['MultiCombobox', { name: 'plans', label: 'プラン', options: CHOICES }],
     ['Checkbox', { name: 'agree', label: '同意する' }],
     ['Switch', { name: 'notify', label: '通知' }],
   ])('%s には required を書ける', (type, own) => {
@@ -502,7 +502,7 @@ describe('catalogPropIssues', () => {
     'Combobox',
     'CheckboxGroup',
     'CheckboxCard',
-    'Autocomplete',
+    'MultiCombobox',
   ])(
     '%s の選択肢の value に空文字を書くと、未選択を表す値だと伝えて報告する',
     (type) => {

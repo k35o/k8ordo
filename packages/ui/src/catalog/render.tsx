@@ -32,7 +32,6 @@ import { Progress } from '../components/feedback/progress';
 import { Skeleton } from '../components/feedback/skeleton';
 import { Spinner } from '../components/feedback/spinner';
 import { useToast } from '../components/feedback/toast';
-import { Autocomplete } from '../components/form/autocomplete';
 import { Calendar } from '../components/form/calendar';
 import { Checkbox } from '../components/form/checkbox';
 import { CheckboxCard } from '../components/form/checkbox-card';
@@ -895,11 +894,12 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
       ),
       'group',
     ),
-  Autocomplete: ({ props, value, setValue }) =>
+  MultiCombobox: ({ props, value, setValue }) =>
     drawField(props, (wiring) => (
-      <Autocomplete
+      <Combobox
         {...wiring}
         invalid={props.invalid}
+        multiple
         name={props.name}
         changeAction={setValue}
         options={props.options}

@@ -1,7 +1,8 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
 import { prepareForm } from '@k8ordo/form/server';
-import { useState } from 'react';
+import { clsx } from 'clsx';
+import { useRef, useState } from 'react';
 import type { FC } from 'react';
 import { expect, fireEvent, fn, waitFor, within } from 'storybook/test';
 
@@ -475,6 +476,107 @@ export const WithForm = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: 'リセット' }));
     await expect(await canvas.findByText('変更なし')).toBeVisible();
     await waitFor(() => expect(combobox()).toHaveValue('大阪府'));
+  },
+});
+
+// 矢印キーは一覧の中を動かすもので、打った文字の中のキャレットは動かさない。
+// キャレットを行頭・行末へ送るのはキーの既定の動作なので、それを止めているかを見る
+export const ArrowKeysKeepTheCaret = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(
+      canvas.getByRole('combobox', { name: '都道府県' }),
+      '県',
+    );
+    const prevented: boolean[] = [];
+    const record = (event: KeyboardEvent) => {
+      prevented.push(event.defaultPrevented);
+    };
+
+    window.addEventListener('keydown', record);
+    try {
+      await userEvent.keyboard('{ArrowDown}{ArrowUp}');
+    } finally {
+      window.removeEventListener('keydown', record);
+    }
+
+    await expect(prevented).toStrictEqual([true, true]);
+  },
+});
+
+// 候補の id は値から作らない。id は空白を含められず、空白で区切って読む
+// 支援技術には、aria-activedescendant の指す候補が見つからない
+export const ValuesWithSpaces = meta.story({
+  args: {
+    'aria-label': '都市',
+    options: [
+      { value: 'new york', label: 'New York' },
+      { value: 'los angeles', label: 'Los Angeles' },
+    ],
+  },
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole('combobox', { name: '都市' });
+    await userEvent.click(input);
+    await userEvent.keyboard('{ArrowDown}');
+
+    const option = canvas.getByRole('option', { name: 'New York' });
+    await expect(option.id).not.toMatch(/\s/u);
+    await expect(input).toHaveAttribute('aria-activedescendant', option.id);
+  },
+});
+
+const RefRender = () => {
+  const ref = useRef<HTMLInputElement>(null);
+
+  return (
+    <div className={styles.column}>
+      <Combobox aria-label="都道府県" options={PREFECTURES} ref={ref} />
+      <p data-testid="outside">枠外</p>
+      <button
+        onClick={() => {
+          ref.current?.focus();
+        }}
+        type="button"
+      >
+        focus
+      </button>
+    </div>
+  );
+};
+
+// ref は combobox の input に届く。欄の外を押すと一覧は閉じる
+export const ForwardsRef = meta.story({
+  render: () => <RefRender />,
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole('combobox', { name: '都道府県' });
+    await userEvent.click(input);
+    await expect(input).toHaveAttribute('aria-expanded', 'true');
+
+    await userEvent.click(canvas.getByTestId('outside'));
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(canvas.getByRole('button', { name: 'focus' }));
+    await expect(input).toHaveFocus();
+  },
+});
+
+// 縦書きの中で開くと、候補リストの幅を欄の高さに合わせる
+export const VerticalWritingMode = meta.story({
+  parameters: { vrt: { skip: true } },
+  decorators: [
+    (Story) => (
+      <div className={clsx('writing-v', styles.verticalFrame)}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole('combobox'), '京');
+    const listbox = canvas.getByRole('listbox');
+    await waitFor(() => {
+      expect(listbox.parentElement?.style.inlineSize).toBe(
+        'anchor-size(height)',
+      );
+    });
   },
 });
 
