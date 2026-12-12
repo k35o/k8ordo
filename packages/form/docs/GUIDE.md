@@ -86,7 +86,7 @@ export default function Page() {
 }
 ```
 
-The title renders as `<input name="title" required maxlength="80">`. Sent empty, the submit stops in the browser with "Fill in this field." and focus on the field. A submission that skips the browser gets the same words back from `parseForm`. Without JavaScript, the browser's own check runs, and the returned page keeps what was typed.
+The title renders as `<input name="title" required maxlength="80">`. Sent empty, the submit stops in the browser with the words for a missing value (入力してください, or "Fill in this field." with `@k8ordo/i18n` on `en`) and focus on the field. A submission that skips the browser gets the same words back from `parseForm`. Without JavaScript, the browser's own check runs, and the returned page keeps what was typed.
 
 ## Parts
 

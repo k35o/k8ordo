@@ -86,7 +86,7 @@ The form renders from a Server Component and submits before JavaScript runs. The
 
 - The `dark` class: `@k8ordo/color-scheme`, or whatever toggles the class.
 - The locale: `@k8ordo/i18n`.
-- Where a value lives: `@k8ordo/state`. Every value is controllable, and `DataTable` is fully controlled.
+- Where a value lives: `@k8ordo/state`. Every value but `FileField`'s is controllable, and `DataTable` is fully controlled.
 - Deriving and checking a form's fields: `@k8ordo/form`. Every field takes a field's `props` from `form.fields`, spread as it is.
 - Routing and which link is current: the application's router, through `renderAnchor` and `current`.
 - Fonts: the application loads and sets its own.

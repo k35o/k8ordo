@@ -18,6 +18,9 @@
 // docs サイトの入門ページ（apps/docs/src/data/peers.ts）は、ここで書いた表を
 // 読む。列を変えるときは両方を直す。
 //
+// ルートの README の Members 表も、公開するパッケージを 1 行ずつ持つかを見る。
+// 説明は manifest に置く欄が無いので書き直さず、足りない行と余った行で失敗する。
+//
 // `--check` は書き換えずに差分があれば失敗する（CI 用）。
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -173,4 +176,25 @@ for (const { readme, manifest } of packages) {
     console.warn(`synced ${file}`);
   }
 }
+const published = new Set(
+  packages
+    .filter(({ manifest }) => manifest.private !== true)
+    .map(({ manifest }) => manifest.name),
+);
+const members = new Set(
+  Array.from(
+    readFileSync(path.join(root, 'README.md'), 'utf8').matchAll(
+      /^\| \[`(?<name>@k8ordo\/[^`]+)`\]\(packages\//gmu,
+    ),
+    (match) => match.groups?.name ?? '',
+  ),
+);
+const unlisted = [...published].filter((name) => !members.has(name));
+const unpublished = [...members].filter((name) => !published.has(name));
+if (unlisted.length > 0 || unpublished.length > 0) {
+  throw new Error(
+    `README.md: the Members table must list every published package once — add ${unlisted.join(', ') || 'nothing'}, remove ${unpublished.join(', ') || 'nothing'}`,
+  );
+}
+
 if (drift > 0) process.exit(1);

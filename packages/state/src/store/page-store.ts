@@ -215,7 +215,7 @@ const createPageStore = (def: PageState, page: PageInternals): Store => {
           url.searchParams.append(key, value);
         }
       }
-      // A fragment the schema rejects reads as the default, so writing the
+      // A fragment the field refuses reads as the default, so writing the
       // default over it changes nothing and never gets here: an anchor stays.
       if (page.hash !== null && hashChanged) {
         url.hash = page.hash.fragment(target.hash, 'update');
@@ -251,8 +251,8 @@ const createPageStore = (def: PageState, page: PageInternals): Store => {
       def.key,
     );
     // The echo is synchronous AND canonical: the merged state goes through
-    // the schema right here, by the same road a URL arrival takes, so the
-    // next render never shows a value the schema rejects — update({page: 0})
+    // the fields right here, by the same road a URL arrival takes, so the
+    // next render never shows a value a field refuses — update({page: 0})
     // lands where ?page=0 would.
     //
     // バッチに載せる前に組み立てる。載せてから拒まれると、同じ値で次の flush
