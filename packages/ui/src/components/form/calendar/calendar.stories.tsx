@@ -318,6 +318,8 @@ export const Controlled = meta.story({
     await userEvent.click(
       canvas.getByRole('button', { name: 'Thursday, June 1, 2023' }),
     );
-    await expect(canvas.getByTestId('value')).toHaveTextContent('2023-06-01');
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('value')).toHaveTextContent('2023-06-01');
+    });
   },
 });
