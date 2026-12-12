@@ -192,7 +192,9 @@ export const Controlled = meta.story({
     await expect(byName('card.tsx')).toHaveFocus();
 
     await userEvent.keyboard('{ArrowUp}{Enter}');
-    await expect(canvas.getByText('選択中: button')).toBeInTheDocument();
+    await waitFor(async () => {
+      await expect(canvas.getByText('選択中: button')).toBeInTheDocument();
+    });
   },
 });
 

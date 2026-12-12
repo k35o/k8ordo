@@ -285,7 +285,9 @@ export const Controlled = meta.story({
     await userEvent.type(input, '北');
     await userEvent.keyboard('{ArrowDown}{Enter}');
 
-    await expect(canvas.getByText('選んだ値: hokkaido')).toBeInTheDocument();
+    await waitFor(async () => {
+      await expect(canvas.getByText('選んだ値: hokkaido')).toBeInTheDocument();
+    });
     await expect(input).toHaveValue('北海道');
   },
 });
