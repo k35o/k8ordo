@@ -1,9 +1,6 @@
 import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
-  staged: {
-    '*': 'vp check --fix',
-  },
   pack: {
     entry: ['src/**/*.ts', '!src/**/*.test.ts'],
     format: 'esm',

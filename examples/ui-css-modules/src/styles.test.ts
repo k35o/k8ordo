@@ -81,7 +81,6 @@ test('セマンティックトークンが CSS カスタムプロパティとし
 test('部品の CSS は部品の import と一緒にアプリへ届く', () => {
   // styles.css は部品の見た目を持たない。部品の CSS は部品の JS が import
   // するので、アプリのビルドに components レイヤーとして入る。
-  // ビルド済みの dist を読むので、先に `pnpm build` を実行しておく。
   const assets = path.resolve(import.meta.dirname, '../dist/assets');
   expect(existsSync(assets)).toBe(true);
   const built = readdirSync(assets)
