@@ -25,7 +25,6 @@
 .checkboxGroup,
 .radio,
 .radioCard,
-.autocomplete,
 .formControl,
 .tree {
   width: calc(var(--spacing) * 44);

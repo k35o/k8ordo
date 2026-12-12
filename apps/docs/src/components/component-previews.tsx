@@ -5,7 +5,6 @@ import {
   Accordion,
   Alert,
   Anchor,
-  Autocomplete,
   Avatar,
   Badge,
   Breadcrumb,
@@ -79,12 +78,6 @@ import type { ComponentNavName } from '../data/components-nav';
 import styles from './component-previews.module.css';
 
 const selectOptions = [
-  { label: 'Apple', value: 'apple' },
-  { label: 'Banana', value: 'banana' },
-  { label: 'Cherry', value: 'cherry' },
-];
-
-const autocompleteOptions = [
   { label: 'Apple', value: 'apple' },
   { label: 'Banana', value: 'banana' },
   { label: 'Cherry', value: 'cherry' },
@@ -277,16 +270,6 @@ export const componentPreviews = {
         aria-labelledby="preview-radio-card"
         defaultValue="pro"
         options={radioCardOptions}
-      />
-    </div>
-  ),
-  Autocomplete: (
-    <div className={styles.autocomplete}>
-      <Autocomplete
-        aria-describedby={undefined}
-        defaultValue={[]}
-        id="preview-autocomplete"
-        options={autocompleteOptions}
       />
     </div>
   ),

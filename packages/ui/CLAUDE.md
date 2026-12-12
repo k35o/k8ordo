@@ -389,7 +389,7 @@ unchanged (each field's `WithForm` story holds it to that). Five rules follow:
   never during a reset. React's value tracker remembers the assignment, so the
   element's own `onChange` does not fire twice.
 - **Submit a composite through `FormValue`** (`src/components/_internal/form-value.tsx`)
-  when the visible part is not the element that submits (`Autocomplete`).
+  when the visible part is not the element that submits (`Combobox`).
   Not `type="hidden"`: it is barred from constraint validation, cannot take
   focus, and with nothing selected no element carries the name at all. The
   submitting element is `aria-hidden` and `tabIndex={-1}`, and passes focus on
@@ -422,7 +422,7 @@ and `RadioCard` takes `required`, and a field with no element that can
 (`CheckboxGroup`, `CheckboxCard`, `RangeSlider`, `FileField`'s trigger) adds
 the wording to its name through `useRequiredName`. A
 field that puts the `id` on a text input (`ColorPicker`, `DatePicker`,
-`Combobox`, `Autocomplete`) keeps `'label'`.
+`Combobox`) keeps `'label'`.
 
 ### Built-in wording
 

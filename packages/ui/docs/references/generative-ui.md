@@ -406,7 +406,7 @@ is no exported component of its own is under Catalog only.
 - **Forms**: `Form`, `TextField`, `Textarea`, `PasswordInput`, `NumberField`,
   `Slider`, `RangeSlider`, `DatePicker`, `Calendar`, `ColorPicker`, `Combobox`,
   `Checkbox`, `Switch`, `Select`, `Radio`, `RadioCard`, `CheckboxCard`,
-  `CheckboxGroup`, `Autocomplete`, `FileField`
+  `CheckboxGroup`, `FileField`
 - **Data display**: `Card`, `Carousel`, `Badge`, `Heading`, `Avatar`, `Code`,
   `Kbd`, `Accordion`, `Table`, `DataTable`, `Tree`
 - **Feedback**: `EmptyState`, `Alert`, `Callout`, `Spinner`, `Progress`,
@@ -414,7 +414,7 @@ is no exported component of its own is under Catalog only.
 - **Overlays**: `Dialog`, `Drawer`, `Popover`, `Tooltip`, `DropdownMenu`,
   `ListBox`
 - **Layout**: `Stack`, `Grid`, `Separator`
-- **Catalog only**: `Icon`, `DropdownMenuItem`, `Toast`
+- **Catalog only**: `Icon`, `DropdownMenuItem`, `Toast`, `MultiCombobox`
 
 <!-- /generated:catalog-entries -->
 
@@ -433,12 +433,14 @@ model instead:
   `Checkbox` and `Switch` are not wrapped in `FormControl`: their `label` is
   their own, and they draw `helpText` themselves. `ListBox` is a button that
   opens a list, and its required `label` names the button.
+- **`MultiCombobox`** is a `Combobox` with `multiple`, an entry of its own
+  because its value is a list of options where `Combobox`'s is one.
 - **Required fields** are written with `required: true`. A field drawn
   through `FormControl` gets the mark of a required field next to its label,
   and `Checkbox` and `Switch` draw it after their own label. The mark is
   hidden from screen readers, so the field says it is required once, through
   its control: a single field's input takes the `required` attribute
-  (`Autocomplete`'s and `Combobox`'s text input `aria-required`), and so
+  (`Combobox`'s and `MultiCombobox`'s text input `aria-required`), and so
   does every radio of `Radio` and `RadioCard`, whose group is named by the
   label alone.
   `CheckboxGroup` and `CheckboxCard` render no `required` attribute, since

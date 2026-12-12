@@ -8,7 +8,7 @@ directly on APIs a browser has and jsdom does not: `ResizeObserver`,
 `IntersectionObserver`, `matchMedia`, `HTMLDialogElement`'s `showModal` /
 `close`, and the Popover API. None of them is called through a support check,
 so under jsdom `Tooltip`, `IconButton` (unless `tooltipDisabled`), `Tabs`,
-`Autocomplete`, `Combobox`, `Toolbar`, `ResizablePanels`, and `Conversation`
+`Combobox`, `Toolbar`, `ResizablePanels`, and `Conversation`
 throw as soon as they mount; `Dialog`, `CommandPalette`,
 `Drawer`, `Popover`, `DropdownMenu`, `ContextMenu`, `ListBox`, and `DatePicker`
 throw the moment they open (a `DropdownMenu` holding a `SubMenu` already at

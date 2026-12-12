@@ -22,6 +22,7 @@ const RENAMED_IN_CATALOG: ReadonlyMap<string, string> = new Map([
 // 公開の部品の名前ではない項目と、それを描く部品
 const COMPOSED_IN_CATALOG: ReadonlyMap<string, readonly string[]> = new Map([
   ['DropdownMenuItem', ['DropdownMenu']],
+  ['MultiCombobox', ['Combobox']],
 ]);
 
 const CHAT =
@@ -259,7 +260,7 @@ describe('入力欄と required', () => {
     'RadioCard',
     'CheckboxGroup',
     'CheckboxCard',
-    'Autocomplete',
+    'MultiCombobox',
     'Checkbox',
   ])('%s は、あとから足した required を helpText の後ろに置く', (name) => {
     expect(keysOf(name).slice(-2)).toStrictEqual(['helpText', 'required']);

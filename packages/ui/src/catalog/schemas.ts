@@ -1171,7 +1171,7 @@ export const checkboxGroupProps = z
     whenOptionsParsed,
   ) satisfies z.ZodType<CheckboxGroupIntegrationProps>;
 
-type AutocompleteIntegrationProps = LabelIntegrationProps & {
+type MultiComboboxIntegrationProps = LabelIntegrationProps & {
   name: string;
   options: readonly SelectOption[];
   defaultValue?: readonly string[];
@@ -1179,7 +1179,7 @@ type AutocompleteIntegrationProps = LabelIntegrationProps & {
   disabled?: boolean;
   required?: boolean;
 };
-export const autocompleteProps = z.object({
+export const multiComboboxProps = z.object({
   name: z.string(),
   label: fieldLabel(),
   options: z.array(selectOption).min(1),
@@ -1188,7 +1188,7 @@ export const autocompleteProps = z.object({
   disabled: z.boolean().optional(),
   helpText: fieldHelpText(),
   required: fieldRequired(),
-}) satisfies z.ZodType<AutocompleteIntegrationProps>;
+}) satisfies z.ZodType<MultiComboboxIntegrationProps>;
 
 // search は関数なので生成 UI からは渡せない。決まった候補の絞り込みだけを載せる
 type ComboboxIntegrationProps = LabelIntegrationProps & {
@@ -1368,8 +1368,8 @@ export type ToolbarProps = z.infer<typeof toolbarProps>;
 export type ToastProps = z.infer<typeof toastProps>;
 export type ListBoxProps = z.infer<typeof listBoxProps>;
 export type CheckboxGroupProps = z.infer<typeof checkboxGroupProps>;
-export type AutocompleteProps = z.infer<typeof autocompleteProps>;
 export type ComboboxProps = z.infer<typeof comboboxProps>;
+export type MultiComboboxProps = z.infer<typeof multiComboboxProps>;
 export type FileFieldProps = z.infer<typeof fileFieldProps>;
 
 // satisfies は enum の narrowing しか検知しない。本体が値を追加したときの
