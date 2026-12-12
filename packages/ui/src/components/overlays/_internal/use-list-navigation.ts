@@ -18,7 +18,7 @@ export type ListNavigation = {
   getItemProps: (id: string) => ListItemProps;
   /** 先頭の項目をアクティブにする。キーボードで開いたときに呼ぶ */
   activateFirst: () => void;
-  /** 選択済みの項目、無ければ先頭をアクティブにする。開いたときに呼ぶ */
+  /** アクティブな項目が無ければ先頭をアクティブにする。開いたときに呼ぶ */
   activateInitial: () => void;
   /** アクティブな項目を無くす。閉じたときに呼ぶ */
   reset: () => void;
@@ -54,11 +54,9 @@ const inDocumentOrder = (items: ReadonlySet<HTMLElement>): HTMLElement[] =>
 export const useListNavigation = ({
   activeId,
   setActiveId,
-  selectedIndex = null,
 }: {
   activeId: string | null;
   setActiveId: Dispatch<SetStateAction<string | null>>;
-  selectedIndex?: number | null;
 }): ListNavigation => {
   const itemElementsRef = useRef(new Set<HTMLElement>());
 
@@ -152,9 +150,7 @@ export const useListNavigation = ({
     },
     activateInitial: () => {
       const items = inDocumentOrder(itemElementsRef.current);
-      const initial =
-        selectedIndex !== null && selectedIndex >= 0 ? selectedIndex : 0;
-      setActiveId((prev) => prev ?? items[initial]?.id ?? null);
+      setActiveId((prev) => prev ?? items[0]?.id ?? null);
     },
     reset: () => {
       setActiveId(null);

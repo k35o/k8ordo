@@ -76,7 +76,7 @@ Express depth with a soft, gentle shadow.
 | Card (default)            | `--shadow-sm` (with `variant="shadow"`)                  |
 | Card (outlined)           | a 1px `--color-border-mute` border (`variant="outline"`) |
 | Dialog / Drawer / Tooltip | `--shadow-md`                                            |
-| Dropdown / ListBox        | `--shadow-md`                                            |
+| Dropdown                  | `--shadow-md`                                            |
 | Button                    | None                                                     |
 
 Never use `--shadow-xl` or heavier. The focus ring is a shadow too,

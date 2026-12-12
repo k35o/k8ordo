@@ -49,8 +49,6 @@ export const en: Messages = {
   passwordShow: 'Show password',
   passwordHide: 'Hide password',
 
-  listBoxPlaceholder: 'Select an option',
-
   opensInNewTab: 'opens in a new tab',
 
   breadcrumb: 'Breadcrumb',

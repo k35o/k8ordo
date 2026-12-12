@@ -121,8 +121,8 @@ export type MenuButtonProps = {
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
 };
 
-// メニューボタン（DropdownMenu）とセレクトだけのコンボボックス（ListBox）の
-// 起動ボタン。Enter と Space はボタンの popovertarget が開け閉めする
+// メニューボタン（DropdownMenu）の起動ボタン。Enter と Space はボタンの
+// popovertarget が開け閉めする
 export const useMenuButton = (): MenuButtonProps => {
   const { rootId, setTriggerRef, show } = usePopoverContext();
   return useMemo(

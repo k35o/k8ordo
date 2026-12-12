@@ -65,7 +65,6 @@ import { Tabs } from '../components/navigation/tabs';
 import { Dialog } from '../components/overlays/dialog';
 import { Drawer } from '../components/overlays/drawer';
 import { DropdownMenu } from '../components/overlays/dropdown-menu';
-import { ListBox } from '../components/overlays/list-box';
 import { Popover } from '../components/overlays/popover';
 import { Tooltip } from '../components/overlays/tooltip';
 import { getLocale, getMessages } from '../i18n/current';
@@ -873,14 +872,6 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
       ),
       'group',
     ),
-  ListBox: ({ props, value, setValue }) => (
-    <ListBox
-      label={props.label}
-      onChange={setValue}
-      options={props.options}
-      value={value}
-    />
-  ),
   CheckboxGroup: ({ props, value, setValue }) =>
     drawField(
       props,

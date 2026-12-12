@@ -75,50 +75,6 @@ it.each([
     .not.toBeChecked();
 });
 
-const SortListBox: FC = () => {
-  const [value, setValue] = useState('');
-  return (
-    <>
-      {renderers.ListBox({
-        props: { name: 'sort', label: '並び順', options: sizes },
-        value,
-        setValue,
-      })}
-      <button
-        onClick={() => {
-          setValue('');
-        }}
-        type="button"
-      >
-        選び直す
-      </button>
-    </>
-  );
-};
-
-it('ListBox は、値が空のあいだ選ぶよう促す文言を見せる', async () => {
-  await render(<SortListBox />);
-
-  await expect
-    .element(page.getByRole('combobox', { name: '並び順 選択してください' }))
-    .toBeVisible();
-});
-
-it('ListBox は、選んだあとで値が空に戻ると、選ぶよう促す文言に戻る', async () => {
-  await render(<SortListBox />);
-  await page.getByRole('combobox', { name: '並び順 選択してください' }).click();
-  await page.getByRole('option', { name: 'M' }).click();
-  await expect
-    .element(page.getByRole('combobox', { name: '並び順 M' }))
-    .toBeVisible();
-
-  await page.getByRole('button', { name: '選び直す' }).click();
-
-  await expect
-    .element(page.getByRole('combobox', { name: '並び順 選択してください' }))
-    .toBeVisible();
-});
-
 it('placeholder を書いた Select は、選んだ値と、選び直した未選択の空文字を伝える', async () => {
   const onValue = vi.fn<(value: string) => void>();
   await render(<PlanSelect onValue={onValue} />);

@@ -7,7 +7,6 @@ import { Popover } from '.';
 import { Button } from '../../buttons/button';
 import { DatePicker } from '../../form/date-picker';
 import { DropdownMenu } from '../dropdown-menu';
-import { ListBox } from '../list-box';
 
 import '../../../styles/index.css';
 
@@ -72,22 +71,6 @@ describe('JavaScript が無いと選べない中身は開かない', () => {
     await userEvent.click(
       page.getByRole('button', { name: 'カレンダーから選ぶ' }),
     );
-    expect(document.querySelector(':popover-open')).toBeNull();
-  });
-
-  it('ListBox の起動ボタンは、選べない一覧を開かない', async () => {
-    drawWithoutScript(
-      <ListBox
-        label="並び順"
-        options={[
-          { value: 'new', label: '新しい順' },
-          { value: 'old', label: '古い順' },
-        ]}
-        value="new"
-      />,
-    );
-
-    await userEvent.click(page.getByRole('combobox', { name: /並び順/u }));
     expect(document.querySelector(':popover-open')).toBeNull();
   });
 });

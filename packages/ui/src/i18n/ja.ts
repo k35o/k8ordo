@@ -49,8 +49,6 @@ export const ja: Messages = {
   passwordShow: 'パスワードを表示',
   passwordHide: 'パスワードを非表示',
 
-  listBoxPlaceholder: '選択してください',
-
   opensInNewTab: '新しいタブで開きます',
 
   breadcrumb: 'パンくずリスト',

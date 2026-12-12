@@ -70,6 +70,5 @@ export { ContextMenu } from './overlays/context-menu';
 export { Dialog, type DialogTriggerProps } from './overlays/dialog';
 export { Drawer, type DrawerTriggerProps } from './overlays/drawer';
 export { DropdownMenu } from './overlays/dropdown-menu';
-export { ListBox } from './overlays/list-box';
 export { Popover, type PopoverTriggerProps } from './overlays/popover';
 export { Tooltip, type TooltipTriggerProps } from './overlays/tooltip';
