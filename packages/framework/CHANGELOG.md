@@ -1,5 +1,270 @@
 # @k8ordo/framework
 
+## 5.0.0
+
+### Major Changes
+
+- フレームワークが、どちらのモードでもすべてのページにContent-Security-Policyを書くようになりました。許すのはフレームワーク自身が書くスクリプトだけで、アプリは`framework()`の`csp`でソースを足します。
+
+  ```
+  # serverモード（ヘッダー）
+  script-src 'nonce-…' 'strict-dynamic'; object-src 'none'; base-uri 'none'
+
+  # staticモード（各ページの<meta>）
+  script-src 'self' 'sha256-…'; object-src 'none'; base-uri 'none'
+  ```
+
+  - `csp`は両モードで使えます。ディレクティブごとにソースの配列を渡すと、フレームワークのポリシーにディレクティブごとに重ねます。フレームワークのソースは外せません。
+  - staticモードで`<head>`を書かないレイアウトのページには、フレームワークが`<html>`の直後に`<head>`を開いてポリシーを書きます。これまでは`csp`を渡すとビルドがエラーにしていました。
+  - スタイルは絞りません。部品の`style`属性はそのまま効きます。`csp`で`style-src`などを足したときは、フレームワークの`<style>`をnonceかハッシュで許します。
+  - `vite dev`では`'unsafe-eval'`も許し、アプリがスタイルを絞っていれば`'unsafe-inline'`も足します。staticモードの`vite dev`も、ヘッダーでnonceのポリシーを送ります。
+  - serverモードで`responseHeaders()`に`Content-Security-Policy`を書くと、`framework({ csp })`を案内するエラーになります。
+  - ソースでない値やディレクティブ名でない名前は、設定を読んだ時点で`framework() cannot add the "csp" it was given to the page's Content-Security-Policy:`のエラーになります。staticモードでは、`<meta>`に書けない`frame-ancestors`などと`'strict-dynamic'`もこれまでどおり拒みます。
+
+  移行: serverモードの`guard.ts`でポリシーを書いていたら消し、`nonce()`と`'strict-dynamic'`、`object-src`、`base-uri`、開発時の`'unsafe-eval'`のほかに足していたソースを`csp`に移します。staticモードの`csp`からは、`script-src`の`'self'`と`object-src 'none'`、`base-uri 'none'`を外せます。
+
+- 開発者に向けたエラー文を、拒んだAPIやファイルの名前で始まる形にそろえました。
+
+  - ビルドと`vite dev`が設定やルートを拒む文は`framework:`で始まります。たとえば`framework: routes/ is not a valid pathname space:`、`framework: the pages are served under Vite's base, so base has to be a path from the root, like '/docs/' — got './'`です。static modeが拒む文と、ページを書き出せずに止まるときの文もそうで、`framework: static build cannot run guard.ts — …`、`framework: static build needs the values of /products/:id — …`、`framework: static build could not render /products/2 — see the error above`のようになります。設定を読んだときの`site`の文は`framework() under mode: 'static' needs site, …`です。
+  - `k8ordo generate`が`framework()`の無い設定で失敗するときの文は`k8ordo generate: the Vite config in <root> does not use framework() …`です。
+  - `guard.ts`、`route.ts`、`redirect.ts`、`paths.ts`の書き方の誤りは、`guard.ts: a guard ends the request with …`のようにファイルの種類で始まります。
+  - ページの描画中に呼んだ`redirect()`は`redirect: it ends what answers the request, …`、cookieの名前や属性の誤りは`cookies().set: "a b" cannot be a cookie name — …`です。
+
+  渡した値の誤りで投げるエラーは`TypeError`にそろえました。`framework()`と`vercel()`のオプション、Viteの`base`、`responseHeaders()`で書こうとした`Content-Security-Policy`がそうです。呼ぶ場所や順番の誤りは、これまでどおり`Error`です。
+
+  エラー文を文字列で照らし合わせているテストと、エラーのクラスで見分けているコードは、新しい形に合わせてください。
+
+- ルートファイルがexportするパラメータの宣言を、Standard Schema（zodなど）の`paramsSchema`から、`@k8ordo/field`の`field`で書く`params`に替えました。`@k8ordo/state`と`@k8ordo/form`と同じ`field`で、値の種類と制約を書きます。名前は、ページが受け取るpropの`params`と同じで、ページがexportする`search`と受け取る`search`と同じ並びです。`@k8ordo/field`は`@k8ordo/framework`の必須のpeerになり、`@k8ordo/framework`は`field`も宣言の型もexportしません。
+
+  ```tsx
+  // src/routes/products/[id]/page.tsx
+  import { field } from '@k8ordo/field';
+
+  export const params = field.object({ id: field.integer({ min: 1 }) });
+
+  export default function ProductPage({
+    params: { id },
+  }: PageProps<'/products/:id'>) {
+    return <h1>{id}</h1>;
+  }
+  ```
+
+  ページは`params`を`{ params: { id } }`と1段深く分割代入して受け取ります。`{ params }`と受け取ると、exportした`params`と同じ名前の変数になり、`no-shadow`のlintに当たります。
+
+  - `params`は`field.object(…)`だけを受け取ります。それ以外をexportすると、`params: a route file exports … as params, …`のエラーになります。
+  - 並んだ宣言は、どれもパス名の文字を読みます。前の宣言の出力は読みません。2つが同じparamを宣言したときは、後の宣言の値がページに届きます。
+  - パターンのparamは空にならないので、宣言したparamの型から`undefined`が外れます。
+  - `[...path]`は`field.list(field.integer())`のように、区間の並びとして読みます。1つでも読めない区間があれば、そのパターンは答えません。
+  - paramは区間の文字なので、`field.password()`と`field.file()`、`messages`を受け付けません。生成した表で型エラーになり、読む時に`params: param "id" …`で投げます。
+  - routerの型`StandardSchemaLike`と`SchemaOutput`はなくなり、`ParamsSchemaFor`は`ParamsDeclarationFor`になりました。宣言が読む値の型は`@k8ordo/field`の`ValueOf`で表します。`ParsedParams`と`ParsedParamsMap`の型引数の名前も`Declarations`に変えています。
+  - 生成する`.k8ordo/routes.gen.ts`の`paramSchemas`、`ParamSchemas`、`catchAllSchemas`、`PathsSchemas`、`SchemaChecks`は、`paramDeclarations`、`ParamDeclarations`、`catchAllDeclarations`、`PathsDeclarations`、`ParamsChecks`になりました。
+  - 静的ビルドのエラー文の`a params schema`は、`a params declaration`になりました。
+
+  zodでできた次のことは、宣言ではできません。
+
+  - 値の変換（大文字にする、`Date`にする）
+  - 関数による検査
+  - 非同期の検査
+
+  日付は`'YYYY-MM-DD'`の文字のまま読みます。`fallback.tsx`の殻ではページの`params`が走りません。ブラウザでURLの値を確かめるときは、同じスキーマで読み直す代わりに、記事をURLの綴りで引きます。
+
+  移行: `export const paramsSchema = z.object({ … })`を`export const params = field.object({ … })`に書き換えます。`z.coerce.number().int().positive()`は`field.integer({ min: 1 })`です。`[locale]`のレイアウトの`export const { paramsSchema } = locales;`は、書き換えずに消します。
+
+- `src/i18n.ts`が`locales`をexportするアプリでは、フレームワークが`[locale]`のディレクトリを`locales.params`で読むようになりました。`[locale]`のレイアウトで`locales`の宣言をexportする必要はありません。`/fr/…`のような集合に無いロケールは、これまでどおり404になります。
+
+  `@k8ordo/framework`の`href`は、`[locale]`に今のロケールを補うようになりました。ブラウザではURLが名指すロケール、サーバーではリクエストの宣言が受け付けたロケールです。同じロケールへのリンクには`locale`を渡さず、別のロケールへのリンクだけが渡します。
+
+  ```tsx
+  import { href } from '@k8ordo/framework';
+
+  href('/:locale/posts/:id', { id: 1 }); // 今のロケール
+  href('/:locale', { locale: 'en' }); // 別のロケール
+  ```
+
+  - `PageProps`の`params.locale`は、これまでどおり集合のロケールの型です。
+  - `[locale]`の下の`paths.ts`と`fallback.tsx`の殻も、受け付けたロケールで動きます。`[locale]/paths.ts`は、これまでどおり`locales.all`を返します。
+  - `@k8ordo/router`に、`bindParams`が返す`href`の型`BoundHref`を足しました。`@k8ordo/framework`からも出しています。
+
+  移行: `[locale]`のレイアウトの`export const { paramsSchema } = locales;`を消します。レイアウトがほかに何もしていなければ、ファイルごと消せます。`bindParams(() => ({ locale: locales.getLocale() }))`で作っていた`href`は消し、`@k8ordo/framework`の`href`を使います。
+
+- `@k8ordo/color-scheme`を使うアプリでは、フレームワークが`src/color-scheme.ts`を見つけて、配色のスクリプトとプロバイダを置くようになりました。`src/i18n.ts`と同じ見つけ方です。ルートレイアウトには`ColorSchemeScript`も`ColorSchemeProvider`も書きません。
+
+  ```ts
+  // src/color-scheme.ts
+  import { defineColorScheme } from '@k8ordo/color-scheme';
+
+  export const colorScheme = defineColorScheme();
+  ```
+
+  - `ColorSchemeScript`は`<head>`の先頭に入ります。`<meta charSet>`とstaticモードのポリシーの`<meta>`の後ろで、スタイルシートとレイアウト自身のインラインスクリプトより前です。serverモードでは応答のnonceを付け、staticモードではハッシュをポリシーに足します。アプリが`nonce()`や`colorSchemeScriptHash()`を書く必要はありません。ルートレイアウトが`<head>`を書かないときは、フレームワークが`<html>`の直後に開きます。
+  - `ColorSchemeProvider`はページ全体を包むので、どのページでも`useColorScheme()`が使えます。
+  - スクリプトは`<html>`のクラスを変えるので、ルートレイアウトが返す`<html>`は`suppressHydrationWarning`付きでハイドレーションされます。ルートレイアウトがClient Componentのときだけ、自分で付けます。
+  - `@k8ordo/color-scheme`を任意のpeerとして宣言しました。依存していないアプリには何も置きません。
+  - `src/color-scheme.ts`が`colorScheme`を名前でexportしていないと何も置かず、ビルドと`vite dev`が警告します。
+
+  `@k8ordo/color-scheme`は、ドキュメントにフレームワークの下での置き方を書き足しました。動作は変わりません。
+
+  移行: 配色の定義を`src/color-scheme.ts`に置き、`colorScheme`としてexportします。ルートレイアウトから`ColorSchemeScript`と`ColorSchemeProvider`、`<html>`の`suppressHydrationWarning`を消します。staticモードの`csp`に足していた`colorSchemeScriptHash(colorScheme)`も消します。
+
+- `@k8ordo/ui`を使うアプリでは、フレームワークが`ToastProvider`でページ全体を包むようになりました。どのページでも`useToast()`が使えます。`@k8ordo/ui`を任意のpeerとして宣言し、依存していないアプリには何も置きません。`Modal`は、これまでどおりその中に自分の層を開きます。
+
+  `@k8ordo/ui`は、ドキュメントにフレームワークの下での置き方を書き足しました。動作は変わりません。
+
+  移行: アプリが自分で置いていた`ToastProvider`を消します。残すとプロバイダが入れ子になり、トーストは内側の領域に出ます。
+
+- `redirect.ts`の行き先を、登録したルート表で型検査するようにしました。これまでの`RedirectTarget`はただの文字列で、表に無いパスへ送る`redirect.ts`も型検査を通っていました。
+
+  ```ts
+  // src/routes/[locale]/legacy/redirect.ts
+  import type { RedirectTarget } from '@k8ordo/framework';
+
+  export default { to: '/:locale/new', permanent: true } satisfies RedirectTarget;
+  ```
+
+  - `RedirectTarget`は、ルート表のパスか、別のoriginのURL（`https://…`、`http://…`）だけを受け取ります。表のパスでは、paramに値を書くか（`/posts/1`）、答えるパターンと同じ名前で書きます（`/:locale/posts/1`）。表に無いパスは、`satisfies RedirectTarget`を書いたところで型エラーになります。
+  - 生成するルート表は、行き先の`:name`が、その`redirect.ts`が答えるパターンのparamかを確かめます。`old/redirect.ts`から`/:locale/new`へ送ると、`redirect.ts: :locale has no value under /old`の型エラーになります。restパラメータは`:path+`と綴ります。
+  - ルート表を登録していないときの`RedirectTarget`は、理由を書いた文字列の型です。
+  - 生成コードが使う型`RedirectFrom`を`@k8ordo/framework/generated`から出しました。`RedirectTarget`は`@k8ordo/framework/generated`から外しました。
+
+  移行: `redirect.ts`のdefault exportに`satisfies RedirectTarget`を付けます。`{ to, permanent }`の形では、付けないと`to`が`string`に広がり、生成したルート表の型検査が通りません。
+
+- serverモードのページとレイアウト、`not-found.tsx`は、`guard.ts`やServer Actionと同じく`@k8ordo/framework/server`の`cookies()`と`requestHeaders()`でリクエストを読むようになりました。propsの`request`は無くなり、`PageProps`と`LayoutProps`からも`request`を外しました。型の`RouteRequest`も無くなります。
+
+  ```tsx
+  // src/routes/layout.tsx
+  import type { LayoutProps } from '@k8ordo/framework';
+  import { cookies, requestHeaders } from '@k8ordo/framework/server';
+
+  export default function RootLayout({ children }: LayoutProps<'/'>) {
+    const { density } = prefsState.parseCookies(cookies());
+    const language = requestHeaders().get('accept-language');
+    // …
+  }
+  ```
+
+  - ページの`cookies()`は、同じリクエストの中でguardやServer Actionが書いた値を重ねたものを返します。これまでの`request.cookies`と同じ値です。
+  - ページの描画中に`cookies().set`や`cookies().delete`を呼ぶと、`cookies().set: a page is a render, and a render does not write the response — …`のエラーになります。Cookieを書くのは、これまでどおり`guard.ts`と`route.ts`、Server Actionです。
+  - `guard.ts`と`route.ts`は、これまでどおり引数で`request`を受け取ります。
+  - `'use client'`のルートファイルには、どちらのモードでもリクエストを渡しません。
+
+  移行: `({ request }: PageProps<…>)`の`request.cookies`を`cookies()`に、`request.headers`を`requestHeaders()`に置き換え、`@k8ordo/framework/server`からimportします。staticモードには読むリクエストが無く、`@k8ordo/framework/server`をimportするモジュールはこれまでどおりビルドがエラーにします。
+
+- ページは`search`に、`url`の宣言ではなく`@k8ordo/state`のページstateの定義そのものをexportします。frameworkはその`parseUrl`でクエリを読みます。生成するルート表は`@k8ordo/state`から何もimportしなくなり、`@k8ordo/state`を依存に持たないアプリで`search`を拒むこともなくなりました。宣言だけを渡すと、生成した表の型エラーになり、`vite dev`でも`search: a page exports an object as search, …`で止まります。
+
+  移行: `export const search = listState.url`は、定義そのものを出す`export { listState as search } from '../../state'`にします。
+
+- `useMatch`は、URLではなく、そのコンポーネントが描かれているページのpathnameで答えるようになりました。ページの移動では、次のページが画面に出る前にURLが先に変わります。これまでは去っていくページが次のURLでもう一度描かれ、そこで`useMatch`が`null`を返していました。
+
+  - 値が変わるのは、次のページが画面に出たコミットです。URLが変わったコミットではありません。
+  - サーバーの描画とhydrateでは、これまでどおり描画しているpathnameを読みます。
+  - `usePathname`はこれまでどおりURLを読みます。移動先をすぐに示したいリンクは`usePendingPathname`を使います。
+  - `useMatch`のエラーは`useMatch:`で始まるようになりました（`useMatch: no <Router> above it, and no page rendered by @k8ordo/framework around it`）。
+
+  移行: 去り際の`null`を避けるために置いていた分岐は消せます。
+
+  ```tsx
+  const match = useMatch('/:locale/posts/:id');
+  // 要らなくなった
+  if (match === null) return null;
+  ```
+
+### Minor Changes
+
+- アプリが読む環境変数を`src/env.ts`で宣言できるようにしました。`server`と`client`の2つの宣言（`@k8ordo/field`の`field.object({ … })`）をexportすると、両モードで次のように読めます。
+
+  ```ts
+  // src/env.ts
+  import { field } from '@k8ordo/field';
+
+  export const server = field.object({
+    DATABASE_URL: field.url({ required: true }),
+    POOL_SIZE: field.integer({ min: 1, default: 10 }),
+  });
+  export const client = field.object({
+    VITE_PAGE_SIZE: field.integer({ default: 20 }),
+  });
+  ```
+
+  - サーバーの変数は、新しい入口`@k8ordo/framework/env`の`env`から読みます。中身は`server`の宣言が読んだ値です。ハンドラが動かすコードからだけ読め、ブラウザが読み込むモジュールからimportすると、ビルドと`vite dev`がそのモジュールを名指しして止めます。
+  - 公開の変数はViteの`import.meta.env`のままで、`client`の宣言が読んだ値がビルドに書き込まれます。`field.integer()`なら、ブラウザでも数値です。
+  - `.k8ordo/register.gen.ts`が`env`と`import.meta.env`に型を付け、宣言していない公開の変数を読むと型エラーになります。生成した型が無いとき（`server`をexportしていない、`.k8ordo/`を生成していない、tsconfigの`include`から漏れている）は、`env`から読む名前がすべて`no server declaration is registered`の型エラーになります。
+  - 変数が無いときは`default`を、無ければ種類の空の値（文字は`''`、真偽は`false`、ほかは`undefined`）を読みます。止めたいときは`required: true`を付けます。
+  - 文字の種類（`string`、`url`など）では、空の変数（`NAME=`）を空の文字として読みます。空を拒むのは`required: true`だけで、`minLength`は空の文字を拒みません（HTMLの`minlength`と同じです）。数や真偽の種類では、空の変数は無いものとして読みます。
+  - Viteの`envPrefix`（既定は`VITE_`）で始まる名前は`client`に、ほかは`server`に置きます。相手側の名前の宣言と、`list`や`object`、`password`、`file`、`messages`の宣言は、読む前に拒みます。生成した型でもエラーになります。
+
+  `vite dev`と静的ビルドは`.env`ファイルも読みます。serverモードのビルドは、ハンドラを読み込むときに`process.env`だけを読み、宣言に合わなければ起動しません。どのエラーにも値は出しません。宣言と環境の文は`src/env.ts: the environment does not satisfy the server declaration:`のように`src/env.ts:`で、`env`の読み方の誤りは`env: …`で、ブラウザが読み込むモジュールからの`@k8ordo/framework/env`のimportは`@k8ordo/framework/env: it holds the server's environment, …`で始まります。
+
+- 新しい入口`@k8ordo/framework/testing`に`resetFramework()`を足しました。フレームワークが`globalThis`に置く2つの値を消します。`vite dev`と静的ビルドがハンドラに渡す環境変数と、別のURLのために描いたHTMLをhydrateしている間に`@k8ordo/i18n`の文言が読むpathnameです。dev serverや静的ビルドをテストのプロセスの中で動かしたあと、それを止めてから呼びます。
+
+  ```ts
+  import { resetFramework } from '@k8ordo/framework/testing';
+
+  afterEach(async () => {
+    await server.close();
+    resetFramework();
+  });
+  ```
+
+- `@k8ordo/router`の`usePageView`と`PageView`型を再exportしました。ページビューの数え方のレシピも、`navigatesuccess`を`useEffect`で聞く形から、`usePageView`で書く形に替えています。ページの中に置けば、そのページだけの閲覧数も数えられます。
+
+- サーバーで読んだ値を`useAppState`に中継する`initialUrl`と`initialCookie`をなくし、リクエストそのものを`StateSeed`で渡すようにしました。`StateSeed`の下のどの状態も、最初の描画（サーバーの描画と、それを引き継ぐハイドレーション）から、リクエストのsearchとCookieの値を表示します。
+
+  ```tsx
+  // app/layout.tsx（Next.js）
+  <StateSeed cookies={await cookies()}>{children}</StateSeed>
+
+  // app/products/page.tsx
+  const search = await searchParams;
+  return (
+    <StateSeed search={search}>
+      <Filters />
+    </StateSeed>
+  );
+
+  // Filters の中
+  const [{ q }] = useAppState(listState);
+  ```
+
+  - `StateSeed`はServer Componentで描きます。ブラウザに渡るのは、searchの文字と、Cookieの状態が書いた`k8ordo-state.`で始まるCookieだけです。セッションのCookieなど、ほかのCookieはページに書かれません。
+  - ページの`StateSeed search`は、レイアウトの`StateSeed cookies`に重なります。
+  - `@k8ordo/framework`のserverモードでは、frameworkがすべてのページに同じものを渡すので、アプリは`StateSeed`を書きません。`search`をexportしていないページの状態も、サーバーの描画からURLの値を表示します。staticモードはリクエストが無いので、これまでどおり既定値で描きます。
+
+  移行: `useAppState(def, { initialUrl })`と`useAppState(def, { initialCookie })`の2つ目の引数を消し、値を渡していたpropsも消します。frameworkのserverモードでは、それだけで済みます。Next.jsなどでは、`initialUrl`に渡していたページの`searchParams`を`<StateSeed search>`に、`parseCookies`に渡していた`cookies()`を`<StateSeed cookies>`に渡します。
+
+### Patch Changes
+
+- `@k8ordo/framework`を`dependencies`か`peerDependencies`に挙げるパッケージを、`vite dev`とstaticのビルドでもrscとssrの環境に取り込むようにしました。これまでは外部に残ったままNodeに読まれ、`@k8ordo/framework/server`をハンドラとは別に読み込むので、そのパッケージの`cookies()`や`redirect()`は答えている途中のリクエストに届きませんでした。staticのビルドは、そうしたパッケージの`@k8ordo/framework/server`のimportも、アプリのモジュールと同じく`node_modules/…`として名指しで拒みます。
+
+- `@k8ordo/effects`を、ブラウザの事前バンドルに入れないようにしました。ほかの`@k8ordo/*`と同じく、`'use client'`のモジュールはRSCプラグインがファイルのままブラウザに読ませます。事前バンドルにも入ると、ページに同じモジュールのコピーが2つ載り、リソースのキャッシュやスクロールの向きの記録がコピーごとに別になります。
+
+- `@k8ordo/i18n`を、ブラウザの事前バンドルから外しました。`@k8ordo/i18n`が`'use client'`のモジュール（`@k8ordo/i18n/next`の部品）を持つようになったためです。ほかの`@k8ordo/*`と同じく、ページが同じモジュールを2回読まないようにします。
+
+- `@k8ordo/state`と`@k8ordo/i18n`を任意のpeerとして宣言しました。frameworkは、ページが`search`にexportした`@k8ordo/state`のページstateの`parseUrl`を呼び、`src/i18n.ts`があると`@k8ordo/i18n`の`Register`を拡張します。これまではどちらもpeerに無く、frameworkと合わない版を入れてもパッケージマネージャーが警告しませんでした。使わないアプリが入れる必要はありません。
+
+- `src/i18n.ts`が`locales`を名前でexportしていないときの警告の文を、`… so @k8ordo/i18n's Register is not generated and no text() call compiles — …`にしました。`@k8ordo/i18n`が、`Register`の無いときにすべての`text()`を型エラーにするようになったためです。これまでの文は「ロケールが欠けた文言も通る」と言っていました。
+
+  ガイドにも、`.k8ordo/`を生成していないときや、tsconfigの`include`から漏れているときに出る型エラーを書きました。パターンは`no route table is registered`、文言は`no locale set is registered`、`env`から読む名前は`no server declaration is registered`の型エラーになります。
+
+- 同じことの書き方が2通りあったところを、ガイドで1つに決めました。型と動きは変えていません。
+
+  - ルートファイルのpropsは、`PageProps`と`LayoutProps`で書きます。その場で`{ params: … }`と書く例はなくしました。`error.tsx`は`ErrorProps`、`route.ts`は`RouteContext`です。
+  - ルート表にあるURLは、`fetch()`で読む`route.ts`のものも`href`で作ります。`withBase`は、`public/`のファイルのような表の外のパスだけに使います。
+
+- パッケージ同士の約束を1か所にまとめました。`globalThis`に置く名前、ページの木のpathnameを配るcontext、pathnameの正規化、routerが横取りするナビゲーションの条件、現在のロケールの読み方です。これまでは2つのパッケージがそれぞれ同じ名前や同じ処理を書いていました。今はリポジトリの中の公開しないパッケージに1回だけ書き、各パッケージがビルド時に同梱します。公開APIは変わりません。
+
+  挙動が変わるのは次の2点です。
+
+  - `@k8ordo/state/testing`の`mountPageUrl`は、`@k8ordo/router`と同じ条件でナビゲーションを横取りします。再読み込み、JavaScriptなしのフォーム送信、ダウンロードはブラウザに任せます。これまではページ内のfragmentへの移動だけを任せていました。
+  - `notFound()`が投げる値の目印を`Symbol.for('@k8ordo/router/not-found')`に変えました。ほかの`@k8ordo/*`の名前と綴りを揃えたためです。`isNotFound()`は同じ版の`@k8ordo/router`が投げた値を見分けます。
+
+- Updated dependencies:
+  - @k8ordo/color-scheme@5.0.0
+  - @k8ordo/field@5.0.0
+  - @k8ordo/i18n@5.0.0
+  - @k8ordo/router@5.0.0
+  - @k8ordo/state@5.0.0
+  - @k8ordo/ui@5.0.0
+
 ## 4.0.0
 
 ### Major Changes

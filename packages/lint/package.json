@@ -1,6 +1,6 @@
 {
   "name": "@k8ordo/lint",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "description": "Oxlint rules for what an application writes with the @k8ordo/* packages and no type can refuse: a path written as a string instead of href(), and text() called at module scope.",
   "keywords": [
     "i18n",
