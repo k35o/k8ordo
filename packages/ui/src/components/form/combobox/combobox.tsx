@@ -1,14 +1,7 @@
 'use client';
 
 import { clsx } from 'clsx';
-import {
-  useCallback,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  useTransition,
-} from 'react';
+import { useId, useMemo, useRef, useState, useTransition } from 'react';
 import type {
   CSSProperties,
   FC,
@@ -22,6 +15,7 @@ import { mergeRefs } from '../../../helpers/merge-refs';
 import { useWritingMode } from '../../../hooks';
 import { getLocale, getMessages } from '../../../i18n/current';
 import type { Option } from '../../../types/variables';
+import { useActiveDescendant } from '../../_internal/active-descendant';
 import { useChangeAction } from '../../_internal/change-action';
 import { isComposing } from '../../_internal/composing';
 import { FormValue } from '../../_internal/form-value';
@@ -119,7 +113,6 @@ export const Combobox: FC<Props> = ({
   const locale = getLocale();
   const options = optionsProp ?? NO_OPTIONS;
   const baseId = useId();
-  const listboxId = `${baseId}-listbox`;
   const inputRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMemo(() => mergeRefs(inputRef, ref), [ref]);
   const isControlled = value !== undefined;
@@ -132,7 +125,6 @@ export const Combobox: FC<Props> = ({
   // 打っている途中の文字。打っていないあいだは null で、欄は選んだ候補の表示名を見せる
   const [text, setText] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState<number>();
   // search で見つけた候補。まだ探していなければ null
   const [found, setFound] = useState<readonly Option[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -155,11 +147,8 @@ export const Combobox: FC<Props> = ({
       : text === null || text.trim() === ''
         ? options
         : (found ?? NO_OPTIONS);
-  // 一覧が縮んでも実在する行を指すよう、描画のたびに収める
-  const active =
-    activeIndex === undefined || candidates.length === 0
-      ? undefined
-      : Math.min(activeIndex, candidates.length - 1);
+  const nav = useActiveDescendant({ count: candidates.length, loop: false });
+  const { listboxId, active } = nav;
   const currentLabel =
     current === ''
       ? ''
@@ -222,12 +211,12 @@ export const Combobox: FC<Props> = ({
       return;
     }
     setIsOpen(true);
-    setActiveIndex(index);
+    nav.point(index);
   };
 
   const close = () => {
     setIsOpen(false);
-    setActiveIndex(undefined);
+    nav.point(undefined);
   };
 
   const choose = (option: Option) => {
@@ -236,10 +225,6 @@ export const Combobox: FC<Props> = ({
     setText(null);
     close();
   };
-
-  const scrollIntoView = useCallback((node: HTMLLIElement | null) => {
-    node?.scrollIntoView({ block: 'nearest' });
-  }, []);
 
   const selectedIndex = candidates.findIndex(
     (option) => option.value === current,
@@ -261,7 +246,7 @@ export const Combobox: FC<Props> = ({
           );
           return;
         }
-        setActiveIndex(active === undefined ? 0 : Math.min(active + 1, last));
+        nav.step(1);
         return;
       }
       case 'ArrowUp': {
@@ -274,7 +259,7 @@ export const Combobox: FC<Props> = ({
           open(selectedIndex === -1 ? last : selectedIndex);
           return;
         }
-        setActiveIndex(active === undefined ? last : Math.max(active - 1, 0));
+        nav.step(-1);
         return;
       }
       case 'Enter': {
@@ -346,11 +331,7 @@ export const Combobox: FC<Props> = ({
       />
       <input
         {...rest}
-        aria-activedescendant={
-          expanded && active !== undefined
-            ? `${baseId}-option-${String(active)}`
-            : undefined
-        }
+        aria-activedescendant={expanded ? nav.activeId : undefined}
         aria-autocomplete="list"
         aria-busy={selection.busy || undefined}
         aria-controls={listboxId}
@@ -438,22 +419,17 @@ export const Combobox: FC<Props> = ({
             return (
               // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- キーボードでは combobox の欄が aria-activedescendant で候補を選ぶ
               <li
+                {...nav.getOptionProps(index)}
                 aria-selected={selected}
                 className={clsx(
                   styles.option,
                   selected && styles.selected,
                   active === index && styles.active,
                 )}
-
-                id={`${baseId}-option-${String(index)}`}
                 key={option.value}
                 onClick={() => {
                   choose(option);
                 }}
-                onMouseEnter={() => {
-                  setActiveIndex(index);
-                }}
-                ref={active === index ? scrollIntoView : undefined}
                 role="option"
               >
                 {option.label}

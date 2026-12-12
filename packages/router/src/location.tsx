@@ -1,6 +1,10 @@
 'use client';
 
-import { normalizePathname, withoutBase } from '@k8ordo/contracts';
+import {
+  normalizePathname,
+  subscribeUrl,
+  withoutBase,
+} from '@k8ordo/contracts';
 import { createContext, use, useMemo, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { browser } from 'react-dom';
@@ -42,16 +46,6 @@ export const BrowserPathname = ({
   children: ReactNode;
 }): ReactNode => <ServerPathname value={IN_BROWSER}>{children}</ServerPathname>;
 
-const subscribe = (onChange: () => void): (() => void) => {
-  navigation.addEventListener('currententrychange', onChange);
-  // WebKit は key の無い traverse で currententrychange を出さない
-  window.addEventListener('popstate', onChange);
-  return () => {
-    navigation.removeEventListener('currententrychange', onChange);
-    window.removeEventListener('popstate', onChange);
-  };
-};
-
 /**
  * A pathname of the document's in the table's terms — Vite's `base` removed.
  * A document outside its own base is a deployment that went wrong, and the
@@ -84,7 +78,7 @@ export function usePathname(): string {
       ),
     );
   }
-  return useSyncExternalStore(subscribe, appPathname, () => {
+  return useSyncExternalStore(subscribeUrl, appPathname, () => {
     // 殻の自分の URL を開いたときだけ、ここで hydrate する
     if (fromServer === IN_BROWSER) return appPathname();
     if (fromServer === null) {

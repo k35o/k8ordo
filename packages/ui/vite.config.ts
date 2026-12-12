@@ -117,9 +117,6 @@ const printProject = ({
 });
 
 export default defineConfig({
-  staged: {
-    '*': 'vp check --fix',
-  },
   plugins: [react(), betterCssModules()],
   // 部品の CSS Modules は @scope (&) で書く。Vite 既定の postcss-modules は
   // @scope の前置きの & で落ちるので、pack（tsdown）と同じ Lightning CSS で組む

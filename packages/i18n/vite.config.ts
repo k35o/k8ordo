@@ -9,9 +9,6 @@ const browsers = (['chromium', 'firefox', 'webkit'] as const).filter(
 );
 
 export default defineConfig({
-  staged: {
-    '*': 'vp check --fix',
-  },
   pack: {
     entry: [
       'src/**/*.ts',

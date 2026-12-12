@@ -124,6 +124,6 @@ export default defineConfig({
     ],
   },
   staged: {
-    '*.{js,ts,cjs,mjs,jsx,tsx,json,jsonc}': 'vp check --fix',
+    '*': 'vp check --fix',
   },
 });

@@ -12,5 +12,6 @@ export default defineConfig({
   build: { cssTarget },
   test: {
     fsModuleCache: true,
+    globalSetup: ['./global-setup.ts'],
   },
 });

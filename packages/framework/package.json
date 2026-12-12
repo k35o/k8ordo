@@ -81,15 +81,15 @@
   },
   "dependencies": {
     "@vitejs/plugin-react": "catalog:",
-    "@vitejs/plugin-rsc": "0.5.41",
-    "baseline-browser-mapping": "2.11.41",
+    "@vitejs/plugin-rsc": "catalog:",
+    "baseline-browser-mapping": "catalog:",
     "compressible": "2.0.18",
     "fresh": "2.0.0",
     "mime-types": "3.0.2",
     "negotiator": "1.1.0",
     "range-parser": "2.0.0",
-    "rsc-html-stream": "0.0.8",
-    "vitefu": "1.1.4"
+    "rsc-html-stream": "catalog:",
+    "vitefu": "catalog:"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
@@ -105,7 +105,7 @@
     "@types/fresh": "0.5.3",
     "@types/mime-types": "3.0.1",
     "@types/react": "catalog:",
-    "@vercel/functions": "3.12.0",
+    "@vercel/functions": "catalog:",
     "oxc-transform-react": "catalog:",
     "publint": "catalog:",
     "react": "catalog:",
