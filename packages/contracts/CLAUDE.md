@@ -32,8 +32,8 @@ pnpm check         # check:write to auto-fix
   second spelling of a promise, and `pnpm check:principles` refuses it.
 - **Only what two packages agree on, or a name on `globalThis`.** A
   promise between members: the context a tree's pathname is provided under
-  (`TreePathname`: the router and the framework provide it, state reads
-  it), what a page's request seeds a state's first render with
+  (`TreePathname`: the router and the framework provide it, state and
+  the router's `useMatch` read it), what a page's request seeds a state's first render with
   (`RequestSeed`, under `RequestSeedContext`: the framework provides it
   under server mode and state's `StateSeed` elsewhere, `useAppState` reads
   it; `stateCookies` keeps the cookies whose names start with

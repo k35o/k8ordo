@@ -61,15 +61,16 @@ On `/products/42`, `id` is `'42'`. Clicking the link changes the page without lo
 
 ## Parts
 
-| Question                       | API                                    |
-| ------------------------------ | -------------------------------------- |
-| Which pathnames exist          | `defineRoutes`                         |
-| What is on screen              | `<Router>`, `<Outlet>`, `useParams`    |
-| The URL of a pattern           | `href`, `bindParams`                   |
-| Where the browser is           | `usePathname`, `useMatch`, `matchPath` |
-| Where a page change is going   | `usePendingPathname`                   |
-| A page change from code        | `navigation.navigate(href(…))`         |
-| Each page the visitor is shown | `usePageView`                          |
+| Question                       | API                                 |
+| ------------------------------ | ----------------------------------- |
+| Which pathnames exist          | `defineRoutes`                      |
+| What is on screen              | `<Router>`, `<Outlet>`, `useParams` |
+| The URL of a pattern           | `href`, `bindParams`                |
+| Where the browser is           | `usePathname`, `matchPath`          |
+| Whether a pattern is on screen | `useMatch`                          |
+| Where a page change is going   | `usePendingPathname`                |
+| A page change from code        | `navigation.navigate(href(…))`      |
+| Each page the visitor is shown | `usePageView`                       |
 
 ## Rules
 
