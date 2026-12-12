@@ -1,11 +1,12 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useCallback, useId, useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import type { FC, KeyboardEvent, Ref } from 'react';
 
 import { mergeRefs } from '../../../helpers/merge-refs';
 import { getLocale, getMessages } from '../../../i18n/current';
+import { useActiveDescendant } from '../../_internal/active-descendant';
 import { isComposing } from '../../_internal/composing';
 import { Kbd } from '../../data-display/kbd';
 import { Modal } from '../modal';
@@ -81,11 +82,9 @@ export const CommandPalette: FC<Props> = ({
   const messages = getMessages();
   const locale = getLocale();
   const baseId = useId();
-  const listboxId = `${baseId}-listbox`;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const mergedRef = useMemo(() => mergeRefs(dialogRef, ref), [ref]);
   const [query, setQuery] = useState('');
-  const [activeIndex, setActiveIndex] = useState(0);
 
   const needle = query.trim().toLocaleLowerCase(locale);
   const matched =
@@ -96,15 +95,12 @@ export const CommandPalette: FC<Props> = ({
   const ordered = sections.flatMap((section) =>
     section.entries.map(({ item }) => item),
   );
-  const active =
-    ordered.length === 0
-      ? undefined
-      : Math.min(activeIndex, ordered.length - 1);
-  const optionId = (index: number) => `${baseId}-option-${String(index)}`;
-
-  const scrollIntoView = useCallback((node: HTMLDivElement | null) => {
-    node?.scrollIntoView({ block: 'nearest' });
-  }, []);
+  const nav = useActiveDescendant({
+    count: ordered.length,
+    loop: true,
+    initial: 0,
+  });
+  const { listboxId, active } = nav;
 
   // 閉じるのは dialog 自身に任せる。閉じたことは Modal の onChange で届く
   const run = (item: CommandPaletteItem) => {
@@ -116,14 +112,11 @@ export const CommandPalette: FC<Props> = ({
     if (isComposing(event) || active === undefined) {
       return;
     }
-    const last = ordered.length - 1;
-    const next = {
-      ArrowDown: active === last ? 0 : active + 1,
-      ArrowUp: active === 0 ? last : active - 1,
-    }[event.key];
-    if (next !== undefined) {
+    const delta =
+      event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : undefined;
+    if (delta !== undefined) {
       event.preventDefault();
-      setActiveIndex(next);
+      nav.step(delta);
       return;
     }
     const item = ordered[active];
@@ -142,19 +135,13 @@ export const CommandPalette: FC<Props> = ({
   }) => (
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- フォーカスは検索欄に置いたまま、aria-activedescendant で項目を指す
     <div
+      {...nav.getOptionProps(index)}
       aria-selected={active === index}
       className={clsx(styles.option, active === index && styles.active)}
-      id={optionId(index)}
       key={item.id}
       onClick={() => {
         run(item);
       }}
-      // マウスを動かしたときだけ追う。キーで送った一覧が止まったポインタの下を
-      // 流れても、選んでいる項目は動かさない
-      onMouseMove={() => {
-        setActiveIndex(index);
-      }}
-      ref={active === index ? scrollIntoView : undefined}
       role="option"
     >
       <span>{item.label}</span>
@@ -177,7 +164,7 @@ export const CommandPalette: FC<Props> = ({
         if (!next) {
           // 次に開いたときは空の検索から始める
           setQuery('');
-          setActiveIndex(0);
+          nav.point(0);
         }
         onChange?.(next);
       }}
@@ -185,9 +172,7 @@ export const CommandPalette: FC<Props> = ({
     >
       <div className={styles.root}>
         <input
-          aria-activedescendant={
-            active === undefined ? undefined : optionId(active)
-          }
+          aria-activedescendant={nav.activeId}
           aria-autocomplete="list"
           aria-controls={listboxId}
           aria-expanded
@@ -196,7 +181,7 @@ export const CommandPalette: FC<Props> = ({
           className={styles.search}
           onChange={(event) => {
             setQuery(event.currentTarget.value);
-            setActiveIndex(0);
+            nav.point(0);
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder ?? messages.commandPaletteSearch}
