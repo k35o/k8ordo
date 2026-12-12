@@ -1166,10 +1166,11 @@ Props:
 
 ### Combobox
 
-A text field with a list of options, for picking one (the WAI-ARIA combobox
-with list autocomplete and manual selection). `value` and `changeAction`'s
-argument are the chosen option's `value`, `''` when nothing is chosen. To pick several from a
-fixed list, use `Autocomplete`.
+A text field with a list of options, for picking one, or any number with
+`multiple` (the WAI-ARIA combobox with list autocomplete and manual
+selection). For one, `value` and `changeAction`'s argument are the chosen
+option's `value`, `''` when nothing is chosen; with `multiple` they are
+`string[]`, in the order the options were chosen.
 
 Typing opens the list; nothing is chosen until an option is picked with a click
 or `Enter`, so leaving half-typed text puts the chosen option's label back, and
@@ -1186,9 +1187,20 @@ shown before anything is typed and where the current value's label is looked
 up. While a search runs, the list is marked busy; a failed one says so with
 `comboboxFailed`, an empty result with `comboboxEmpty`.
 
-With a `name`, the choice is submitted through a visually hidden `<select>`, the
-same way `Autocomplete` submits, so `required`, a form library's rules, reset,
-and moving focus to the field after a failure all work on it.
+With `multiple`, the chosen options are shown as tags before the text, each
+with a button that removes it (`comboboxRemoveTag`), and one more button
+removes them all (`comboboxClear`); pressing either moves focus back to the
+text input, since the button itself goes away. Picking an option adds it, or removes it when it is chosen already,
+and then clears the text and closes the list. `Backspace` in an empty field
+removes the last tag. The list is `aria-multiselectable`, and every chosen
+option in it is `aria-selected`. An option found by `search` keeps its label
+on its tag after the next search has dropped it from the list.
+
+With a `name`, the choice is submitted through a visually hidden `<select>`
+— a `<select multiple>` with `multiple`, one entry per chosen value, where
+`required` means at least one. It is always present, nothing chosen included,
+so `required`, a form library's rules, reset, and moving focus to the text
+input after a failure all work on it.
 
 ```tsx
 import { Combobox } from '@k8ordo/ui';
@@ -1206,17 +1218,21 @@ import { Combobox } from '@k8ordo/ui';
     return response.json();
   }}
 />;
+
+// Several, shown as tags
+<Combobox aria-label="Tags" multiple name="tags" options={tags} />;
 ```
 
 Props:
 
-- `changeAction`: `(value: string) => void | Promise<void>`
-- `defaultValue`: `string`
+- `changeAction`: `(value: string) => void | Promise<void>` | `(value: string[]) => void | Promise<void>`
+- `defaultValue`: `string` | `readonly string[]`
 - `invalid`: `boolean` (default: `false`)
+- `multiple`: `boolean`
 - `options`: `readonly Option[]`
 - `ref`: `Ref<HTMLInputElement>`
 - `search`: `ComboboxSearch`
-- `value`: `string`
+- `value`: `string` | `readonly string[]`
 - Other props are forwarded to `InputHTMLAttributes<HTMLInputElement>`, except `type` / `role` / `className` / `style` / `onChange` / `children` / `autoComplete` / `aria-autocomplete` / `aria-controls` / `aria-expanded` / `aria-activedescendant`.
 
 ### Checkbox
@@ -3118,7 +3134,7 @@ are `string`.
 - CopyButton / Message.Copy: `copy`
 - CopyButton / CodeBlock / Message.Copy: `copied`, `copyFailed`
 - Autocomplete: `autocompletePlaceholder`, `autocompleteRemoveTag`, `autocompleteClear`, `autocompleteEmpty`
-- Combobox: `comboboxToggle`, `comboboxEmpty`, `comboboxFailed`
+- Combobox: `comboboxToggle`, `comboboxEmpty`, `comboboxFailed`, `comboboxRemoveTag`, `comboboxClear`
 - FileField: `fileFieldRemove`
 - FileField.Dropzone / FileField (generative UI): `fileFieldTrigger`, `fileFieldDrop`
 - NumberField: `numberFieldIncrement`, `numberFieldDecrement`

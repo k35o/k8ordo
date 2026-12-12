@@ -39,6 +39,10 @@ export type Messages = {
   comboboxEmpty: string;
   /** Combobox の search が失敗したとき */
   comboboxFailed: string;
+  /** multiple の Combobox で、選んだ候補 1 つを外すボタン */
+  comboboxRemoveTag: string;
+  /** multiple の Combobox で、選んだ候補をすべて外すボタン */
+  comboboxClear: string;
 
   fileFieldRemove: string;
   fileFieldTrigger: string;

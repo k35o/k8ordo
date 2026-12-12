@@ -26,6 +26,8 @@ export const en: Messages = {
   comboboxToggle: 'Show options',
   comboboxEmpty: 'No results',
   comboboxFailed: 'Could not load options',
+  comboboxRemoveTag: 'Remove tag',
+  comboboxClear: 'Clear all',
   fileFieldRemove: 'Remove file',
   fileFieldTrigger: 'Select files',
   fileFieldDrop: 'Drop files here',

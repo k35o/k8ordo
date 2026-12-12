@@ -3,9 +3,14 @@ import { defineForm } from '@k8ordo/form';
 import { prepareForm } from '@k8ordo/form/server';
 import { useState } from 'react';
 import type { FC } from 'react';
-import { expect, fireEvent, fn, waitFor } from 'storybook/test';
+import { expect, fireEvent, fn, waitFor, within } from 'storybook/test';
 
-import { ActionForm } from '../../../../.storybook/action-form';
+import {
+  ActionForm,
+  fill,
+  memo,
+  MemoField,
+} from '../../../../.storybook/action-form';
 import {
   changeUntilFinished,
   finishChange,
@@ -40,6 +45,23 @@ const CITIES: readonly Option[] = [
   { value: 'kawasaki', label: 'Kawasaki' },
   { value: 'kanazawa', label: 'Kanazawa' },
   { value: 'kagoshima', label: 'Kagoshima' },
+];
+
+// 閉じた一覧も候補の表示名を持っているので、タグは外すボタンから辿る
+const tagsIn = (canvasElement: HTMLElement) =>
+  within(canvasElement)
+    .queryAllByRole('button', { name: 'タグを削除' })
+    .map((button) => button.parentElement as HTMLElement);
+
+// ボタンのツールチップの文言を除いた、タグの表示名
+const tagLabelsIn = (canvasElement: HTMLElement) =>
+  tagsIn(canvasElement).map((tag) => tag.firstChild?.textContent);
+
+const RADIX: readonly Option[] = [
+  { value: '2', label: '2進数' },
+  { value: '8', label: '8進数' },
+  { value: '10', label: '10進数' },
+  { value: '16', label: '16進数' },
 ];
 
 const meta = preview.meta({
@@ -453,5 +475,377 @@ export const WithForm = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: 'リセット' }));
     await expect(await canvas.findByText('変更なし')).toBeVisible();
     await waitFor(() => expect(combobox()).toHaveValue('大阪府'));
+  },
+});
+
+/**
+ * `multiple` は候補をいくつでも選べ、選んだ候補をタグで見せる。選んである候補を
+ * もう一度選ぶと外す。値と `changeAction` の引数は配列になる。
+ */
+export const Multiple = meta.story({
+  args: {
+    'aria-label': '進数',
+    options: RADIX,
+    multiple: true,
+    changeAction: fn(),
+  },
+  play: async ({ args, canvas, canvasElement, userEvent }) => {
+    const input = canvas.getByRole('combobox', { name: '進数' });
+    await userEvent.click(input);
+    await expect(canvas.getByRole('listbox')).toHaveAttribute(
+      'aria-multiselectable',
+      'true',
+    );
+
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+    await expect(args.changeAction).toHaveBeenLastCalledWith(['8']);
+    await expect(input).toHaveValue('');
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+
+    // 絞り込んで選ぶと、選んだ順に足す
+    await userEvent.type(input, '16');
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await expect(args.changeAction).toHaveBeenLastCalledWith(['8', '16']);
+    await expect(input).toHaveValue('');
+    await expect(tagLabelsIn(canvasElement)).toStrictEqual(['8進数', '16進数']);
+
+    // 開き直すと、選んである候補はどれも aria-selected になり、選ぶと外れる
+    await userEvent.click(input);
+    await expect(
+      canvas
+        .getAllByRole('option', { selected: true })
+        .map((option) => option.textContent),
+    ).toStrictEqual(['8進数', '16進数']);
+    await userEvent.click(canvas.getByRole('option', { name: '8進数' }));
+    await expect(args.changeAction).toHaveBeenLastCalledWith(['16']);
+  },
+});
+
+/**
+ * タグのボタンで 1 つ、末尾のボタンですべてを外す。空の欄で Backspace を押すと
+ * 最後のタグを外す。押したボタンは消えるので、フォーカスは欄へ戻る。
+ */
+export const MultipleRemove = meta.story({
+  args: {
+    'aria-label': '進数',
+    options: RADIX,
+    multiple: true,
+    defaultValue: ['2', '8', '16'],
+    changeAction: fn(),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByRole('combobox', { name: '進数' });
+
+    await userEvent.click(
+      canvas.getAllByRole('button', { name: 'タグを削除' })[1] as HTMLElement,
+    );
+    await expect(args.changeAction).toHaveBeenLastCalledWith(['2', '16']);
+    await expect(input).toHaveFocus();
+
+    await userEvent.keyboard('{Backspace}');
+    await expect(args.changeAction).toHaveBeenLastCalledWith(['2']);
+
+    // 打ちかけの文字があるあいだの Backspace は文字を消すだけ
+    await userEvent.keyboard('1{Backspace}');
+    await expect(args.changeAction).toHaveBeenCalledTimes(2);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'すべて削除' }));
+    await expect(args.changeAction).toHaveBeenLastCalledWith([]);
+    await expect(input).toHaveFocus();
+    await expect(
+      canvas.queryByRole('button', { name: 'すべて削除' }),
+    ).not.toBeInTheDocument();
+  },
+});
+
+const searchCitiesAtOnce: ComboboxSearch = (query) =>
+  Promise.resolve(
+    CITIES.filter((city) =>
+      city.label.toLowerCase().startsWith(query.toLowerCase()),
+    ),
+  );
+
+// search で見つけて選んだ候補は、次の検索で一覧から消えてもタグに表示名を見せる
+export const MultipleSearch = meta.story({
+  args: {
+    'aria-label': '都市',
+    options: [],
+    multiple: true,
+    search: searchCitiesAtOnce,
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const input = canvas.getByRole('combobox', { name: '都市' });
+    await userEvent.type(input, 'sap');
+    await userEvent.click(
+      await canvas.findByRole('option', { name: 'Sapporo' }),
+    );
+    await userEvent.type(input, 'kag');
+    await userEvent.click(
+      await canvas.findByRole('option', { name: 'Kagoshima' }),
+    );
+
+    await expect(tagLabelsIn(canvasElement)).toStrictEqual([
+      'Sapporo',
+      'Kagoshima',
+    ]);
+  },
+});
+
+/**
+ * `changeAction` が返した Promise を待つ間、足したタグを見せ、欄は
+ * `aria-busy` を立てて読み取り専用になる。
+ */
+export const MultipleChangeActionPending = meta.story({
+  args: {
+    'aria-label': '進数',
+    options: RADIX,
+    multiple: true,
+    changeAction: fn(changeUntilFinished),
+  },
+  play: async ({ args, canvas, canvasElement, userEvent }) => {
+    const input = canvas.getByRole('combobox', { name: '進数' });
+
+    try {
+      await userEvent.click(input);
+      await userEvent.keyboard('{ArrowDown}{Enter}');
+      await waitFor(async () => {
+        await expect(input).toHaveAttribute('aria-busy', 'true');
+      });
+      await expect(tagLabelsIn(canvasElement)).toStrictEqual(['2進数']);
+      await expect(input).toHaveAttribute('readonly');
+
+      await userEvent.keyboard('{Backspace}');
+      await expect(args.changeAction).toHaveBeenCalledOnce();
+      await expect(args.changeAction).toHaveBeenCalledWith(['2']);
+    } finally {
+      finishChange();
+    }
+    await waitFor(async () => {
+      await expect(input).not.toHaveAttribute('aria-busy');
+    });
+    await expect(input).not.toHaveAttribute('readonly');
+  },
+});
+
+// 無効の枠（bg-mute）の中でも、選んだ値のタグが枠の地に溶けない
+export const MultipleDisabled = meta.story({
+  args: {
+    'aria-label': '進数',
+    options: RADIX,
+    multiple: true,
+    defaultValue: ['16'],
+    disabled: true,
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole('combobox', { name: '進数' })).toBeDisabled();
+    await expect(
+      canvas.getByRole('button', { name: 'タグを削除' }),
+    ).toBeDisabled();
+    const [tag] = tagsIn(canvasElement);
+    // 値を運ぶ隠した select の親が Combobox の枠
+    const box = canvasElement.querySelector('select')?.parentElement;
+    await expect(getComputedStyle(tag as Element).backgroundColor).not.toBe(
+      getComputedStyle(box as Element).backgroundColor,
+    );
+  },
+});
+
+// 回帰: タグの行が縮まないと「すべて削除」が枠の外へ押し出される
+export const MultipleNarrow = meta.story({
+  args: {
+    'aria-label': 'ドキュメント',
+    multiple: true,
+    defaultValue: ['chrome'],
+    options: [
+      { value: 'chrome', label: 'Chrome for Developers' },
+      { value: 'web-dev', label: 'web.dev' },
+      { value: 'mdn', label: 'MDN Web Docs' },
+    ],
+  },
+  decorators: [
+    (Story) => (
+      <div className={styles.narrow}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, canvasElement }) => {
+    const box = canvasElement.querySelector('select')?.parentElement;
+    const clearAll = canvas.getByRole('button', { name: 'すべて削除' });
+    await expect(clearAll.getBoundingClientRect().right).toBeLessThanOrEqual(
+      (box as Element).getBoundingClientRect().right + 1,
+    );
+  },
+});
+
+const MultiplePendingRender: FC = () => (
+  <PendingForm>
+    <Combobox
+      aria-label="基数"
+      defaultValue={['2']}
+      multiple
+      name="radix"
+      options={RADIX}
+    />
+  </PendingForm>
+);
+
+// 送信中は Backspace でもボタンでもタグを外させない
+export const MultiplePendingKeepsFocus = meta.story({
+  render: () => <MultiplePendingRender />,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const input = canvas.getByRole<HTMLInputElement>('combobox', {
+      name: '基数',
+    });
+
+    try {
+      input.focus();
+      input.form?.requestSubmit();
+      await canvas.findByText('送信中');
+      await afterRenderingUpdate();
+
+      await expect(input).toHaveFocus();
+      await expect(input).toHaveAttribute('readonly');
+
+      await userEvent.keyboard('{Backspace}');
+      await expect(tagLabelsIn(canvasElement)).toStrictEqual(['2進数']);
+      await expect(
+        canvas.getByRole('button', { name: 'タグを削除' }),
+      ).toBeDisabled();
+    } finally {
+      finishPending();
+    }
+    await waitFor(async () => {
+      await expect(input).not.toHaveAttribute('readonly');
+    });
+  },
+});
+
+const favorites = defineForm({
+  fields: {
+    tags: field.list(field.enum(['react', 'vue', 'svelte']), {
+      min: 1,
+      messages: { tooFew: '1つ以上選んでください' },
+    }),
+    memo,
+  },
+});
+const favoritesFields = prepareForm(favorites);
+const receivedTags = fn();
+const TAGS: readonly Option[] = [
+  { value: 'react', label: 'React' },
+  { value: 'vue', label: 'Vue' },
+  { value: 'svelte', label: 'Svelte' },
+];
+
+const FavoritesForm = () => (
+  <ActionForm
+    definition={favorites}
+    fields={favoritesFields}
+    onReceive={receivedTags}
+  >
+    {(form) => {
+      const { tags } = form.fields;
+      return (
+        <>
+          <FormControl
+            errorText={tags.error}
+            label="好きなもの"
+            renderInput={(props) => (
+              <Combobox {...props} {...tags.props} multiple options={TAGS} />
+            )}
+            required={tags.required}
+          />
+          <MemoField field={form.fields.memo} />
+        </>
+      );
+    }}
+  </ActionForm>
+);
+
+// @k8ordo/form の list の prepareForm を広げ、multiple を足すだけでつながる
+export const MultipleWithForm = meta.story({
+  render: () => <FavoritesForm />,
+  play: async ({ canvas, userEvent }) => {
+    const combobox = () => canvas.getByRole('combobox');
+    const choose = async (label: string) => {
+      await userEvent.click(combobox());
+      await userEvent.click(canvas.getByRole('option', { name: label }));
+    };
+    const memoField = () => canvas.getByLabelText('メモ', { exact: false });
+    const submit = () =>
+      userEvent.click(canvas.getByRole('button', { name: '送信' }));
+    const reset = () =>
+      userEvent.click(canvas.getByRole('button', { name: 'リセット' }));
+
+    // reset で、選ばずに打ちかけた文字を消し、候補の一覧も閉じる
+    await userEvent.type(combobox(), 'Re');
+    await expect(combobox()).toHaveAttribute('aria-expanded', 'true');
+    await reset();
+    await expect(combobox()).toHaveValue('');
+    await expect(combobox()).toHaveAttribute('aria-expanded', 'false');
+
+    // 何も選ばずに送ると min: 1 に添えた文言を出し、入力欄へフォーカスを移す
+    await fill(userEvent, memoField(), 'よろしく');
+    await submit();
+    await expect(
+      await canvas.findByText('1つ以上選んでください'),
+    ).toBeVisible();
+    await waitFor(() => expect(combobox()).toHaveFocus());
+
+    // 選択の変化を form が知り、エラーの解除と isDirty に届く
+    await reset();
+    await expect(await canvas.findByText('変更なし')).toBeVisible();
+    await choose('Svelte');
+    await expect(await canvas.findByText('変更あり')).toBeVisible();
+
+    // 選んだ値を配列で送る
+    await reset();
+    await choose('Vue');
+    await choose('React');
+    await fill(userEvent, memoField(), 'よろしく');
+    await submit();
+    await waitFor(() =>
+      expect(receivedTags).toHaveBeenLastCalledWith({
+        tags: ['vue', 'react'],
+        memo: 'よろしく',
+      }),
+    );
+  },
+});
+
+// 送った値は次の既定値として残る。MultipleWithForm の終わりの選択を引き継がない
+// よう、何も選んでいない状態から別に始める
+export const MultipleWithFormRedrawsOnFailure = meta.story({
+  render: () => <FavoritesForm />,
+  play: async ({ canvas, userEvent }) => {
+    const choose = async (label: string) => {
+      await userEvent.click(canvas.getByRole('combobox'));
+      await userEvent.click(canvas.getByRole('option', { name: label }));
+    };
+    const memoField = () => canvas.getByLabelText('メモ', { exact: false });
+    const submit = () =>
+      userEvent.click(canvas.getByRole('button', { name: '送信' }));
+
+    // 送信に失敗しても選択を描き直し、reset で既定値に戻る
+    await choose('Vue');
+    await fill(userEvent, memoField(), '却下');
+    await submit();
+    await expect(await canvas.findByText('却下されました')).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'タグを削除' }),
+    ).toBeInTheDocument();
+
+    await choose('React');
+    await userEvent.click(canvas.getByRole('button', { name: 'リセット' }));
+    await expect(await canvas.findByText('変更なし')).toBeVisible();
+    await fill(userEvent, memoField(), 'よろしく');
+    await submit();
+    await waitFor(() =>
+      expect(receivedTags).toHaveBeenLastCalledWith({
+        tags: ['vue'],
+        memo: 'よろしく',
+      }),
+    );
   },
 });

@@ -40,6 +40,8 @@ export const messageUsage: Readonly<Record<keyof Messages, readonly string[]>> =
     comboboxToggle: ['Combobox'],
     comboboxEmpty: ['Combobox'],
     comboboxFailed: ['Combobox'],
+    comboboxRemoveTag: ['Combobox'],
+    comboboxClear: ['Combobox'],
     fileFieldRemove: ['FileField'],
     fileFieldTrigger: ['FileField.Dropzone', 'FileField (generative UI)'],
     fileFieldDrop: ['FileField.Dropzone', 'FileField (generative UI)'],

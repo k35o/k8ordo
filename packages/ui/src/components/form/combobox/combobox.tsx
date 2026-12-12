@@ -19,8 +19,10 @@ import { useActiveDescendant } from '../../_internal/active-descendant';
 import { useChangeAction } from '../../_internal/change-action';
 import { isComposing } from '../../_internal/composing';
 import { FormValue } from '../../_internal/form-value';
+import { IconButton } from '../../buttons/icon-button';
 import { ChevronDownIcon } from '../../icons/chevron-down';
 import { ChevronUpIcon } from '../../icons/chevron-up';
+import { XIcon } from '../../icons/x';
 
 import focusRing from '../../_internal/focus-ring.module.css';
 import srOnly from '../../_internal/sr-only.module.css';
@@ -51,6 +53,7 @@ type BaseProps = {
   | 'value'
   | 'onChange'
   | 'defaultValue'
+  | 'multiple'
   | 'children'
   | 'autoComplete'
   | 'aria-autocomplete'
@@ -59,32 +62,92 @@ type BaseProps = {
   | 'aria-activedescendant'
 >;
 
-type ControlledProps = {
-  /** 選んだ候補の `value`。未選択は `''` */
-  value: string;
-  /**
-   * Called in a transition with the option the user chose, or `''` when they
-   * cleared the field. The field shows it at once and, until a returned
-   * promise settles, sets `aria-busy` and stays read-only.
-   */
-  changeAction: (value: string) => void | Promise<void>;
-  defaultValue?: never;
-};
+type SingleProps = {
+  multiple?: false;
+} & (
+  | {
+      /** 選んだ候補の `value`。未選択は `''` */
+      value: string;
+      /**
+       * Called in a transition with the option the user chose, or `''` when they
+       * cleared the field. The field shows it at once and, until a returned
+       * promise settles, sets `aria-busy` and stays read-only.
+       */
+      changeAction: (value: string) => void | Promise<void>;
+      defaultValue?: never;
+    }
+  | {
+      defaultValue?: string;
+      value?: never;
+      /**
+       * Called in a transition with the option the user chose, or `''` when they
+       * cleared the field. Until a returned promise settles, the field sets
+       * `aria-busy` and stays read-only.
+       */
+      changeAction?: (value: string) => void | Promise<void>;
+    }
+);
 
-type UncontrolledProps = {
-  defaultValue?: string;
-  value?: never;
-  /**
-   * Called in a transition with the option the user chose, or `''` when they
-   * cleared the field. Until a returned promise settles, the field sets
-   * `aria-busy` and stays read-only.
-   */
-  changeAction?: (value: string) => void | Promise<void>;
-};
+type MultipleProps = {
+  /** Lets the user choose any number of options, shown as removable tags. */
+  multiple: true;
+} & (
+  | {
+      /** The `value` of each chosen option, in the order they were chosen. */
+      value: readonly string[];
+      /**
+       * Called in a transition with the chosen options after the user added or
+       * removed one. The tags show them at once and, until a returned promise
+       * settles, the field sets `aria-busy` and stays read-only.
+       */
+      changeAction: (value: string[]) => void | Promise<void>;
+      defaultValue?: never;
+    }
+  | {
+      defaultValue?: readonly string[];
+      value?: never;
+      /**
+       * Called in a transition with the chosen options after the user added or
+       * removed one. Until a returned promise settles, the field sets
+       * `aria-busy` and stays read-only.
+       */
+      changeAction?: (value: string[]) => void | Promise<void>;
+    }
+);
 
-type Props = BaseProps & (ControlledProps | UncontrolledProps);
+type Props = BaseProps & (SingleProps | MultipleProps);
+
+type Selection = {
+  value: readonly string[] | undefined;
+  defaultValue: readonly string[];
+  changeAction: ((next: string[]) => void | Promise<void>) | undefined;
+};
 
 const NO_OPTIONS: readonly Option[] = [];
+const NOTHING: readonly string[] = [];
+
+const valuesOf = (value: string): readonly string[] =>
+  value === '' ? NOTHING : [value];
+
+// 1 つを選ぶ欄も中では値を配列で持ち、changeAction へ渡すときだけ 1 つに戻す
+const selectionOf = (props: SingleProps | MultipleProps): Selection => {
+  if (props.multiple === true) {
+    return {
+      value: props.value,
+      defaultValue: props.defaultValue ?? NOTHING,
+      changeAction: props.changeAction,
+    };
+  }
+  const { value, defaultValue = '', changeAction } = props;
+  return {
+    value: value === undefined ? undefined : valuesOf(value),
+    defaultValue: valuesOf(defaultValue),
+    changeAction:
+      changeAction === undefined
+        ? undefined
+        : (next) => changeAction(next[0] ?? ''),
+  };
+};
 
 const matches = (option: Option, text: string, locale: string) =>
   option.label
@@ -95,9 +158,6 @@ export const Combobox: FC<Props> = ({
   invalid = false,
   options: optionsProp,
   search,
-  value,
-  defaultValue,
-  changeAction,
   name,
   id,
   disabled = false,
@@ -107,21 +167,26 @@ export const Combobox: FC<Props> = ({
   onBlur,
   onKeyDown,
   ref,
-  ...rest
+  ...props
 }) => {
+  const own = selectionOf(props);
+  const multiple = props.multiple === true;
+  const {
+    multiple: _multiple,
+    value: _value,
+    defaultValue: _defaultValue,
+    changeAction: _changeAction,
+    ...rest
+  } = props;
   const messages = getMessages();
   const locale = getLocale();
   const options = optionsProp ?? NO_OPTIONS;
   const baseId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMemo(() => mergeRefs(inputRef, ref), [ref]);
-  const isControlled = value !== undefined;
-  const selection = useChangeAction({
-    value,
-    defaultValue: defaultValue ?? '',
-    changeAction,
-  });
-  const current = selection.value;
+  const isControlled = own.value !== undefined;
+  const selection = useChangeAction<readonly string[], string[]>(own);
+  const values = selection.value;
   // 打っている途中の文字。打っていないあいだは null で、欄は選んだ候補の表示名を見せる
   const [text, setText] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -131,7 +196,7 @@ export const Combobox: FC<Props> = ({
   const [isSearching, startSearch] = useTransition();
   const searchRef = useRef<AbortController>(null);
   // search の結果から選んだ候補は、次の検索で一覧から消えても表示名が要る
-  const [picked, setPicked] = useState<Option | null>(null);
+  const [picked, setPicked] = useState<readonly Option[]>(NO_OPTIONS);
   const { pending: formPending } = useFormStatus();
   const pending = formPending || selection.busy;
   // 送信中は disabled にしない。Chromium はフォーカスのある要素が無効になると
@@ -149,14 +214,12 @@ export const Combobox: FC<Props> = ({
         : (found ?? NO_OPTIONS);
   const nav = useActiveDescendant({ count: candidates.length, loop: false });
   const { listboxId, active } = nav;
-  const currentLabel =
-    current === ''
-      ? ''
-      : ([
-          ...options,
-          ...(found ?? []),
-          ...(picked === null ? [] : [picked]),
-        ].find((option) => option.value === current)?.label ?? current);
+  const labelOf = (value: string) =>
+    [...options, ...(found ?? []), ...picked].find(
+      (option) => option.value === value,
+    )?.label ?? value;
+  const shownText =
+    text ?? (multiple || values[0] === undefined ? '' : labelOf(values[0]));
 
   // 一覧は CSS Anchor Positioning で欄に追従させ、幅は欄の inline 寸法に合わせる。
   // 縦書きでは inline 軸が物理の高さになるので、anchor-size の物理キーワードを切り替える
@@ -220,14 +283,28 @@ export const Combobox: FC<Props> = ({
   };
 
   const choose = (option: Option) => {
-    setPicked(option);
-    selection.change(option.value);
+    if (!picked.some((known) => known.value === option.value)) {
+      setPicked([...picked, option]);
+    }
+    selection.change(
+      multiple
+        ? values.includes(option.value)
+          ? values.filter((value) => value !== option.value)
+          : [...values, option.value]
+        : [option.value],
+    );
     setText(null);
     close();
   };
 
-  const selectedIndex = candidates.findIndex(
-    (option) => option.value === current,
+  // 押したボタンは消えるので、フォーカスを欄へ戻す
+  const remove = (next: string[]) => {
+    selection.change(next);
+    inputRef.current?.focus();
+  };
+
+  const selectedIndex = candidates.findIndex((option) =>
+    values.includes(option.value),
   );
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -272,6 +349,12 @@ export const Combobox: FC<Props> = ({
         choose(option);
         return;
       }
+      case 'Backspace': {
+        if (multiple && !locked && !text && values.length > 0) {
+          selection.change(values.slice(0, -1));
+        }
+        break;
+      }
       case 'Escape': {
         if (expanded) {
           event.preventDefault();
@@ -296,6 +379,52 @@ export const Combobox: FC<Props> = ({
         ? messages.comboboxEmpty
         : null;
 
+  const input = (
+    <input
+      {...rest}
+      aria-activedescendant={expanded ? nav.activeId : undefined}
+      aria-autocomplete="list"
+      aria-busy={selection.busy || undefined}
+      aria-controls={listboxId}
+      aria-expanded={expanded}
+      aria-invalid={invalid}
+      aria-required={required}
+      autoComplete="off"
+      className={clsx(
+        styles.input,
+        multiple ? styles.inputWithTags : styles.inputAlone,
+      )}
+      disabled={disabled}
+      id={id}
+      onBlur={(event) => {
+        // 打ちかけで離れたら選んだ候補の表示名に戻す。空にして離れたら選択を外す
+        if (!multiple && text?.trim() === '' && values.length > 0) {
+          selection.change([]);
+        }
+        setText(null);
+        close();
+        onBlur?.(event);
+      }}
+      onChange={(event) => {
+        setText(event.currentTarget.value);
+        open();
+        runSearch(event.currentTarget.value);
+      }}
+      onClick={() => {
+        if (!expanded) {
+          open(selectedIndex === -1 ? undefined : selectedIndex);
+        }
+      }}
+      onKeyDown={handleKeyDown}
+      placeholder={placeholder}
+      readOnly={locked}
+      ref={mergedRef}
+      role="combobox"
+      type="text"
+      value={shownText}
+    />
+  );
+
   return (
     <div
       className={clsx(
@@ -308,68 +437,61 @@ export const Combobox: FC<Props> = ({
       style={{ anchorName }}
     >
       <FormValue
-        defaultValues={
-          isControlled
-            ? undefined
-            : defaultValue === undefined || defaultValue === ''
-              ? []
-              : [defaultValue]
-        }
+        defaultValues={isControlled ? undefined : own.defaultValue}
         disabled={disabled}
         focusTarget={inputRef}
-        multiple={false}
+        multiple={multiple}
         name={name}
         onReset={() => {
           setText(null);
           close();
           if (!isControlled) {
-            selection.reset(defaultValue ?? '');
+            selection.reset(own.defaultValue);
           }
         }}
         required={required}
-        values={current === '' ? [] : [current]}
+        values={values}
       />
-      <input
-        {...rest}
-        aria-activedescendant={expanded ? nav.activeId : undefined}
-        aria-autocomplete="list"
-        aria-busy={selection.busy || undefined}
-        aria-controls={listboxId}
-        aria-expanded={expanded}
-        aria-invalid={invalid}
-        aria-required={required}
-        autoComplete="off"
-        className={styles.input}
-        disabled={disabled}
-        id={id}
-        onBlur={(event) => {
-          // 打ちかけで離れたら選んだ候補の表示名に戻す。空にして離れたら選択を外す
-          if (text?.trim() === '' && current !== '') {
-            selection.change('');
-            setPicked(null);
-          }
-          setText(null);
-          close();
-          onBlur?.(event);
-        }}
-        onChange={(event) => {
-          setText(event.currentTarget.value);
-          open();
-          runSearch(event.currentTarget.value);
-        }}
-        onClick={() => {
-          if (!expanded) {
-            open(selectedIndex === -1 ? undefined : selectedIndex);
-          }
-        }}
-        onKeyDown={handleKeyDown}
-        placeholder={placeholder}
-        readOnly={locked}
-        ref={mergedRef}
-        role="combobox"
-        type="text"
-        value={text ?? currentLabel}
-      />
+      {multiple ? (
+        <div className={styles.tags}>
+          {values.map((value) => (
+            <span
+              className={clsx(
+                styles.tag,
+                (disabled || pending) && styles.tagOnDisabled,
+              )}
+              key={value}
+            >
+              {labelOf(value)}
+              <IconButton
+                disabled={disabled || locked}
+                label={messages.comboboxRemoveTag}
+                onClick={() => {
+                  remove(values.filter((other) => other !== value));
+                }}
+                size="sm"
+              >
+                <XIcon size="sm" />
+              </IconButton>
+            </span>
+          ))}
+          {input}
+        </div>
+      ) : (
+        input
+      )}
+      {multiple && values.length > 0 ? (
+        <IconButton
+          disabled={disabled || locked}
+          label={messages.comboboxClear}
+          onClick={() => {
+            remove([]);
+          }}
+          size="sm"
+        >
+          <XIcon size="sm" />
+        </IconButton>
+      ) : null}
       <button
         aria-controls={listboxId}
         aria-expanded={expanded}
@@ -408,6 +530,7 @@ export const Combobox: FC<Props> = ({
         {status === null ? null : <p className={styles.status}>{status}</p>}
         <ul
           aria-busy={isSearching || undefined}
+          aria-multiselectable={multiple || undefined}
           className={clsx(styles.list, isSearching && styles.searching)}
           // 候補の無い listbox は役割を満たさないので隠す。aria-controls の参照先は残す
           hidden={candidates.length === 0}
@@ -415,7 +538,7 @@ export const Combobox: FC<Props> = ({
           role="listbox"
         >
           {candidates.map((option, index) => {
-            const selected = option.value === current;
+            const selected = values.includes(option.value);
             return (
               // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- キーボードでは combobox の欄が aria-activedescendant で候補を選ぶ
               <li

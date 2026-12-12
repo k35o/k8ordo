@@ -1353,13 +1353,16 @@
       "props": [
         {
           "name": "changeAction",
-          "types": ["(value: string) => void | Promise<void>"],
+          "types": [
+            "(value: string) => void | Promise<void>",
+            "(value: string[]) => void | Promise<void>"
+          ],
           "defaultValue": null,
           "required": false
         },
         {
           "name": "defaultValue",
-          "types": ["string"],
+          "types": ["string", "readonly string[]"],
           "defaultValue": null,
           "required": false
         },
@@ -1367,6 +1370,12 @@
           "name": "invalid",
           "types": ["boolean"],
           "defaultValue": "false",
+          "required": false
+        },
+        {
+          "name": "multiple",
+          "types": ["boolean"],
+          "defaultValue": null,
           "required": false
         },
         {
@@ -1389,7 +1398,7 @@
         },
         {
           "name": "value",
-          "types": ["string"],
+          "types": ["string", "readonly string[]"],
           "defaultValue": null,
           "required": false
         }
@@ -5848,6 +5857,14 @@
     },
     {
       "key": "comboboxFailed",
+      "usedBy": ["Combobox"]
+    },
+    {
+      "key": "comboboxRemoveTag",
+      "usedBy": ["Combobox"]
+    },
+    {
+      "key": "comboboxClear",
       "usedBy": ["Combobox"]
     },
     {

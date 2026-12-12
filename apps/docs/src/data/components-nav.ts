@@ -156,8 +156,8 @@ export const pages = {
     path: '/:locale/ui/components/combobox',
     description: () =>
       text({
-        ja: '候補から1つを選ぶ入力欄です。入力した文字で候補を絞り込むか、`search`でサーバーに問い合わせます。',
-        en: 'A field for picking one option. Typing filters the options, or `search` asks a server for them.',
+        ja: '候補から1つを選ぶ入力欄です。`multiple`を付けると複数を選べて、選んだものはタグで並びます。入力した文字で候補を絞り込むか、`search`でサーバーに問い合わせます。',
+        en: 'A field for picking one option, or several with `multiple`, shown as tags. Typing filters the options, or `search` asks a server for them.',
       }),
   },
   CommandPalette: {
