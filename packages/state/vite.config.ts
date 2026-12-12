@@ -27,9 +27,6 @@ const drainRequests = (): Plugin => ({
 });
 
 export default defineConfig({
-  staged: {
-    '*': 'vp check --fix',
-  },
   plugins: [react()],
   pack: {
     entry: [
