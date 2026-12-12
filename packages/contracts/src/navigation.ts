@@ -32,3 +32,20 @@ export const routerIntercepts = (event: NavigationFacts): boolean =>
   event.downloadRequest === null &&
   event.navigationType !== 'reload' &&
   event.formData === null;
+
+/**
+ * Calls `onChange` whenever the document's URL may have changed — a
+ * navigation of any kind, a traversal included — and returns the function
+ * that stops it. `@k8ordo/router`'s pathname and `@k8ordo/state`'s page
+ * states listen through this one subscription, so the two never disagree
+ * about which moves happened.
+ */
+export const subscribeUrl = (onChange: () => void): (() => void) => {
+  navigation.addEventListener('currententrychange', onChange);
+  // WebKit は key の無い traverse で currententrychange を出さない
+  window.addEventListener('popstate', onChange);
+  return () => {
+    navigation.removeEventListener('currententrychange', onChange);
+    window.removeEventListener('popstate', onChange);
+  };
+};

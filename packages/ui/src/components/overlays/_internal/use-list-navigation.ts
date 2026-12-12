@@ -54,11 +54,9 @@ const inDocumentOrder = (items: ReadonlySet<HTMLElement>): HTMLElement[] =>
 export const useListNavigation = ({
   activeId,
   setActiveId,
-  loop = true,
 }: {
   activeId: string | null;
   setActiveId: Dispatch<SetStateAction<string | null>>;
-  loop?: boolean;
 }): ListNavigation => {
   const itemElementsRef = useRef(new Set<HTMLElement>());
 
@@ -89,10 +87,7 @@ export const useListNavigation = ({
       const current = items.findIndex((item) => item.id === prev);
       const base = current === -1 ? (delta === 1 ? -1 : total) : current;
       const next = base + delta;
-      const index = loop
-        ? (next + total) % total
-        : Math.max(0, Math.min(total - 1, next));
-      return items[index]?.id ?? prev;
+      return items[(next + total) % total]?.id ?? prev;
     });
   };
 
