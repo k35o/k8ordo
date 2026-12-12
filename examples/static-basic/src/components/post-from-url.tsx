@@ -10,9 +10,7 @@ import { PostArticle } from './post';
 // サーバーではブラウザを待ち、ビルドは fallback.tsx の Suspense の fallback を書く
 export function PostFromUrl() {
   const match = useMatch('/:locale/posts/:id');
-  // 次のページが届く前に URL だけが先に変わった。去っていくところなので
-  // 何も描かない（notFound() と言うと、去り際に not-found が出る）
-  if (match === null) return null;
+  if (match === null) notFound();
   // ページの params は殻では走らない。記事を id の綴りで引くので、
   // どの記事の id でもない値は見つからない
   const post = use(readPosts()).find((each) => String(each.id) === match.id);
