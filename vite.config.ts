@@ -40,7 +40,7 @@ export default defineConfig({
       // progress の role="progressbar" はスタイル付き div、separator は span 設計。
       'jsx-a11y/prefer-tag-over-role': 'off',
       // type="text" の input は combobox/spinbutton の暗黙 role を持たないため、
-      // autocomplete/number-field の明示 role は冗長ではない (ルールの誤検知)。
+      // combobox/number-field の明示 role は冗長ではない (ルールの誤検知)。
       'jsx-a11y/no-redundant-roles': 'off',
       // listbox/option など ARIA 複合ウィジェットでは ul/li に widget role を
       // 付与するのが正規パターン (標準 eslint-plugin-jsx-a11y も許容)。
