@@ -11,8 +11,10 @@ import type {
 } from 'react';
 
 import type { Placement } from '../../../types/variables';
+import { useChangeAction } from '../../_internal/change-action';
 import { Button } from '../../buttons/button';
 import { IconButton } from '../../buttons/icon-button';
+import { CheckIcon } from '../../icons/check';
 import { ChevronDownIcon } from '../../icons/chevron-down';
 import { useListNavigation } from '../_internal';
 import { PopoverBase } from '../popover';
@@ -21,8 +23,14 @@ import {
   usePopoverContext,
   usePopoverToggle,
 } from '../popover/hooks';
-import { MenuContextProvider, useMenuContent, useMenuItem } from './hooks';
-import { itemClass, panelClass } from './shared';
+import {
+  MenuContextProvider,
+  RadioGroupProvider,
+  useMenuContent,
+  useMenuItem,
+  useMenuRadioItem,
+} from './hooks';
+import { checkClass, itemClass, panelClass, radioLabelClass } from './shared';
 
 export const Root: FC<
   PropsWithChildren<{
@@ -159,6 +167,57 @@ export const Item: ItemComponent = <T extends string>({
   return (
     <button className={itemClass} type="button" {...props}>
       {label}
+    </button>
+  );
+};
+
+export const RadioGroup: FC<
+  PropsWithChildren<{
+    /** 読み上げ用の名前。 */
+    label: string;
+    /** 印の付いた項目の `value`。`''` はどれにも付いていない。 */
+    value?: string;
+    defaultValue?: string;
+    /** 印の付いていない項目を選んだときに、その `value` で呼ぶ。 */
+    changeAction?: (next: string) => void | Promise<void>;
+  }>
+> = ({ label, value, defaultValue = '', changeAction, children }) => {
+  const {
+    value: shown,
+    busy,
+    change,
+  } = useChangeAction({
+    value,
+    defaultValue,
+    changeAction,
+  });
+
+  return (
+    <div aria-busy={busy || undefined} aria-label={label} role="group">
+      <RadioGroupProvider value={{ value: shown, busy, change }}>
+        {children}
+      </RadioGroupProvider>
+    </div>
+  );
+};
+
+export const RadioItem: FC<{
+  label: string;
+  value: string;
+}> = ({ label, value }) => {
+  const id = useId();
+  const { checked, props } = useMenuRadioItem({ value, id });
+
+  return (
+    <button className={itemClass} type="button" {...props}>
+      <span className={radioLabelClass}>
+        {label}
+        {checked && (
+          <span className={checkClass}>
+            <CheckIcon />
+          </span>
+        )}
+      </span>
     </button>
   );
 };

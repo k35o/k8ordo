@@ -28,6 +28,17 @@ export const useMenuContent = () => {
   );
 };
 
+type RadioGroupContext = {
+  value: string;
+  busy: boolean;
+  change: (next: string) => void;
+};
+
+export const [RadioGroupProvider, useRadioGroupContext] =
+  createSafeContext<RadioGroupContext>(
+    'DropdownMenu.RadioItem: no <DropdownMenu.RadioGroup> above it',
+  );
+
 export const useMenuItem = ({
   onAction,
   id,
@@ -46,5 +57,34 @@ export const useMenuItem = ({
       },
     }),
     [id, menu, onAction],
+  );
+};
+
+export const useMenuRadioItem = ({
+  value,
+  id,
+}: {
+  value: string;
+  id: string;
+}) => {
+  const menu = useMenuContext();
+  const group = useRadioGroupContext();
+  const checked = group.value === value;
+  return useMemo(
+    () => ({
+      checked,
+      props: {
+        role: 'menuitemradio' as const,
+        'aria-checked': checked,
+        'aria-disabled': group.busy || undefined,
+        ...menu.getItemProps(id),
+        onClick: () => {
+          if (group.busy) return;
+          if (!checked) group.change(value);
+          menu.closeRoot();
+        },
+      },
+    }),
+    [checked, group, id, menu, value],
   );
 };

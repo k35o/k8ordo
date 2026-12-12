@@ -2706,6 +2706,32 @@ it.
 </DropdownMenu.Content>
 ```
 
+Picking one value from the menu is a `DropdownMenu.RadioGroup` of
+`DropdownMenu.RadioItem`s. Each item is a `<button role="menuitemradio">`,
+and the one whose `value` the group holds is checked. Choosing an unchecked
+item calls the group's `changeAction` with its `value` and closes the menu;
+choosing the checked one only closes it. The group takes `value` or
+`defaultValue` (`''` checks none), and `label` names it for assistive
+technology. While a promise `changeAction` returned is pending, the group
+takes `aria-busy`, its items `aria-disabled`, and choosing one does nothing.
+A value a form submits is a `Select`'s, not a menu's.
+
+```tsx
+<DropdownMenu.Root>
+  <DropdownMenu.Trigger label={`Version ${current}`} />
+  <DropdownMenu.Content>
+    <DropdownMenu.RadioGroup
+      changeAction={setCurrent}
+      label="Version shown"
+      value={current}
+    >
+      <DropdownMenu.RadioItem label="Version 1" value="1" />
+      <DropdownMenu.RadioItem label="Version 2" value="2" />
+    </DropdownMenu.RadioGroup>
+  </DropdownMenu.Content>
+</DropdownMenu.Root>
+```
+
 Props (Root):
 
 - `children`: `ReactNode`
@@ -2737,6 +2763,19 @@ Props (DropdownMenu.Item):
 - `href`: `T`
 - `onAction`: `() => void`
 - `renderAnchor`: `(props: RenderItemAnchorProps<T>) => ReactNode` (default: `defaultRenderAnchor`)
+
+Props (DropdownMenu.RadioGroup):
+
+- `label`: `string` (required)
+- `changeAction`: `(next: string) => void | Promise<void>`
+- `children`: `ReactNode`
+- `defaultValue`: `string` (default: `''`)
+- `value`: `string`
+
+Props (DropdownMenu.RadioItem):
+
+- `label`: `string` (required)
+- `value`: `string` (required)
 
 `DropdownMenu.SubMenu` is a nested menu. Hovering or clicking the `label` row, or opening it from the keyboard, opens the child menu to the right; it is a popover nested in the menu's, so closing the menu closes it too.
 

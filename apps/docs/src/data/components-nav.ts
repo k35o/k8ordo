@@ -220,8 +220,8 @@ export const pages = {
     path: '/:locale/ui/components/dropdown-menu',
     description: () =>
       text({
-        ja: 'ボタンから開くメニューです。項目は`label`と`onAction`で作り、`href`を渡すとリンクになります。`SubMenu`で入れ子にできます。JavaScriptが動く前にもメニューは開き、`href`の項目はたどれます。',
-        en: 'A menu that opens from a button. Each item has a `label` and an `onAction`, or an `href` to make it a link. `SubMenu` nests one. The menu opens before JavaScript runs, and an item with an `href` can be followed.',
+        ja: 'ボタンから開くメニューです。項目は`label`と`onAction`で作り、`href`を渡すとリンクになります。`RadioGroup`で1つを選ぶ項目を並べ、`SubMenu`で入れ子にできます。JavaScriptが動く前にもメニューは開き、`href`の項目はたどれます。',
+        en: 'A menu that opens from a button. Each item has a `label` and an `onAction`, or an `href` to make it a link. `RadioGroup` lists items to pick one from, and `SubMenu` nests one. The menu opens before JavaScript runs, and an item with an `href` can be followed.',
       }),
   },
   EmptyState: {

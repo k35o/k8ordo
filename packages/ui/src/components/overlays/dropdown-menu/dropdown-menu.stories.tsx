@@ -1,6 +1,10 @@
 import { expect, fn, screen, waitFor } from 'storybook/test';
 
 import { DropdownMenu } from '.';
+import {
+  changeUntilFinished,
+  finishChange,
+} from '../../../../.storybook/pending-change';
 import preview from '../../../../.storybook/preview';
 import { tokenColor } from '../../../../.storybook/tokens';
 import { MoonIcon } from '../../icons/moon';
@@ -166,6 +170,130 @@ const linkMenu = (
     </DropdownMenu.Content>
   </DropdownMenu.Root>
 );
+
+const pickVersion = fn();
+
+/**
+ * `RadioGroup` の中の項目は `menuitemradio` で、印の付いた 1 つが
+ * `aria-checked`。印の無い項目を選ぶとその `value` で `changeAction` を呼び、
+ * 印の付いた項目を選び直してもメニューを閉じるだけで呼ばない。
+ */
+export const RadioItems = meta.story({
+  render: () => (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger label="版" />
+      <DropdownMenu.Content>
+        <DropdownMenu.RadioGroup
+          changeAction={pickVersion}
+          defaultValue="2"
+          label="表示する版"
+        >
+          <DropdownMenu.RadioItem label="版 1" value="1" />
+          <DropdownMenu.RadioItem label="版 2" value="2" />
+          <DropdownMenu.RadioItem label="版 3" value="3" />
+        </DropdownMenu.RadioGroup>
+      </DropdownMenu.Content>
+    </DropdownMenu.Root>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    pickVersion.mockClear();
+    const trigger = canvas.getByRole('button', { name: '版' });
+    await userEvent.click(trigger);
+
+    const group = await screen.findByRole('group', { name: '表示する版' });
+    await expect(
+      screen.getByRole('menuitemradio', { name: '版 2' }),
+    ).toHaveAttribute('aria-checked', 'true');
+    await expect(
+      screen.getByRole('menuitemradio', { name: '版 1' }),
+    ).toHaveAttribute('aria-checked', 'false');
+    await expect(group).toContainElement(
+      screen.getByRole('menuitemradio', { name: '版 3' }),
+    );
+
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(
+      screen.getByRole('menuitemradio', { name: '版 2' }),
+    ).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => {
+      expect(isOpen(trigger)).toBe(false);
+    });
+    await expect(pickVersion).not.toHaveBeenCalled();
+
+    await userEvent.click(trigger);
+    await userEvent.click(
+      await screen.findByRole('menuitemradio', { name: '版 3' }),
+    );
+    await expect(pickVersion).toHaveBeenCalledOnce();
+    await expect(pickVersion).toHaveBeenCalledWith('3');
+    await waitFor(() => {
+      expect(isOpen(trigger)).toBe(false);
+    });
+    await userEvent.click(trigger);
+    await expect(
+      await screen.findByRole('menuitemradio', { name: '版 3' }),
+    ).toHaveAttribute('aria-checked', 'true');
+  },
+});
+
+const pendingVersion = fn(changeUntilFinished);
+
+/**
+ * `changeAction` が返した Promise を待つ間、選んだ項目に印を付けたまま
+ * グループに `aria-busy` を立て、項目を `aria-disabled` にして選び直させない。
+ */
+export const RadioItemsPending = meta.story({
+  render: () => (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger label="版" />
+      <DropdownMenu.Content>
+        <DropdownMenu.RadioGroup
+          changeAction={pendingVersion}
+          defaultValue="1"
+          label="表示する版"
+        >
+          <DropdownMenu.RadioItem label="版 1" value="1" />
+          <DropdownMenu.RadioItem label="版 2" value="2" />
+          <DropdownMenu.RadioItem label="版 3" value="3" />
+        </DropdownMenu.RadioGroup>
+      </DropdownMenu.Content>
+    </DropdownMenu.Root>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    pendingVersion.mockClear();
+    const trigger = canvas.getByRole('button', { name: '版' });
+
+    try {
+      await userEvent.click(trigger);
+      await userEvent.click(
+        await screen.findByRole('menuitemradio', { name: '版 2' }),
+      );
+      await userEvent.click(trigger);
+      const group = await screen.findByRole('group', { name: '表示する版' });
+      await waitFor(() => {
+        expect(group).toHaveAttribute('aria-busy', 'true');
+      });
+      const third = screen.getByRole('menuitemradio', { name: '版 3' });
+      await expect(third).toHaveAttribute('aria-disabled', 'true');
+      await expect(
+        screen.getByRole('menuitemradio', { name: '版 2' }),
+      ).toHaveAttribute('aria-checked', 'true');
+
+      await userEvent.click(third);
+      await expect(third).toHaveAttribute('aria-checked', 'false');
+      await expect(pendingVersion).toHaveBeenCalledOnce();
+      await expect(pendingVersion).toHaveBeenCalledWith('2');
+    } finally {
+      finishChange();
+    }
+    await waitFor(() => {
+      expect(
+        screen.getByRole('group', { name: '表示する版' }),
+      ).not.toHaveAttribute('aria-busy');
+    });
+  },
+});
 
 /**
  * `href` を渡した項目は `<a role="menuitem">` になる。矢印キーで移れて、押すと
