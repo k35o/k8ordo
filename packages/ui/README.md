@@ -164,7 +164,6 @@ Every component, grouped by its folder in `src/components/`. Each links to its e
 - [Dialog](docs/references/components.md#dialog)
 - [Drawer](docs/references/components.md#drawer)
 - [DropdownMenu](docs/references/components.md#dropdownmenu)
-- [ListBox](docs/references/components.md#listbox)
 - [Popover](docs/references/components.md#popover)
 - [Tooltip](docs/references/components.md#tooltip)
 

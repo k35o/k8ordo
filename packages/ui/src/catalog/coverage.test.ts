@@ -164,10 +164,6 @@ const NOT_REQUIRABLE: ReadonlyMap<string, string> = new Map([
   ['Slider', RANGE],
   ['RangeSlider', RANGE],
   [
-    'ListBox',
-    'label はボタンの読み上げ用の名前で、必須の印を描く見出しが無い。部品も required を持たない',
-  ],
-  [
     'Calendar',
     '日を選ぶだけで値を送らない。フォームに置く日付の欄は DatePicker',
   ],

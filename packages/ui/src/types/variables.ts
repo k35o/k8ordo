@@ -1,8 +1,8 @@
 export type Status = 'success' | 'info' | 'warning' | 'error';
 
 /**
- * アンカー要素を基準にしたオーバーレイ（Popover / Tooltip / DropdownMenu /
- * ListBox）の相対配置。物理方向と整列（alignment）の組み合わせ。
+ * アンカー要素を基準にしたオーバーレイ（Popover / Tooltip / DropdownMenu）の
+ * 相対配置。物理方向と整列（alignment）の組み合わせ。
  */
 export type Placement =
   | 'top'

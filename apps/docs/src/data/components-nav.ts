@@ -297,14 +297,6 @@ export const pages = {
         en: 'One keyboard key, drawn as a key cap. Use it when describing a shortcut.',
       }),
   },
-  ListBox: {
-    path: '/:locale/ui/components/list-box',
-    description: () =>
-      text({
-        ja: 'ボタンを押すと開く一覧から1つを選びます。1ページの件数のように、フォームの外で設定を選ぶときに使います。',
-        en: 'A list that opens from a button, for picking one option. Use it for a setting outside a form, such as items per page.',
-      }),
-  },
   NumberField: {
     path: '/:locale/ui/components/number-field',
     description: () =>

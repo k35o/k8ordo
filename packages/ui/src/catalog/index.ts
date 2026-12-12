@@ -344,7 +344,7 @@ export const catalog = {
   }),
   Combobox: entry({
     description:
-      'Text field with a visible label that filters a list of options as you type, for picking one. Prefer it to ListBox when there are many options.',
+      'Text field with a visible label that filters a list of options as you type, for picking one. Prefer it to Select when there are many options.',
     props: s.comboboxProps,
     value: {
       prop: 'defaultValue',
@@ -411,16 +411,6 @@ export const catalog = {
       prop: 'defaultValue',
       initial: (props): string[] => props.defaultValue ?? [],
       schema: z.array(z.string()),
-    },
-  }),
-  ListBox: entry({
-    description:
-      'Button showing the chosen option that opens a list in a popup for picking one; label names the button. Until an option is chosen, or named by defaultValue, the button shows a built-in prompt.',
-    props: s.listBoxProps,
-    value: {
-      prop: 'defaultValue',
-      initial: (props) => props.defaultValue ?? '',
-      schema: z.string(),
     },
   }),
   CheckboxGroup: entry({
@@ -587,7 +577,7 @@ export type CatalogPropIssuesOptions = {
  * every row of a `Table` or `DataTable` against the columns
  * (`Table.rows.2: …`), the `defaultValue` of a `TextField` with a date or
  * time `type` against that kind's input format (`TextField.defaultValue: …`),
- * and the `defaultValue` of `Select`, `Radio`, `RadioCard`, `ListBox`,
+ * and the `defaultValue` of `Select`, `Radio`, `RadioCard`,
  * `CheckboxGroup`, and `CheckboxCard` against the values of the options
  * (`CheckboxGroup.defaultValue.1: …`), where a `Select` with a `placeholder`
  * also takes `''`, the value of the option the placeholder draws.

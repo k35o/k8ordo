@@ -2587,8 +2587,8 @@ import { Popover } from '@k8ordo/ui';
 </Popover.Root>;
 ```
 
-A menu, a listbox, and a tooltip are their own components (`DropdownMenu`,
-`ListBox`, `Tooltip`); they are built on the same positioning.
+A menu and a tooltip are their own components (`DropdownMenu`, `Tooltip`);
+they are built on the same positioning.
 
 The trigger is the content's implicit anchor: the content opens with
 `showPopover({ source: trigger })` and positions itself with
@@ -2855,40 +2855,6 @@ Props (ContextMenu.SubMenu):
 Props (ContextMenu.Trigger):
 
 - `renderItem`: `(props: { onContextMenu: MouseEventHandler<HTMLElement>; }) => ReactElement` (required)
-
-### ListBox
-
-Picks one option from a list that opens from a button. The choices use the same `Option` (`{ value, label }`) as `Select`. It is one component: the button shows the current value, or an icon when `icon` is given, and the list holds `options`.
-
-```tsx
-import { ListBox } from '@k8ordo/ui';
-
-<ListBox
-  label="Items per page"
-  onChange={onChange}
-  options={[
-    { value: '1', label: 'Option 1' },
-    { value: '2', label: 'Option 2' },
-  ]}
-  value={value}
-/>;
-
-<ListBox icon={<ListIcon />} label="Sort" options={sortOptions} />;
-```
-
-Props:
-
-- `options`: `readonly Option[]` (required)
-- `defaultValue`: `Option['value']`
-- `helpContent`: `ReactElement`
-- `icon`: `ReactElement`
-- `label`: `string`
-- `onChange`: `(value: Option['value']) => void`
-- `placement`: `Placement` (default: `'bottom'`)
-- `size`: `'sm'` | `'md'` | `'lg'` (default: `'md'`)
-- `value`: `Option['value']`
-
-Passing `label` makes the button's accessible name "label + current value". Omit it and only the current value is used, so pass it when there is no heading nearby. `helpContent` sits above the list, outside `role="listbox"`, and describes the list.
 
 ## Layout
 
@@ -3166,7 +3132,6 @@ are `string`.
 - DatePicker: `datePickerOpen`, `datePickerDialog`
 - ColorPicker: `colorPickerHue`, `colorPickerSaturation`, `colorPickerLightness`, `colorPickerSwatches`, `colorPickerOpen`
 - PasswordInput: `passwordShow`, `passwordHide`
-- ListBox: `listBoxPlaceholder`
 - Anchor / Button / Card / IconButton: `opensInNewTab`
 - Breadcrumb: `breadcrumb`
 - Tabs (generative UI): `tabList`

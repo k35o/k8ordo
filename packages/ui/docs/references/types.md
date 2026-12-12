@@ -38,8 +38,8 @@ type Placement =
   | 'right-end';
 ```
 
-Placement relative to an anchor element, for Popover, Tooltip, DropdownMenu,
-and ListBox (the `placement` prop), and for IconButton's tooltip
+Placement relative to an anchor element, for Popover, Tooltip, and
+DropdownMenu (the `placement` prop), and for IconButton's tooltip
 (`tooltipPlacement`).
 
 ## DialogSide
