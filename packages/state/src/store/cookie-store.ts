@@ -194,8 +194,8 @@ const createCookieStore = (def: Cookie, codec: RowCodec): Store => {
       queueMicrotask(flush);
     }
     Object.assign(pending, resolved);
-    // Canonical echo: the merged state passes the schema right here, so the
-    // next render never shows a value the schema rejects.
+    // Canonical echo: the merged state passes through the fields right here, so
+    // the next render never shows a value a field refuses.
     const echoed = codec.salvage({ ...core.snapshot(), ...pending });
     for (const key of Object.keys(pending)) pending[key] = echoed[key];
     core.applyNext(echoed);

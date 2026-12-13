@@ -39,7 +39,7 @@ describe('version and migrate', () => {
     expect(migrateView).not.toHaveBeenCalled();
   });
 
-  it('migrates a row an older version wrote before the schema reads it', () => {
+  it('migrates a row an older version wrote before the fields read it', () => {
     const values = viewCookie.parseCookies(
       cookiesWith([1, { layout: 'list', pageSize: 50 }]),
     );

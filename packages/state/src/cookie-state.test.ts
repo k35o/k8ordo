@@ -77,7 +77,7 @@ describe('parseCookies', () => {
     });
   });
 
-  it('salvages a field an older schema wrote on its own', () => {
+  it('salvages a field an older declaration wrote on its own', () => {
     const cookies = new Map([
       ['k8ordo-state.density', '{"density":"cosy","fontSize":18}'],
     ]);
@@ -108,7 +108,7 @@ describe('cookie', () => {
     );
   });
 
-  it('runs the merged values through the schema', () => {
+  it('runs the merged values through the fields', () => {
     const current = new Map([
       ['k8ordo-state.density', '{"density":"cosy","fontSize":18}'],
     ]);

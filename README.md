@@ -37,6 +37,8 @@ Every package here commits to the same four things:
 | [`@k8ordo/i18n`](packages/i18n)                 | The locale axis: one locale set for the URL segment, negotiation, and the params declaration; each text written with `text()` where it is shown, on either side of the network            |
 | [`@k8ordo/color-scheme`](packages/color-scheme) | The colour-scheme axis: the visitor's light / dark / system preference, stored through `@k8ordo/state`, on `<html>` before the first paint                                                |
 | [`@k8ordo/effects`](packages/effects)           | Synchronization with the systems outside React — the browser's state, window and document events, other tabs, the clock, polling, browser-only reads — so components write no `useEffect` |
+| [`@k8ordo/field`](packages/field)               | The vocabulary a value is declared in — its kind, its constraints, its default, and the words a form shows — required by every package that takes a declaration                           |
+| [`@k8ordo/lint`](packages/lint)                 | Oxlint rules for what an application writes with the family and no type can refuse, such as a path written as a string instead of `href()`, in presets named after the package            |
 
 `@k8ordo/ui`, `@k8ordo/form`, `@k8ordo/state`, `@k8ordo/i18n`,
 `@k8ordo/color-scheme`, and `@k8ordo/effects` are concern packages: each works
@@ -44,11 +46,13 @@ on its own wherever React 19 runs. `@k8ordo/router` and `@k8ordo/framework` are
 the foundation an application is built on; the router runs in any Vite
 application, with or without the framework. `@k8ordo/i18n` is added, never assumed: without it the
 wording the packages show is Japanese, and with it that wording follows the
-current locale.
+current locale. Below both layers sits `@k8ordo/field`, the vocabulary every package
+that takes a declaration requires as a peer, so an application imports `field`
+from it alone. Beside them, `@k8ordo/lint` holds the rules no type can hold.
 
 `@k8ordo/*` holds **primary libraries only** — the ones an application imports
-and builds on. Tools that plug into someone else's ecosystem (lint configs,
-bundler plugins, Storybook addons) do not go here and live in their own
+and builds on. Tools that plug into someone else's ecosystem (a lint config for
+JavaScript or React in general, bundler plugins, Storybook addons) do not go here and live in their own
 repositories.
 
 ## Documentation
@@ -91,6 +95,9 @@ packages/
   i18n/                  # @k8ordo/i18n
   color-scheme/          # @k8ordo/color-scheme
   effects/               # @k8ordo/effects
+  field/                 # @k8ordo/field
+  lint/                  # @k8ordo/lint
+  contracts/             # private: what members agree on when combined, bundled into each
 examples/
   ui-integrations/       # @k8ordo/ui × A2UI, json-render, OpenUI, and the AI SDK (Vite)
   nextjs/                # ui, state, i18n, color-scheme, form, and effects × Next.js (App Router)
