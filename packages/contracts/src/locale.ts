@@ -6,6 +6,7 @@ import {
   localeSourcesSlot,
   localeStorageSlot,
 } from './globals';
+import { withoutBase } from './pathname';
 
 /**
  * Where the current locale is kept, on each side of the network.
@@ -82,12 +83,7 @@ export const browserPathname = (): string => {
   // undefined になる。base は無いものとして読む
   // oxlint-disable-next-line typescript/no-unnecessary-condition -- 上のとおり型に反して undefined になりうる
   const base = import.meta.env === undefined ? '/' : import.meta.env.BASE_URL;
-  if (!base.startsWith('/') || base === '/') return pathname;
-  const prefix = base.endsWith('/') ? base.slice(0, -1) : base;
-  if (pathname === prefix) return '/';
-  return pathname.startsWith(`${prefix}/`)
-    ? pathname.slice(prefix.length)
-    : pathname;
+  return withoutBase(pathname, base) ?? pathname;
 };
 
 const browserSegment = (): string => browserPathname().split('/')[1] ?? '';

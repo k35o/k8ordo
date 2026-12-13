@@ -103,7 +103,7 @@
     "check:write": "better-css-modules generate && vp check --fix"
   },
   "dependencies": {
-    "baseline-browser-mapping": "2.11.41",
+    "baseline-browser-mapping": "catalog:",
     "clsx": "2.1.1",
     "server-only": "catalog:"
   },
@@ -131,7 +131,7 @@
     "publint": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "shiki": "4.6.0",
+    "shiki": "catalog:",
     "storybook": "11.0.0",
     "storybook-addon-determinism": "0.3.0",
     "storybook-addon-mock-date": "4.0.0",

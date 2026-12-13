@@ -1,4 +1,4 @@
-import { normalizePathname, withoutBase } from '@k8ordo/router';
+import { normalizePathname, withoutBase } from '@k8ordo/contracts';
 import { hydrateRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 

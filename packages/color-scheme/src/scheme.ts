@@ -73,7 +73,6 @@ export const themeColorMedia = (
  * components, and the root layout hands both the same definition as a prop.
  */
 export type ColorSchemeDefinition = {
-  readonly kind: 'color-scheme';
   /**
    * What applies while the visitor has chosen nothing. `'system'` follows
    * `prefers-color-scheme`; a scheme starts every visitor there until they
@@ -125,7 +124,6 @@ export const defineColorScheme = (
     );
   }
   return Object.freeze({
-    kind: 'color-scheme',
     defaultPreference,
     ...(themeColor === undefined
       ? {}

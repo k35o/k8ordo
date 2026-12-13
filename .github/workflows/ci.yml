@@ -87,33 +87,21 @@ jobs:
 
       # 型を使う lint も typecheck と同じ .k8ordo/ を読む。表が無いと
       # PageProps の params が文字列に落ち、String(params.id) を余計な変換と
-      # 誤読する。TypeScript ジョブと同じ手順で先に生成する。
+      # 誤読する。TypeScript ジョブと同じ手順で先に生成する。生成だけなら
+      # k8ordo generate で足り、全ページの prerender や Storybook の build は要らない
       - name: Generate the route tables of the framework applications
-        run: pnpm --filter docs --filter example-static-basic --filter example-server-basic build
+        run: pnpm --filter docs --filter example-static-basic --filter example-server-basic exec k8ordo generate
 
       # Next.js の例も、ページの PageProps を next typegen が書く .next/types から読む。
       # TypeScript ジョブは typecheck のスクリプトが自分で生成する
       - name: Generate the route types of the Next.js example
         run: pnpm --filter example-nextjs exec next typegen
 
+      # lint と整形に加えて、peer の表、ポリフィル、peer のコピー、パッケージ間の
+      # 原則も見る（それぞれの理由は scripts/ の各ファイルの頭にある）。原則の
+      # 検査は、上で生成した .k8ordo/ と install の段で build した dist/ を読む
       - name: Run lint and format check
         run: pnpm check
-
-      # 血縁のうち機械的に守れる一点。Baseline 入りだけを前提にする以上、
-      # ポリフィルを依存に足した時点で規律が破れている。
-      - name: Check no polyfills are pulled in
-        run: pnpm check:no-polyfills
-
-      # peer の範囲を満たしたまま 2 コピーに割れると、アダプタが読む React
-      # context が別物になり、型もビルドもテストも通ったまま描画時だけ落ちる。
-      - name: Check shared peers resolve to a single copy
-        run: pnpm check:peer-copies
-
-      # 関心のパッケージが土台や optional peer を import しない、Symbol.for の名前は
-      # @k8ordo/contracts にだけある、生成コードは framework の peer しか import
-      # しない。生成コードは上でビルドしたアプリの .k8ordo/ を読む。
-      - name: Check the principles between packages
-        run: pnpm check:principles
 
       # fixed グループは次のリリースで最高版にそろえるだけなので、manifest の
       # ずれは公開されるまで誰も気づかない。ずれを入れた PR で止める。
@@ -135,9 +123,9 @@ jobs:
 
       # route ファイルの型は生成される .k8ordo/ から来る (server-basic の
       # PageProps は Register の request を読む)。docs も同じ表で SitePath を
-      # 検査するので、フレームワークの上に載っているものは先にビルドする。
+      # 検査するので、フレームワークの上に載っているものは先に表を生成する。
       - name: Generate the route tables of the framework applications
-        run: pnpm --filter docs --filter example-static-basic --filter example-server-basic build
+        run: pnpm --filter docs --filter example-static-basic --filter example-server-basic exec k8ordo generate
 
       - name: Run typecheck
         run: pnpm typecheck
@@ -223,10 +211,7 @@ jobs:
       # ビルドが通るだけでは「生成 UI のデモが実は何も描画しない」
       # 「フレームワークが 1 枚も書き出していない」を検出できないため、
       # デモの spec / DSL を実パーサに通し、フレームワークの出力とハンドラを
-      # 主張する test も併せて回す。
-      - name: Build examples
-        run: pnpm build:examples
-
+      # 主張する test を回す。ビルドは、その出力を読むテストがそれぞれ走らせる
       - name: Verify examples
         run: pnpm test:examples
 

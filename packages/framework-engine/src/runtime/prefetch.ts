@@ -1,4 +1,4 @@
-import { normalizePathname, withoutBase } from '@k8ordo/router';
+import { normalizePathname, withoutBase } from '@k8ordo/contracts';
 
 /**
  * How long a page rendered per request stays usable once prefetched, from the

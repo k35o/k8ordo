@@ -58,6 +58,10 @@ const SectionProbe: FC = () => {
   return <span data-testid="section">{under === null ? 'out' : 'in'}</span>;
 };
 
+const HomeMatch: FC = () => (
+  <span data-testid="home-match">{useMatch('/') === null ? 'out' : 'in'}</span>
+);
+
 // 表を持たない現在地の読み手。レイアウトに置いて、子のルートが入れ替わっても
 // マウントされたままにする
 const PathnameProbe: FC = () => (
@@ -216,6 +220,39 @@ it('keeps the previous page on screen while the next one suspends', async () => 
   release();
   await slow.finished;
   expect(document.querySelector('[data-testid="about"]')).not.toBeNull();
+});
+
+it('answers useMatch for the page on screen while the next one suspends', async () => {
+  let release!: () => void;
+  const chunk = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const Slow = lazy(async () => {
+    await chunk;
+    return { default: AboutPage };
+  });
+  const suspending = defineRoutes({
+    '/': { layout: Loading, children: { '/': HomeMatch, '/slow': Slow } },
+  });
+  const screen = await render(<Router routes={suspending} />);
+  await navigation.navigate(href('/'), { history: 'replace' }).finished;
+  await expect
+    .element(screen.getByTestId('home-match'))
+    .toHaveTextContent('in');
+
+  const slow = navigation.navigate(href('/slow'));
+  await slow.committed;
+  // 新しい木を描き始めて chunk で止まるまでの猶予
+  await new Promise((resolve) => {
+    setTimeout(resolve, 50);
+  });
+
+  expect(location.pathname).toBe('/slow');
+  expect(
+    document.querySelector('[data-testid="home-match"]')?.textContent,
+  ).toBe('in');
+  release();
+  await slow.finished;
 });
 
 it('turns a plain anchor into a client navigation', async () => {
@@ -594,6 +631,15 @@ describe('under a base', () => {
 
     expect(location.pathname).toBe('/docs/products/7');
     await expect.element(screen.getByTestId('detail')).toHaveTextContent('7');
+  });
+
+  it('answers useMatch for the page below the base', async () => {
+    await navigateOutsideTheTable('/docs/products');
+    const screen = await render(<Router routes={routes} />);
+
+    await navigation.navigate(href('/products/:id', { id: '7' })).finished;
+
+    await expect.element(screen.getByTestId('section')).toHaveTextContent('in');
   });
 
   it('leaves a URL outside the base to the browser, whatever the table says', async () => {

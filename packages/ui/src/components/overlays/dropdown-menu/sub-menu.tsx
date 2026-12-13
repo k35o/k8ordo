@@ -71,7 +71,6 @@ const SubMenuInner: FC<
   const nav = useListNavigation({
     activeId,
     setActiveId,
-    loop: true,
   });
 
   // moveFocus を使わない（hover 開時にフォーカスを奪わせないため）ので、

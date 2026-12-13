@@ -1,11 +1,11 @@
 'use client';
 
-import { RequestSeedContext } from '@k8ordo/contracts';
 import {
   normalizePathname,
-  usePendingPathname,
+  RequestSeedContext,
   withoutBase,
-} from '@k8ordo/router';
+} from '@k8ordo/contracts';
+import { usePendingPathname } from '@k8ordo/router';
 import {
   NavigationGeneration,
   PathnameProvider,

@@ -7,9 +7,5 @@ export default defineConfig({
   test: {
     fsModuleCache: true,
     include: ['src/**/*.test.ts'],
-    // dev.test.ts は src/routes を書き換えて dev サーバの入れ替えを確かめる。
-    // 同じソースを読む build.test.ts のビルドと並べると、書き換えの途中を
-    // ビルドが拾う
-    fileParallelism: false,
   },
 });

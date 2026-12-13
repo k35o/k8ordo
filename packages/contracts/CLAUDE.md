@@ -32,14 +32,16 @@ pnpm check         # check:write to auto-fix
   second spelling of a promise, and `pnpm check:principles` refuses it.
 - **Only what two packages agree on, or a name on `globalThis`.** A
   promise between members: the context a tree's pathname is provided under
-  (`TreePathname`: the router and the framework provide it, state reads
-  it), what a page's request seeds a state's first render with
+  (`TreePathname`: the router and the framework provide it, state and
+  the router's `useMatch` read it), what a page's request seeds a state's first render with
   (`RequestSeed`, under `RequestSeedContext`: the framework provides it
   under server mode and state's `StateSeed` elsewhere, `useAppState` reads
   it; `stateCookies` keeps the cookies whose names start with
   `STATE_COOKIE_PREFIX`, the ones a cookie state writes, so no other cookie
-  of the request is written into the page), how a pathname is compared (`normalizePathname`: the router, state
-  and the framework), which navigations the router intercepts
+  of the request is written into the page), how a pathname is compared and where Vite's base sits in it
+  (`normalizePathname`, `withBase`, `withoutBase`: the router, state, the
+  framework and `browserPathname`; the router re-exports `withBase` for a
+  path outside its table), which navigations the router intercepts
   (`routerIntercepts`: the router, and state's `mountPageUrl`, which stands
   in for it in a test), the brand on `notFound()` (two copies of the
   router), and how the current locale is set and read: `acceptLocale` takes
@@ -81,7 +83,7 @@ src/
   tree-pathname.ts  TreePathname, the pathname each tree was applied for ('use client')
   request-seed.ts   RequestSeed, STATE_COOKIE_PREFIX, stateCookies
   request-seed-context.ts  RequestSeedContext, the seed a tree renders first with ('use client')
-  pathname.ts       normalizePathname
+  pathname.ts       normalizePathname, withBase, withoutBase
   navigation.ts     routerIntercepts, NavigationFacts
   not-found.ts      NOT_FOUND_BRAND
   targets.ts        newlyAvailableTargets, Targets: the browsers Baseline has newly available, as Vite's targets

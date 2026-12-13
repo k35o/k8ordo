@@ -1,4 +1,12 @@
-import { Content, IconTrigger, Item, Root, Trigger } from './dropdown-menu';
+import {
+  Content,
+  IconTrigger,
+  Item,
+  RadioGroup,
+  RadioItem,
+  Root,
+  Trigger,
+} from './dropdown-menu';
 import { SubMenu } from './sub-menu';
 
 // RSC の server 環境では client モジュールの export は参照プロキシになり、
@@ -7,6 +15,8 @@ export const DropdownMenu = {
   Root,
   Content,
   Item,
+  RadioGroup,
+  RadioItem,
   SubMenu,
   Trigger,
   IconTrigger,

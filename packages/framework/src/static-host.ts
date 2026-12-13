@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { withoutBase } from '@k8ordo/router';
+import { withoutBase } from '@k8ordo/contracts';
 
 import { parseRedirects, rewriteFor } from './rewrites';
 import type { Rewrite } from './rewrites';

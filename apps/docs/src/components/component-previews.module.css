@@ -15,7 +15,6 @@
 }
 
 .datePicker,
-.listBox,
 .colorPicker,
 .combobox {
   width: calc(var(--spacing) * 56);

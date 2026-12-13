@@ -11,5 +11,5 @@ export const Popover = {
 } as const;
 
 // role・renderItem・animation を選べる元の部品。Tooltip、DropdownMenu、
-// ContextMenu、ListBox が使い、パッケージの外には出さない。
+// ContextMenu が使い、パッケージの外には出さない。
 export const PopoverBase = { Root, Content } as const;

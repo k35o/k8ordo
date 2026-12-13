@@ -36,24 +36,23 @@ What a builder returns. `~types` carries the value type and is never set at run 
 
 ## Data types
 
-| Type          | What it is                                                              |
-| ------------- | ----------------------------------------------------------------------- |
-| `FieldData`   | Any declaration's data: the union of the kinds below.                   |
-| `TextData`    | `string`, `email`, `url`, `tel`, `password`.                            |
-| `NumberData`  | `number`, `integer`.                                                    |
-| `BooleanData` | `boolean`.                                                              |
-| `EnumData`    | `enum`, with its `values`.                                              |
-| `TimeData`    | `date`, `time`, `datetime`.                                             |
-| `FileData`    | `file`.                                                                 |
-| `ListData`    | `list`, with its `item`.                                                |
-| `ObjectData`  | `object`, with its `fields`.                                            |
-| `ScalarData`  | A declaration a URL or an environment variable can spell as one string. |
+| Type          | What it is                                                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `FieldData`   | Any declaration's data: the union of the kinds below.                                                                           |
+| `TextData`    | `string`, `email`, `url`, `tel`, `password`.                                                                                    |
+| `NumberData`  | `number`, `integer`.                                                                                                            |
+| `BooleanData` | `boolean`.                                                                                                                      |
+| `EnumData`    | `enum`, with its `values`.                                                                                                      |
+| `TimeData`    | `date`, `time`, `datetime`.                                                                                                     |
+| `FileData`    | `file`.                                                                                                                         |
+| `ListData`    | `list`, with its `item`.                                                                                                        |
+| `ObjectData`  | `object`, with its `fields`.                                                                                                    |
+| `ScalarData`  | A declaration a URL or an environment variable can spell as one string: every kind but `password`, `file`, `list` and `object`. |
 
 ## Other types
 
 | Type            | What it is                                                         |
 | --------------- | ------------------------------------------------------------------ |
-| `Kind`          | The name of a kind: `'string'`, `'integer'`, `'list'` and so on.   |
 | `TextKind`      | `'string' \| 'email' \| 'url' \| 'tel' \| 'password'`.             |
 | `TimeKind`      | `'date' \| 'time' \| 'datetime'`.                                  |
 | `Flag`          | The name of a refusal. See [Reading](reading.md#flags).            |

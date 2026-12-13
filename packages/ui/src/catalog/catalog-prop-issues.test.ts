@@ -113,15 +113,6 @@ describe('catalogPropIssues', () => {
     ]);
   });
 
-  it('ListBox の label が無ければ報告する', () => {
-    expect(
-      catalogPropIssues('ListBox', {
-        name: 'sort',
-        options: [{ value: 'new', label: '新しい順' }],
-      }),
-    ).toStrictEqual([expect.stringContaining('ListBox.label')]);
-  });
-
   const CHOICES = [{ value: 'free', label: 'Free' }];
 
   it.each([
@@ -149,7 +140,6 @@ describe('catalogPropIssues', () => {
   it.each([
     ['Slider', { name: 'volume', label: '音量' }],
     ['RangeSlider', { name: 'price', label: '価格' }],
-    ['ListBox', { name: 'sort', label: '並び順', options: CHOICES }],
     ['FileField', { label: '添付' }],
   ])('%s には required を書けない', (type, own) => {
     expect(catalogPropIssues(type, { ...own, required: true })).toStrictEqual([
@@ -355,7 +345,7 @@ describe('catalogPropIssues', () => {
     { value: 'popular', label: '人気順' },
   ];
 
-  it.each(['Select', 'Radio', 'RadioCard', 'ListBox'])(
+  it.each(['Select', 'Radio', 'RadioCard'])(
     '%s の defaultValue が選択肢の値に無ければ報告する',
     (type) => {
       expect(
@@ -444,7 +434,7 @@ describe('catalogPropIssues', () => {
     ]);
   });
 
-  it.each(['Select', 'Radio', 'RadioCard', 'ListBox'])(
+  it.each(['Select', 'Radio', 'RadioCard'])(
     'placeholder を書かない %s の defaultValue に、空文字は書けない',
     (type) => {
       expect(
@@ -498,7 +488,6 @@ describe('catalogPropIssues', () => {
     'Select',
     'Radio',
     'RadioCard',
-    'ListBox',
     'Combobox',
     'CheckboxGroup',
     'CheckboxCard',

@@ -11,7 +11,6 @@ export type {
   FieldMessages,
   FileData,
   Flag,
-  Kind,
   ListData,
   NumberData,
   ObjectData,

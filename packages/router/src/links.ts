@@ -1,4 +1,5 @@
-import { withBase } from './base';
+import { withBase } from '@k8ordo/contracts';
+
 import { buildHref } from './paths';
 import type { ParamValue } from './paths';
 import type { RegisteredNavigablePattern, RegisteredParams } from './register';

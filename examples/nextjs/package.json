@@ -20,7 +20,7 @@
     "@k8ordo/i18n": "workspace:^",
     "@k8ordo/state": "workspace:^",
     "@k8ordo/ui": "workspace:^",
-    "next": "16.4.6",
+    "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

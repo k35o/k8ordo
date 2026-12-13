@@ -1,9 +1,19 @@
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import {
+  cp,
+  mkdir,
+  mkdtemp,
+  readFile,
+  realpath,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { chromium, firefox, webkit } from 'playwright';
 import type { Browser } from 'playwright';
-import { createLogger, createServer } from 'vite';
+import { createLogger, createServer, searchForWorkspaceRoot } from 'vite';
 import type { ViteDevServer } from 'vite';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vite-plus/test';
 
@@ -26,24 +36,56 @@ logger.error = (message) => {
   logged.push(message);
 };
 
+// ソースを書き換えるので、アプリを一時ディレクトリに写してそこで dev サーバを
+// 立てる。本物の src を書き換えると、並べて走る build.test.ts のビルドが
+// 書き換えの途中を拾う
+let app = '';
+
 // dev サーバを立てる前から routes/ にあり、テストの中で消すルート。作るのも
 // テストの中にすると、作ったことによる入れ替えがまだ終わらないうちに消して、
 // その入れ替えが消えたファイルを読みに行く（監視の遅れの分だけ起きうる）
-const removable = path.join(root, 'src/routes/removed-in-dev');
+const removable = (): string => path.join(app, 'src/routes/removed-in-dev');
 
 let server: ViteDevServer;
 
 beforeAll(async () => {
-  await mkdir(removable, { recursive: true });
+  // 監視は実体のパスで記録する（macOS の tmpdir は /private/var へのリンク）
+  app = await realpath(await mkdtemp(path.join(tmpdir(), 'k8ordo-dev-')));
+  for (const file of ['package.json', 'vite.config.ts']) {
+    await cp(path.join(root, file), path.join(app, file));
+  }
+  // extends は相対パスなので、写した先からも同じ設定を指すように書き直す
+  const tsconfig = JSON.parse(
+    await readFile(path.join(root, 'tsconfig.json'), 'utf8'),
+  ) as { extends: string };
   await writeFile(
-    path.join(removable, 'page.tsx'),
+    path.join(app, 'tsconfig.json'),
+    JSON.stringify({
+      ...tsconfig,
+      extends: path.resolve(root, tsconfig.extends),
+    }),
+  );
+  await cp(path.join(root, 'src'), path.join(app, 'src'), {
+    recursive: true,
+    filter: (source) => !source.endsWith('.test.ts'),
+  });
+  await symlink(
+    path.join(root, 'node_modules'),
+    path.join(app, 'node_modules'),
+  );
+  await mkdir(removable(), { recursive: true });
+  await writeFile(
+    path.join(removable(), 'page.tsx'),
     'export default function Removed() {\n  return <h1>removed</h1>;\n}\n',
   );
   server = await createServer({
-    root,
+    root: app,
+    // node_modules は本物へのリンクなので、依存の実体は一時ディレクトリの外の
+    // workspace にある。依存の事前バンドルは本物のアプリと分ける
+    cacheDir: path.join(app, '.vite'),
     logLevel: 'error',
     customLogger: logger,
-    server: { port: 0 },
+    server: { port: 0, fs: { allow: [app, searchForWorkspaceRoot(root)] } },
   });
   await server.listen();
 }, 180_000);
@@ -71,8 +113,8 @@ const editing = async (
 };
 
 afterAll(async () => {
-  await rm(removable, { recursive: true, force: true });
   await server.close();
+  await rm(app, { recursive: true, force: true });
 });
 
 describe('vite dev under a route taken away', () => {
@@ -84,13 +126,13 @@ describe('vite dev under a route taken away', () => {
     expect(await statusOf('/removed-in-dev')).toBe(200);
     // 監視が知らないファイルは、消えたことも伝わらない
     await vi.waitFor(() => {
-      expect(server.watcher.getWatched()[removable]).toStrictEqual([
+      expect(server.watcher.getWatched()[removable()]).toStrictEqual([
         'page.tsx',
       ]);
     });
     logged.length = 0;
 
-    await rm(removable, { recursive: true });
+    await rm(removable(), { recursive: true });
 
     await vi.waitFor(
       async () => {
@@ -196,7 +238,7 @@ describe.each(browserTypes)('vite dev under an edit in $name', ({ type }) => {
     });
 
     await editing(
-      path.join(root, 'src/routes/page.tsx'),
+      path.join(app, 'src/routes/page.tsx'),
       (source) =>
         source.replace(
           'rendered on the server',

@@ -57,7 +57,6 @@ describe('openui library の位置引数', () => {
     'Slider',
     'Select',
     'MultiCombobox',
-    'ListBox',
     'DatePicker',
     'RangeSlider',
     'ColorPicker',

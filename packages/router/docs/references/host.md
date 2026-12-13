@@ -5,7 +5,12 @@
 ## `useInterceptedNavigation`
 
 ```ts
-function useInterceptedNavigation<T>(handler: NavigationHandler<T>): {
+function useInterceptedNavigation<T>(handler: {
+  claim: (url: URL) => boolean;
+  load: (url: URL, signal: AbortSignal) => T | Promise<T>;
+  apply: (value: T) => void;
+  refresh?: (url: URL) => boolean;
+}): {
   readonly generation: number;
   readonly shown: Shown;
 };
@@ -49,7 +54,6 @@ Intercepts the navigations `handler` claims, loads each one, and applies it, wit
 
 ## Types
 
-| Type                   | Description                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------- |
-| `NavigationHandler<T>` | `{ claim, load, apply, refresh? }`.                                                   |
-| `Shown`                | `{ id, page }`. `page` is `{ url, navigationType }`, or `null` for the document load. |
+| Type    | Description                                                                           |
+| ------- | ------------------------------------------------------------------------------------- |
+| `Shown` | `{ id, page }`. `page` is `{ url, navigationType }`, or `null` for the document load. |

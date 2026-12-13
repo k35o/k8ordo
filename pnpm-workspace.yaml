@@ -27,8 +27,10 @@ catalog:
   '@types/node': 26.6.11
   '@types/react': 19.3.3
   '@types/react-dom': 19.3.0
+  '@vercel/functions': 3.12.0
   '@vitejs/plugin-basic-ssl': 2.3.0
   '@vitejs/plugin-react': 6.3.0
+  '@vitejs/plugin-rsc': 0.5.41
   '@vitest/browser': 5.1.2
   '@vitest/browser-playwright': 5.1.2
   '@vitest/browser-preview': 5.1.2
@@ -42,6 +44,9 @@ catalog:
   # @ai-sdk/react は ai を exact で持つので、上げるときは同じ ai を持つ
   # @ai-sdk/react と揃えて 1 コピーに保つ。
   ai: 7.0.186
+  baseline-browser-mapping: 2.11.41
+  cf: 1.0.0-rc.7
+  next: 16.4.6
   # @k8ordo/framework の reactCompiler が使う、@vitejs/plugin-react の任意の peer。
   # 版は plugin-react の peer の範囲から選ぶので、plugin-react と揃えて手で上げる (renovate.json)
   oxc-transform-react: 0.156.0
@@ -50,7 +55,9 @@ catalog:
   publint: 0.3.25
   react: 19.3.1
   react-dom: 19.3.1
+  rsc-html-stream: 0.0.8
   server-only: 0.0.1
+  shiki: 4.6.0
   tailwindcss: 4.3.5
   typescript: 7.0.2
   # vite-plus 0.3.1 以降の `vp pack` / `vp dev` は、実行するパッケージが vite を
@@ -61,6 +68,7 @@ catalog:
   # expect.element の型が消えるため。
   vite: npm:@voidzero-dev/vite-plus-core@8.4.0
   vite-plus: 1.9.0
+  vitefu: 1.1.4
   vitest: 5.1.2
   vitest-browser-react: 2.3.0
   zod: 4.6.7

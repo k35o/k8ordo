@@ -1,6 +1,6 @@
 import { normalizePathname } from '@k8ordo/contracts';
 
-import { usePathname } from './location';
+import { useShownPathname } from './location';
 import { readParams } from './paths';
 import type { ParamsOf } from './paths';
 import type { RegisteredNavigablePattern, RegisteredPattern } from './register';
@@ -59,14 +59,15 @@ export const matchPath = <P extends MatchablePattern>(
 };
 
 /**
- * `matchPath` against where the browser is. It re-renders when the pathname
- * changes and never on the search, like `usePathname` it is built on — so a
- * sidebar can ask "is a page under `/docs/*` showing" without a table in the
- * browser, which is the question `useParams` cannot answer under the framework.
+ * `matchPath` against the page this component renders in — so a sidebar can
+ * ask "is a page under `/docs/*` showing" without a table in the browser,
+ * which is the question `useParams` cannot answer under the framework. Not
+ * against the URL: it commits before the next page is on screen, and a page
+ * being left would render once more for a pathname that is not its own.
  */
 export function useMatch<P extends MatchablePattern>(
   pattern: P,
   options?: MatchOptions,
 ): ParamsOf<P> | null {
-  return matchPath(pattern, usePathname(), options);
+  return matchPath(pattern, useShownPathname('useMatch'), options);
 }

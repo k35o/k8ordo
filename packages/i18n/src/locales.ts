@@ -20,10 +20,9 @@ export type Delocalized<L extends string> = {
 };
 
 /**
- * What a locale carries besides its tag. Both are declared rather than
- * derived: the runtime's own time zone differs between a server and each
- * visitor's browser, and `Intl.Locale#getTextInfo` has not reached every
- * browser.
+ * What a locale carries besides its tag. The time zone is declared rather
+ * than derived: the runtime's own differs between a server and each
+ * visitor's browser.
  */
 export type LocaleSettings = {
   /**
@@ -32,8 +31,6 @@ export type LocaleSettings = {
    * same on both sides.
    */
   readonly timeZone: string;
-  /** The direction its text runs in: `<html dir>`. */
-  readonly dir: 'ltr' | 'rtl';
 };
 
 /**
@@ -46,8 +43,14 @@ export type Locales<
 > = IntlFormats & {
   /** Every locale, in the order defined; the first is the default unless told otherwise. */
   readonly all: readonly L[];
-  /** Each locale's settings, as given: `definitions[locale].dir` for `<html dir>`. */
-  readonly definitions: Readonly<Record<L, LocaleSettings>>;
+  /**
+   * Each locale's settings as given, and the direction its text runs in,
+   * read from its tag (`Intl.Locale#getTextInfo`):
+   * `definitions[locale].dir` for `<html dir>`.
+   */
+  readonly definitions: Readonly<
+    Record<L, LocaleSettings & { readonly dir: 'ltr' | 'rtl' }>
+  >;
   /** The locale used when negotiation finds nothing better, and when nothing names one. */
   readonly default: D;
   /** Membership, as a type guard — the check `params.locale` and a pathname segment go through. */
@@ -132,13 +135,23 @@ export type NegotiateRequestOptions = {
   readonly chosen?: string | null | undefined;
 };
 
+// 型引数の推論は余分なキーを拒まないので、設定に無いキーを理由の文字列に
+// 写して、4.x の dir を書き残した呼び出しを型エラーにする
+type OnlySettings<S> = {
+  readonly [K in keyof S]: {
+    readonly [P in keyof S[K]]: P extends keyof LocaleSettings
+      ? S[K][P]
+      : 'a locale takes only timeZone; its text direction is read from its tag';
+  };
+};
+
 /** What `defineLocales` takes. */
 export type LocalesOptions<
   S extends Readonly<Record<string, LocaleSettings>>,
   D extends keyof S & string,
 > = {
   /** Each locale's settings, keyed by its BCP 47 tag, in the order they are listed. */
-  readonly locales: S;
+  readonly locales: S & OnlySettings<S>;
   /** The default locale. Must be one of `locales`; the first one when omitted. */
   readonly default?: D;
 };
@@ -205,8 +218,8 @@ const resolveTimeZone = (value: unknown): string | null => {
  * ```ts
  * export const locales = defineLocales({
  *   locales: {
- *     ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
- *     en: { timeZone: 'America/New_York', dir: 'ltr' },
+ *     ja: { timeZone: 'Asia/Tokyo' },
+ *     en: { timeZone: 'America/New_York' },
  *   },
  * });
  * ```
@@ -222,7 +235,7 @@ export const defineLocales = <
   // oxlint-disable-next-line typescript/no-unnecessary-condition -- 上のとおり型に反して来うる
   if (typeof options?.locales !== 'object' || options.locales === null) {
     throw new TypeError(
-      'defineLocales: no locales — list them as { locales: { ja: { timeZone, dir }, … } }',
+      'defineLocales: no locales — list them as { locales: { ja: { timeZone }, … } }',
     );
   }
   // BCP 47 のタグは英字で始まるので、整数に見えるキーは無く、オブジェクトの
@@ -248,20 +261,36 @@ export const defineLocales = <
         `defineLocales: ${JSON.stringify(tag)} is not a BCP 47 language tag`,
       );
     }
-    // 型は必須で 'ltr' | 'rtl' に絞るが、JS からの呼び出しは通り抜ける。
-    const { timeZone, dir }: { timeZone: unknown; dir: unknown } = byTag[tag];
-    if (resolveTimeZone(timeZone) === null) {
+    const settings: Readonly<Record<string, unknown>> = byTag[tag];
+    const unknown = Object.keys(settings).filter((key) => key !== 'timeZone');
+    if (unknown.length > 0) {
+      throw new TypeError(
+        `defineLocales: the settings of ${JSON.stringify(tag)} have ${unknown.join(', ')}, which a locale does not take — it takes timeZone`,
+      );
+    }
+    const { timeZone } = settings;
+    if (typeof timeZone !== 'string' || resolveTimeZone(timeZone) === null) {
       throw new TypeError(
         `defineLocales: the timeZone of ${JSON.stringify(tag)}, ${JSON.stringify(timeZone)}, is not a time zone`,
       );
     }
-    if (dir !== 'ltr' && dir !== 'rtl') {
-      throw new TypeError(
-        `defineLocales: the dir of ${JSON.stringify(tag)}, ${JSON.stringify(dir)}, is neither "ltr" nor "rtl"`,
+    // 仕様では必ず ltr か rtl を返すが、TypeScript の lib は省略可能と書く。
+    // 推し量って ltr にはしない
+    const { direction } = parsed.getTextInfo();
+    if (direction === undefined) {
+      throw new Error(
+        `defineLocales: this runtime does not say which way ${JSON.stringify(tag)} is written`,
       );
     }
-    return { tag, language: parsed.language };
+    return {
+      tag,
+      language: parsed.language,
+      definition: { timeZone, dir: direction },
+    };
   });
+  const definitions = Object.fromEntries(
+    supported.map((s) => [s.tag, s.definition]),
+  ) as Locales<L, D>['definitions'];
   const byExactTag = new Map(
     supported.map((s) => [s.tag.toLowerCase(), s.tag]),
   );
@@ -327,7 +356,7 @@ export const defineLocales = <
 
   return {
     all: list,
-    definitions: byTag,
+    definitions,
     default: fallback,
     is,
     negotiate,
@@ -337,6 +366,6 @@ export const defineLocales = <
     params,
     getLocale,
     run,
-    ...intlFormats(getLocale, byTag),
+    ...intlFormats(getLocale, definitions),
   };
 };

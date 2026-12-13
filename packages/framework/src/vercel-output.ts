@@ -1,8 +1,8 @@
 import { cp, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { withBase } from '@k8ordo/contracts';
 import { sharedDir } from '@k8ordo/framework-engine';
-import { withBase } from '@k8ordo/router';
 
 import type { DeclaredHeaders } from './headers';
 import { isParamSegment } from './paths';

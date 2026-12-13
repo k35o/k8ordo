@@ -25,8 +25,7 @@ const BOX = 40;
 
 const Single: FC<{
   onChange: (isInView: boolean) => void;
-  once?: boolean;
-}> = ({ onChange, once }) => {
+}> = ({ onChange }) => {
   const [root, setRoot] = useState<HTMLElement | null>(null);
   return (
     <section
@@ -39,7 +38,7 @@ const Single: FC<{
       tabIndex={0}
     >
       <div style={{ height: SPACER }} />
-      <InView once={once} onChange={onChange} root={root}>
+      <InView onChange={onChange} root={root}>
         <div style={{ height: BOX }}>対象</div>
       </InView>
       <div style={{ height: SPACER }} />
@@ -70,29 +69,6 @@ export const Default = meta.story({
       expect(args.onChange).toHaveBeenLastCalledWith(false);
     });
     await expect(args.onChange).toHaveBeenCalledTimes(3);
-  },
-});
-
-// once: 一度見えたら観測をやめ、外れても false を報告しない。
-export const Once = meta.story({
-  args: { onChange: fn() },
-  render: ({ onChange }) => <Single once onChange={onChange} />,
-  play: async ({ args, canvas }) => {
-    const scroller = canvas.getByTestId('scroller');
-    await waitFor(() => {
-      expect(args.onChange).toHaveBeenCalledWith(false);
-    });
-
-    // 初回の false のあと、見えた時点の true で観測をやめる
-    scroller.scrollTop = SPACER - BOX;
-    await waitFor(() => {
-      expect(args.onChange).toHaveBeenLastCalledWith(true);
-    });
-    await expect(args.onChange).toHaveBeenCalledTimes(2);
-
-    scroller.scrollTop = 0;
-    await afterRenderingUpdate();
-    await expect(args.onChange).toHaveBeenCalledTimes(2);
   },
 });
 

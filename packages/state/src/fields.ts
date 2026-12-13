@@ -4,8 +4,6 @@ import type {
   ListData,
   ObjectData,
   ScalarData,
-  TextData,
-  TextKind,
   ValuesOf,
 } from '@k8ordo/field';
 
@@ -15,11 +13,7 @@ import type {
 type Unrequired = { readonly required?: never };
 type Unworded = { readonly messages?: never };
 
-type HeldScalar =
-  | Exclude<ScalarData, TextData>
-  | (TextData & { readonly '~kind': Exclude<TextKind, 'password'> });
-
-type UrlScalar = Field<unknown, HeldScalar & Unrequired>;
+type UrlScalar = Field<unknown, ScalarData & Unrequired>;
 
 /**
  * A value a URL param holds: one string, or a list of them. It may carry
@@ -32,7 +26,7 @@ export type UrlField =
 export type UrlFields = Readonly<Record<string, UrlField>>;
 
 /** The one value a URL's fragment holds. */
-export type HashField = Field<unknown, HeldScalar & Unrequired & Unworded>;
+export type HashField = Field<unknown, ScalarData & Unrequired & Unworded>;
 
 /** A value a history entry, Web Storage or a cookie holds: anything JSON keeps. */
 export type StoredField =

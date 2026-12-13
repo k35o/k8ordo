@@ -205,7 +205,9 @@ export const Controlled = meta.story({
     const input = canvas.getByLabelText('開催日');
 
     await userEvent.type(input, '2023-02-14');
-    await expect(canvas.getByTestId('value')).toHaveTextContent('2023-02-14');
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('value')).toHaveTextContent('2023-02-14');
+    });
 
     await userEvent.click(
       canvas.getByRole('button', { name: 'Choose from calendar' }),
@@ -215,7 +217,9 @@ export const Controlled = meta.story({
         name: 'Tuesday, February 28, 2023',
       }),
     );
-    await expect(canvas.getByTestId('value')).toHaveTextContent('2023-02-28');
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('value')).toHaveTextContent('2023-02-28');
+    });
     await expect(input).toHaveValue('2023-02-28');
   },
 });

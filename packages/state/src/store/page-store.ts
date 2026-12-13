@@ -1,4 +1,4 @@
-import { normalizePathname } from '@k8ordo/contracts';
+import { normalizePathname, subscribeUrl } from '@k8ordo/contracts';
 
 import type { PageInternals, PageState } from '../page-state';
 import { isRecord, sameValue } from '../values';
@@ -113,9 +113,7 @@ const createPageStore = (def: PageState, page: PageInternals): Store => {
     // applyNext は誰にも知らせないので、ここで読み直させる
     if (returned) core.touch();
   };
-  navigation.addEventListener('currententrychange', sync);
-  // WebKit は key の無い traverse で currententrychange を出さない
-  window.addEventListener('popstate', sync);
+  const unsubscribeUrl = subscribeUrl(sync);
 
   /**
    * The whole navigation state travels with every write we make: the entry
@@ -313,8 +311,7 @@ const createPageStore = (def: PageState, page: PageInternals): Store => {
     getSnapshot,
     update,
     dispose: () => {
-      navigation.removeEventListener('currententrychange', sync);
-      window.removeEventListener('popstate', sync);
+      unsubscribeUrl();
       takeBatch();
       lastUrlWrite = Number.NEGATIVE_INFINITY;
       left.clear();

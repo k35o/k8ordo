@@ -53,4 +53,3 @@ TypeScript refuses the same declarations, except a url list with a `default`.
 | `UrlField`, `UrlFields`       | A field, and a record of fields, that `url` accepts.                             |
 | `HashField`                   | The field `hash` accepts.                                                        |
 | `StoredField`, `StoredFields` | A field, and a record of fields, that `entry`, local, session and cookie accept. |
-| `FieldValues<Fields>`         | The values of a record of fields.                                                |

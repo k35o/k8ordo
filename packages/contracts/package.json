@@ -26,7 +26,7 @@
     "check:write": "vp check --fix"
   },
   "dependencies": {
-    "baseline-browser-mapping": "2.11.41"
+    "baseline-browser-mapping": "catalog:"
   },
   "devDependencies": {
     "@types/react": "catalog:",

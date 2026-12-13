@@ -1,6 +1,6 @@
 # Location
 
-Where the browser is, in the table's terms, and where a page change is going.
+Where the browser is and which page is on screen, in the table's terms, and where a page change is going.
 
 ## `usePathname`
 
@@ -66,12 +66,20 @@ function useMatch<P extends MatchablePattern>(
 ): ParamsOf<P> | null;
 ```
 
-`matchPath(pattern, usePathname(), options)`.
+`matchPath` on the pathname of the page this component renders in.
 
 ### Behavior
 
-- It re-renders when the pathname changes, never for the search.
+- It answers for the page on screen, not the URL. The URL commits before the next page is on screen, and a page being left still gets its own params, never `null` for the URL it is leaving for.
+- It changes in the commit that puts the next page on screen. `usePathname` changes when the URL commits.
+- It never changes for the search.
+- In a server render and in hydration, it reads the pathname the render is for, as `usePathname` does.
+- With neither `<Router>` nor the framework around it, it reads the URL.
 - It needs no table in the browser, so it works under `@k8ordo/framework`, where `useParams` has no match.
+
+### Errors
+
+- `useMatch: no <Router> above it, and no page rendered by @k8ordo/framework around it` (`Error`), thrown in a server render or hydration with nothing providing the pathname.
 
 ### Example
 
