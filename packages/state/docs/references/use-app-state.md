@@ -133,6 +133,7 @@ The same shape as what `navigation.navigate()` returns. Both promises already ha
 | Type            | What it is                                                 |
 | --------------- | ---------------------------------------------------------- |
 | `AnyState`      | Any definition `useAppState` takes.                        |
+| `StateOf<Def>`  | The type of the state: `StateOf<typeof listState>`.        |
 | `UpdateFn<Def>` | The type of `update`.                                      |
 | `UpdateOptions` | `{ history?: 'push' \| 'replace' }`; `replace` by default. |
 | `UpdateHandle`  | What `update` returns.                                     |

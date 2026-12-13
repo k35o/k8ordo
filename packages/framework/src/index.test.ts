@@ -15,8 +15,6 @@ const WITHHELD: Readonly<Record<string, string>> = {
   Outlet: "a layout receives its page as children; Outlet is <Router>'s",
   useParams:
     'reads the match a <Router> provides; a framework page receives its params as a prop',
-  withoutBase:
-    'the framework takes the base off a request before anything reads the pathname',
   defineRoutes:
     'the generated table calls it, through @k8ordo/framework/generated',
   ErrorComponent:

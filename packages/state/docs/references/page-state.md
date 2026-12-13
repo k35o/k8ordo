@@ -148,5 +148,3 @@ listState.href('/products?sort=new', { q: 'react' }); // '/products?sort=new&q=r
 | ----------------------------- | ------------------------------------------------------------------------------------------- |
 | `PageState<Url, Entry, Hash>` | What `definePageState` returns.                                                             |
 | `UrlInput`                    | `URLSearchParams`, or `Readonly<Record<string, string \| readonly string[] \| undefined>>`. |
-| `SlotOf<Fields>`              | The values of one slot's fields.                                                            |
-| `HashOf<Hash>`                | `{ hash: value }` for a hash field, nothing without one.                                    |

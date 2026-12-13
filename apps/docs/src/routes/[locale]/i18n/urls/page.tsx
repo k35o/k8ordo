@@ -116,8 +116,8 @@ export default function I18nUrlsPage() {
         <p>
           <Rich>
             {text({
-              ja: '`<html>`は、一番外側のレイアウトでレンダーします。`lang`には`locales.getLocale()`を、`dir`には定義に書いた`dir`を入れます。`/en`では、`lang="en"`と`dir="ltr"`になります。',
-              en: 'The root layout renders `<html>`. `lang` takes `locales.getLocale()`, and `dir` the `dir` the set declares. On `/en`, they are `lang="en"` and `dir="ltr"`.',
+              ja: '`<html>`は、一番外側のレイアウトでレンダーします。`lang`には`locales.getLocale()`を、`dir`には`definitions`がタグから決めた`dir`を入れます。`/en`では、`lang="en"`と`dir="ltr"`になります。',
+              en: 'The root layout renders `<html>`. `lang` takes `locales.getLocale()`, and `dir` the `dir` that `definitions` reads from the tag. On `/en`, they are `lang="en"` and `dir="ltr"`.',
             })}
           </Rich>
         </p>

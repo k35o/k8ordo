@@ -9,8 +9,8 @@ const LOCALE = `import { defineLocales } from '@k8ordo/i18n';
 
 export const locales = defineLocales({
   locales: {
-    ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
-    en: { timeZone: 'UTC', dir: 'ltr' },
+    ja: { timeZone: 'Asia/Tokyo' },
+    en: { timeZone: 'UTC' },
   },
 });`;
 

@@ -38,8 +38,10 @@ pnpm check         # check:write to auto-fix
   under server mode and state's `StateSeed` elsewhere, `useAppState` reads
   it; `stateCookies` keeps the cookies whose names start with
   `STATE_COOKIE_PREFIX`, the ones a cookie state writes, so no other cookie
-  of the request is written into the page), how a pathname is compared (`normalizePathname`: the router, state
-  and the framework), which navigations the router intercepts
+  of the request is written into the page), how a pathname is compared and where Vite's base sits in it
+  (`normalizePathname`, `withBase`, `withoutBase`: the router, state, the
+  framework and `browserPathname`; the router re-exports `withBase` for a
+  path outside its table), which navigations the router intercepts
   (`routerIntercepts`: the router, and state's `mountPageUrl`, which stands
   in for it in a test), the brand on `notFound()` (two copies of the
   router), and how the current locale is set and read: `acceptLocale` takes
@@ -81,7 +83,7 @@ src/
   tree-pathname.ts  TreePathname, the pathname each tree was applied for ('use client')
   request-seed.ts   RequestSeed, STATE_COOKIE_PREFIX, stateCookies
   request-seed-context.ts  RequestSeedContext, the seed a tree renders first with ('use client')
-  pathname.ts       normalizePathname
+  pathname.ts       normalizePathname, withBase, withoutBase
   navigation.ts     routerIntercepts, NavigationFacts
   not-found.ts      NOT_FOUND_BRAND
   targets.ts        newlyAvailableTargets, Targets: the browsers Baseline has newly available, as Vite's targets

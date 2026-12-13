@@ -8,7 +8,7 @@ import { en } from '../i18n/en';
 import { renderers } from './render';
 
 defineLocales({
-  locales: { sv: { timeZone: 'Europe/Stockholm', dir: 'ltr' } },
+  locales: { sv: { timeZone: 'Europe/Stockholm' } },
 });
 registerMessages('sv', en);
 

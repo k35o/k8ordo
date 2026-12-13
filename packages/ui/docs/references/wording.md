@@ -24,7 +24,7 @@ English-only app defines a set of one:
 import { defineLocales } from '@k8ordo/i18n';
 
 export const locales = defineLocales({
-  locales: { en: { timeZone: 'UTC', dir: 'ltr' } },
+  locales: { en: { timeZone: 'UTC' } },
 });
 ```
 

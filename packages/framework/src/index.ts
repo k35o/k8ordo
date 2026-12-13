@@ -11,7 +11,6 @@ export {
   bindParams,
   isNotFound,
   matchPath,
-  normalizePathname,
   notFound,
   useMatch,
   usePageView,

@@ -22,7 +22,7 @@ Declares the scheme that `ColorSchemeScript`, `ColorSchemeProvider` and `colorSc
 
 ### Returns
 
-A frozen `ColorSchemeDefinition`: `kind`, `defaultPreference` and, when given, `themeColor`. It is plain data, so a Server Component can pass it to the script and the provider as a prop.
+A frozen `ColorSchemeDefinition`: `defaultPreference` and, when given, `themeColor`. It is plain data, so a Server Component can pass it to the script and the provider as a prop.
 
 ### Behavior
 

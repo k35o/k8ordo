@@ -62,13 +62,6 @@ const writeLauncher = async (root: string, dist: string): Promise<void> => {
       rolldownOptions: {
         input: LAUNCHER,
         output: { entryFileNames: 'server.js' },
-        onLog(level, log, handle) {
-          // serve が router から読むのは withoutBase だけで、router の入口が
-          // 並べる 'use client' のモジュールは木から落ちる。その指示子が
-          // 束ねると消えるという警告は、どのビルドにも出て誰の役にも立たない
-          if (log.code === 'MODULE_LEVEL_DIRECTIVE') return;
-          handle(level, log);
-        },
       },
     },
   });

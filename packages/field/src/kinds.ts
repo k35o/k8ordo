@@ -28,16 +28,6 @@ export type FieldMessages = Partial<
 
 export type TextKind = 'string' | 'email' | 'url' | 'tel' | 'password';
 export type TimeKind = 'date' | 'time' | 'datetime';
-export type Kind =
-  | TextKind
-  | 'number'
-  | 'integer'
-  | 'boolean'
-  | 'enum'
-  | TimeKind
-  | 'file'
-  | 'list'
-  | 'object';
 
 type Common = {
   readonly required?: boolean;
@@ -108,8 +98,14 @@ export type FieldData =
   | ListData
   | ObjectData;
 
-/** A value a URL or an environment variable can spell: one string. */
-export type ScalarData = Exclude<FieldData, FileData | ListData | ObjectData>;
+/**
+ * A value a URL or an environment variable can spell: one string. A
+ * `password` is not one: it is a kind of form control, and a value shown in
+ * a URL or kept in a variable is not hidden as one.
+ */
+export type ScalarData =
+  | Exclude<FieldData, TextData | FileData | ListData | ObjectData>
+  | (TextData & { readonly '~kind': Exclude<TextKind, 'password'> });
 
 /**
  * A declaration with the type of the value it reads as. `~types` is never
