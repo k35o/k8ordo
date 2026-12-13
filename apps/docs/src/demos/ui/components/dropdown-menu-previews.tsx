@@ -2,6 +2,7 @@
 
 import { DropdownMenu } from '@k8ordo/ui';
 import { MoonIcon } from '@k8ordo/ui/icons';
+import { useState } from 'react';
 
 export function DropdownMenuBasicPreview() {
   return (
@@ -24,6 +25,26 @@ export function DropdownMenuIconTriggerPreview() {
         <DropdownMenu.Item label="Light" onAction={() => undefined} />
         <DropdownMenu.Item label="Dark" onAction={() => undefined} />
         <DropdownMenu.Item label="System" onAction={() => undefined} />
+      </DropdownMenu.Content>
+    </DropdownMenu.Root>
+  );
+}
+
+export function DropdownMenuRadioPreview() {
+  const [version, setVersion] = useState('2');
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger label={`Version ${version}`} />
+      <DropdownMenu.Content>
+        <DropdownMenu.RadioGroup
+          changeAction={setVersion}
+          label="Version shown"
+          value={version}
+        >
+          <DropdownMenu.RadioItem label="Version 1" value="1" />
+          <DropdownMenu.RadioItem label="Version 2" value="2" />
+          <DropdownMenu.RadioItem label="Version 3" value="3" />
+        </DropdownMenu.RadioGroup>
       </DropdownMenu.Content>
     </DropdownMenu.Root>
   );

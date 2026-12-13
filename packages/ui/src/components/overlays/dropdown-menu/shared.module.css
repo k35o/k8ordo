@@ -48,3 +48,14 @@
     background-color: var(--color-bg-subtle);
   }
 }
+
+.radioLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+}
+
+.check {
+  color: var(--color-fg-success);
+}

@@ -63,8 +63,6 @@ export const messageUsage: Readonly<Record<keyof Messages, readonly string[]>> =
     passwordShow: ['PasswordInput'],
     passwordHide: ['PasswordInput'],
 
-    listBoxPlaceholder: ['ListBox'],
-
     opensInNewTab: ['Anchor', 'Button', 'Card', 'IconButton'],
 
     breadcrumb: ['Breadcrumb'],

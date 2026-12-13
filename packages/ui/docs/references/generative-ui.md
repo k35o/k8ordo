@@ -283,7 +283,7 @@ that kind, as `DatePicker` does: a real calendar day as `YYYY-MM-DD` for
 `date`, `HH:MM` or `HH:MM:SS` for `time`, `YYYY-MM-DDTHH:MM` with optional
 seconds for `datetime-local`, `YYYY-MM` for `month`, and `YYYY-Www` for
 `week`. The `defaultValue` of `Select`, `Radio`,
-`RadioCard`, `ListBox`, `CheckboxGroup`, and `CheckboxCard` must be the `value`
+`RadioCard`, `CheckboxGroup`, and `CheckboxCard` must be the `value`
 of one of its `options` (each entry of it, for the two that take an array); a
 `Select` with a `placeholder` also takes `''`, the value of the option the
 placeholder draws. No option's own `value` may be `''`, which is what a single
@@ -411,8 +411,7 @@ is no exported component of its own is under Catalog only.
   `Kbd`, `Accordion`, `Table`, `DataTable`, `Tree`
 - **Feedback**: `EmptyState`, `Alert`, `Callout`, `Spinner`, `Progress`,
   `Skeleton`
-- **Overlays**: `Dialog`, `Drawer`, `Popover`, `Tooltip`, `DropdownMenu`,
-  `ListBox`
+- **Overlays**: `Dialog`, `Drawer`, `Popover`, `Tooltip`, `DropdownMenu`
 - **Layout**: `Stack`, `Grid`, `Separator`
 - **Catalog only**: `Icon`, `DropdownMenuItem`, `Toast`
 
@@ -431,8 +430,7 @@ model instead:
   `CheckboxCard`, `RangeSlider`, `FileField`), the heading the group is named
   by (`labelAs="group"`). The help text sits under the field and describes it.
   `Checkbox` and `Switch` are not wrapped in `FormControl`: their `label` is
-  their own, and they draw `helpText` themselves. `ListBox` is a button that
-  opens a list, and its required `label` names the button.
+  their own, and they draw `helpText` themselves.
 - **Required fields** are written with `required: true`. A field drawn
   through `FormControl` gets the mark of a required field next to its label,
   and `Checkbox` and `Switch` draw it after their own label. The mark is
@@ -447,7 +445,7 @@ model instead:
   press is reported while a required field is empty, so the application
   checks the values a press reports, and `catalogRules` tells the model so.
   `Slider` and `RangeSlider` take no `required`, since a range always
-  holds a value. Nor do `ListBox`, whose component has none, `Calendar`, which
+  holds a value. Nor do `Calendar`, which
   submits nothing, `Pagination`, which is not a field to fill in, and
   `FileField`, which holds no value and has no `name`, so the application is
   never told whether a file was picked. In
@@ -455,7 +453,7 @@ model instead:
   `helpText`; every other entry gained it later, so there it follows `helpText`.
 - **Single choices** hold `''` while nothing is chosen, and start that way
   unless `defaultValue` names an option: `Radio` and `RadioCard` with no
-  option checked, `ListBox` with a built-in prompt on its button, `Combobox`
+  option checked, `Combobox`
   with an empty field. `''` among the values a press reports means the field
   was left alone, which is what the application checks a required one for. No
   option can have `''` as its `value`, so it is never a choice.

@@ -196,8 +196,8 @@ export default function GenerativeUi() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '`Radio`と`RadioCard`、`ListBox`は、`defaultValue`が無ければ何も選んでいない状態から始まります。このときの値は空文字です。`Select`はいつも選択肢のどれかを選んでいて、`defaultValue`が無ければ先頭の選択肢から始まります。`placeholder`を書くと、値が空文字の選択肢が先頭に加わり、何も選んでいない状態から始まります。必須の`Select`には`placeholder`を書きます。',
-              en: 'A `Radio`, `RadioCard`, or `ListBox` starts with nothing chosen unless `defaultValue` names an option, and its value is then an empty string. A `Select` always holds one of its options, the first unless `defaultValue` names another. With `placeholder` it gains a first option whose value is an empty string, and starts on it with nothing chosen. Write a required `Select` with one.',
+              ja: '`Radio`と`RadioCard`は、`defaultValue`が無ければ何も選んでいない状態から始まります。このときの値は空文字です。`Select`はいつも選択肢のどれかを選んでいて、`defaultValue`が無ければ先頭の選択肢から始まります。`placeholder`を書くと、値が空文字の選択肢が先頭に加わり、何も選んでいない状態から始まります。必須の`Select`には`placeholder`を書きます。',
+              en: 'A `Radio` or `RadioCard` starts with nothing chosen unless `defaultValue` names an option, and its value is then an empty string. A `Select` always holds one of its options, the first unless `defaultValue` names another. With `placeholder` it gains a first option whose value is an empty string, and starts on it with nothing chosen. Write a required `Select` with one.',
             })}
           </Rich>
         </p>

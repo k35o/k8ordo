@@ -297,7 +297,7 @@ font-family: 'Noto Sans JP', 'M PLUS 2', sans-serif;
       `\`--shadow-inset-${n}\``,
       `\`${v}\``,
     ]),
-    `利用指針: Card（\`variant="shadow"\`）= \`--shadow-sm\` / Dialog・Drawer・Tooltip・Dropdown・ListBox = \`--shadow-md\` / Button = なし / Card（\`variant="outline"\`）= 1px の \`--color-border-mute\` の線。フォーカスの輪も影のトークン（\`--shadow-ring-info\`）で、面の影と重ねるときは輪を先に書く。`,
+    `利用指針: Card（\`variant="shadow"\`）= \`--shadow-sm\` / Dialog・Drawer・Tooltip・Dropdown = \`--shadow-md\` / Button = なし / Card（\`variant="outline"\`）= 1px の \`--color-border-mute\` の線。フォーカスの輪も影のトークン（\`--shadow-ring-info\`）で、面の影と重ねるときは輪を先に書く。`,
 
     `## モーション
 
@@ -416,8 +416,7 @@ import { ToastProvider, Button, Card } from '@k8ordo/ui';
 - **Drawer** — \`title\` か \`label\`, \`description?\`, \`isOpen?\`/\`defaultOpen?\`/\`onChange?(isOpen)\`, \`side: 'left'|'right'\`（\`DrawerSide\`）
 - **Popover**（compound: \`Root\` / \`Trigger\` / \`Content\`、\`placement\`。いつも dialog で、\`Content\` は \`label\` を名前にして面（地・角丸・影）を描く。余白は中身で作る）
 - **Tooltip**（compound: \`Root\` / \`Trigger\` / \`Content\`、\`placement\`）
-- **DropdownMenu**（compound: \`Root\`(\`placement\`) / \`Trigger\`(\`label\`, \`size\`, \`variant\`, \`color\`) / \`IconTrigger\`(\`icon\`, \`label\`, \`size\`, \`variant\`, \`color\`) / \`Content\` / \`Item\`(\`label\` と \`onAction\`、またはリンクなら \`href\`)）
-- **ListBox** — \`options\`, \`value\` / \`defaultValue\`, \`onChange\`, \`label\`, \`size\`, \`icon\`（あればアイコンのボタン）, \`helpContent\`, \`placement\`
+- **DropdownMenu**（compound: \`Root\`(\`placement\`) / \`Trigger\`(\`label\`, \`size\`, \`variant\`, \`color\`) / \`IconTrigger\`(\`icon\`, \`label\`, \`size\`, \`variant\`, \`color\`) / \`Content\` / \`Item\`(\`label\` と \`onAction\`、またはリンクなら \`href\`) / \`RadioGroup\`(\`label\`, \`value\` / \`defaultValue\`, \`changeAction\`) / \`RadioItem\`(\`label\`, \`value\`)）
 
 ### Icons
 

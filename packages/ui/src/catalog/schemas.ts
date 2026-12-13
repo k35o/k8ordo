@@ -29,7 +29,6 @@ import type { Breadcrumb } from '../components/navigation/breadcrumb';
 import type { Stepper } from '../components/navigation/stepper';
 import type { Dialog } from '../components/overlays/dialog';
 import type { Drawer } from '../components/overlays/drawer';
-import type { ListBox } from '../components/overlays/list-box';
 import { ICON_NAMES } from './icon-names';
 
 /**
@@ -1129,28 +1128,6 @@ export const checkboxCardProps = z
     whenOptionsParsed,
   ) satisfies z.ZodType<CheckboxCardIntegrationProps>;
 
-type ListBoxIntegrationProps = {
-  name: string;
-  options: readonly SelectOption[];
-  defaultValue?: string;
-  label: NonNullable<ComponentProps<typeof ListBox>['label']>;
-};
-export const listBoxProps = z
-  .object({
-    name: z.string().describe('State key the chosen value is stored under'),
-    label: z
-      .string()
-      .describe(
-        'Name of the button that opens the list, read out before the chosen option',
-      ),
-    options: z.array(selectOption).min(1),
-    defaultValue: z.string().optional(),
-  })
-  .superRefine(
-    defaultValueIsOption,
-    whenOptionsParsed,
-  ) satisfies z.ZodType<ListBoxIntegrationProps>;
-
 type CheckboxGroupIntegrationProps = LabelIntegrationProps & {
   name: string;
   options: readonly SelectOption[];
@@ -1366,7 +1343,6 @@ export type DropdownMenuProps = z.infer<typeof dropdownMenuProps>;
 export type DropdownMenuItemProps = z.infer<typeof dropdownMenuItemProps>;
 export type ToolbarProps = z.infer<typeof toolbarProps>;
 export type ToastProps = z.infer<typeof toastProps>;
-export type ListBoxProps = z.infer<typeof listBoxProps>;
 export type CheckboxGroupProps = z.infer<typeof checkboxGroupProps>;
 export type AutocompleteProps = z.infer<typeof autocompleteProps>;
 export type ComboboxProps = z.infer<typeof comboboxProps>;

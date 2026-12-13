@@ -33,7 +33,6 @@ import {
   Heading,
   IconButton,
   Kbd,
-  ListBox,
   NumberField,
   Pagination,
   PasswordInput,
@@ -110,12 +109,6 @@ const checkboxGroupOptions = [
   { value: 'react', label: 'React' },
   { value: 'vue', label: 'Vue' },
 ] as const;
-
-const listBoxOptions = [
-  { value: 'apple', label: 'Apple' },
-  { value: 'banana', label: 'Banana' },
-  { value: 'cherry', label: 'Cherry' },
-];
 
 /**
  * Server Components: they cannot render in this client module, so the page
@@ -499,15 +492,6 @@ export const componentPreviews = {
         )}
       />
     </Tooltip.Root>
-  ),
-  ListBox: (
-    <div className={styles.listBox}>
-      <ListBox
-        onChange={() => undefined}
-        options={listBoxOptions}
-        value="apple"
-      />
-    </div>
   ),
   ColorPicker: (
     <div className={styles.colorPicker}>

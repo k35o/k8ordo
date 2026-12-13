@@ -2587,8 +2587,8 @@ import { Popover } from '@k8ordo/ui';
 </Popover.Root>;
 ```
 
-A menu, a listbox, and a tooltip are their own components (`DropdownMenu`,
-`ListBox`, `Tooltip`); they are built on the same positioning.
+A menu and a tooltip are their own components (`DropdownMenu`, `Tooltip`);
+they are built on the same positioning.
 
 The trigger is the content's implicit anchor: the content opens with
 `showPopover({ source: trigger })` and positions itself with
@@ -2706,6 +2706,32 @@ it.
 </DropdownMenu.Content>
 ```
 
+Picking one value from the menu is a `DropdownMenu.RadioGroup` of
+`DropdownMenu.RadioItem`s. Each item is a `<button role="menuitemradio">`,
+and the one whose `value` the group holds is checked. Choosing an unchecked
+item calls the group's `changeAction` with its `value` and closes the menu;
+choosing the checked one only closes it. The group takes `value` or
+`defaultValue` (`''` checks none), and `label` names it for assistive
+technology. While a promise `changeAction` returned is pending, the group
+takes `aria-busy`, its items `aria-disabled`, and choosing one does nothing.
+A value a form submits is a `Select`'s, not a menu's.
+
+```tsx
+<DropdownMenu.Root>
+  <DropdownMenu.Trigger label={`Version ${current}`} />
+  <DropdownMenu.Content>
+    <DropdownMenu.RadioGroup
+      changeAction={setCurrent}
+      label="Version shown"
+      value={current}
+    >
+      <DropdownMenu.RadioItem label="Version 1" value="1" />
+      <DropdownMenu.RadioItem label="Version 2" value="2" />
+    </DropdownMenu.RadioGroup>
+  </DropdownMenu.Content>
+</DropdownMenu.Root>
+```
+
 Props (Root):
 
 - `children`: `ReactNode`
@@ -2737,6 +2763,19 @@ Props (DropdownMenu.Item):
 - `href`: `T`
 - `onAction`: `() => void`
 - `renderAnchor`: `(props: RenderItemAnchorProps<T>) => ReactNode` (default: `defaultRenderAnchor`)
+
+Props (DropdownMenu.RadioGroup):
+
+- `label`: `string` (required)
+- `changeAction`: `(next: string) => void | Promise<void>`
+- `children`: `ReactNode`
+- `defaultValue`: `string` (default: `''`)
+- `value`: `string`
+
+Props (DropdownMenu.RadioItem):
+
+- `label`: `string` (required)
+- `value`: `string` (required)
 
 `DropdownMenu.SubMenu` is a nested menu. Hovering or clicking the `label` row, or opening it from the keyboard, opens the child menu to the right; it is a popover nested in the menu's, so closing the menu closes it too.
 
@@ -2816,40 +2855,6 @@ Props (ContextMenu.SubMenu):
 Props (ContextMenu.Trigger):
 
 - `renderItem`: `(props: { onContextMenu: MouseEventHandler<HTMLElement>; }) => ReactElement` (required)
-
-### ListBox
-
-Picks one option from a list that opens from a button. The choices use the same `Option` (`{ value, label }`) as `Select`. It is one component: the button shows the current value, or an icon when `icon` is given, and the list holds `options`.
-
-```tsx
-import { ListBox } from '@k8ordo/ui';
-
-<ListBox
-  label="Items per page"
-  onChange={onChange}
-  options={[
-    { value: '1', label: 'Option 1' },
-    { value: '2', label: 'Option 2' },
-  ]}
-  value={value}
-/>;
-
-<ListBox icon={<ListIcon />} label="Sort" options={sortOptions} />;
-```
-
-Props:
-
-- `options`: `readonly Option[]` (required)
-- `defaultValue`: `Option['value']`
-- `helpContent`: `ReactElement`
-- `icon`: `ReactElement`
-- `label`: `string`
-- `onChange`: `(value: Option['value']) => void`
-- `placement`: `Placement` (default: `'bottom'`)
-- `size`: `'sm'` | `'md'` | `'lg'` (default: `'md'`)
-- `value`: `Option['value']`
-
-Passing `label` makes the button's accessible name "label + current value". Omit it and only the current value is used, so pass it when there is no heading nearby. `helpContent` sits above the list, outside `role="listbox"`, and describes the list.
 
 ## Layout
 
@@ -3127,7 +3132,6 @@ are `string`.
 - DatePicker: `datePickerOpen`, `datePickerDialog`
 - ColorPicker: `colorPickerHue`, `colorPickerSaturation`, `colorPickerLightness`, `colorPickerSwatches`, `colorPickerOpen`
 - PasswordInput: `passwordShow`, `passwordHide`
-- ListBox: `listBoxPlaceholder`
 - Anchor / Button / Card / IconButton: `opensInNewTab`
 - Breadcrumb: `breadcrumb`
 - Tabs (generative UI): `tabList`
