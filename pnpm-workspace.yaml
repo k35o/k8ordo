@@ -29,7 +29,7 @@ catalog:
   '@types/react-dom': 19.3.0
   '@vercel/functions': 3.12.0
   '@vitejs/plugin-basic-ssl': 2.3.0
-  '@vitejs/plugin-react': 6.3.0
+  '@vitejs/plugin-react': 6.3.1
   '@vitejs/plugin-rsc': 0.5.41
   '@vitest/browser': 5.1.2
   '@vitest/browser-playwright': 5.1.2
