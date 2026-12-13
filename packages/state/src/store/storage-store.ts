@@ -144,7 +144,7 @@ const createStorageStore = (
       core.applyNext(target);
       current.settle();
     } catch (error) {
-      // Quota or serialization failure, or a schema that throws on its own
+      // Quota or serialization failure, or a field that throws on its own
       // output: the echo already showed the value, but the caller who awaits
       // learns persistence did not happen.
       current.fail(error);
@@ -165,8 +165,8 @@ const createStorageStore = (
       queueMicrotask(flush);
     }
     Object.assign(pending, resolved);
-    // Canonical echo: the merged state passes the schema right here, so the
-    // next render never shows a value the schema rejects.
+    // Canonical echo: the merged state passes through the fields right here, so
+    // the next render never shows a value a field refuses.
     const echoed = codec.salvage({ ...core.snapshot(), ...pending });
     for (const key of Object.keys(pending)) pending[key] = echoed[key];
     core.applyNext(echoed);
