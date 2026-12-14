@@ -109,7 +109,6 @@ Every component, grouped by its folder in `src/components/`. Each links to its e
 
 ### Forms
 
-- [Autocomplete](docs/references/components.md#autocomplete)
 - [Calendar](docs/references/components.md#calendar)
 - [Checkbox](docs/references/components.md#checkbox)
 - [CheckboxCard](docs/references/components.md#checkboxcard)

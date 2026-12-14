@@ -183,8 +183,8 @@ describe('入力欄の描画', () => {
       /^<select /u,
     ],
     [
-      'Autocomplete',
-      renderers.Autocomplete({
+      'MultiCombobox',
+      renderers.MultiCombobox({
         props: { name: 'tags', label: '名前', options },
         children: [],
         value: [],
@@ -379,8 +379,8 @@ describe('入力欄の描画', () => {
       / required=""/u,
     ],
     [
-      'Autocomplete',
-      renderers.Autocomplete({
+      'MultiCombobox',
+      renderers.MultiCombobox({
         props: { name: 'tags', label: '名前', options, required: true },
         children: [],
         value: [],

@@ -52,7 +52,7 @@ the browser maps them to what the display can show.
 | Token                  | Light      | Dark       | Use                                                                 |
 | ---------------------- | ---------- | ---------- | ------------------------------------------------------------------- |
 | `--color-bg-base`      | white      | gray-800   | Card background                                                     |
-| `--color-bg-raised`    | white      | gray-800   | Overlays (Dialog, Drawer, DropdownMenu, Autocomplete's option list) |
+| `--color-bg-raised`    | white      | gray-800   | Overlays (Dialog, Drawer, DropdownMenu, Combobox's option list)     |
 | `--color-bg-surface`   | gray-50    | gray-950   | Outermost ground: lighter than `bg-subtle` in light, darker in dark |
 | `--color-bg-subtle`    | gray-100   | gray-900   | Page background                                                     |
 | `--color-bg-mute`      | gray-200   | gray-700   | For the hover state                                                 |
@@ -179,7 +179,7 @@ Surfaces outlined only by a shadow or a ground — `Card`'s `shadow` variant,
 `Dialog`, `Drawer`, `Alert`, `Callout` and `Toast`, a user `Message` — gain a
 1px `border-base` outline, as do the `Switch` track and thumb and the `Slider`
 and `Progress` tracks. A focused `DropdownMenu` item and the
-active `Autocomplete` option draw a 2px outline on top of their ground.
+active `Combobox` option draw a 2px outline on top of their ground.
 
 ### `forced-colors: active`
 
@@ -189,7 +189,7 @@ boundaries, focus rings, and selected states visible:
 
 - **Boundaries**: the same outline as under `prefers-contrast: more`; controls with a border keep it
 - **Focus rings**: the `box-shadow` ring disappears and a 2px outline shows instead (the components draw a transparent outline under forced colors, which the browser paints)
-- **Selected states** are painted with system colors: `Highlight` for the selected tab's indicator, a checked `Switch` track, the `Progress` and `Slider` fill, and a selected `Autocomplete` option; `CanvasText` for the dot of a checked `Radio` / `RadioCard` and the thumb of a `Switch`
+- **Selected states** are painted with system colors: `Highlight` for the selected tab's indicator, a checked `Switch` track, the `Progress` and `Slider` fill, and a selected `Combobox` option; `CanvasText` for the dot of a checked `Radio` / `RadioCard` and the thumb of a `Switch`
 - `Separator` is painted `CanvasText` and `Skeleton` `GrayText`
 - A color swatch in `Code` keeps its real color (`forced-color-adjust: none`), because the color is the content
 

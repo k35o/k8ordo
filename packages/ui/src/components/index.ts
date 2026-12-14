@@ -25,7 +25,6 @@ export { Progress } from './feedback/progress';
 export { Skeleton } from './feedback/skeleton';
 export { Spinner } from './feedback/spinner';
 export { type ToastOptions, ToastProvider, useToast } from './feedback/toast';
-export { Autocomplete } from './form/autocomplete';
 export { Calendar } from './form/calendar';
 export { Checkbox } from './form/checkbox';
 export { CheckboxCard, type CheckboxCardOption } from './form/checkbox-card';

@@ -25,20 +25,16 @@ export type Messages = {
   copied: string;
   copyFailed: string;
 
-  autocompletePlaceholder: string;
-  /** 選択済みタグ 1 件の解除 */
-  autocompleteRemoveTag: string;
-  /** 選択済みタグの一括解除 */
-  autocompleteClear: string;
-  /** 絞り込み結果が空のときの表示 */
-  autocompleteEmpty: string;
-
   /** Combobox の候補を開くボタン */
   comboboxToggle: string;
   /** Combobox の候補が見つからなかったとき */
   comboboxEmpty: string;
   /** Combobox の search が失敗したとき */
   comboboxFailed: string;
+  /** multiple の Combobox で、選んだ候補 1 つを外すボタン */
+  comboboxRemoveTag: string;
+  /** multiple の Combobox で、選んだ候補をすべて外すボタン */
+  comboboxClear: string;
 
   fileFieldRemove: string;
   fileFieldTrigger: string;

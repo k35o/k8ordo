@@ -66,7 +66,7 @@ The edge a Drawer slides in from (the `side` prop).
 type Option = Readonly<{ value: string; label: string }>;
 ```
 
-Used for the choices in Radio, Select, Autocomplete, and similar components.
+Used for the choices in Radio, Select, Combobox, and similar components.
 
 ## Component prop types
 

@@ -14,3 +14,11 @@
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
 }
+
+.narrow {
+  width: calc(var(--spacing) * 56);
+}
+
+.verticalFrame {
+  height: calc(var(--spacing) * 80);
+}
