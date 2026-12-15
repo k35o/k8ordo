@@ -74,7 +74,7 @@ const open = async (hostContext: McpUiHostContext = {}) => {
 };
 
 afterEach(async () => {
-  document.documentElement.classList.remove('dark');
+  delete document.documentElement.dataset.colorScheme;
   await Promise.all(bridges.splice(0).map((bridge) => bridge.close()));
 });
 
@@ -119,13 +119,17 @@ it('入力が変わるたびに、今の状態をモデルの文脈に置く', a
     .toContain(String.raw`\"nickname\":\"ordo\"`);
 });
 
-it('ホストの暗い配色に合わせて、ui の dark を付ける', async () => {
+it('ホストの配色を、ui の data-color-scheme に固定する', async () => {
   const { bridge } = await open({ theme: 'light' });
-  expect(document.documentElement).not.toHaveClass('dark');
+  await expect
+    .poll(() => document.documentElement.dataset.colorScheme)
+    .toBe('light');
 
   bridge.setHostContext({ theme: 'dark' });
 
-  await expect.poll(() => document.documentElement).toHaveClass('dark');
+  await expect
+    .poll(() => document.documentElement.dataset.colorScheme)
+    .toBe('dark');
 });
 
 it('ホストが全画面を持つときだけ、全画面への切り替えを出す', async () => {

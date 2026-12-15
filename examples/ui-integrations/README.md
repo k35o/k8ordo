@@ -343,8 +343,8 @@ error that says what to fix. The App:
   the user's next message;
 - puts the data model in the model's context (`ui/update-model-context`) each
   time it changes;
-- adds the `dark` class to its own `<html>` when the host's theme is dark,
-  and keeps `@k8ordo/ui`'s look otherwise;
+- pins the host's theme on its own `<html>` as `data-color-scheme`, and
+  follows the system while the host names none;
 - offers fullscreen when the host has it.
 
 Each call of `show_ui` is a screen of its own. Unlike the playground and the

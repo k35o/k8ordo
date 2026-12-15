@@ -12,9 +12,13 @@ function App() {
         <header className={styles.header}>
           <Heading level="h1">k8ordo UI × CSS Modules</Heading>
           <Switch
-            label="ダークモード"
+            label="ダークに固定"
             changeAction={(checked) => {
-              document.documentElement.classList.toggle('dark', checked);
+              if (checked) {
+                document.documentElement.dataset.colorScheme = 'dark';
+              } else {
+                delete document.documentElement.dataset.colorScheme;
+              }
             }}
           />
         </header>
@@ -30,9 +34,9 @@ function App() {
             <Heading level="h2">コンポーネントはそのまま使える</Heading>
             <p className={styles.note}>
               Button も Switch も、部品が自分で読み込む CSS だけで描画されます。
-              ダークモードの切り替えも{' '}
-              <code className={styles.token}>.dark</code>
-              クラスの付け外しだけです。
+              何もしなければ OS の配色に従い、固定するときも{' '}
+              <code className={styles.token}>data-color-scheme</code>
+              属性を書くだけです。
             </p>
             <div className={styles.actions}>
               <Button

@@ -54,10 +54,14 @@ export function McpAppView({
     [input],
   );
 
-  const isDark = hostContext?.theme === 'dark';
+  const theme = hostContext?.theme;
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', isDark);
-  }, [isDark]);
+    if (theme === undefined) {
+      delete document.documentElement.dataset.colorScheme;
+    } else {
+      document.documentElement.dataset.colorScheme = theme;
+    }
+  }, [theme]);
 
   useEffect(() => {
     if (processor === null) {

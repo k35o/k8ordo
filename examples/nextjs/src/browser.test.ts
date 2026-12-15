@@ -100,17 +100,19 @@ afterAll(async () => {
   next.kill();
 });
 
-// ColorSchemeProvider はシステムの配色に従い、hydrate を終えた後の effect で
-// <html> の dark を書く。配色を dark にして戻すと、ページが hydrate を終えたことが分かる
+// ColorSchemeProvider の scheme は hydrate を終えるとシステムの配色に従い、
+// ヘッダーの切り替えのボタンの文言がそれに合わせて変わる。<html> には配色の
+// 固定しか書かれず、システムの配色では変わらないので、ボタンを読む。配色を
+// dark にして戻すと、ページが hydrate を終えたことが分かる
 const hydrated = async (page: Page): Promise<void> => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page
-    .locator('html.dark')
-    .waitFor({ state: 'attached', timeout: 10_000 });
+    .getByRole('button', { name: /^(ライトにする|Go light)$/ })
+    .waitFor({ timeout: 10_000 });
   await page.emulateMedia({ colorScheme: 'light' });
   await page
-    .locator('html:not(.dark)')
-    .waitFor({ state: 'attached', timeout: 10_000 });
+    .getByRole('button', { name: /^(ダークにする|Go dark)$/ })
+    .waitFor({ timeout: 10_000 });
 };
 
 const errorsOf = (page: Page): string[] => {
@@ -321,7 +323,7 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
     await context.close();
   });
 
-  it('puts dark on <html> from the inline script, before the application’s scripts load', async () => {
+  it('pins dark on <html> from the inline script, before the application’s scripts load', async () => {
     const context = await newContext();
     const page = await context.newPage();
     await page.goto(`${origin}/ja`);
@@ -330,7 +332,9 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
     await page.getByRole('button', { name: 'ライトにする' }).waitFor();
     await context.route('**/_next/static/**/*.js', (route) => route.abort());
     await page.reload();
-    expect(await page.locator('html').getAttribute('class')).toContain('dark');
+    expect(await page.locator('html').getAttribute('data-color-scheme')).toBe(
+      'dark',
+    );
     await context.close();
   });
 
@@ -343,7 +347,9 @@ describe.each(browserTypes)('the Next.js application in $name', ({ type }) => {
     await page.getByRole('button', { name: 'ライトにする' }).waitFor();
     await page.reload();
     await page.getByRole('button', { name: 'ライトにする' }).waitFor();
-    expect(await page.locator('html').getAttribute('class')).toContain('dark');
+    expect(await page.locator('html').getAttribute('data-color-scheme')).toBe(
+      'dark',
+    );
     await context.close();
   });
 
