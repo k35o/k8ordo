@@ -21,6 +21,7 @@ Returns the framework's plugins, React's Vite plugin and the RSC plugin among th
 | `reactCompiler` | `boolean`                | Compiles the client environments with React Compiler. Needs `oxc-transform-react` installed. Defaults to `false`.   |
 | `headers`       | `Record<string, string>` | One set of headers on every response, whatever answers it. Defaults to `{}`.                                        |
 | `csp`           | `ContentSecurityPolicy`  | Sources added to the framework's Content-Security-Policy. See [CSP](csp.md).                                        |
+| `deploy`        | `VercelDeploy`           | Where the build is also written for: `vercel()`. Its options must fit the mode. See [Deploy](deploy.md#vercel).     |
 
 ### Behavior
 
@@ -36,11 +37,13 @@ Returns the framework's plugins, React's Vite plugin and the RSC plugin among th
 All are `TypeError`s thrown when the config loads:
 
 - `framework() needs mode: 'static' or 'server', and got 'spa'`
-- `framework() takes no reactcompiler — under mode: 'static' it takes mode, reactCompiler, headers, csp, site`
+- `framework() takes no reactcompiler — under mode: 'static' it takes mode, reactCompiler, headers, csp, deploy, site`
 - `framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and got none`. The last part names what is wrong: `'<v>' is not a URL`, `'<v>' has a path, /blog — where under the origin the site sits is Vite's base`, a query, a fragment, a protocol other than `http:` or `https:`, or an `@`, which no origin has (the value is then not quoted).
 - `framework() under mode: 'server' takes no site — only mode: 'static' writes files for it to describe`
 - `framework() takes headers as an object of names and values, sent with every response`, and refusals of a header name, an empty value, a control character, or a name given twice in two spellings.
 - `framework() cannot add the "csp" it was given to the page's Content-Security-Policy:`, followed by one line per problem.
+- `framework() under mode: 'static' takes no vercel() maxDuration — a static build deploys no function for it to configure`, the same for `regions`, and `framework() under mode: 'server' takes no vercel() beforeFiles — the handler answers every URL no file names`, the same for `beforeNotFound`. The type of `deploy` refuses these too.
+- `framework() takes deploy as what vercel() from @k8ordo/framework/vercel returns, and got an object`
 - `framework: the pages are served under Vite's base, so base has to be a path from the root, like '/docs/' — got './'`
 - `reactCompiler: true` without `oxc-transform-react` fails with `@vitejs/plugin-react`'s own error.
 

@@ -7,9 +7,11 @@ import type { PluginOption } from 'vite';
 import { metaProblems, policyProblems } from './documents';
 import { headersPlugin, headersRefusal } from './headers';
 import { STATIC_ONLY, TAKEN } from './options';
+import type { ServerVercelDeploy } from './options';
 import { serverMode } from './server-mode';
 import { staticMode } from './static';
 import type { StaticOptions } from './static';
+import type { VercelOptions } from './vercel-output';
 
 export type ServerOptions = EngineOptions & {
   /**
@@ -17,6 +19,11 @@ export type ServerOptions = EngineOptions & {
    * Server Actions, guards and the request API have somewhere to run.
    */
   readonly mode: 'server';
+  /**
+   * Where the build is deployed besides `dist/`: `vercel()` writes
+   * `.vercel/output/`, with the request handler as its one function.
+   */
+  readonly deploy?: ServerVercelDeploy;
 };
 
 /**
@@ -73,6 +80,35 @@ const notAnOrigin = (value: unknown): string | null => {
   return null;
 };
 
+const deployRefusal = (
+  mode: 'static' | 'server',
+  deploy: unknown,
+): string | null => {
+  if (deploy === undefined) return null;
+  if (
+    typeof deploy !== 'object' ||
+    deploy === null ||
+    (deploy as { readonly host?: unknown }).host !== 'vercel'
+  ) {
+    return `framework() takes deploy as what vercel() from @k8ordo/framework/vercel returns, and got ${kindOf(deploy)}`;
+  }
+  const { options } = deploy as { readonly options?: VercelOptions };
+  if (mode === 'static') {
+    const given = (['maxDuration', 'regions'] as const).filter(
+      (name) => options?.[name] !== undefined,
+    );
+    return given.length === 0
+      ? null
+      : `framework() under mode: 'static' takes no vercel() ${given.join(', ')} — a static build deploys no function for ${given.length === 1 ? 'it' : 'them'} to configure`;
+  }
+  const given = (['beforeFiles', 'beforeNotFound'] as const).filter(
+    (name) => options?.[name] !== undefined,
+  );
+  return given.length === 0
+    ? null
+    : `framework() under mode: 'server' takes no vercel() ${given.join(', ')} — the handler answers every URL no file names`;
+};
+
 /**
  * What the type already says, said again when the config is loaded: a
  * `vite.config.js`, or a `vite.config.ts` outside the tsconfig, is never
@@ -109,6 +145,8 @@ const checked = (options: unknown): FrameworkOptions => {
   }
   const refused = headersRefusal(given.headers);
   if (refused !== null) throw new TypeError(refused);
+  const refusedDeploy = deployRefusal(mode, given.deploy);
+  if (refusedDeploy !== null) throw new TypeError(refusedDeploy);
   const staticOnly = STATIC_ONLY.filter((name) => given[name] !== undefined);
   if (mode === 'server' && staticOnly.length > 0) {
     throw new TypeError(
@@ -144,6 +182,6 @@ export const framework = (options: FrameworkOptions): PluginOption[] => {
     ...engine(valid, { mode: valid.mode, runtimeDir: RUNTIME_DIR }),
     ...(valid.mode === 'static'
       ? staticMode(valid, { runtimeDir: RUNTIME_DIR })
-      : [serverMode()]),
+      : [serverMode(valid)]),
   ];
 };

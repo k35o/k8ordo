@@ -17,8 +17,9 @@ import {
   vi,
 } from 'vite-plus/test';
 
-import type { StaticOptions, StaticOutput } from './static';
+import type { StaticOptions } from './static';
 import { staticMode } from './static';
+import { vercel } from './vercel';
 
 // プラグインのフックを Vite の代わりに呼ぶ。ビルドの全体は examples/static-basic
 // の build.test.ts が見ていて、ここではそこから見えない呼ばれ方だけを扱う
@@ -202,10 +203,10 @@ const hooks = (
         '@k8ordo/framework/server',
         importer,
       ),
-    build: (plugins: readonly unknown[] = []) =>
+    build: () =>
       buildApp({
         config: {
-          plugins,
+          plugins: [],
           base: '/',
           publicDir: path.join(root, 'public'),
           logger,
@@ -1004,24 +1005,28 @@ describe('the _redirects a build writes', () => {
   });
 });
 
-/** A host adapter's plugin, keeping what the build handed it. */
-const adapter = () => {
-  const handed: StaticOutput[] = [];
-  return {
-    handed,
-    plugin: {
-      name: 'adapter',
-      api: {
-        writeStatic: (output: StaticOutput) => {
-          handed.push(output);
-        },
-      },
-    },
-  };
+type VercelConfig = {
+  readonly routes: readonly unknown[];
+  readonly overrides?: Readonly<Record<string, { contentType: string }>>;
 };
 
-describe('a build with a host adapter', () => {
-  it('hands it the rewrites after the files and whether 404.html was written, and says nothing of how Cloudflare reads _redirects', async () => {
+const vercelOutput = (...parts: string[]): string =>
+  path.join(root, '.vercel', 'output', ...parts);
+
+const vercelConfig = async (): Promise<VercelConfig> =>
+  JSON.parse(
+    await readFile(vercelOutput('config.json'), 'utf8'),
+  ) as VercelConfig;
+
+const IMMUTABLE_ASSETS = {
+  src: '^\\/assets\\/.+$',
+  headers: { 'cache-control': 'public, max-age=31536000, immutable' },
+  continue: true,
+  important: true,
+};
+
+describe('a build deployed to Vercel', () => {
+  it('routes what no file answers to its shell, and says nothing of how Cloudflare reads _redirects', async () => {
     await routeFiles([...POSTS, 'posts/old/redirect.ts']);
     await handlerAnswering(
       site({
@@ -1030,28 +1035,87 @@ describe('a build with a host adapter', () => {
         '/posts/a%3Ab/index.rsc': { body: 'a:b payload' },
       }),
     );
-    const { handed, plugin } = adapter();
     await listing({ 'posts/[id]/paths.ts': ['1', 'a:b'] });
-    const { build, said } = hooks();
+    const { build, said } = hooks({ deploy: vercel() });
 
-    await build([plugin]);
+    await build();
 
-    expect(handed).toStrictEqual([
+    expect((await vercelConfig()).routes).toStrictEqual([
+      { handle: 'filesystem' },
       {
-        rewrites: [
-          { from: '/posts/old/index.rsc', to: '/posts/!fallback/' },
-          { from: '/posts/:p1', to: '/posts/!fallback/' },
-          { from: '/posts/:p1/index.rsc', to: '/posts/!fallback/index.rsc' },
-        ],
-        notFound: false,
-        types: new Map(),
+        src: '^\\/posts\\/old\\/index\\.rsc$',
+        dest: '/posts/!fallback/index.html',
+        caseSensitive: true,
       },
+      {
+        src: '^\\/posts\\/[^/]+/?$',
+        dest: '/posts/!fallback/index.html',
+        caseSensitive: true,
+      },
+      {
+        src: '^\\/posts\\/[^/]+\\/index\\.rsc$',
+        dest: '/posts/!fallback/index.rsc',
+        caseSensitive: true,
+      },
+      { handle: 'hit' },
+      IMMUTABLE_ASSETS,
     ]);
     expect(await clientFile('_redirects')).toContain('/posts/:p1');
     expect(said.warn).toStrictEqual([]);
+    expect(said.info).toContain('k8ordo: wrote .vercel/output');
   });
 
-  it('hands it the type each route.ts’s GET answered, by the file it wrote', async () => {
+  it('puts the declared headers and the routes vercel() was given around the files', async () => {
+    await handlerAnswering(site());
+    const { build } = hooks({
+      headers: { 'X-Content-Type-Options': 'nosniff' },
+      deploy: vercel({
+        beforeFiles: [
+          { src: '^/old$', status: 308, headers: { Location: '/new' } },
+        ],
+        beforeNotFound: [{ src: '^/.*$', dest: '/not-found.md', status: 404 }],
+      }),
+    });
+
+    await build();
+
+    expect((await vercelConfig()).routes).toStrictEqual([
+      {
+        src: '^/.*$',
+        headers: { 'X-Content-Type-Options': 'nosniff' },
+        continue: true,
+      },
+      { src: '^/old$', status: 308, headers: { Location: '/new' } },
+      { handle: 'filesystem' },
+      { src: '^/.*$', dest: '/not-found.md', status: 404 },
+      { handle: 'hit' },
+      IMMUTABLE_ASSETS,
+    ]);
+  });
+
+  it('puts the client build under the base', async () => {
+    await handlerAnswering({
+      '/site/': { body: '<p>home</p>' },
+      '/site/index.rsc': { body: 'home payload' },
+    });
+
+    await hooks({ deploy: vercel() }, '/site/').build();
+
+    expect(
+      await readFile(vercelOutput('static', 'site', 'index.html'), 'utf8'),
+    ).toBe(await clientFile('index.html'));
+    expect(await clientFile('index.html')).toContain('<p>home</p>');
+  });
+
+  it('writes nothing for Vercel where deploy names nothing', async () => {
+    await handlerAnswering(site());
+
+    await hooks().build();
+
+    await expect(vercelConfig()).rejects.toThrow(/ENOENT/u);
+  });
+
+  it('serves the file each route.ts wrote with the type its GET answered', async () => {
     await routeFiles([
       'feed/route.ts',
       'notes.txt/route.ts',
@@ -1074,19 +1138,16 @@ describe('a build with a host adapter', () => {
         body: '# a b',
       },
     });
-    const { handed, plugin } = adapter();
     await listing({ 'docs/[slug]/paths.ts': ['a b'] });
-    const { build } = hooks();
+    const { build } = hooks({ deploy: vercel() });
 
-    await build([plugin]);
+    await build();
 
-    expect(handed.map((output) => output.types)).toStrictEqual([
-      new Map([
-        ['feed', 'application/rss+xml;charset=utf-8'],
-        ['notes.txt', 'text/plain;charset=UTF-8'],
-        ['docs/a b/article.md', 'text/markdown; charset=utf-8'],
-      ]),
-    ]);
+    expect((await vercelConfig()).overrides).toStrictEqual({
+      'docs/a b/article.md': { contentType: 'text/markdown; charset=utf-8' },
+      feed: { contentType: 'application/rss+xml;charset=utf-8' },
+      'notes.txt': { contentType: 'text/plain;charset=UTF-8' },
+    });
   });
 });
 

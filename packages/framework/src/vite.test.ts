@@ -38,7 +38,7 @@ describe('framework', () => {
       }),
     ).toThrow(
       new TypeError(
-        "framework() takes no routesDir — under mode: 'static' it takes mode, reactCompiler, headers, csp, site",
+        "framework() takes no routesDir — under mode: 'static' it takes mode, reactCompiler, headers, csp, deploy, site",
       ),
     );
     expect(() =>
@@ -46,7 +46,7 @@ describe('framework', () => {
       framework({ mode: 'server', reactcompiler: true, paths: [] }),
     ).toThrow(
       new TypeError(
-        "framework() takes no reactcompiler, paths — under mode: 'server' it takes mode, reactCompiler, headers, csp",
+        "framework() takes no reactcompiler, paths — under mode: 'server' it takes mode, reactCompiler, headers, csp, deploy",
       ),
     );
   });

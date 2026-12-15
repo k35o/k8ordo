@@ -68,11 +68,17 @@ import { framework } from '@k8ordo/framework/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  plugins: [framework({ mode: 'server' }), vercel({ regions: ['hnd1'] })],
+  plugins: [
+    framework({ mode: 'server', deploy: vercel({ regions: ['hnd1'] }) }),
+  ],
 });
 ```
 
-After `vite build`, writes `.vercel/output/` for `vercel deploy --prebuilt`.
+```ts
+function vercel(options?: VercelOptions): VercelDeploy;
+```
+
+Given to `framework()` as `deploy`, never as a plugin of its own. After `vite build`, the build is also written as `.vercel/output/` for `vercel deploy --prebuilt`.
 
 | Option           | Modes  | Description                                                        |
 | ---------------- | ------ | ------------------------------------------------------------------ |
@@ -81,10 +87,19 @@ After `vite build`, writes `.vercel/output/` for `vercel deploy --prebuilt`.
 | `beforeFiles`    | static | Vercel routes tried before any file. Passed through unchecked.     |
 | `beforeNotFound` | static | Vercel routes tried after the files and shells, before `404.html`. |
 
-- Under a server, the client is static files and one streaming Node.js function answers everything else. `headers` become one route ahead of the rest.
-- Under static mode there is no function. Shells are rewrites, `404.html` answers under 404, and a `route.ts` file keeps the `Content-Type` its `GET` answered.
+- Under a server, the client is static files and one streaming Node.js function answers everything else. `headers` become one route ahead of the rest. `dist/server.js` is still written.
+- Under static mode there is no function. Shells are rewrites, `404.html` answers under 404, and a `route.ts` file keeps the `Content-Type` its `GET` answered. `_redirects` is still written, for `vite preview` and `serve`, and the build says nothing of how Cloudflare would read it.
 - When the application imports `waitUntil`, the function uses the application's `@vercel/functions`. Without it installed the build stops: `the build for Vercel cannot keep the function running after its answer — on Vercel waitUntil() goes through @vercel/functions, which is not installed here, and this imports waitUntil from @k8ordo/framework/server:` followed by the files.
-- `vercel() takes beforeFiles and beforeNotFound under mode: 'static' only — under mode: 'server' the handler answers every URL no file names`, and the reverse for `maxDuration` and `regions`.
+
+### Errors
+
+The type of `deploy` refuses an option the mode has nothing for. `framework()` refuses it again when the config loads, as a `TypeError` naming what was given:
+
+- `framework() under mode: 'server' takes no vercel() beforeFiles — the handler answers every URL no file names`
+- `framework() under mode: 'static' takes no vercel() maxDuration, regions — a static build deploys no function for them to configure`
+- `framework() takes deploy as what vercel() from @k8ordo/framework/vercel returns, and got an object`
+
+`vercel()` itself throws a `TypeError` for a `maxDuration` that is not a whole number of seconds: `vercel() takes maxDuration as a whole number of seconds or 'max', and got 1.5`.
 
 ## Under a base
 
@@ -96,9 +111,10 @@ A page open from before a deploy keeps working: a navigation whose payload names
 
 ## Types
 
-| Type            | Description                           |
-| --------------- | ------------------------------------- |
-| `ServeOptions`  | `{ dist?, port?, host? }`.            |
-| `Server`        | `{ port, url, close }`.               |
-| `VercelOptions` | The options of `vercel()`.            |
-| `VercelRoute`   | A route in Vercel's Build Output API. |
+| Type            | Description                            |
+| --------------- | -------------------------------------- |
+| `ServeOptions`  | `{ dist?, port?, host? }`.             |
+| `Server`        | `{ port, url, close }`.                |
+| `VercelOptions` | The options of `vercel()`.             |
+| `VercelDeploy`  | What `vercel()` returns, for `deploy`. |
+| `VercelRoute`   | A route in Vercel's Build Output API.  |

@@ -3,8 +3,6 @@ import type { Connect, Plugin } from 'vite';
 /** The headers `framework({ headers })` declares for every response. */
 export type DeclaredHeaders = Readonly<Record<string, string>>;
 
-const PLUGIN = 'k8ordo:headers';
-
 /** A field name as HTTP spells one: a token. */
 const NAME = /^[!#$%&'*+\-.^`|~\w]+$/u;
 
@@ -74,7 +72,6 @@ type Send = (server: {
  * `vite dev` and `vite preview` sending the declared headers: set before
  * anything answers, so they are on a module, a page, a file and an error
  * alike, and whatever answers may still write the same name over them.
- * Its `api` is where a host adapter reads what was declared.
  */
 export const headersPlugin = (
   headers: DeclaredHeaders,
@@ -90,19 +87,8 @@ export const headersPlugin = (
     });
   };
   return {
-    name: PLUGIN,
-    api: { headers },
+    name: 'k8ordo:headers',
     configureServer: send,
     configurePreviewServer: send,
   };
 };
-
-/** The headers the `framework()` among these plugins declared. */
-export const declaredHeaders = (
-  plugins: ReadonlyArray<{ readonly name: string; readonly api?: unknown }>,
-): DeclaredHeaders =>
-  (
-    plugins.find(({ name }) => name === PLUGIN)?.api as
-      | { readonly headers: DeclaredHeaders }
-      | undefined
-  )?.headers ?? {};
