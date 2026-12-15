@@ -5,7 +5,7 @@ import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
 import { defineRoutes } from './define-routes';
 import type { PatternOf } from './define-routes';
 import { href } from './links';
-import type { ParamsOf, PathFor } from './paths';
+import type { ParamsOf } from './paths';
 
 const Home: FC = () => null;
 const LocaleLayout: FC = () => null;
@@ -427,12 +427,6 @@ describe('a rest param', () => {
     expectTypeOf<Docs['locale']>().toEqualTypeOf<string>();
     expectTypeOf<Docs['path']>().toEqualTypeOf<readonly string[]>();
     expectTypeOf<keyof Docs>().toEqualTypeOf<'locale' | 'path'>();
-  });
-
-  it('types its paths as everything below the prefix', () => {
-    expectTypeOf<
-      PathFor<'/files/:path+'>
-    >().toEqualTypeOf<`/files/${string}`>();
   });
 });
 

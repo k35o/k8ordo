@@ -21,10 +21,6 @@ const WITHHELD: Readonly<Record<string, string>> = {
     'what the generated table checks error.tsx against; the component itself takes ErrorProps',
   ParamsOf:
     'the params as strings, which layouts and guards receive; a route file reads LayoutProps or Guard, which take its pattern',
-  ParamsDeclarationFor:
-    'what the generated table checks a params export against',
-  ParsedParams: 'what the generated table types pages by',
-  ParsedParamsMap: 'what the generated Register types links by',
   Register:
     'the generated register.gen.ts merges into it, as RouterRegister through @k8ordo/framework/generated',
   Match: 'the match of a hand-written table',
@@ -36,8 +32,6 @@ const WITHHELD: Readonly<Record<string, string>> = {
     "the patterns of a hand-written table; RegisteredPattern is the generated table's",
   NavigablePatternOf:
     "the linkable patterns of a hand-written table; RegisteredNavigablePattern is the generated table's",
-  PathFor:
-    'the path type a pattern spells; a link is written through href, against RegisteredNavigablePattern',
   ParamValue:
     'a building block of BoundParams and RegisteredParams, which are re-exported',
 };
@@ -48,11 +42,6 @@ const WITHHELD: Readonly<Record<string, string>> = {
  */
 const REPLACED: Readonly<Record<string, string>> = {
   href: 'fills [locale] with the current locale, so a framework application binds no locale itself',
-  PageProps:
-    'a route file’s type, which reads the framework’s Register for its search',
-  LayoutProps: 'a route file’s type, beside PageProps',
-  RouteContext: 'a route file’s type, beside PageProps',
-  RegisteredPageParams: 'what PageProps and RouteContext type params by',
 };
 
 /** The names a module exports, types included, by the module they come from. */

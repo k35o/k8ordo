@@ -102,6 +102,6 @@ On `/products/42`, `id` is `'42'`. Clicking the link changes the page without lo
 - [Location](references/location.md): `usePathname`, `useMatch`, `matchPath`, `usePendingPathname`
 - [Navigation](references/navigation.md): which navigations change the page, `finished`, scroll, focus, back and forward, transition types
 - [Page views](references/page-views.md): `usePageView`
-- [Types](references/types.md): `Register`, the pattern and params types, the framework's `PageProps`
+- [Types](references/types.md): `Register`, the pattern and params types
 - [Host](references/host.md): `@k8ordo/router/host`, for building a host of your own
 - [Testing](references/testing.md): `resetRouter`, and testing pages that navigate

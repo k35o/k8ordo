@@ -37,6 +37,7 @@ export const page = '/products' satisfies RedirectTarget;
 export const named = '/:locale/new' satisfies RedirectTarget;
 export const valued = '/en/new' satisfies RedirectTarget;
 export const rest = { to: '/files/:path+', permanent: true } satisfies RedirectTarget;
+export const restValued = '/files/a/b' satisfies RedirectTarget;
 export const elsewhere = 'https://example.com/products' satisfies RedirectTarget;
 export const missing = '/prodcts' satisfies RedirectTarget;
 `);

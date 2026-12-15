@@ -64,7 +64,6 @@ describe('a pattern the registered table does not have', () => {
   it('is reported against the patterns the table has', async () => {
     const output = await diagnosticsOf(`
 import { defineRoutes, href, matchPath } from '@k8ordo/router';
-import type { PageProps } from '@k8ordo/router';
 
 const Page = () => null;
 const routes = defineRoutes({
@@ -76,15 +75,11 @@ declare module '@k8ordo/router' {
 }
 
 href('/membrs');
-export type Props = PageProps<'/membrs'>;
 matchPath('/membrs/*', '/');
 `);
     const union = `'"/" | "/members" | "/posts/:id"'`;
     expect(output).toContain(
       `Argument of type '"/membrs"' is not assignable to parameter of type ${union}`,
-    );
-    expect(output).toContain(
-      `Type '"/membrs"' does not satisfy the constraint ${union}`,
     );
     expect(output).toContain(
       `Argument of type '"/membrs/*"' is not assignable to parameter of type 'MatchablePattern'`,
@@ -93,10 +88,9 @@ matchPath('/membrs/*', '/');
 });
 
 describe('a rest param in the registered table', () => {
-  it('reaches a page, a route.ts and useMatch as an array, and a link takes one', async () => {
+  it('reaches matchPath as an array, and a link takes one', async () => {
     const output = await diagnosticsOf(`
 import { defineRoutes, href, matchPath } from '@k8ordo/router';
-import type { PageProps, RouteContext } from '@k8ordo/router';
 
 const Page = () => null;
 const routes = defineRoutes({ '/files': Page, '/files/:path+': Page });
@@ -108,42 +102,12 @@ declare module '@k8ordo/router' {
 const segments: readonly string[] = ['a', 'b'];
 href('/files/:path+', { path: segments });
 href('/files/:path+', { path: ['a', 1] });
-export const page: readonly string[] = ({} as PageProps<'/files/:path+'>).params.path;
-export const route: readonly string[] = ({} as RouteContext<'/files/:path+'>).params.path;
 export const matched: readonly string[] | undefined = matchPath('/files/:path+', '/files/a')?.path;
 
 href('/files/:path+', { path: 'a/b' });
-export const one: string = ({} as PageProps<'/files/:path+'>).params.path;
 `);
-    expect(output.split('\n')).toHaveLength(2);
-    expect(output).toContain(
-      `app.ts(19,25): error TS2322: Type 'string' is not assignable to type 'readonly ParamValue[]'.`,
-    );
-    expect(output).toContain(
-      `app.ts(20,14): error TS2322: Type 'readonly string[]' is not assignable to type 'string'.`,
-    );
-  }, 60_000);
-});
-
-describe('LayoutProps', () => {
-  it('takes the pattern of a layout with no page of its own, where PageProps does not', async () => {
-    const output = await diagnosticsOf(`
-import { defineRoutes } from '@k8ordo/router';
-import type { LayoutProps, PageProps } from '@k8ordo/router';
-
-const Page = () => null;
-const routes = defineRoutes({ '/blog/:slug/comments': Page });
-
-declare module '@k8ordo/router' {
-  interface Register { routes: typeof routes }
-}
-
-export const slug: string = ({} as LayoutProps<'/blog/:slug'>).params.slug;
-export type Props = PageProps<'/blog/:slug'>;
-`);
-    expect(output.split('\n')).toHaveLength(1);
-    expect(output).toContain(
-      `Type '"/blog/:slug"' does not satisfy the constraint '"/blog/:slug/comments"'`,
+    expect(output).toBe(
+      `app.ts(16,25): error TS2322: Type 'string' is not assignable to type 'readonly ParamValue[]'.`,
     );
   }, 60_000);
 });
@@ -157,22 +121,17 @@ describe('an application that registers no table', () => {
   it('is told why wherever it names a pattern', async () => {
     const output = await diagnosticsOf(`
 import { href, matchPath, useMatch, useParams } from '@k8ordo/router';
-import type { PageProps, RouteContext } from '@k8ordo/router';
 
 href('/about');
 matchPath('/about', '/about');
 useMatch('/docs/*');
 useParams('/about');
-export type Props = PageProps<'/about'>;
-export type Context = RouteContext<'/about'>;
 `);
     expect(output.split('\n')).toStrictEqual([
-      `app.ts(5,6): error TS2345: Argument of type '"/about"' is not assignable to parameter of type '${UNREGISTERED}'.`,
-      `app.ts(6,11): error TS2345: Argument of type '"/about"' is not assignable to parameter of type '${UNREGISTERED}'.`,
-      `app.ts(7,10): error TS2345: Argument of type '"/docs/*"' is not assignable to parameter of type '${UNREGISTERED}'.`,
-      `app.ts(8,11): error TS2345: Argument of type '"/about"' is not assignable to parameter of type '${UNREGISTERED}'.`,
-      `app.ts(9,31): error TS2344: Type '"/about"' does not satisfy the constraint '${UNREGISTERED}'.`,
-      `app.ts(10,36): error TS2344: Type '"/about"' does not satisfy the constraint '${UNREGISTERED}'.`,
+      `app.ts(4,6): error TS2345: Argument of type '"/about"' is not assignable to parameter of type '${UNREGISTERED}'.`,
+      `app.ts(5,11): error TS2345: Argument of type '"/about"' is not assignable to parameter of type '${UNREGISTERED}'.`,
+      `app.ts(6,10): error TS2345: Argument of type '"/docs/*"' is not assignable to parameter of type '${UNREGISTERED}'.`,
+      `app.ts(7,11): error TS2345: Argument of type '"/about"' is not assignable to parameter of type '${UNREGISTERED}'.`,
     ]);
   }, 60_000);
 });
