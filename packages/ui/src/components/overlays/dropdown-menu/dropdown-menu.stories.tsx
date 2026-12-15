@@ -64,11 +64,29 @@ export const Default = meta.story({
   },
 });
 
-export const TriggerByIcon = meta.story({
+export const TriggerWithIcon = meta.story({
   render: () => (
     <DropdownMenu.Root>
-      <DropdownMenu.IconTrigger
+      <DropdownMenu.Trigger icon={<MoonIcon size="sm" />} label="テーマ" />
+      <DropdownMenu.Content>
+        <DropdownMenu.Item label="ライト" onAction={() => undefined} />
+      </DropdownMenu.Content>
+    </DropdownMenu.Root>
+  ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole('button', { name: 'テーマ' });
+    await expect(trigger).toHaveTextContent('テーマ');
+    await expect(trigger).not.toHaveAttribute('aria-label');
+    await expect(trigger.querySelectorAll('svg')).toHaveLength(2);
+  },
+});
+
+export const TriggerIconOnly = meta.story({
+  render: () => (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger
         icon={<MoonIcon size="lg" />}
+        iconOnly
         label="テーマ切替"
       />
       <DropdownMenu.Content>
@@ -93,12 +111,18 @@ export const TriggerByIcon = meta.story({
       </DropdownMenu.Content>
     </DropdownMenu.Root>
   ),
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, canvasElement, userEvent }) => {
     const trigger = canvas.getByRole('button', {
       name: 'テーマ切替',
     });
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
+    await expect(trigger.textContent).toBe('');
+    await expect(canvasElement.querySelector('[role="tooltip"]')).toBeNull();
     trigger.focus();
     await userEvent.keyboard('{Enter}');
+    await waitFor(() => {
+      expect(screen.getByRole('menuitem', { name: 'ライト' })).toHaveFocus();
+    });
   },
 });
 
@@ -364,8 +388,9 @@ export const TriggerProps = meta.story({
         </DropdownMenu.Content>
       </DropdownMenu.Root>
       <DropdownMenu.Root>
-        <DropdownMenu.IconTrigger
+        <DropdownMenu.Trigger
           icon={<MoonIcon size="sm" />}
+          iconOnly
           label="テーマ切替"
           size="sm"
           variant="skeleton"

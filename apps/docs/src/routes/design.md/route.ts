@@ -416,7 +416,7 @@ import { ToastProvider, Button, Card } from '@k8ordo/ui';
 - **Drawer** — \`title\` か \`label\`, \`description?\`, \`isOpen?\`/\`defaultOpen?\`/\`onChange?(isOpen)\`, \`side: 'left'|'right'\`（\`DrawerSide\`）
 - **Popover**（compound: \`Root\` / \`Trigger\` / \`Content\`、\`placement\`。いつも dialog で、\`Content\` は \`label\` を名前にして面（地・角丸・影）を描く。余白は中身で作る）
 - **Tooltip**（compound: \`Root\` / \`Trigger\` / \`Content\`、\`placement\`）
-- **DropdownMenu**（compound: \`Root\`(\`placement\`) / \`Trigger\`(\`label\`, \`size\`, \`variant\`, \`color\`) / \`IconTrigger\`(\`icon\`, \`label\`, \`size\`, \`variant\`, \`color\`) / \`Content\` / \`Item\`(\`label\` と \`onAction\`、またはリンクなら \`href\`) / \`RadioGroup\`(\`label\`, \`value\` / \`defaultValue\`, \`changeAction\`) / \`RadioItem\`(\`label\`, \`value\`)）
+- **DropdownMenu**（compound: \`Root\`(\`placement\`) / \`Trigger\`(\`label\`, \`icon?\`, \`iconOnly?\`, \`size\`, \`variant\`, \`color\`。\`iconOnly\` は \`icon\` だけのボタンで \`label\` を読み上げの名前にする) / \`Content\` / \`Item\`(\`label\` と \`onAction\`、またはリンクなら \`href\`) / \`RadioGroup\`(\`label\`, \`value\` / \`defaultValue\`, \`changeAction\`) / \`RadioItem\`(\`label\`, \`value\`)）
 
 ### Icons
 

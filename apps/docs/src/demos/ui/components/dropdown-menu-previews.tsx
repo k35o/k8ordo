@@ -19,14 +19,28 @@ export function DropdownMenuBasicPreview() {
 
 export function DropdownMenuIconTriggerPreview() {
   return (
-    <DropdownMenu.Root>
-      <DropdownMenu.IconTrigger icon={<MoonIcon size="lg" />} label="Theme" />
-      <DropdownMenu.Content>
-        <DropdownMenu.Item label="Light" onAction={() => undefined} />
-        <DropdownMenu.Item label="Dark" onAction={() => undefined} />
-        <DropdownMenu.Item label="System" onAction={() => undefined} />
-      </DropdownMenu.Content>
-    </DropdownMenu.Root>
+    <>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger icon={<MoonIcon size="sm" />} label="Theme" />
+        <DropdownMenu.Content>
+          <DropdownMenu.Item label="Light" onAction={() => undefined} />
+          <DropdownMenu.Item label="Dark" onAction={() => undefined} />
+          <DropdownMenu.Item label="System" onAction={() => undefined} />
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger
+          icon={<MoonIcon size="lg" />}
+          iconOnly
+          label="Theme"
+        />
+        <DropdownMenu.Content>
+          <DropdownMenu.Item label="Light" onAction={() => undefined} />
+          <DropdownMenu.Item label="Dark" onAction={() => undefined} />
+          <DropdownMenu.Item label="System" onAction={() => undefined} />
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>
+    </>
   );
 }
 

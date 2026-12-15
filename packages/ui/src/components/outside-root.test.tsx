@@ -71,11 +71,6 @@ const OUTSIDE: ReadonlyArray<readonly [string, FC, string]> = [
     POPOVER,
   ],
   ['DropdownMenu.Trigger', () => <DropdownMenu.Trigger label="x" />, POPOVER],
-  [
-    'DropdownMenu.IconTrigger',
-    () => <DropdownMenu.IconTrigger icon={null} label="x" />,
-    POPOVER,
-  ],
   ['DropdownMenu.Content', () => <DropdownMenu.Content />, MENU],
   [
     'DropdownMenu.Item',
