@@ -86,8 +86,6 @@ const described = (value: unknown): string =>
         ? JSON.stringify(value)
         : String(value);
 
-// write は既定値と同じ値を空で返す（URL が既定値を書かない綴り）。入力欄の
-// 既定値は宣言から作らないので、初期値は宣言の default を外して綴る
 const spelledAs = (
   api: string,
   name: string,
@@ -99,10 +97,7 @@ const spelledAs = (
       `${api}: values hold "${name}", a ${field['~kind']} field, which a page never carries a value back into`,
     );
   }
-  const { default: _ignored, ...bare } = field as FieldData & {
-    default?: unknown;
-  };
-  const spelled = write(bare, value);
+  const spelled = write(field, value);
   if (spelled === null) {
     throw new TypeError(
       `${api}: values hold ${described(value)} for "${name}", which field.${field['~kind']}() cannot spell`,

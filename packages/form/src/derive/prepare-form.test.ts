@@ -264,6 +264,43 @@ describe('prepareForm', () => {
     });
   });
 
+  it('spells a value equal to the default, and leaves an empty value empty whatever the default', () => {
+    const { initial } = prepareForm(
+      defineForm({
+        fields: {
+          title: field.string({ default: 'Untitled' }),
+          name: field.string({ default: 'k8o' }),
+          count: field.integer({ default: 1 }),
+          sort: field.enum(['new', 'old'], { default: 'new' }),
+          done: field.boolean({ default: false }),
+          topics: field.list(field.enum(['a', 'b']), { default: ['a'] }),
+          picks: field.list(field.enum(['a', 'b']), { default: ['a'] }),
+        },
+      }),
+      {
+        values: {
+          title: '',
+          name: 'k8o',
+          count: 1,
+          sort: 'new',
+          done: false,
+          topics: ['a'],
+          picks: [],
+        },
+      },
+    );
+    expect(initial).toStrictEqual({
+      values: {
+        name: 'k8o',
+        count: '1',
+        sort: 'new',
+        topics: ['a'],
+        picks: [],
+      },
+      rows: {},
+    });
+  });
+
   it('derives no values to start from when it is handed none', () => {
     expect(
       prepareForm(defineForm({ fields: { title: field.string() } })),
