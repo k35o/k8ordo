@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 import type {
   NavigablePatternOf,
   PatternOf,
@@ -22,7 +20,10 @@ import type { ParamsOf, ParamValue } from './paths';
  * table everywhere — without any component importing the table's value.
  * Only `<Router>` touches the value; everything else needs just the string
  * pattern, so the routes-module → pages → routes-module import cycle never
- * forms. Declared as an interface — the one exception to the repository's
+ * forms. Besides `routes` it holds one more key, `params`: per pattern, the
+ * params a link takes where they are not strings, which `@k8ordo/framework`
+ * writes from the declarations its route files export (`RegisteredParams`).
+ * Declared as an interface — the one exception to the repository's
  * type-only rule — because declaration merging is the entire mechanism.
  */
 // oxlint-disable-next-line typescript/consistent-type-definitions, typescript/no-empty-object-type -- augmentation needs a merge-open interface
@@ -109,65 +110,3 @@ export type RegisteredParams<P extends string> =
       ? Omit<LooseParamsOf<P>, keyof RegisteredParamsMap[P]> &
           RegisteredParamsMap[P]
       : LooseParamsOf<P>;
-
-/**
- * What a page under this pattern receives as `params`: the declarations' output
- * where the framework ran one (the registered `params` map, written by the
- * generator), and the strings the URL carried elsewhere.
- */
-export type RegisteredPageParams<P extends string> = Register extends {
-  params: infer M;
-}
-  ? P extends keyof M
-    ? M[P]
-    : ParamsOf<P>
-  : ParamsOf<P>;
-
-/**
- * The search a page receives — only a page that declared what it reads, by
- * exporting `search` (the generated `Register` says which, and what it
- * reads into). Every other page never sees the search.
- */
-type SearchProps<P extends string> = P extends keyof RegisteredSearch
-  ? { readonly search: RegisteredSearch[P] }
-  : object;
-
-type RegisteredSearch = Register extends { search: infer M } ? M : object;
-
-/**
- * The props a `page.tsx` receives under the framework, by the pattern its
- * directory puts it under: `params` typed by the declarations along its stack,
- * the `pathname` this render is for, and for a page that exports `search`,
- * the `search` it reads. It is how a
- * page writes its props: the pattern is named once and the declarations say
- * the rest. The generated table checks the same thing at the import.
- */
-export type PageProps<P extends RegisteredPattern> = {
-  readonly params: RegisteredPageParams<P>;
-  readonly pathname: string;
-} & SearchProps<P>;
-
-/**
- * The props a `layout.tsx` receives, by the prefix every route below it
- * shares — any pattern, a layout whose directory has no page of its own
- * included: the generated table checks the props against the layout's own
- * pattern at the import, so a wrong one fails there. Its params are strings
- * whatever it declared: a `not-found.tsx` renders under it whether or not
- * its declarations accepted, and a typed value there would be a lie.
- */
-export type LayoutProps<P extends string> = {
-  readonly params: ParamsOf<P>;
-  readonly pathname: string;
-  readonly children: ReactNode;
-};
-
-/**
- * What a `route.ts` method export receives under the framework, by the
- * pattern its directory puts it under: the request, and `params` typed by
- * the declarations along its stack — the same as a page receives. Mode-free: a
- * build into files calls `GET` with a request of its own.
- */
-export type RouteContext<P extends RegisteredPattern> = {
-  readonly request: Request;
-  readonly params: RegisteredPageParams<P>;
-};

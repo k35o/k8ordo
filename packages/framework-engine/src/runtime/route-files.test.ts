@@ -2,7 +2,7 @@ import { field } from '@k8ordo/field';
 import type { Field, ObjectData } from '@k8ordo/field';
 import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
-import type { ParamsDeclarationFor, ParsedParams } from './paths';
+import type { ParamsDeclarationFor, ParsedParams } from './route-files';
 
 type LocaleLayout = Field<
   { locale: 'en' | 'ja' | undefined; year: number | undefined },

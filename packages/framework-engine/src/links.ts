@@ -1,6 +1,8 @@
 import { currentLocale } from '@k8ordo/contracts';
 import { bindParams } from '@k8ordo/router';
-import type { BoundHref, Register } from '@k8ordo/router';
+import type { BoundHref } from '@k8ordo/router';
+
+import type { Register } from './runtime/route-files';
 
 /**
  * The params `href` fills in by itself, as the generated `Register` names

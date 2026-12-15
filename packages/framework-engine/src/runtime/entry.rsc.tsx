@@ -22,19 +22,7 @@ import { envProblem } from 'virtual:k8ordo/env';
 // locale の集合は評価されたときに自分を登録する。下の表が読み込むレイアウト
 // より先に評価させないと、集合を import しないルートの文言が集合を知らない
 import 'virtual:k8ordo/locales';
-import {
-  catchAllDeclarations,
-  fallbacks,
-  guards,
-  pageModules,
-  paramDeclarations,
-  paths,
-  redirects,
-  routeModules,
-  routes,
-  searchDefinitions,
-} from 'virtual:k8ordo/routes';
-import type { Leaf } from 'virtual:k8ordo/routes';
+import table from 'virtual:k8ordo/routes';
 
 import type { Mode } from '../host';
 import { noticeCancel } from './cancel';
@@ -78,8 +66,22 @@ import {
 } from './request-scope';
 import type { HandlerContext } from './request-scope';
 import { methodNotAllowed, routeAnswerFor, runRoute } from './route';
+import type { Leaf } from './route-files';
 import { searchDefinitionOf } from './search';
 import { shellParams } from './shell';
+
+const {
+  catchAllDeclarations,
+  fallbacks,
+  guards,
+  pageModules,
+  paramDeclarations,
+  paths,
+  redirects,
+  routeModules,
+  routes,
+  searchDefinitions,
+} = table;
 
 type ActionResult = {
   returnValue?: unknown;

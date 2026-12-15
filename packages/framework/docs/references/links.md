@@ -34,7 +34,9 @@ Its errors are the router's: `href: "/products/:id" needs a value for ":id"`, an
 | `isNotFound`         | Whether a caught error is `notFound()`'s.                                           |
 | `withBase`           | Puts Vite's base in front of a path outside the table, such as a file in `public/`. |
 
-Types: `PageProps`, `LayoutProps`, `RouteContext`, `ErrorProps`, `PageView`, `MatchablePattern`, `MatchOptions`, `BoundParams`, `BoundHref`, `RegisteredPattern`, `RegisteredNavigablePattern`, `RegisteredParams`, `RegisteredPageParams`.
+Types: `ErrorProps`, `PageView`, `MatchablePattern`, `MatchOptions`, `BoundParams`, `BoundHref`, `RegisteredPattern`, `RegisteredNavigablePattern`, `RegisteredParams`.
+
+The types route files are written with are the framework's own: `PageProps`, `LayoutProps`, `RouteContext`, `RedirectTarget` (see [Routes](routes.md)), `RegisteredPageParams` and `Paths` (see [Params](params.md)).
 
 `Router`, `Outlet`, `useParams` and `defineRoutes` are withheld: the framework renders the table itself, and a page receives `params` as a prop. Under a `fallback.tsx` shell, `usePathname` and `useMatch` wait for the browser, so put them under a `<Suspense>`.
 

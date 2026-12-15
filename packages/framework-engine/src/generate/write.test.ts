@@ -156,7 +156,7 @@ describe('generate, for a page that exports search', () => {
   it('writes a table that imports nothing of @k8ordo/state, which the page imports itself', async () => {
     const { problems, written } = await generateSearchPage();
     expect(problems).toStrictEqual([]);
-    expect(written).toContain('export const searchDefinitions = {');
+    expect(written).toContain('const searchDefinitions = {');
     expect(written).not.toMatch(/from '@k8ordo\/state/u);
   });
 });
@@ -234,7 +234,7 @@ describe('generate, for a page with a fallback.tsx', () => {
 
   it('writes no shell, and imports nothing of it, under a running server', async () => {
     const source = await generatedTableIn('server');
-    expect(source).toContain('export const fallbacks = {} as const;');
+    expect(source).toContain('const fallbacks = {} as const;');
     expect(source).not.toContain('posts/[id]/fallback');
   });
 });
