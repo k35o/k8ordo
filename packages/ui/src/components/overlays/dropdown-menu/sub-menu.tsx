@@ -1,7 +1,13 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useId, useRef, useState } from 'react';
+import {
+  useEffectEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import type {
   FC,
   FocusEvent,
@@ -11,6 +17,7 @@ import type {
 } from 'react';
 
 import { mergeRefs } from '../../../helpers';
+import type { Placement } from '../../../types/variables';
 import { ChevronRightIcon } from '../../icons/chevron-right';
 import { useCanHover, useHoverIntent, useListNavigation } from '../_internal';
 import { PopoverBase } from '../popover';
@@ -31,15 +38,31 @@ export type SubMenuProps = PropsWithChildren<{
   label: string;
 }>;
 
+// サブメニューは行の終わり側に開き、その側の矢印キーで開いて、反対側で閉じる。
+// 右から左の一覧では左右が入れ替わる
+const isRightToLeft = (element: Element): boolean =>
+  getComputedStyle(element).direction === 'rtl';
+
+const openKeyOf = (element: Element): string =>
+  isRightToLeft(element) ? 'ArrowLeft' : 'ArrowRight';
+
+const closeKeyOf = (element: Element): string =>
+  isRightToLeft(element) ? 'ArrowRight' : 'ArrowLeft';
+
 export const SubMenu: FC<SubMenuProps> = ({ label, children }) => {
   // メニューの外に置かれたとき、共有のポップオーバーの文ではなくメニューの文で
   // 拒むよう、親のメニューを先に読む
   const parentMenu = useMenuContext();
+  const [placement, setPlacement] = useState<Placement>('right-start');
   // hover で開いたときにフォーカスを奪わない。キーボードで開いたときだけ
   // 先頭の項目へ送る
   return (
-    <PopoverBase.Root moveFocus={false} placement="right-start" role="menu">
-      <SubMenuInner label={label} parentMenu={parentMenu}>
+    <PopoverBase.Root moveFocus={false} placement={placement} role="menu">
+      <SubMenuInner
+        label={label}
+        onPlacement={setPlacement}
+        parentMenu={parentMenu}
+      >
         {children}
       </SubMenuInner>
     </PopoverBase.Root>
@@ -49,9 +72,10 @@ export const SubMenu: FC<SubMenuProps> = ({ label, children }) => {
 const SubMenuInner: FC<
   PropsWithChildren<{
     label: string;
+    onPlacement: (placement: Placement) => void;
     parentMenu: ReturnType<typeof useMenuContext>;
   }>
-> = ({ label, parentMenu, children }) => {
+> = ({ label, onPlacement, parentMenu, children }) => {
   const id = useId();
   const popover = usePopoverContext();
   const canHover = useCanHover('(hover: hover) and (pointer: fine)');
@@ -99,6 +123,29 @@ const SubMenuInner: FC<
     }
   });
 
+  // 開く側は書字方向で決まるので、開く直前に読む。beforetoggle の中の更新は
+  // 描く前に反映されるので、逆側に一瞬出ることはない
+  const { popoverRef } = popover;
+  const handleBeforeToggle = useEffectEvent((event: ToggleEvent) => {
+    const trigger = triggerRef.current;
+    if (event.newState === 'open' && trigger !== null) {
+      onPlacement(isRightToLeft(trigger) ? 'left-start' : 'right-start');
+    }
+  });
+  useLayoutEffect(() => {
+    const element = popoverRef.current;
+    if (element === null) {
+      return undefined;
+    }
+    const listener = (event: ToggleEvent) => {
+      handleBeforeToggle(event);
+    };
+    element.addEventListener('beforetoggle', listener);
+    return () => {
+      element.removeEventListener('beforetoggle', listener);
+    };
+  }, [popoverRef]);
+
   const openByKeyboard = () => {
     openedByKeyboardRef.current = true;
     popover.show();
@@ -109,7 +156,7 @@ const SubMenuInner: FC<
     if (
       event.key === 'Enter' ||
       event.key === ' ' ||
-      event.key === 'ArrowRight'
+      event.key === openKeyOf(event.currentTarget)
     ) {
       event.preventDefault();
       openByKeyboard();
@@ -118,7 +165,7 @@ const SubMenuInner: FC<
 
   const navContentProps = nav.getContentProps();
   const handlePanelKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'ArrowLeft') {
+    if (event.key === closeKeyOf(event.currentTarget)) {
       event.preventDefault();
       event.stopPropagation();
       popover.hide();
@@ -179,7 +226,9 @@ const SubMenuInner: FC<
         ref={mergeRefs(triggerRef, popover.setTriggerRef, parentItemProps.ref)}
       >
         <span>{label}</span>
-        <ChevronRightIcon size="sm" />
+        <span className={styles.chevron}>
+          <ChevronRightIcon size="sm" />
+        </span>
       </button>
       <MenuContextProvider value={{ ...nav, closeRoot: parentMenu.closeRoot }}>
         <PopoverBase.Content

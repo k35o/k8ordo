@@ -531,6 +531,86 @@ export const WithSubMenu = meta.story({
   },
 });
 
+const menuOf = (item: HTMLElement): HTMLElement => {
+  const menu = item.closest<HTMLElement>('[role="menu"]');
+  if (menu === null) {
+    throw new Error('the item is not in a menu');
+  }
+  return menu;
+};
+
+// 項目の文字が、項目の左右どちらの端に寄っているか
+const textSideOf = (item: HTMLElement): 'left' | 'right' => {
+  const range = document.createRange();
+  range.selectNodeContents(item);
+  const text = range.getBoundingClientRect();
+  const box = item.getBoundingClientRect();
+  return box.right - text.right < text.left - box.left ? 'right' : 'left';
+};
+
+/**
+ * 右から左の文書では、メニューはトリガーの右端（始まりの端）に揃い、項目の
+ * 文字は右に寄る。サブメニューは左に開き、ArrowLeft で開いて ArrowRight で
+ * 閉じる。矢印の印も左を向く。
+ */
+export const RightToLeft = meta.story({
+  // Firefox は、左から右の文書の一部だけを右から左にすると、アンカーの位置を
+  // ずらす（物理の span-right でも）。文書ごと右から左にして確かめる
+  beforeEach: () => {
+    const root = document.documentElement;
+    const previous = root.dir;
+    root.dir = 'rtl';
+    return () => {
+      root.dir = previous;
+    };
+  },
+  // 右端に置くと、はみ出して反転しただけでも右端に揃うので、右に余白を空ける
+  render: () => (
+    <div style={{ paddingInlineStart: '240px' }}>{menuWithSubMenu}</div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: '操作' });
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    const edit = screen.getByRole('menuitem', { name: '編集' });
+    await waitFor(() => {
+      expect(edit).toHaveFocus();
+    });
+    const menu = menuOf(edit).getBoundingClientRect();
+    expect(menu.right).toBeCloseTo(trigger.getBoundingClientRect().right, 0);
+    expect(textSideOf(edit)).toBe('right');
+
+    await userEvent.keyboard('{ArrowDown}');
+    const subTrigger = screen.getByRole('menuitem', { name: '共有' });
+    await waitFor(() => {
+      expect(subTrigger).toHaveFocus();
+    });
+    expect(
+      getComputedStyle(
+        subTrigger.querySelector('svg')?.parentElement ?? subTrigger,
+      ).scale,
+    ).toBe('-1 1');
+
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(isOpen(subTrigger)).toBe(false);
+
+    await userEvent.keyboard('{ArrowLeft}');
+    const copy = screen.getByRole('menuitem', { name: 'リンクをコピー' });
+    await waitFor(() => {
+      expect(copy).toHaveFocus();
+    });
+    expect(menuOf(copy).getBoundingClientRect().right).toBeLessThanOrEqual(
+      menu.left,
+    );
+
+    await userEvent.keyboard('{ArrowRight}');
+    await waitFor(() => {
+      expect(subTrigger).toHaveFocus();
+    });
+    await expect(isOpen(subTrigger)).toBe(false);
+  },
+});
+
 // 項目を自前の部品にまとめても、矢印キーは描かれた並びのとおりに移る
 const ClipboardItems = () => (
   <>

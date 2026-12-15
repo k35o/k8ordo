@@ -2707,6 +2707,9 @@ submenu searches its own items only. Space chooses the active item instead of
 searching, and a key held with Ctrl, Alt, or Meta, or typed while an input
 method is composing, moves nothing.
 
+The `-start` and `-end` of `placement` line the menu up with the trigger's
+start or end edge, so in a right-to-left document `'bottom-start'` lines it up
+with the trigger's right edge and text in the items starts at the right.
 A menu, and a submenu, opens on the side `placement` names when it fits there,
 and on the opposite side when only that one fits. A menu too long for either
 side opens on the side with more room, no larger than that room, and its items
@@ -2802,7 +2805,7 @@ Props (DropdownMenu.RadioItem):
 - `label`: `string` (required)
 - `value`: `string` (required)
 
-`DropdownMenu.SubMenu` is a nested menu. Moving the mouse onto or clicking the `label` row, or opening it from the keyboard, opens the child menu to the right; it is a popover nested in the menu's, so closing the menu closes it too. Moving to another item of the menu while it is open closes it, unless the move is into the child menu.
+`DropdownMenu.SubMenu` is a nested menu. Moving the mouse onto or clicking the `label` row, or opening it from the keyboard, opens the child menu at the end of the row: to the right, or to the left in a right-to-left document. The arrow key that points there (ArrowRight, or ArrowLeft right to left) opens it and moves into its first item, and the opposite one closes it and returns to the row. It is a popover nested in the menu's, so closing the menu closes it too. Moving to another item of the menu while it is open closes it, unless the move is into the child menu.
 
 Props (DropdownMenu.SubMenu):
 

@@ -10,6 +10,15 @@
   }
 }
 
+/* 印はサブメニューが開く側を向く */
+.chevron {
+  display: flex;
+
+  &:dir(rtl) {
+    scale: -1 1;
+  }
+}
+
 /* safe triangle の描画面。座標は useSafeTriangle が pointermove ごとに
    CSS 変数へ書き込む。親のパネルはスクロールするので、トリガーに対する
    absolute で描くと、パネルからはみ出す部分が切り取られる。fixed なら
