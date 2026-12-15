@@ -915,6 +915,15 @@ value. The field sets no validity message of its own, so whatever reports an
 out-of-range value — `@k8ordo/form`'s `parseForm`, when JavaScript has not
 run — keeps its own wording.
 
+Typed text is read in the locale the built-in wording follows: a group
+separator is skipped and the locale's decimal separator is the decimal point,
+so `1,500` is 1500 in `ja` and `en`, and `1,5` is 1.5 in `fr`. The field writes
+the value back with a `.`, the way it submits it, so where the decimal
+separator is a comma, a `.` in text with no comma is still the decimal point.
+Full-width digits, signs and decimal points typed with an IME on are read as
+their ASCII forms, and so are the `ー` and `。` a Japanese IME types for `-`
+and `.`, and the minus sign U+2212.
+
 `min` and `max` are numbers. An uncontrolled `defaultValue` also takes a
 string, and `step` takes `'any'`: `@k8ordo/form` derives numeric `min` /
 `max`, the `step` the field declares (else `1` for `field.integer()` and

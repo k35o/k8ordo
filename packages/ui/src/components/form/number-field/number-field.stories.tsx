@@ -1,6 +1,7 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
 import { prepareForm } from '@k8ordo/form/server';
+import { defineLocales } from '@k8ordo/i18n';
 import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
@@ -11,7 +12,10 @@ import {
   memo,
   MemoField,
 } from '../../../../.storybook/action-form';
+import { definitions } from '../../../../.storybook/locales';
 import preview from '../../../../.storybook/preview';
+import { en, registerMessages } from '../../../i18n';
+import { resetMessages } from '../../../testing';
 import { FormControl } from '../form-control';
 import { NumberField } from './number-field';
 
@@ -94,6 +98,52 @@ export const NegativeDecimal = meta.story({
 
     await expect(input).toHaveValue('-1.5');
     await expect(input).toBeValid();
+  },
+});
+
+export const ReadsFullWidthDigits = meta.story({
+  args: {
+    step: 0.1,
+    onChange: fn(),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByRole('spinbutton');
+    await userEvent.type(input, '－１５．５[Tab]');
+
+    await expect(input).toHaveValue('-15.5');
+    await expect(args.onChange).toHaveBeenLastCalledWith(-15.5);
+  },
+});
+
+const inFrench = (): (() => void) => {
+  defineLocales({
+    locales: { fr: { timeZone: 'Europe/Paris' } },
+    default: 'fr',
+  });
+  registerMessages('fr', en);
+  return () => {
+    resetMessages();
+    defineLocales({ locales: definitions });
+  };
+};
+
+export const ReadsTheSeparatorsOfTheLocale = meta.story({
+  beforeEach: inFrench,
+  args: {
+    step: 'any',
+    onChange: fn(),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByRole('spinbutton');
+    await userEvent.type(input, '1 234,5[Tab]');
+
+    await expect(input).toHaveValue('1234.5');
+    await expect(args.onChange).toHaveBeenLastCalledWith(1234.5);
+
+    await userEvent.click(input);
+    await userEvent.tab();
+
+    await expect(input).toHaveValue('1234.5');
   },
 });
 

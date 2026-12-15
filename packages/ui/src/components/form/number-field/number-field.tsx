@@ -5,7 +5,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, FC, InputHTMLAttributes, Ref } from 'react';
 import { useFormStatus } from 'react-dom';
 
-import { getMessages } from '../../../i18n/current';
+import { getLocale, getMessages } from '../../../i18n/current';
 import { isComposing } from '../../_internal/composing';
 import { ChevronDownIcon } from '../../icons/chevron-down';
 import { ChevronUpIcon } from '../../icons/chevron-up';
@@ -89,6 +89,7 @@ export const NumberField: FC<Props> = ({
   ...rest
 }) => {
   const messages = getMessages();
+  const locale = getLocale();
   const inputRef = useRef<HTMLInputElement>(null);
   // 参照が変わるたびに React が ref の解除と再設定を行うため、
   // 利用者が副作用付きのコールバック ref を渡しても毎レンダー走らないようにする
@@ -99,7 +100,7 @@ export const NumberField: FC<Props> = ({
     precisionProp ?? (step === 'any' ? undefined : decimalsOf(step));
   const initialValue =
     typeof defaultValue === 'string'
-      ? cast(defaultValue, precision)
+      ? cast(defaultValue, precision, locale)
       : (defaultValue ?? null);
   const [currentValue, setCurrentValue] = useControllableState<number | null>({
     value,
@@ -162,7 +163,7 @@ export const NumberField: FC<Props> = ({
   };
 
   const commitTyped = (input: HTMLInputElement) => {
-    const parsed = cast(input.value, precision);
+    const parsed = cast(input.value, precision, locale);
     commit(input, parsed === null ? null : clamp(parsed, min, max));
   };
 
@@ -170,7 +171,7 @@ export const NumberField: FC<Props> = ({
     if (readOnlyResolved) {
       return;
     }
-    const current = cast(input.value, precision);
+    const current = cast(input.value, precision, locale);
     commit(
       input,
       current === null
