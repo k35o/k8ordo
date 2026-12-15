@@ -185,7 +185,8 @@ export const NumberField: FC<Props> = ({
       <input
         autoComplete="off"
         autoCorrect="off"
-        inputMode="decimal"
+        // iOS の decimal のキーパッドには負号のキーが無い
+        inputMode={min < 0 ? 'text' : 'decimal'}
         {...rest}
         {...(isControlled
           ? {

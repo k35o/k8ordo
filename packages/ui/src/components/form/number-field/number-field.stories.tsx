@@ -147,6 +147,37 @@ export const ReadsTheSeparatorsOfTheLocale = meta.story({
   },
 });
 
+export const OffersAKeyboardWithAMinusSignForNegativeValues = meta.story({
+  render: (args) => (
+    <div className={styles.column}>
+      <NumberField {...args} id="number-field-any" />
+      <NumberField
+        {...args}
+        aria-label="気温"
+        id="number-field-below-zero"
+        min={-30}
+      />
+      <NumberField
+        {...args}
+        aria-label="人数"
+        id="number-field-from-zero"
+        min={0}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('spinbutton', { name: '数量' }),
+    ).toHaveAttribute('inputmode', 'text');
+    await expect(
+      canvas.getByRole('spinbutton', { name: '気温' }),
+    ).toHaveAttribute('inputmode', 'text');
+    await expect(
+      canvas.getByRole('spinbutton', { name: '人数' }),
+    ).toHaveAttribute('inputmode', 'decimal');
+  },
+});
+
 export const ReadOnly = meta.story({
   args: {
     readOnly: true,

@@ -915,6 +915,11 @@ value. The field sets no validity message of its own, so whatever reports an
 out-of-range value — `@k8ordo/form`'s `parseForm`, when JavaScript has not
 run — keeps its own wording.
 
+The on-screen keyboard follows `min`: with `min` at `0` or above the input
+takes `inputmode="decimal"`, a numeric keypad, and otherwise
+`inputmode="text"`, since the numeric keypad of iOS has no minus key. Pass
+`inputMode` to choose another.
+
 Typed text is read in the locale the built-in wording follows: a group
 separator is skipped and the locale's decimal separator is the decimal point,
 so `1,500` is 1500 in `ja` and `en`, and `1,5` is 1.5 in `fr`. The field writes
