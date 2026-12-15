@@ -46,17 +46,39 @@
   }
 }
 
-/* 重なった 2 本の input は、つまみだけが押せる */
+/*
+ * 重なった 2 本の input は、つまみの周りだけが押せる。16px のつまみは疑似要素で、
+ * 描く大きさのまま押せる範囲だけを広げられないので、input ごと押せるようにして、
+ * つまみの中心から前後 16px の帯の外を clip-path で切る。中心は溝の両端から
+ * 8px 内側の間を、値の割合（--thumb-at）で動く
+ */
 .thumb {
   pointer-events: none;
 }
 
-.interactive::-webkit-slider-thumb {
-  pointer-events: auto;
-}
+.interactive {
+  --thumb-travel: calc(100% - var(--spacing) * 4);
+  --before-thumb: calc(
+    var(--thumb-at) * var(--thumb-travel) - var(--spacing) * 2
+  );
+  --after-thumb: calc(
+    (1 - var(--thumb-at)) * var(--thumb-travel) - var(--spacing) * 2
+  );
 
-.interactive::-moz-range-thumb {
   pointer-events: auto;
+  clip-path: inset(0 var(--after-thumb) 0 var(--before-thumb));
+
+  &:dir(rtl) {
+    clip-path: inset(0 var(--before-thumb) 0 var(--after-thumb));
+  }
+
+  @container style(--writing: vertical) {
+    clip-path: inset(var(--before-thumb) 0 var(--after-thumb) 0);
+
+    &:dir(rtl) {
+      clip-path: inset(var(--after-thumb) 0 var(--before-thumb) 0);
+    }
+  }
 }
 
 /* 共有の .input の z-index に、読み込みの順によらず勝つよう 2 クラスで書く */

@@ -5,6 +5,7 @@ import { expect, fireEvent, fn, spyOn, waitFor } from 'storybook/test';
 import { PromptInput } from '.';
 import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
+import { targetSize } from '../../../../.storybook/target-size';
 
 const meta = preview.meta({
   title: 'components/ai/prompt-input',
@@ -311,6 +312,23 @@ export const RemoveAttachment = meta.story({
   },
 });
 
+export const RemoveButtonIsLargeEnoughToPress = meta.story({
+  args: { accept: 'image/*,application/pdf' },
+  render: withAttachments,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.upload(fileInputOf(canvasElement), [pdf, png]);
+
+    for (const button of canvas.getAllByRole('button', {
+      name: '添付を外す',
+    })) {
+      const size = targetSize(button);
+
+      await expect(size.width).toBeGreaterThanOrEqual(24);
+      await expect(size.height).toBeGreaterThanOrEqual(24);
+    }
+  },
+});
+
 export const DropFiles = meta.story({
   args: { accept: 'image/*,application/pdf', onSubmit: onSubmitWithFiles },
   render: withAttachments,
@@ -496,6 +514,119 @@ export const PasteBeyondMaxFiles = meta.story({
     await expect(textarea).toHaveValue('');
     await expect(list.children).toHaveLength(1);
     await expect(list).not.toHaveTextContent('second.png');
+  },
+});
+
+export const TellsWhichDroppedFilesWereNotAdded = meta.story({
+  args: {
+    accept: 'image/*,application/pdf',
+    maxFiles: 2,
+    onSubmit: onSubmitWithFiles,
+  },
+  render: withAttachments,
+  play: async ({ canvas }) => {
+    const status = canvas.getByRole('status');
+    await expect(status).toBeEmptyDOMElement();
+
+    await sendDrag(
+      canvas.getByRole('textbox'),
+      'drop',
+      transferOf([
+        pdf,
+        note,
+        png,
+        new File(['png'], 'third.png', { type: 'image/png' }),
+      ]),
+    );
+
+    await expect(
+      canvas.getByRole('list', { name: '添付ファイル' }).children,
+    ).toHaveLength(2);
+    await expect(status.children).toHaveLength(2);
+    await expect(status.children[0]).toHaveTextContent(
+      '種類が合わないため追加しなかったファイル: note.txt',
+    );
+    await expect(status.children[1]).toHaveTextContent(
+      '上限を超えるため追加しなかったファイル: third.png',
+    );
+    await expect(status).toBeVisible();
+  },
+});
+
+export const TellsWhichPickedFilesWereNotAdded = meta.story({
+  args: {
+    accept: 'image/*,application/pdf',
+    maxFiles: 2,
+    onSubmit: onSubmitWithFiles,
+  },
+  render: withAttachments,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.upload(fileInputOf(canvasElement), [
+      pdf,
+      png,
+      new File(['png'], 'third.png', { type: 'image/png' }),
+    ]);
+
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      '上限を超えるため追加しなかったファイル: third.png',
+    );
+  },
+});
+
+export const TellsWhichPastedFilesWereNotAdded = meta.story({
+  args: { accept: 'image/*', maxFiles: 1, onSubmit: onSubmitWithFiles },
+  render: withAttachments,
+  play: async ({ canvas }) => {
+    const textarea = canvas.getByRole('textbox');
+    await fireEvent(textarea, pasteOf(transferOf([png])));
+    await fireEvent(
+      textarea,
+      pasteOf(
+        transferOf([new File(['png'], 'second.png', { type: 'image/png' })]),
+      ),
+    );
+
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      '上限を超えるため追加しなかったファイル: second.png',
+    );
+
+    // 文字だけの貼り付けはファイルを選び直したことにならないので、知らせは残す
+    const text = new DataTransfer();
+    text.setData('text/plain', 'ただの文字');
+    await fireEvent(textarea, pasteOf(text));
+
+    await expect(canvas.getByRole('status')).toHaveTextContent('second.png');
+  },
+});
+
+export const NotAddedMessageClearsOnTheNextPick = meta.story({
+  args: { accept: 'image/*', onSubmit: onSubmitWithFiles },
+  render: withAttachments,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await sendDrag(canvas.getByRole('textbox'), 'drop', transferOf([note]));
+    await expect(canvas.getByRole('status')).toHaveTextContent('note.txt');
+
+    await userEvent.upload(fileInputOf(canvasElement), [png]);
+    await canvas.findByRole('img', { name: 'screenshot.png' });
+
+    await expect(canvas.getByRole('status')).toBeEmptyDOMElement();
+  },
+});
+
+export const NotAddedMessageClearsOnSend = meta.story({
+  args: { accept: 'image/*', onSubmit: onSubmitWithFiles },
+  render: withAttachments,
+  play: async ({ canvas, userEvent }) => {
+    await sendDrag(
+      canvas.getByRole('textbox'),
+      'drop',
+      transferOf([png, note]),
+    );
+    await expect(canvas.getByRole('status')).toHaveTextContent('note.txt');
+
+    await userEvent.click(canvas.getByRole('button', { name: '送信' }));
+
+    await expect(canvas.getByRole('status')).toBeEmptyDOMElement();
   },
 });
 

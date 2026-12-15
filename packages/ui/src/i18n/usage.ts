@@ -40,6 +40,16 @@ export const messageUsage: Readonly<Record<keyof Messages, readonly string[]>> =
     fileFieldRemove: ['FileField'],
     fileFieldTrigger: ['FileField.Dropzone', 'FileField (generative UI)'],
     fileFieldDrop: ['FileField.Dropzone', 'FileField (generative UI)'],
+    fileRefusedType: [
+      'FileField.Root',
+      'FileField (generative UI)',
+      'PromptInput',
+    ],
+    fileRefusedLimit: [
+      'FileField.Root',
+      'FileField (generative UI)',
+      'PromptInput',
+    ],
 
     numberFieldIncrement: ['NumberField'],
     numberFieldDecrement: ['NumberField'],

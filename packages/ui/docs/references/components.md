@@ -915,12 +915,36 @@ value. The field sets no validity message of its own, so whatever reports an
 out-of-range value — `@k8ordo/form`'s `parseForm`, when JavaScript has not
 run — keeps its own wording.
 
+The on-screen keyboard follows `min`: with `min` at `0` or above the input
+takes `inputmode="decimal"`, a numeric keypad, and otherwise
+`inputmode="text"`, since the numeric keypad of iOS has no minus key. Pass
+`inputMode` to choose another.
+
+Typed text is read in the locale the built-in wording follows: a group
+separator is skipped and the locale's decimal separator is the decimal point,
+so `1,500` is 1500 in `ja` and `en`, and `1,5` is 1.5 in `fr`. The field writes
+the value back with a `.`, the way it submits it, so where the decimal
+separator is a comma, a `.` in text with no comma is still the decimal point.
+Full-width digits, signs and decimal points typed with an IME on are read as
+their ASCII forms, and so are the `ー` and `。` a Japanese IME types for `-`
+and `.`, and the minus sign U+2212.
+
 `min` and `max` are numbers. An uncontrolled `defaultValue` also takes a
 string, and `step` takes `'any'`: `@k8ordo/form` derives numeric `min` /
 `max`, the `step` the field declares (else `1` for `field.integer()` and
 `'any'` for `field.number()`), and echoes the
 submitted text as a string `defaultValue`. `precision` defaults to the number
 of decimals in `step`; with `step="any"` the value is not rounded.
+
+ArrowUp / ArrowDown step the value and leave the caret where it is. While an
+IME is composing they are left to the IME, which picks a candidate with them,
+and Enter commits the composition rather than the value.
+
+The stepper buttons never take focus. Pressed with a mouse, they leave it in
+the input, or move it there, so typing and the arrow keys carry on; pressed by
+touch, they leave it where it was, so the on-screen keyboard does not open.
+Each takes a pointer over at least 24 × 24 CSS px, reaching to the field's
+outer edge, while it is drawn smaller.
 
 A value the field writes itself — an arrow key, a stepper press, formatting on
 blur or Enter — is announced with one `input` event, and `onChange` is still
@@ -1259,7 +1283,8 @@ mark.
 input's `indeterminate` property, so it is announced as partly checked.
 `labelHidden` keeps `label` as the accessible name but does not draw it, for a
 place with no room for text such as a table cell; the required mark is not
-drawn either.
+drawn either. The 20px box then takes a pointer over 24 × 24 CSS px around it,
+so leave that much room between it and the next control.
 
 Props:
 
@@ -1498,6 +1523,11 @@ a `role="group"`: name it with `aria-label` or `aria-labelledby`
 as that name followed by the built-in `rangeSliderStart` / `rangeSliderEnd`
 wording.
 
+Only the thumbs take a pointer; a press on the track elsewhere does nothing.
+Each thumb is drawn 16px across but takes a pointer up to 16px either side of
+its centre along the track, and across the slider's whole 32px, so it can be
+grabbed a little off its edge.
+
 As on `Slider`, `required` is written to no thumb. With `aria-labelledby`, as
 in `<FormControl labelAs="group" required>`, it adds the built-in `required`
 wording after that label, so the group's name and each thumb's carry it.
@@ -1620,6 +1650,14 @@ submitted:
   dropped — after every pick, drop, and removal. Only a pick passes the
   `event`.
 
+A file that is not added is named on screen, under the field's parts: the
+built-in `fileRefusedType` wording lists the dropped files `accept` does not
+match, and `fileRefusedLimit` the files past `maxFiles` (past the one file a
+field without `multiple` holds). The text sits in a `role="status"` region
+that is rendered empty from the start, so a screen reader announces it when it
+appears. The next pick or drop replaces it, and one that adds everything it
+brought, or a form reset, empties it.
+
 ```tsx
 <FileField.Root accept="image/*" multiple name="photos">
   <FileField.Dropzone />
@@ -1707,6 +1745,9 @@ import { Badge } from '@k8ordo/ui';
 <Badge label="Done" tone="success" variant="outline" />
 <Badge label="Filter" interactive />
 ```
+
+`interactive` renders a `<button>`. It takes a pointer over at least
+24 × 24 CSS px however small it is drawn (`sm` is 22px tall).
 
 Props:
 
@@ -3159,6 +3200,7 @@ are `string`.
 - Combobox: `comboboxToggle`, `comboboxEmpty`, `comboboxFailed`, `comboboxRemoveTag`, `comboboxClear`
 - FileField: `fileFieldRemove`
 - FileField.Dropzone / FileField (generative UI): `fileFieldTrigger`, `fileFieldDrop`
+- FileField.Root / FileField (generative UI) / PromptInput: `fileRefusedType`, `fileRefusedLimit`
 - NumberField: `numberFieldIncrement`, `numberFieldDecrement`
 - RangeSlider: `rangeSliderStart`, `rangeSliderEnd`
 - Calendar / DatePicker: `calendarPreviousMonth`, `calendarNextMonth`

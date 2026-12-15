@@ -5778,6 +5778,14 @@
       "usedBy": ["FileField.Dropzone", "FileField (generative UI)"]
     },
     {
+      "key": "fileRefusedType",
+      "usedBy": ["FileField.Root", "FileField (generative UI)", "PromptInput"]
+    },
+    {
+      "key": "fileRefusedLimit",
+      "usedBy": ["FileField.Root", "FileField (generative UI)", "PromptInput"]
+    },
+    {
       "key": "numberFieldIncrement",
       "usedBy": ["NumberField"]
     },

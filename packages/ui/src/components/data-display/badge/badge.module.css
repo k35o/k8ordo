@@ -94,7 +94,15 @@
 }
 
 .interactive {
+  position: relative;
   cursor: pointer;
+}
+
+/* sm は高さ 22px なので、描く大きさは変えずに押せる範囲だけを 24px 四方以上にする */
+.interactive::before {
+  position: absolute;
+  inset: calc(50% - var(--spacing) * 3);
+  content: '';
 }
 
 @media (hover: hover) {
