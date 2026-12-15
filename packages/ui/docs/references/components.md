@@ -2654,11 +2654,10 @@ Props (Popover.Trigger):
 ### Tooltip
 
 A tooltip, as a compound component. It opens while its trigger is hovered or
-has keyboard focus, and Escape closes it without closing a menu or dialog
-around it. It is a `manual` popover, since opening an `auto` one would close
-the menus and popovers that are open (`popover="hint"` and `interestfor` are
-not Baseline). The trigger is described by the content (`aria-describedby`)
-whether it is open or not.
+has keyboard focus, and Escape or a press outside closes it without closing a
+menu or dialog around it. It is a `hint` popover, so opening it closes another
+tooltip but never a menu or popover that is open. The trigger is described by
+the content (`aria-describedby`) whether it is open or not.
 
 A hover opens it after `openDelay` (500ms by default), so a pointer passing
 over a row of triggers does not flash every tooltip on the way; keyboard focus

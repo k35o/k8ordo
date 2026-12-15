@@ -134,15 +134,14 @@ export const Root: FC<RootProps> = ({
   openDelay = 500,
   closeDelay = 150,
 }) => (
-  // hint の popover と interestfor は Baseline に無い。auto の popover は、開くと
-  // ほかのメニューやポップオーバーを閉じてしまう
+  // auto の popover は、開くとほかのメニューやポップオーバーを閉じてしまう
   <PopoverBase.Root
     defaultOpen={defaultOpen}
     isOpen={isOpen}
     moveFocus={false}
     onChange={onChange}
     placement={placement}
-    popover="manual"
+    popover="hint"
     role="dialog"
   >
     <IntentProvider closeDelay={closeDelay} openDelay={openDelay}>

@@ -43,7 +43,7 @@ export const Root: FC<
     placement?: Placement;
     role?: 'dialog' | 'menu' | 'listbox';
     flipDisabled?: boolean;
-    popover?: 'auto' | 'manual';
+    popover?: 'auto' | 'manual' | 'hint';
     moveFocus?: boolean;
     isOpen?: boolean;
     defaultOpen?: boolean;

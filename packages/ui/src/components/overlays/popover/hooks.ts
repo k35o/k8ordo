@@ -9,7 +9,7 @@ import { createSafeContext } from './../../../helpers/create-safe-context';
 type PopoverContext = {
   rootId: string;
   role: 'dialog' | 'menu' | 'listbox';
-  popover: 'auto' | 'manual';
+  popover: 'auto' | 'manual' | 'hint';
   moveFocus: boolean;
   isOpen: boolean | undefined;
   defaultOpen: boolean;
