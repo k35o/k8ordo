@@ -1,18 +1,14 @@
 'use client';
 
-import {
-  normalizePathname,
-  TreePathname,
-  withoutBase,
-} from '@k8ordo/contracts';
+import { normalizePathname, withoutBase } from '@k8ordo/contracts';
 import { createContext, use, useDeferredValue, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import type { Match, Routes } from './define-routes';
-import { appPathname, PathnameProvider } from './location';
-import { NavigationGeneration, useInterceptedNavigation } from './navigation';
+import { HostProvider } from './host-provider';
+import { appPathname } from './location';
+import { useInterceptedNavigation } from './navigation';
 import { RenderStack } from './outlet';
-import { ShownPage } from './page-view';
 import type { ParamsOf } from './paths';
 import type { RegisteredPattern } from './register';
 
@@ -39,15 +35,14 @@ const appliedFor = (routes: Routes, pathname: string): Applied => ({
  *
  * This is the whole router for an application that renders on the client.
  * Under the framework the tree comes from the server instead, and what is
- * shared is `useInterceptedNavigation` and the `<PathnameProvider>` this
- * mounts.
+ * shared is `useInterceptedNavigation` and the `<HostProvider>` this mounts.
  */
 export function Router({ routes }: { routes: Routes }): ReactNode {
   const [latest, setLatest] = useState<Applied>(() =>
     appliedFor(routes, location.pathname),
   );
 
-  const { generation, shown } = useInterceptedNavigation<Applied>({
+  const intercepted = useInterceptedNavigation<Applied>({
     claim: (url) => matchUrl(routes, url.pathname) !== null,
     load: (url) => appliedFor(routes, url.pathname),
     apply: setLatest,
@@ -65,15 +60,13 @@ export function Router({ routes }: { routes: Routes }): ReactNode {
     [match],
   );
   return (
-    <PathnameProvider pathname={appPathname()}>
-      <NavigationGeneration value={generation}>
-        <ShownPage value={shown}>
-          <TreePathname value={current.pathname}>
-            <RouterContext value={match}>{stack}</RouterContext>
-          </TreePathname>
-        </ShownPage>
-      </NavigationGeneration>
-    </PathnameProvider>
+    <HostProvider
+      navigation={intercepted}
+      pathname={appPathname()}
+      treePathname={current.pathname}
+    >
+      <RouterContext value={match}>{stack}</RouterContext>
+    </HostProvider>
   );
 }
 
