@@ -1910,7 +1910,9 @@ Props:
 A data table, as a compound component. `Table.EmptyState` is the row to put in
 `Table.Body` when there are no rows: it spans `colSpan` columns and draws an
 `EmptyState` with the rest of its props. A cell's `align` is logical, like
-`Stack`'s: `start` and `end` follow the text direction.
+`Stack`'s: `start` and `end` follow the text direction. An `end` cell draws its
+digits at one width (`font-variant-numeric: tabular-nums`), so the numbers of a
+column line up.
 
 ```tsx
 import { Table } from '@k8ordo/ui';
@@ -2020,6 +2022,10 @@ const [hiddenColumnIds, setHiddenColumnIds] = useState<string[]>([]);
   the same component works when the server sorts. `sort` is
   `{ columnId, direction: 'ascending' | 'descending' } | null`; a sortable
   header cycles ascending → descending → unsorted and carries `aria-sort`.
+  An unsorted sortable header shows a muted up-and-down mark at rest, so the
+  sortable columns can be told apart without a pointer to hover them; the
+  sorted one shows its direction in the header's color. An `align: 'end'`
+  column is a `Table.Cell` with `align="end"`, so its digits line up.
   Put `Pagination` under it for pages.
 - Each feature appears only when you pass its handler: sort buttons on the
   `sortable` columns with `sortChangeAction`, a checkbox column with

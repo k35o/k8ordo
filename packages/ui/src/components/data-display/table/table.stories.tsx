@@ -100,6 +100,43 @@ export const WithCaption = meta.story({
   ),
 });
 
+/**
+ * 末尾にそろえたセルは数字を等幅で描き、桁を縦にそろえる。始めにそろえた
+ * セルは文字の幅のまま。
+ */
+export const NumbersLineUp = meta.story({
+  render: () => (
+    <Table.Root aria-label="売上">
+      <Table.Head>
+        <Table.Row>
+          <Table.HeaderCell>品目</Table.HeaderCell>
+          <Table.HeaderCell align="end">金額</Table.HeaderCell>
+        </Table.Row>
+      </Table.Head>
+      <Table.Body>
+        <Table.Row>
+          <Table.Cell>りんご</Table.Cell>
+          <Table.Cell align="end">1,111</Table.Cell>
+        </Table.Row>
+        <Table.Row>
+          <Table.Cell>みかん</Table.Cell>
+          <Table.Cell align="end">8,888</Table.Cell>
+        </Table.Row>
+      </Table.Body>
+    </Table.Root>
+  ),
+  play: async ({ canvas }) => {
+    await expect(
+      getComputedStyle(canvas.getByRole('cell', { name: '1,111' }))
+        .fontVariantNumeric,
+    ).toBe('tabular-nums');
+    await expect(
+      getComputedStyle(canvas.getByRole('cell', { name: 'りんご' }))
+        .fontVariantNumeric,
+    ).toBe('normal');
+  },
+});
+
 // selected の行は地の色で示す（強制カラーでは Highlight で塗る）
 export const SelectedRow = meta.story({
   render: () => (
