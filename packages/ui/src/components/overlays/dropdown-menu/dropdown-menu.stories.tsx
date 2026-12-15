@@ -8,6 +8,7 @@ import {
 } from '../../../../.storybook/pending-change';
 import preview from '../../../../.storybook/preview';
 import { tokenColor } from '../../../../.storybook/tokens';
+import { Button } from '../../buttons/button';
 import { MoonIcon } from '../../icons/moon';
 
 const meta = preview.meta({
@@ -235,6 +236,51 @@ export const RadioItems = meta.story({
     await expect(
       await screen.findByRole('menuitemradio', { name: '版 3' }),
     ).toHaveAttribute('aria-checked', 'true');
+  },
+});
+
+const ControlledMenu = () => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        onClick={() => {
+          setOpen(true);
+        }}
+        type="button"
+      >
+        外から開く
+      </Button>
+      <p data-testid="state">{open ? '開' : '閉'}</p>
+      <DropdownMenu.Root isOpen={open} onChange={setOpen}>
+        <DropdownMenu.Trigger label="操作" />
+        <DropdownMenu.Content>
+          <DropdownMenu.Item label="編集" onAction={() => {}} />
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>
+    </>
+  );
+};
+
+export const Controlled = meta.story({
+  render: () => <ControlledMenu />,
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: '操作' });
+    await expect(isOpen(trigger)).toBe(false);
+
+    await userEvent.click(canvas.getByRole('button', { name: '外から開く' }));
+    await waitFor(async () => {
+      await expect(
+        screen.getByRole('menuitem', { name: '編集' }),
+      ).toHaveFocus();
+    });
+    await expect(isOpen(trigger)).toBe(true);
+
+    await userEvent.click(trigger);
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('state')).toHaveTextContent('閉');
+    });
+    await expect(isOpen(trigger)).toBe(false);
   },
 });
 

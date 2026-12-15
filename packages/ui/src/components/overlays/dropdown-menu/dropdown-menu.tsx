@@ -32,14 +32,24 @@ import {
 } from './hooks';
 import { checkClass, itemClass, panelClass, radioLabelClass } from './shared';
 
-export const Root: FC<
-  PropsWithChildren<{
-    placement?: Placement;
-    isOpen?: boolean;
-    defaultOpen?: boolean;
-    onChange?: (isOpen: boolean) => void;
-  }>
-> = ({
+type RootBaseProps = PropsWithChildren<{
+  placement?: Placement;
+  onChange?: (isOpen: boolean) => void;
+}>;
+
+type ControlledRootProps = {
+  isOpen: boolean;
+  defaultOpen?: never;
+};
+
+type UncontrolledRootProps = {
+  defaultOpen?: boolean;
+  isOpen?: never;
+};
+
+type RootProps = RootBaseProps & (ControlledRootProps | UncontrolledRootProps);
+
+export const Root: FC<RootProps> = ({
   children,
   placement = 'bottom-start',
   isOpen,

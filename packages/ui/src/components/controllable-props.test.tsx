@@ -1,18 +1,24 @@
 import type { ComponentProps } from 'react';
 import { describe, expectTypeOf, it } from 'vite-plus/test';
 
-import { Message, PromptInput } from './ai';
+import { Message, PromptInput, Reasoning, ToolInvocation } from './ai';
 import {
+  Accordion,
   Calendar,
   Checkbox,
   CheckboxCard,
   CheckboxGroup,
   ColorPicker,
   Combobox,
+  CommandPalette,
+  ContextMenu,
   DatePicker,
+  Dialog,
+  Drawer,
   DropdownMenu,
   NumberField,
   Pagination,
+  Popover,
   Radio,
   RadioCard,
   RangeSlider,
@@ -22,6 +28,7 @@ import {
   Stepper,
   Switch,
   Tabs,
+  Tooltip,
   Tree,
 } from './index';
 
@@ -313,6 +320,126 @@ describe('値を持つ部品は、制御か非制御のどちらか一方だけ�
       onChange: set,
       value: '',
       defaultValue: '',
+    });
+  });
+});
+
+describe('開閉の状態を持つ部品は、isOpen か defaultOpen のどちらか一方だけを受け取る', () => {
+  it('Dialog', () => {
+    expectTypeOf(Dialog).toBeCallableWith({ title: '設定', isOpen: true });
+    expectTypeOf(Dialog).toBeCallableWith({ title: '設定', defaultOpen: true });
+    // @ts-expect-error -- isOpen と defaultOpen を一緒に渡すと、どちらが効くかが読めない
+    expectTypeOf(Dialog).toBeCallableWith({
+      title: '設定',
+      isOpen: true,
+      defaultOpen: true,
+    });
+  });
+
+  it('Drawer', () => {
+    expectTypeOf(Drawer).toBeCallableWith({ title: 'メニュー', isOpen: true });
+    expectTypeOf(Drawer).toBeCallableWith({
+      title: 'メニュー',
+      defaultOpen: true,
+    });
+    // @ts-expect-error -- isOpen と defaultOpen を一緒に渡すと、どちらが効くかが読めない
+    expectTypeOf(Drawer).toBeCallableWith({
+      title: 'メニュー',
+      isOpen: true,
+      defaultOpen: true,
+    });
+  });
+
+  it('Popover.Root', () => {
+    expectTypeOf(Popover.Root).toBeCallableWith({ isOpen: true });
+    expectTypeOf(Popover.Root).toBeCallableWith({ defaultOpen: true });
+    // @ts-expect-error -- isOpen と defaultOpen を一緒に渡すと、どちらが効くかが読めない
+    expectTypeOf(Popover.Root).toBeCallableWith({
+      isOpen: true,
+      defaultOpen: true,
+    });
+  });
+
+  it('Tooltip.Root', () => {
+    expectTypeOf(Tooltip.Root).toBeCallableWith({ isOpen: true });
+    expectTypeOf(Tooltip.Root).toBeCallableWith({ defaultOpen: true });
+    // @ts-expect-error -- isOpen と defaultOpen を一緒に渡すと、どちらが効くかが読めない
+    expectTypeOf(Tooltip.Root).toBeCallableWith({
+      isOpen: true,
+      defaultOpen: true,
+    });
+  });
+
+  it('DropdownMenu.Root', () => {
+    expectTypeOf(DropdownMenu.Root).toBeCallableWith({ isOpen: true });
+    expectTypeOf(DropdownMenu.Root).toBeCallableWith({ defaultOpen: true });
+    // @ts-expect-error -- isOpen と defaultOpen を一緒に渡すと、どちらが効くかが読めない
+    expectTypeOf(DropdownMenu.Root).toBeCallableWith({
+      isOpen: true,
+      defaultOpen: true,
+    });
+  });
+
+  it('ContextMenu.Root', () => {
+    expectTypeOf(ContextMenu.Root).toBeCallableWith({ isOpen: true });
+    expectTypeOf(ContextMenu.Root).toBeCallableWith({ defaultOpen: true });
+    // @ts-expect-error -- isOpen と defaultOpen を一緒に渡すと、どちらが効くかが読めない
+    expectTypeOf(ContextMenu.Root).toBeCallableWith({
+      isOpen: true,
+      defaultOpen: true,
+    });
+  });
+
+  it('CommandPalette', () => {
+    expectTypeOf(CommandPalette).toBeCallableWith({ items: [], isOpen: true });
+    expectTypeOf(CommandPalette).toBeCallableWith({
+      items: [],
+      defaultOpen: true,
+    });
+    // @ts-expect-error -- isOpen と defaultOpen を一緒に渡すと、どちらが効くかが読めない
+    expectTypeOf(CommandPalette).toBeCallableWith({
+      items: [],
+      isOpen: true,
+      defaultOpen: true,
+    });
+  });
+
+  it('Accordion.Item', () => {
+    expectTypeOf(Accordion.Item).toBeCallableWith({ isOpen: true });
+    expectTypeOf(Accordion.Item).toBeCallableWith({ defaultOpen: true });
+    // @ts-expect-error -- isOpen と defaultOpen を一緒に渡すと、どちらが効くかが読めない
+    expectTypeOf(Accordion.Item).toBeCallableWith({
+      isOpen: true,
+      defaultOpen: true,
+    });
+  });
+
+  it('Reasoning', () => {
+    expectTypeOf(Reasoning).toBeCallableWith({ children: null, isOpen: true });
+    expectTypeOf(Reasoning).toBeCallableWith({
+      children: null,
+      defaultOpen: true,
+    });
+    // @ts-expect-error -- isOpen と defaultOpen を一緒に渡すと、どちらが効くかが読めない
+    expectTypeOf(Reasoning).toBeCallableWith({
+      children: null,
+      isOpen: true,
+      defaultOpen: true,
+    });
+  });
+
+  it('ToolInvocation', () => {
+    const base = { name: 'search', state: 'output-available' } as const;
+    expectTypeOf(ToolInvocation).toBeCallableWith({ ...base, isOpen: true });
+    expectTypeOf(ToolInvocation).toBeCallableWith({
+      ...base,
+      defaultOpen: true,
+    });
+    // @ts-expect-error -- isOpen と defaultOpen を一緒に渡すと、どちらが効くかが読めない
+    expectTypeOf(ToolInvocation).toBeCallableWith({
+      ...base,
+      isOpen: true,
+      defaultOpen: true,
     });
   });
 });

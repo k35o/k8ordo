@@ -21,16 +21,31 @@ const [ContextMenuProvider, useContextMenu] = createSafeContext<{
   openAt: (point: Point, returnFocusTo: HTMLElement | null) => void;
 }>('ContextMenu: no <ContextMenu.Root> above it');
 
+type RootBaseProps = PropsWithChildren<{
+  onChange?: (isOpen: boolean) => void;
+}>;
+
+type ControlledRootProps = {
+  isOpen: boolean;
+  defaultOpen?: never;
+};
+
+type UncontrolledRootProps = {
+  defaultOpen?: boolean;
+  isOpen?: never;
+};
+
+type RootProps = RootBaseProps & (ControlledRootProps | UncontrolledRootProps);
+
 // auto の popover にはしない。macOS と Linux では contextmenu が右ボタンを
 // 押したときに届き、Firefox と WebKit はそこで開いた auto の popover を、離した
 // pointerup の light dismiss で閉じる。外側のクリックと Escape は自分で受ける
-export const Root: FC<
-  PropsWithChildren<{
-    isOpen?: boolean;
-    defaultOpen?: boolean;
-    onChange?: (isOpen: boolean) => void;
-  }>
-> = ({ children, isOpen, defaultOpen, onChange }) => (
+export const Root: FC<RootProps> = ({
+  children,
+  isOpen,
+  defaultOpen,
+  onChange,
+}) => (
   <PopoverBase.Root
     defaultOpen={defaultOpen}
     isOpen={isOpen}

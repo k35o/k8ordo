@@ -28,10 +28,12 @@ type Props = PropsWithChildren<
     (
       | {
           isOpen: boolean;
+          defaultOpen?: never;
           renderTrigger?: never;
         }
       | {
           isOpen?: undefined;
+          defaultOpen?: boolean;
           /**
            * The button that opens the dialog, drawn just before it. Spread the
            * props onto a `<button>` (or `Button`): they open the dialog with
@@ -45,7 +47,6 @@ type Props = PropsWithChildren<
       role?: 'dialog' | 'alertdialog';
       /** Drawn above the children; the only text the dialog is described by. */
       description?: ReactNode;
-      defaultOpen?: boolean;
       /**
        * Called with what the browser did: `false` when the dialog closes
        * (Escape, the close button, a press outside it), `true` when its

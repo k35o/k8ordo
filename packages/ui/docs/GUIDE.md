@@ -78,7 +78,7 @@ The form renders from a Server Component and submits before JavaScript runs. The
 - A framework's link component goes in through `renderAnchor`, which hands it everything the component would put on its own `<a>`.
 - Dark mode is the `dark` class. The library never adds it; `@k8ordo/color-scheme` does.
 - A value one action settles changes through `changeAction(next)`, run in a transition. A value that streams while the user types or drags reports through `onChange`.
-- A value is controlled or uncontrolled, never both: pass `value` (or `checked`, `selectedId`) or `defaultValue` (`defaultChecked`, `defaultSelectedId`), and the types refuse the two together.
+- A value or an open state is controlled or uncontrolled, never both: pass `value` (or `checked`, `selectedId`, `isOpen`) or `defaultValue` (`defaultChecked`, `defaultSelectedId`, `defaultOpen`), and the types refuse the two together.
 - Uncontrolled fields keep their values in the DOM, so a form reset and `@k8ordo/form` hear every change.
 - Wording is Japanese until the application defines a locale set with `@k8ordo/i18n`. A wording prop on a component wins over any dictionary.
 - Test in a real browser. The components call `ResizeObserver`, `matchMedia`, `showModal` and the Popover API directly, and throw under jsdom.

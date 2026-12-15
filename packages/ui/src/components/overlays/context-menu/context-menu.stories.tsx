@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
 
 import { ContextMenu } from '.';
@@ -117,6 +118,51 @@ export const EscapeCloses = meta.story({
       await expect(canvas.queryByRole('menu')).not.toBeInTheDocument();
     });
     await expect(area).toHaveFocus();
+  },
+});
+
+const ControlledFileArea = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <ContextMenu.Root isOpen={isOpen} onChange={setIsOpen}>
+        <ContextMenu.Trigger
+          renderItem={(props) => (
+            <div
+              {...props}
+              className={styles.area}
+              // oxlint-disable-next-line eslint-plugin-jsx-a11y/no-noninteractive-tabindex
+              tabIndex={0}
+            >
+              ここで右クリック
+            </div>
+          )}
+        />
+        <ContextMenu.Content>
+          <ContextMenu.Item label="コピー" onAction={copy} />
+        </ContextMenu.Content>
+      </ContextMenu.Root>
+      <p data-testid="state">{isOpen ? '開' : '閉'}</p>
+    </>
+  );
+};
+
+export const Controlled = meta.story({
+  render: () => <ControlledFileArea />,
+  play: async ({ canvas, userEvent }) => {
+    const area = areaOf(canvas);
+    area.focus();
+    fireEvent.contextMenu(area, { clientX: 100, clientY: 100 });
+    await canvas.findByRole('menu');
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('state')).toHaveTextContent('開');
+    });
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('state')).toHaveTextContent('閉');
+    });
+    await expect(canvas.queryByRole('menu')).not.toBeInTheDocument();
   },
 });
 

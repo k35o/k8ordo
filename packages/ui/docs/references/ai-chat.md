@@ -356,7 +356,7 @@ import { Reasoning } from '@k8ordo/ui/ai';
 Props:
 
 - `isStreaming`: boolean
-- `isOpen` / `defaultOpen` / `onChange`: open state, controlled or uncontrolled (`onChange` is `(isOpen: boolean) => void`)
+- `isOpen` / `defaultOpen` / `onChange`: open state, controlled or uncontrolled, never both (`onChange` is `(isOpen: boolean) => void`)
 
 ## Response
 
@@ -455,7 +455,7 @@ Props:
 - `errorText`: string (shown when `state="output-error"`; falls back to the default wording)
 - `approval`: ToolApproval (the approval being asked for or answered; its `reason` explains an `output-denied` call)
 - `onApprovalResponse`: `(response: ToolApprovalResponse) => void | PromiseLike<void>` (called with the approval `id` and the user's answer)
-- `isOpen` / `defaultOpen` / `onChange`: open state, controlled or uncontrolled
+- `isOpen` / `defaultOpen` / `onChange`: open state, controlled or uncontrolled, never both
 
 ## With the AI SDK
 

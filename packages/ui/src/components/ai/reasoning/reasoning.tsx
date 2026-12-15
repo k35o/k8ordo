@@ -6,13 +6,23 @@ import { Collapsible } from '../_internal/collapsible';
 
 import styles from './reasoning.module.css';
 
-type Props = {
+type BaseProps = {
   children: ReactNode;
   isStreaming?: boolean;
-  isOpen?: boolean;
-  defaultOpen?: boolean;
   onChange?: (isOpen: boolean) => void;
 };
+
+type ControlledProps = {
+  isOpen: boolean;
+  defaultOpen?: never;
+};
+
+type UncontrolledProps = {
+  defaultOpen?: boolean;
+  isOpen?: never;
+};
+
+type Props = BaseProps & (ControlledProps | UncontrolledProps);
 
 export const Reasoning: FC<Props> = ({
   children,
