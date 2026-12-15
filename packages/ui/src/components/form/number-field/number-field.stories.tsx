@@ -661,6 +661,39 @@ export const EnterWhileComposingKeepsTheText = meta.story({
   },
 });
 
+export const ArrowKeysDoNotMoveTheCaret = meta.story({
+  args: {
+    defaultValue: 5,
+  },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('spinbutton');
+
+    await expect(fireEvent.keyDown(input, { key: 'ArrowUp' })).toBe(false);
+    await expect(input).toHaveValue('6');
+    await expect(fireEvent.keyDown(input, { key: 'ArrowDown' })).toBe(false);
+    await expect(input).toHaveValue('5');
+  },
+});
+
+export const ArrowKeysWhileComposingAreLeftToTheIme = meta.story({
+  args: {
+    defaultValue: 5,
+    onChange: fn(),
+  },
+  play: async ({ args, canvas }) => {
+    const input = canvas.getByRole('spinbutton');
+
+    await expect(
+      fireEvent.keyDown(input, { key: 'ArrowDown', isComposing: true }),
+    ).toBe(true);
+    await expect(
+      fireEvent.keyDown(input, { key: 'ArrowUp', isComposing: true }),
+    ).toBe(true);
+    await expect(input).toHaveValue('5');
+    await expect(args.onChange).not.toHaveBeenCalled();
+  },
+});
+
 export const AcceptsDerivedAttributes = meta.story({
   args: {
     defaultValue: '0.25',

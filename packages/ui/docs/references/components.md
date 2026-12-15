@@ -931,6 +931,10 @@ string, and `step` takes `'any'`: `@k8ordo/form` derives numeric `min` /
 submitted text as a string `defaultValue`. `precision` defaults to the number
 of decimals in `step`; with `step="any"` the value is not rounded.
 
+ArrowUp / ArrowDown step the value and leave the caret where it is. While an
+IME is composing they are left to the IME, which picks a candidate with them,
+and Enter commits the composition rather than the value.
+
 A value the field writes itself — an arrow key, a stepper press, formatting on
 blur or Enter — is announced with one `input` event, and `onChange` is still
 called once.

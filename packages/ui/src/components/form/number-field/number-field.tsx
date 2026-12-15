@@ -214,14 +214,15 @@ export const NumberField: FC<Props> = ({
           commitTyped(e.currentTarget);
         })}
         onKeyDown={chain(onKeyDown, (e) => {
-          if (e.key === 'Enter' && !isComposing(e)) {
+          if (isComposing(e)) {
+            return;
+          }
+          if (e.key === 'Enter') {
             commitTyped(e.currentTarget);
           }
-          if (e.key === 'ArrowUp') {
-            stepBy(e.currentTarget, stepSize);
-          }
-          if (e.key === 'ArrowDown') {
-            stepBy(e.currentTarget, -stepSize);
+          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            stepBy(e.currentTarget, e.key === 'ArrowUp' ? stepSize : -stepSize);
           }
         })}
         ref={mergedRef}
