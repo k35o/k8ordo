@@ -550,7 +550,7 @@ export const SharedTriggerWithTooltip = meta.story({
       <Popover.Root defaultOpen placement="bottom">
         <Popover.Trigger
           renderItem={(popoverProps) => (
-            <Tooltip.Root defaultOpen placement="top">
+            <Tooltip.Root isOpen placement="top">
               <Tooltip.Trigger
                 renderItem={(tooltipProps) => (
                   <button

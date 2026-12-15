@@ -3,7 +3,11 @@
  */
 
 @layer base {
-  body:has(dialog[open]) {
+  :root {
+    scrollbar-gutter: stable;
+  }
+
+  :root:has(dialog[open]) {
     overflow: hidden;
   }
 
@@ -17,7 +21,6 @@
     text-autospace: normal;
     line-break: strict;
     overflow-wrap: anywhere;
-    scrollbar-gutter: stable;
     font-size: var(--font-size-md);
     line-height: var(--line-height-md);
   }

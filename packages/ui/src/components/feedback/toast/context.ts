@@ -8,7 +8,8 @@ import type { Status } from './../../../types/variables';
 export type ToastOptions = {
   /**
    * 自動で閉じるまでのミリ秒。`Number.POSITIVE_INFINITY` で自動クローズなし
-   * （閉じるボタンでのみ閉じる）。既定は 5000ms。
+   * （閉じるボタンでのみ閉じる）。既定は文言を 1 分に 200 語の速さで読み切る
+   * 時間で、5000ms より短くはしない。
    */
   duration?: number;
   /** A link or button drawn in the toast, as `Alert`'s `action`. */

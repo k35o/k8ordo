@@ -2,3 +2,9 @@
   display: flex;
   gap: calc(var(--spacing) * 2);
 }
+
+.besideToasts {
+  position: fixed;
+  inset-block-end: calc(var(--spacing) * 3);
+  inset-inline-start: calc(var(--spacing) * 3);
+}

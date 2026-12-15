@@ -2342,9 +2342,15 @@ close(syncingId);
 the top layer would cover one opened outside; it goes away when the dialog
 closes.
 
+A toast's timer stops while the pointer is over a toast or focus is in one,
+and while the page is hidden (another tab, a minimized window), and resumes
+with the time that was left. Only the toasts themselves take the
+pointer: the page beside and between them stays clickable, and passing over it
+does not stop the timer.
+
 What `useToast()` returns:
 
-- `open`: `(tone: Status, message: string, options?: ToastOptions) => string` (returns the toast's id; `ToastOptions` is `{ duration?: number; action?: ReactNode }`. `duration` is in milliseconds and defaults to `5000`; `Number.POSITIVE_INFINITY` keeps the toast until it is closed. `action` is a `ReactNode` placed as `Alert`'s `action` is.)
+- `open`: `(tone: Status, message: string, options?: ToastOptions) => string` (returns the toast's id; `ToastOptions` is `{ duration?: number; action?: ReactNode }`. `duration` is in milliseconds; without it, a toast stays as long as its message takes to read at 200 words a minute (300ms a word), and never less than `5000`. Words are counted with `Intl.Segmenter`, so a Japanese message is measured by its words as an English one is, and the count can differ slightly between browsers. `Number.POSITIVE_INFINITY` keeps the toast until it is closed. `action` is a `ReactNode` placed as `Alert`'s `action` is.)
 - `close`: `(id: string) => void` (closes only the toast with the id `open` returned)
 - `closeAll`: `() => void`
 
@@ -2442,6 +2448,12 @@ text the dialog is described by: the body — a form, the buttons — is never
 read out as its description. `role="alertdialog"` goes on the `<dialog>`
 itself, for a confirmation that interrupts.
 
+Pressing the backdrop closes the dialog once JavaScript runs, when the press
+both starts and ends on the backdrop: selecting text inside and letting go
+outside, or pressing outside and letting go inside, leaves it open. An
+`alertdialog` waits for a choice and does not close from the backdrop at all;
+Escape still closes it.
+
 A button opens it through `renderTrigger`: spread its props onto a `<button>`
 (or `Button`), drawn just before the dialog, and the browser opens the dialog
 with `command="show-modal"` — before hydration, and without JavaScript. The
@@ -2496,7 +2508,7 @@ Props:
 
 Whether the dialog is open is the `<dialog>`'s own state: without `isOpen`
 nothing in React keeps a copy of it. `onChange` reports what the browser did,
-as it does it: `false` when the dialog closes — Escape, a click on the
+as it does it: `false` when the dialog closes — Escape, a press on the
 backdrop, the close button, a `<form method="dialog">`, `close()` on the
 `<dialog>` — and `true` when its trigger or `showModal()` on the `<dialog>`
 opens it. It is never called when you change `isOpen` yourself, so a
@@ -2683,11 +2695,17 @@ Props (Popover.Trigger):
 ### Tooltip
 
 A tooltip, as a compound component. It opens while its trigger is hovered or
-has keyboard focus, and Escape closes it without closing a menu or dialog
-around it. It is a `manual` popover, since opening an `auto` one would close
-the menus and popovers that are open (`popover="hint"` and `interestfor` are
-not Baseline). The trigger is described by the content (`aria-describedby`)
-whether it is open or not.
+has keyboard focus, and Escape or a press outside closes it without closing a
+menu or dialog around it. It is a `hint` popover, so opening it closes another
+tooltip but never a menu or popover that is open. The trigger is described by
+the content (`aria-describedby`) whether it is open or not.
+
+A hover opens it after `openDelay` (500ms by default), so a pointer passing
+over a row of triggers does not flash every tooltip on the way; keyboard focus
+opens it at once. The tooltips on a page share one delay: while one is open, or
+within 300ms of the last one closing, a hover opens the next at once, so moving
+along a toolbar does not wait again at each button. `IconButton`'s tooltip
+follows the same rules.
 
 ```tsx
 import { Tooltip } from '@k8ordo/ui';
@@ -2705,7 +2723,7 @@ Props (Root):
 - `defaultOpen`: `boolean`
 - `isOpen`: `boolean`
 - `onChange`: `(isOpen: boolean) => void`
-- `openDelay`: `number` (default: `0`)
+- `openDelay`: `number` (default: `500`)
 - `placement`: `Placement` (default: `'bottom'`)
 
 Props (Tooltip.Content):

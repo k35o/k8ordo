@@ -6,6 +6,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  pointer-events: none;
 }
 
 .fixed {
@@ -53,6 +54,7 @@
 
 .enter {
   box-shadow: var(--shadow-lg);
+  pointer-events: auto;
   animation-name: enter;
   animation-duration: var(--duration-moderate);
 
