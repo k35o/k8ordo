@@ -766,7 +766,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
       max={props.max}
       min={props.min}
       changeAction={setValue}
-      value={value === '' ? null : value}
+      value={value}
     />
   ),
   ColorPicker: ({ props, value, setValue }) =>

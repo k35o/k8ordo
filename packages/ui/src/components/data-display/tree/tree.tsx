@@ -77,8 +77,9 @@ type Props = {
   expandedIds?: readonly string[];
   defaultExpandedIds?: readonly string[];
   onExpandedIdsChange?: (ids: string[]) => void;
-  selectedId?: string | null;
-  defaultSelectedId?: string | null;
+  /** 選んだ項目の `id`。未選択は `''`。 */
+  selectedId?: string;
+  defaultSelectedId?: string;
   /**
    * Called in a transition with the item the user selected. The tree shows it
    * at once and, until a returned promise settles, sets `aria-busy` and
@@ -97,7 +98,7 @@ export const Tree: FC<Props> = ({
   defaultExpandedIds,
   onExpandedIdsChange,
   selectedId,
-  defaultSelectedId = null,
+  defaultSelectedId = '',
   changeAction,
   ...rest
 }) => {
@@ -105,13 +106,10 @@ export const Tree: FC<Props> = ({
     value: expandedIds,
     defaultValue: defaultExpandedIds ?? NONE,
   });
-  const selection = useChangeAction<string | null>({
+  const selection = useChangeAction({
     value: selectedId,
     defaultValue: defaultSelectedId,
-    changeAction:
-      changeAction === undefined
-        ? undefined
-        : (id) => (id === null ? undefined : changeAction(id)),
+    changeAction,
   });
   const selected = selection.value;
   const visible = visibleItemsOf(items, expanded);

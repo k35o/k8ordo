@@ -215,7 +215,7 @@ export const Feedback = meta.story({
     // 押されている方をもう一度押すと取り消せる
     await userEvent.click(bad);
     await expect(bad).toHaveAttribute('aria-pressed', 'false');
-    await expect(onFeedback).toHaveBeenLastCalledWith(null);
+    await expect(onFeedback).toHaveBeenLastCalledWith('');
   },
 });
 

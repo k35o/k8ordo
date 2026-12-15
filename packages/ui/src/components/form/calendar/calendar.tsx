@@ -39,8 +39,8 @@ import focusRing from '../../_internal/focus-ring.module.css';
 import styles from './calendar.module.css';
 
 type Props = {
-  /** `YYYY-MM-DD`。制御モードで未選択を表すときは `null`。 */
-  value?: string | null;
+  /** `YYYY-MM-DD`。未選択は `''`。 */
+  value?: string;
   defaultValue?: string;
   /**
    * Called in a transition with the day the user picked (`YYYY-MM-DD`). The
@@ -123,16 +123,12 @@ const CalendarBody: FC<Props> = ({
   const max = orUndefined(maxProp);
   // 今日は時計という外部の値なので、描画の中で読み捨てずに購読し、日付が変わったら描き直す
   const today = useSyncExternalStore(subscribeToDateChange, readToday);
-  const shown = useChangeAction<string | null>({
+  const shown = useChangeAction({
     value,
-    defaultValue: defaultValue ?? null,
-    changeAction:
-      changeAction === undefined
-        ? undefined
-        : (next) => (next === null ? undefined : changeAction(next)),
+    defaultValue: defaultValue ?? '',
+    changeAction,
   });
-  const selectedDate =
-    shown.value !== null && isIsoDate(shown.value) ? shown.value : null;
+  const selectedDate = isIsoDate(shown.value) ? shown.value : null;
 
   const [focused, setFocused] = useState(() =>
     clampDate(selectedDate ?? today, min, max),

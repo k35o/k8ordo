@@ -165,8 +165,11 @@ open/close handlers — and the prop is required rather than optional.
 
 `changeAction` takes **the value alone** — the checked state, the option, the
 tab's `id`, the page, `string[]` for a group or a multi-select — never an
-event: it runs in a transition, after the event is gone. A field that holds
-nothing chosen passes `''` (`Combobox`, `DatePicker`) or `null` (`Message.Feedback`).
+event: it runs in a transition, after the event is gone. A string value with
+nothing chosen is `''`, never `null` — in `value`, `defaultValue`, and what
+`changeAction` receives (`Combobox` and `DatePicker` cleared, `Calendar` with
+no day, `Tree` with no item, `Message.Feedback` with its rating taken back,
+`DropdownMenu.RadioGroup` with no item checked).
 
 `onChange` takes **the element's meaningful value as its first argument** —
 not the event object — except for the thin wrappers around a native element

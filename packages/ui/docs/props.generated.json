@@ -645,7 +645,7 @@
         },
         {
           "name": "value",
-          "types": ["string", "null"],
+          "types": ["string"],
           "defaultValue": null,
           "required": false
         }
@@ -3074,19 +3074,19 @@
       "props": [
         {
           "name": "changeAction",
-          "types": ["(value: MessageFeedback | null) => void | Promise<void>"],
+          "types": ["(value: MessageFeedback | '') => void | Promise<void>"],
           "defaultValue": null,
           "required": false
         },
         {
           "name": "defaultValue",
-          "types": ["MessageFeedback", "null"],
-          "defaultValue": "null",
+          "types": ["MessageFeedback", "''"],
+          "defaultValue": "''",
           "required": false
         },
         {
           "name": "value",
-          "types": ["MessageFeedback", "null"],
+          "types": ["MessageFeedback", "''"],
           "defaultValue": null,
           "required": false
         }
@@ -5586,8 +5586,8 @@
         },
         {
           "name": "defaultSelectedId",
-          "types": ["string", "null"],
-          "defaultValue": "null",
+          "types": ["string"],
+          "defaultValue": "''",
           "required": false
         },
         {
@@ -5604,7 +5604,7 @@
         },
         {
           "name": "selectedId",
-          "types": ["string", "null"],
+          "types": ["string"],
           "defaultValue": null,
           "required": false
         }
