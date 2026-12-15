@@ -702,8 +702,8 @@ pnpm check         # check:write to auto-fix
   when `src/color-scheme.ts` appears or goes. `plugin/document.test.ts`,
   `runtime/head-scripts.test.ts`, `runtime/document-head.browser.test.tsx`
   and `runtime/render.test.ts` hold the parts; `runtime/color-scheme.test.ts`
-  hydrates, in every engine, a dark page whose root layout imports CSS
-  with nothing reported, from a build and under `vite dev`;
+  hydrates, in every engine, a page pinned dark by its definition whose
+  root layout imports CSS with nothing reported, from a build and under `vite dev`;
   `examples/static-basic` and `examples/server-basic` the placed script
   under each mode.
 - **A static page's HTML says which client modules its payload named, and
