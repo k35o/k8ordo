@@ -419,7 +419,13 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
     </Toolbar.Root>
   ),
   Anchor: ({ props }) => (
-    <Anchor href={props.href} openInNewTab={props.openInNewTab}>
+    <Anchor
+      href={props.href}
+      // Anchor は URL の形では新しいタブにしない。モデルが書いた別のサイトへの
+      // リンクで会話のページから離れないよう、http(s) の URL はここで新しいタブに
+      // する（href は http(s) の URL か / で始まるパスしか通らない）
+      openInNewTab={props.openInNewTab === true || !props.href.startsWith('/')}
+    >
       {props.label}
     </Anchor>
   ),

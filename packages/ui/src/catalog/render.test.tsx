@@ -52,6 +52,31 @@ describe('操作を結んだ部品の描画', () => {
   });
 });
 
+describe('Anchor の描画', () => {
+  const anchorOf = (props: { href: string; openInNewTab?: boolean }) =>
+    renderToStaticMarkup(
+      renderers.Anchor({
+        props: { label: 'ドキュメント', ...props },
+      }),
+    );
+
+  it('http(s) の URL は、openInNewTab を書かなくても新しいタブで開く', () => {
+    expect(anchorOf({ href: 'https://example.com' })).toContain(
+      'target="_blank"',
+    );
+    expect(
+      anchorOf({ href: 'https://example.com', openInNewTab: false }),
+    ).toContain('target="_blank"');
+  });
+
+  it('/ で始まるパスは、openInNewTab のときだけ新しいタブで開く', () => {
+    expect(anchorOf({ href: '/docs' })).not.toContain('target=');
+    expect(anchorOf({ href: '/docs', openInNewTab: true })).toContain(
+      'target="_blank"',
+    );
+  });
+});
+
 const ignore = (): void => {};
 const options = [
   { value: 's', label: 'S' },

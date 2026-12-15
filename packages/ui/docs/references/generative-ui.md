@@ -482,6 +482,10 @@ model instead:
   children are its slides, one child per slide.
 - **Kbd** takes `keys: string[]` and draws the whole shortcut, one key cap per
   entry, where the component itself is one key.
+- **Anchor** opens an `http:` or `https:` URL in a new tab, as if written with
+  `openInNewTab`, so a link the model wrote never takes the user away from
+  the page it sits on. A path (`/…`) opens in a new tab only with
+  `openInNewTab: true`. The component itself opens a new tab only when asked.
 
 Every other component the package exports is either in the catalog or in the
 list below, and the package's tests keep it that way.
