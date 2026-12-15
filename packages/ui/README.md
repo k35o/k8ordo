@@ -77,12 +77,12 @@ Build UI with `@k8ordo/ui`. Before writing a component or a page, read
 `node_modules/@k8ordo/ui/docs/references/components.md`.
 ```
 
-| What                | Where                                          |
-| ------------------- | ---------------------------------------------- |
-| Guide (entry point) | `node_modules/@k8ordo/ui/docs/GUIDE.md`        |
-| Docs index for LLMs | `docs/llms.txt` · https://ordo.k8o.me/llms.txt |
-| Design spec         | https://ordo.k8o.me/design.md                  |
-| Props as JSON       | `@k8ordo/ui/props.json`                        |
+| What                | Where                                               |
+| ------------------- | --------------------------------------------------- |
+| Guide (entry point) | `node_modules/@k8ordo/ui/docs/GUIDE.md`             |
+| Docs index for LLMs | `docs/llms.txt` · https://ordo.k8o.me/llms.txt      |
+| Design spec         | https://ordo.k8o.me/design.md                       |
+| Props as JSON       | `node_modules/@k8ordo/ui/docs/props.generated.json` |
 
 ## Component Categories
 

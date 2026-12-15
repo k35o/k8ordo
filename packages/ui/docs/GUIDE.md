@@ -65,7 +65,6 @@ The form renders from a Server Component and submits before JavaScript runs. The
 | `@k8ordo/ui/code-block`   | `CodeBlock`, an async Server Component highlighted with shiki.                                 |
 | `@k8ordo/ui/catalog`      | The generative-UI catalog, server-safe. Drawing it is `@k8ordo/ui/catalog/render`.             |
 | `@k8ordo/ui/tokens`       | The tokens as a DTCG resolver document.                                                        |
-| `@k8ordo/ui/props.json`   | Every component's props and wording keys, as JSON.                                             |
 | `@k8ordo/ui/tokens.css`   | The tokens and the `color-scheme` rules alone.                                                 |
 | `@k8ordo/ui/tailwind.css` | In a Tailwind CSS 4 project, in place of `styles.css`, after Tailwind.                         |
 | `@k8ordo/ui/css-target`   | `cssTarget` and `lightningcssTargets`, the browsers the CSS is written for, for a Vite config. |
@@ -96,7 +95,7 @@ The form renders from a Server Component and submits before JavaScript runs. The
 ## Reference
 
 - [Styles](references/styles.md): the stylesheets, layers, CSS targets, tokens, Tailwind CSS 4, dark mode and printing
-- [Components](references/components.md): every component, its props, render props, and the wording keys
+- [Components](references/components.md): every component, its props, render props, and the wording keys (the props and the keys as JSON: `docs/props.generated.json`)
 - [Wording](references/wording.md): the components' words in the current locale, and `registerMessages`
 - [Design](references/design.md): the design direction, aesthetic rules, component usage and anti-patterns
 - [Color](references/color.md): the color tokens, contrast, high contrast and forced colors

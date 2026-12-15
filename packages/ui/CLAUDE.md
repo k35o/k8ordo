@@ -443,7 +443,7 @@ of `'use client'`, along with `FormControl` (wording and `useId`) and `Form`
 `usage.ts` (the components that draw it); there is no provider and no context.
 `pnpm generate:props` writes the key list in `docs/references/components.md`
 from `usage.ts`, and the same mapping into `docs/props.generated.json`
-(`messages`), which ships as `@k8ordo/ui/props.json`.
+(`messages`), which ships in `docs/` with the rest.
 
 ### Pending state
 
@@ -600,7 +600,6 @@ The authoritative list is the `exports` map in `package.json`.
 @k8ordo/ui/catalog             the generative-UI catalog, for no format in particular (server-safe)
 @k8ordo/ui/catalog/render      how each catalog component is drawn ('use client')
 @k8ordo/ui/tokens              design tokens as a DTCG resolver document
-@k8ordo/ui/props.json          machine-readable component props and wording keys (docs/props.generated.json)
 @k8ordo/ui/styles.css          layer order, tokens, reset and base (each component imports its own CSS)
 @k8ordo/ui/tokens.css          the tokens and the color-scheme rules of styles.css alone (no reset, no base)
 @k8ordo/ui/tailwind.css        Tailwind CSS 4 bridge, imported after tailwindcss (styles.css + utilities for the tokens)

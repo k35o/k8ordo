@@ -3082,7 +3082,7 @@ import { en, ja, registerMessages, type Messages } from '@k8ordo/ui/i18n';
 ### Key list
 
 Every key in the `Messages` type, grouped by the components that draw it —
-the same mapping `@k8ordo/ui/props.json` carries under `messages`. All values
+the same mapping `docs/props.generated.json` carries under `messages`. All values
 are `string`.
 
 <!-- generated:message-keys -->
