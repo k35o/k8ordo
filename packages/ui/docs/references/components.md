@@ -1650,6 +1650,14 @@ submitted:
   dropped — after every pick, drop, and removal. Only a pick passes the
   `event`.
 
+A file that is not added is named on screen, under the field's parts: the
+built-in `fileRefusedType` wording lists the dropped files `accept` does not
+match, and `fileRefusedLimit` the files past `maxFiles` (past the one file a
+field without `multiple` holds). The text sits in a `role="status"` region
+that is rendered empty from the start, so a screen reader announces it when it
+appears. The next pick or drop replaces it, and one that adds everything it
+brought, or a form reset, empties it.
+
 ```tsx
 <FileField.Root accept="image/*" multiple name="photos">
   <FileField.Dropzone />
@@ -3166,6 +3174,7 @@ are `string`.
 - Combobox: `comboboxToggle`, `comboboxEmpty`, `comboboxFailed`, `comboboxRemoveTag`, `comboboxClear`
 - FileField: `fileFieldRemove`
 - FileField.Dropzone / FileField (generative UI): `fileFieldTrigger`, `fileFieldDrop`
+- FileField.Root / FileField (generative UI) / PromptInput: `fileRefusedType`, `fileRefusedLimit`
 - NumberField: `numberFieldIncrement`, `numberFieldDecrement`
 - RangeSlider: `rangeSliderStart`, `rangeSliderEnd`
 - Calendar / DatePicker: `calendarPreviousMonth`, `calendarNextMonth`

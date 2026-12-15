@@ -40,6 +40,10 @@ export type Messages = {
   fileFieldTrigger: string;
   /** FileField.Dropzone の既定の案内 */
   fileFieldDrop: string;
+  /** FileField と PromptInput が accept に当たらず追加しなかったファイル。ファイル名の一覧と `: ` で連結される */
+  fileRefusedType: string;
+  /** FileField と PromptInput が maxFiles（multiple でない FileField は 1）を超えて追加しなかったファイル。ファイル名の一覧と `: ` で連結される */
+  fileRefusedLimit: string;
 
   numberFieldIncrement: string;
   numberFieldDecrement: string;

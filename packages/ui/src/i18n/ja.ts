@@ -26,6 +26,8 @@ export const ja: Messages = {
   fileFieldRemove: 'ファイルを削除',
   fileFieldTrigger: 'ファイルを選択',
   fileFieldDrop: 'ここにファイルをドロップ',
+  fileRefusedType: '種類が合わないため追加しなかったファイル',
+  fileRefusedLimit: '上限を超えるため追加しなかったファイル',
 
   numberFieldIncrement: '増やす',
   numberFieldDecrement: '減らす',

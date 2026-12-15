@@ -21,10 +21,11 @@ import { mergeRefs } from '../../../helpers';
 import { createSafeContext } from '../../../helpers/create-safe-context';
 import { useControllableState } from '../../../hooks/controllable-state';
 import { getMessages } from '../../../i18n/current';
-import { acceptsFile } from '../../../internal/accepts-file';
 import { carriesFiles } from '../../../internal/carries-files';
 import { droppedFiles } from '../../../internal/dropped-files';
+import { noRefusedFiles, sortFiles } from '../../../internal/sort-files';
 import { isComposing } from '../../_internal/composing';
+import { RefusedFiles } from '../../_internal/refused-files';
 import { PaperclipIcon } from '../../icons/paperclip';
 import { SendIcon } from '../../icons/send';
 import {
@@ -99,27 +100,31 @@ export const Root: FC<RootProps> = ({
     onChange,
   });
   const [files, setFiles] = useState<AttachedFile[]>([]);
+  const [refused, setRefused] = useState(noRefusedFiles);
   // 子要素の上を通るたびに dragleave / dragenter が対で届くので、入った深さで数える
   const [dragDepth, setDragDepth] = useState(0);
   const isDragging = dragDepth > 0 && accept !== undefined;
 
   const addFiles = useCallback(
     (incoming: Iterable<File>) => {
-      if (accept === undefined) {
+      const offered = Array.from(incoming);
+      if (accept === undefined || offered.length === 0) {
         return false;
       }
-      const taken = Array.from(incoming)
-        .filter((file) => acceptsFile(file, accept))
-        .map((file) => ({ id: crypto.randomUUID(), file }));
-      if (taken.length === 0) {
-        return false;
+      const { taken, refused: refusedNow } = sortFiles(offered, {
+        accept,
+        room: (maxFiles ?? Number.POSITIVE_INFINITY) - files.length,
+      });
+      setRefused(refusedNow);
+      if (taken.length > 0) {
+        setFiles([
+          ...files,
+          ...taken.map((file) => ({ id: crypto.randomUUID(), file })),
+        ]);
       }
-      setFiles((prev) =>
-        [...prev, ...taken].slice(0, maxFiles ?? Number.POSITIVE_INFINITY),
-      );
-      return true;
+      return taken.length > 0 || refusedNow.limit.length > 0;
     },
-    [accept, maxFiles],
+    [accept, files, maxFiles],
   );
 
   const removeFile = useCallback((id: string) => {
@@ -210,12 +215,14 @@ export const Root: FC<RootProps> = ({
           }
           onSubmit?.(trimmed, transfer.files);
           setFiles([]);
+          setRefused(noRefusedFiles);
           if (!isControlled) {
             setText('');
           }
         }}
       >
         {children}
+        <RefusedFiles className={styles.refused} refused={refused} />
       </form>
     </PromptInputProvider>
   );

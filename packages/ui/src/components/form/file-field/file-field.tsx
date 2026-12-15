@@ -22,9 +22,10 @@ import {
 import { useFormStatus } from 'react-dom';
 
 import { getMessages } from '../../../i18n/current';
-import { acceptsFile } from '../../../internal/accepts-file';
 import { carriesFiles } from '../../../internal/carries-files';
 import { droppedFiles } from '../../../internal/dropped-files';
+import { noRefusedFiles, sortFiles } from '../../../internal/sort-files';
+import { RefusedFiles } from '../../_internal/refused-files';
 import { useRequiredName } from '../../_internal/required-name';
 import { Button } from '../../buttons/button';
 import { IconButton } from '../../buttons/icon-button';
@@ -135,6 +136,7 @@ export const Root = ({
   const [acceptedFiles, setAcceptedFiles] = useState(() =>
     toAccepted(defaultFiles),
   );
+  const [refused, setRefused] = useState(noRefusedFiles);
 
   // files は属性で渡せないので、既定のファイルは描いたあとに書く
   const writeDefaults = useEffectEvent(() => {
@@ -145,6 +147,7 @@ export const Root = ({
   // form の reset は files を空にするが、change は飛ばないので一覧が取り残される
   const resetList = useEffectEvent(() => {
     setAcceptedFiles(toAccepted(defaultFiles));
+    setRefused(noRefusedFiles);
   });
 
   useEffect(() => {
@@ -167,17 +170,16 @@ export const Root = ({
     };
   }, []);
 
+  const stacks = multiple || webkitDirectory;
+  const room = stacks
+    ? (maxFiles ?? Number.POSITIVE_INFINITY) - acceptedFiles.length
+    : 1;
   const withAdded = useCallback(
-    (files: readonly File[]): AcceptedFile[] => {
-      const added = toAccepted(files);
-      return multiple || webkitDirectory
-        ? [...acceptedFiles, ...added].slice(
-            0,
-            maxFiles ?? Number.POSITIVE_INFINITY,
-          )
-        : added.slice(0, 1);
+    (taken: readonly File[]): AcceptedFile[] => {
+      const added = toAccepted(taken);
+      return stacks ? [...acceptedFiles, ...added] : added;
     },
-    [acceptedFiles, multiple, maxFiles, webkitDirectory],
+    [acceptedFiles, stacks],
   );
 
   // ブラウザは選び直すたびに files を新しく選んだ分だけに置き換えるので、
@@ -185,7 +187,12 @@ export const Root = ({
   const onFilesChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
       const input = event.currentTarget;
-      const updatedFiles = withAdded(Array.from(input.files ?? []));
+      const sorted = sortFiles(Array.from(input.files ?? []), {
+        accept: undefined,
+        room,
+      });
+      setRefused(sorted.refused);
+      const updatedFiles = withAdded(sorted.taken);
       setAcceptedFiles(updatedFiles);
       announce(
         input,
@@ -193,7 +200,7 @@ export const Root = ({
       );
       onChange?.(input.files, event);
     },
-    [onChange, withAdded],
+    [onChange, room, withAdded],
   );
 
   // ドロップと一覧からの削除は input を通らないので、送る列を input に書いて知らせる
@@ -217,15 +224,13 @@ export const Root = ({
   // ファイルはここで選り分ける
   const onFilesDrop = useCallback(
     (files: File[]) => {
-      const taken =
-        accept === undefined
-          ? files
-          : files.filter((file) => acceptsFile(file, accept));
+      const { taken, refused: refusedNow } = sortFiles(files, { accept, room });
+      setRefused(refusedNow);
       if (taken.length > 0) {
         commitFiles(withAdded(taken));
       }
     },
-    [accept, commitFiles, withAdded],
+    [accept, commitFiles, room, withAdded],
   );
 
   const onFileDelete = useCallback(
@@ -299,6 +304,7 @@ export const Root = ({
           webkitdirectory={webkitDirectory ? 'true' : undefined}
         />
         {children}
+        <RefusedFiles className={styles.refused} refused={refused} />
         {requiredWording}
       </div>
     </FileFieldProvider>
