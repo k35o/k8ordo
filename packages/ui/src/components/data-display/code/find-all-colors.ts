@@ -4,7 +4,9 @@ const extractFunctionContent = (
   source: string,
   funcName: string,
 ): ColorMatch[] => {
-  const funcPattern = new RegExp(`${funcName}\\s*\\(`, 'giu');
+  // 前に識別子の文字が続くものを除くのは、oklab( の中の lab( や
+  // background-color( の中の color( を、別の色の関数として拾わないため
+  const funcPattern = new RegExp(`(?<![\\w-])${funcName}\\s*\\(`, 'giu');
   const matches: ColorMatch[] = [];
   let match = funcPattern.exec(source);
 
@@ -42,7 +44,6 @@ const extractFunctionContent = (
 
 /**
  * テキスト文字列内のすべての色の値とその位置を見つけます。
- * HSL、RGB、RGBA、HSLA、HEX、名前付き色をサポートします。
  *
  * @param text - 色の値を検索するテキスト
  * @returns 色の値、開始位置、終了位置を含む色オブジェクトの配列
@@ -50,13 +51,25 @@ const extractFunctionContent = (
 export function findAllColors(text: string): ColorMatch[] {
   const results: ColorMatch[] = [];
 
-  const colorFunctions = ['hsl', 'rgb', 'rgba', 'hsla'];
+  const colorFunctions = [
+    'rgb',
+    'rgba',
+    'hsl',
+    'hsla',
+    'hwb',
+    'lab',
+    'lch',
+    'oklab',
+    'oklch',
+    'color',
+  ];
   for (const func of colorFunctions) {
     const matches = extractFunctionContent(text, func);
     results.push(...matches);
   }
 
-  const hexPattern = /#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})(?=\s|;|,|$|\)|\]|\})/gu;
+  const hexPattern =
+    /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?=\s|;|,|$|\)|\]|\})/gu;
   let hexMatch = hexPattern.exec(text);
   while (hexMatch !== null) {
     results.push({
@@ -230,6 +243,41 @@ if (import.meta.vitest) {
             end: 46,
           },
         ]);
+      });
+    });
+
+    describe('CSS Color 4 の書き方の場合', () => {
+      it('oklch() を見つける', () => {
+        const result = findAllColors('oklch(70% 0.15 200)');
+        expect(result).toEqual([
+          { color: 'oklch(70% 0.15 200)', start: 0, end: 19 },
+        ]);
+      });
+
+      it('lab()、lch()、oklab()、hwb()、color() を見つける', () => {
+        const result = findAllColors(
+          'lab(60% 40 -30) lch(60% 50 120) oklab(0.7 0.1 -0.1) hwb(200 10% 20%) color(display-p3 1 0 0.5)',
+        );
+        expect(result).toEqual([
+          { color: 'lab(60% 40 -30)', start: 0, end: 15 },
+          { color: 'lch(60% 50 120)', start: 16, end: 31 },
+          { color: 'oklab(0.7 0.1 -0.1)', start: 32, end: 51 },
+          { color: 'hwb(200 10% 20%)', start: 52, end: 68 },
+          { color: 'color(display-p3 1 0 0.5)', start: 69, end: 94 },
+        ]);
+      });
+
+      it('不透明度を含む 4 桁と 8 桁の HEX 色を見つける', () => {
+        const result = findAllColors('#f08c, #ff008080');
+        expect(result).toEqual([
+          { color: '#f08c', start: 0, end: 5 },
+          { color: '#ff008080', start: 7, end: 16 },
+        ]);
+      });
+
+      it('識別子の一部として続く関数名を色の関数として読まない', () => {
+        const result = findAllColors('mylab(1 2 3) background-color(1)');
+        expect(result).toEqual([]);
       });
     });
 
