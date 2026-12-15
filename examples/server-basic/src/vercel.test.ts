@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { vercel } from '@k8ordo/framework/vercel';
+import { framework } from '@k8ordo/framework/vite';
 import { createBuilder } from 'vite';
 import { beforeAll, describe, expect, it } from 'vite-plus/test';
 
@@ -22,13 +23,23 @@ const scriptsIn = async (dir: string): Promise<string[]> =>
   (await readdir(dir)).filter((name) => name.endsWith('.js')).toSorted();
 
 // 主張の対象は Vercel 向けに組み上げたアプリ。global-setup が組んだ dist を
-// ほかのテストが読んでいるので、出力先を分けてもう一度組む
+// ほかのテストが読んでいるので、出力先を分けてもう一度組む。deploy は framework() の
+// オプションなので、vite.config.ts に足す代わりに同じアプリの設定をここに書く
 beforeAll(async () => {
   const builder = await createBuilder({
     root,
-    configFile: path.join(root, 'vite.config.ts'),
+    configFile: false,
     logLevel: 'warn',
-    plugins: [vercel()],
+    plugins: [
+      framework({
+        mode: 'server',
+        headers: {
+          'Referrer-Policy': 'strict-origin-when-cross-origin',
+          'Content-Security-Policy': "default-src 'none'",
+        },
+        deploy: vercel({ maxDuration: 60, regions: ['hnd1'] }),
+      }),
+    ],
     environments: {
       client: { build: { outDir: 'dist/vercel/client' } },
       rsc: { build: { outDir: 'dist/vercel/rsc' } },
@@ -55,6 +66,17 @@ describe('the application built for Vercel', () => {
     } finally {
       await rm(isolated, { recursive: true, force: true });
     }
+  });
+
+  it('runs the function where and for as long as vercel() was told', async () => {
+    expect(
+      JSON.parse(
+        await readFile(
+          path.join(output, 'functions', 'handler.func', '.vc-config.json'),
+          'utf8',
+        ),
+      ),
+    ).toMatchObject({ maxDuration: 60, regions: ['hnd1'] });
   });
 
   it('adds the headers framework() declared ahead of the files and the function', async () => {

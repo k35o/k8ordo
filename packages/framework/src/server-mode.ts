@@ -5,6 +5,9 @@ import { build } from 'vite';
 import type { EnvironmentOptions, Plugin } from 'vite';
 
 import { precompress } from './precompress';
+import { writeVercelOutput } from './vercel-output';
+import { importsWaitUntil } from './vercel-wait-until';
+import type { ServerOptions } from './vite';
 
 // パッケージ名でなく、このファイル（dist/vite.mjs）の隣の dist/serve.mjs を
 // 指す。アプリの root から @k8ordo/framework が解決できるとは限らない
@@ -81,35 +84,73 @@ const bundledEnvironment = (): EnvironmentOptions => ({
  * than compressing the same file for every visitor. `node dist/server.js`
  * is then all a host has to run — no install, no `node_modules`.
  */
-export const serverMode = (): Plugin => ({
-  name: 'k8ordo:server',
-  apply: 'build',
+export const serverMode = ({ deploy, headers }: ServerOptions): Plugin => {
+  const waitUntilUsers = new Set<string>();
+  return {
+    name: 'k8ordo:server',
+    apply: 'build',
 
-  config: () => ({
-    environments: { rsc: bundledEnvironment(), ssr: bundledEnvironment() },
-  }),
+    config: () => ({
+      environments: { rsc: bundledEnvironment(), ssr: bundledEnvironment() },
+    }),
 
-  buildApp: {
-    // After the RSC plugin's own buildApp, which builds every environment.
-    order: 'post',
-    async handler(builder) {
-      const { root, logger } = builder.config;
-      const clientOut = builder.environments.client?.config.build.outDir;
-      if (clientOut === undefined) {
-        throw new Error(
-          'framework: the build ran without the client environment',
-        );
-      }
-      const client = path.resolve(root, clientOut);
-      const count = await precompress(client);
-      logger.info(`k8ordo: precompressed ${String(count)} files`);
-
-      // serve は dist の下の client/ と rsc/ を読む。server.js はその dist に置く
-      const dist = path.dirname(client);
-      await writeLauncher(root, dist);
-      logger.info(
-        `k8ordo: wrote ${path.relative(root, path.join(dist, 'server.js'))}`,
-      );
+    // ハンドラに入るのは rsc のモジュールだけ。server mode は依存も束ねるので、
+    // 依存の中の import もここを通る。ほかの変換が済んだ後の JavaScript を読む
+    transform: {
+      order: 'post',
+      handler(code, id) {
+        if (deploy === undefined || this.environment.name !== 'rsc') {
+          return null;
+        }
+        if (importsWaitUntil(code)) {
+          const [module = id] = id.split('?');
+          waitUntilUsers.add(
+            path.relative(this.environment.config.root, module),
+          );
+        }
+        return null;
+      },
     },
-  },
-});
+
+    buildApp: {
+      // After the RSC plugin's own buildApp, which builds every environment.
+      order: 'post',
+      async handler(builder) {
+        const { root, logger } = builder.config;
+        const dirOf = (name: string): string => {
+          const outDir = builder.environments[name]?.config.build.outDir;
+          if (outDir === undefined) {
+            throw new Error(
+              `framework: the build ran without the ${name} environment`,
+            );
+          }
+          return path.resolve(root, outDir);
+        };
+        const client = dirOf('client');
+        const count = await precompress(client);
+        logger.info(`k8ordo: precompressed ${String(count)} files`);
+
+        // serve は dist の下の client/ と rsc/ を読む。server.js はその dist に置く
+        const dist = path.dirname(client);
+        await writeLauncher(root, dist);
+        logger.info(
+          `k8ordo: wrote ${path.relative(root, path.join(dist, 'server.js'))}`,
+        );
+
+        if (deploy === undefined) return;
+        await writeVercelOutput(
+          root,
+          { client, rsc: dirOf('rsc'), ssr: dirOf('ssr') },
+          builder.config.base,
+          headers,
+          {
+            maxDuration: deploy.options?.maxDuration,
+            regions: deploy.options?.regions,
+            waitUntil: [...waitUntilUsers].toSorted(),
+          },
+        );
+        logger.info('k8ordo: wrote .vercel/output');
+      },
+    },
+  };
+};

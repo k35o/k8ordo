@@ -2,8 +2,11 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { vercel } from '@k8ordo/framework/vercel';
+import { framework, scriptHash } from '@k8ordo/framework/vite';
 import { createBuilder } from 'vite';
 import { beforeAll, describe, expect, it } from 'vite-plus/test';
+
+import { densityScript } from './lib/density-script';
 
 const root = path.resolve(import.meta.dirname, '..');
 
@@ -21,13 +24,25 @@ type Config = {
 let config: Config;
 
 // 主張の対象は Vercel 向けに組み上げたアプリ。build.test.ts が組んだ dist を
-// 読むテストがあるので、出力先を分けてもう一度組む
+// 読むテストがあるので、出力先を分けてもう一度組む。deploy は framework() の
+// オプションなので、vite.config.ts に足す代わりに同じアプリの設定をここに書く
 beforeAll(async () => {
   const builder = await createBuilder({
     root,
-    configFile: path.join(root, 'vite.config.ts'),
+    configFile: false,
     logLevel: 'warn',
-    plugins: [vercel()],
+    plugins: [
+      framework({
+        mode: 'static',
+        site: 'https://example.test',
+        headers: { 'X-Content-Type-Options': 'nosniff' },
+        csp: {
+          'script-src': [await scriptHash(densityScript)],
+          'style-src': ["'self'"],
+        },
+        deploy: vercel(),
+      }),
+    ],
     environments: {
       client: { build: { outDir: 'dist/vercel/client' } },
       rsc: { build: { outDir: 'dist/vercel/rsc' } },

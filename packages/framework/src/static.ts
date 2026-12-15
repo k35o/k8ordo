@@ -58,6 +58,7 @@ import {
 } from './documents';
 import type { ContentSecurityPolicy } from './documents';
 import { formatHeaders } from './headers';
+import type { StaticVercelDeploy } from './options';
 import {
   answersOf,
   catchAllPath,
@@ -88,6 +89,7 @@ import {
 } from './rewrites';
 import type { Rewrite } from './rewrites';
 import { readRules, resolveStatic } from './static-host';
+import { writeStaticVercelOutput } from './vercel-output';
 
 export type StaticOptions = EngineOptions & {
   /**
@@ -105,6 +107,12 @@ export type StaticOptions = EngineOptions & {
    * own list, and the build leaves the file to it.
    */
   readonly site: string;
+  /**
+   * Where the build is deployed besides `dist/client/`: `vercel()` writes
+   * `.vercel/output/` from the same files, with no function. Without it,
+   * the build is for a host that reads `_redirects` and `_headers`.
+   */
+  readonly deploy?: StaticVercelDeploy;
 };
 
 type Handler = (request: Request) => Promise<Response>;
@@ -115,8 +123,8 @@ type PathValues = (
 ) => Promise<Asked>;
 
 /**
- * What a host adapter writes a static build from, once every file is in
- * place, besides the client build it publishes.
+ * What `.vercel/output/` is written from, once every file is in place,
+ * besides the client build it publishes.
  */
 export type StaticOutput = {
   /** `rewritesAfterFiles`. */
@@ -129,11 +137,6 @@ export type StaticOutput = {
    * named none is not here.
    */
   readonly types: ReadonlyMap<string, string>;
-};
-
-/** What a host adapter's plugin lends the static build: `vercel()`'s. */
-export type StaticAdapter = {
-  readonly writeStatic: (output: StaticOutput) => void | Promise<void>;
 };
 
 /** What `vite dev` reads of the routes: the tree, and its shells' shapes. */
@@ -800,7 +803,7 @@ export const staticMode = (
               .map((pathname) => withBase(pathname, base)),
           );
         }
-        const adapter = adapterOf(builder.config.plugins);
+        const { deploy } = options;
         const declared = options.headers ?? {};
         if (Object.keys(declared).length > 0) {
           await writeFile(
@@ -824,17 +827,25 @@ export const staticMode = (
                 ? builder.config.publicDir
                 : null,
           });
-          // アダプタのあるホストは _redirects を読まない。それでも書くのは
-          // vite preview と serve のため
-          if (adapter === undefined) {
+          // Vercel は _redirects を読まない。それでも書くのは vite preview と
+          // serve のため
+          if (deploy === undefined) {
             for (const message of misread) builder.config.logger.warn(message);
           }
         }
-        await adapter?.writeStatic({
-          rewrites: rewritesAfterFiles(plan.shells, notPages, base),
-          notFound: notFoundAt !== null,
-          types: typesOf(rendered),
-        });
+        if (deploy !== undefined) {
+          await writeStaticVercelOutput(
+            { root, client: clientDir, base },
+            {
+              rewrites: rewritesAfterFiles(plan.shells, notPages, base),
+              notFound: notFoundAt !== null,
+              types: typesOf(rendered),
+            },
+            deploy.options,
+            declared,
+          );
+          builder.config.logger.info('k8ordo: wrote .vercel/output');
+        }
 
         builder.config.logger.info(
           `k8ordo: wrote ${summaryOf(plan, {
@@ -924,17 +935,6 @@ const ownPublicFile = async (
     throw error;
   }
 };
-
-/** The host adapter among the plugins, if any. */
-const adapterOf = (
-  plugins: ResolvedConfig['plugins'],
-): StaticAdapter | undefined =>
-  plugins
-    // Vite の型では api は any なので、静的ビルドが呼ぶ形をここで言う
-    .map((plugin) => plugin.api as Partial<StaticAdapter> | undefined)
-    .find(
-      (api): api is StaticAdapter => typeof api?.writeStatic === 'function',
-    );
 
 /**
  * A render is a whole page: components, their data, and whatever the app's

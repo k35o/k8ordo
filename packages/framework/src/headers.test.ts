@@ -4,12 +4,7 @@ import type { AddressInfo } from 'node:net';
 
 import { describe, expect, it } from 'vite-plus/test';
 
-import {
-  declaredHeaders,
-  formatHeaders,
-  headersPlugin,
-  headersRefusal,
-} from './headers';
+import { formatHeaders, headersPlugin, headersRefusal } from './headers';
 
 describe('headersRefusal', () => {
   it('takes names and values HTTP can send', () => {
@@ -118,14 +113,4 @@ describe('headersPlugin', () => {
       expect(response.headers.get('x-a')).toBe('answered');
     },
   );
-
-  it('lends a host adapter what was declared', () => {
-    expect(
-      declaredHeaders([{ name: 'k8ordo:engine' }, headersPlugin(HEADERS)]),
-    ).toStrictEqual(HEADERS);
-  });
-
-  it('lends nothing where no framework() is among the plugins', () => {
-    expect(declaredHeaders([{ name: 'vite:react' }])).toStrictEqual({});
-  });
 });
