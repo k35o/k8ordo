@@ -940,6 +940,12 @@ ArrowUp / ArrowDown step the value and leave the caret where it is. While an
 IME is composing they are left to the IME, which picks a candidate with them,
 and Enter commits the composition rather than the value.
 
+The stepper buttons never take focus. Pressed with a mouse, they leave it in
+the input, or move it there, so typing and the arrow keys carry on; pressed by
+touch, they leave it where it was, so the on-screen keyboard does not open.
+Each takes a pointer over at least 24 × 24 CSS px, reaching to the field's
+outer edge, while it is drawn smaller.
+
 A value the field writes itself — an arrow key, a stepper press, formatting on
 blur or Enter — is announced with one `input` event, and `onChange` is still
 called once.

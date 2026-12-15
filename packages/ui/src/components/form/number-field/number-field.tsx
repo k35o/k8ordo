@@ -2,7 +2,14 @@
 
 import { clsx } from 'clsx';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import type { ChangeEvent, FC, InputHTMLAttributes, Ref } from 'react';
+import type {
+  ChangeEvent,
+  FC,
+  InputHTMLAttributes,
+  MouseEvent,
+  PointerEvent,
+  Ref,
+} from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { getLocale, getMessages } from '../../../i18n/current';
@@ -180,6 +187,20 @@ export const NumberField: FC<Props> = ({
     );
   };
 
+  // ボタンがフォーカスを取ると、続けて打つ文字と矢印キーが入力欄に届かない。
+  // タッチで入力欄へフォーカスを移すと画面のキーボードが開くので、移すのは
+  // マウスで押したときだけにする
+  const keepFocusInInput = {
+    onMouseDown: (event: MouseEvent<HTMLButtonElement>) => {
+      event.preventDefault();
+    },
+    onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
+      if (event.pointerType === 'mouse') {
+        inputRef.current?.focus();
+      }
+    },
+  };
+
   return (
     <div className={clsx(styles.root, focusRing.ringWithin)}>
       <input
@@ -234,6 +255,7 @@ export const NumberField: FC<Props> = ({
         <button
           className={styles.step}
           disabled={disabled || readOnlyResolved}
+          {...keepFocusInInput}
           onClick={() => {
             if (inputRef.current) {
               stepBy(inputRef.current, stepSize);
@@ -248,6 +270,7 @@ export const NumberField: FC<Props> = ({
         <button
           className={styles.step}
           disabled={disabled || readOnlyResolved}
+          {...keepFocusInInput}
           onClick={() => {
             if (inputRef.current) {
               stepBy(inputRef.current, -stepSize);

@@ -14,6 +14,7 @@ import {
 } from '../../../../.storybook/action-form';
 import { definitions } from '../../../../.storybook/locales';
 import preview from '../../../../.storybook/preview';
+import { targetSize } from '../../../../.storybook/target-size';
 import { en, registerMessages } from '../../../i18n';
 import { resetMessages } from '../../../testing';
 import { FormControl } from '../form-control';
@@ -193,6 +194,19 @@ export const ReadOnly = meta.story({
     );
 
     await expect(input).toHaveValue('5');
+  },
+});
+
+export const SteppersAreLargeEnoughToPress = meta.story({
+  play: async ({ canvas }) => {
+    for (const name of ['増やす', '減らす']) {
+      const size = targetSize(
+        canvas.getByRole('button', { name, hidden: true }),
+      );
+
+      await expect(size.width).toBeGreaterThanOrEqual(24);
+      await expect(size.height).toBeGreaterThanOrEqual(24);
+    }
   },
 });
 
