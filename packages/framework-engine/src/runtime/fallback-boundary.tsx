@@ -1,6 +1,6 @@
 'use client';
 
-import { BrowserPathname, NavigationGeneration } from '@k8ordo/router/host';
+import { BrowserPathname, useNavigationGeneration } from '@k8ordo/router/host';
 import { Component, createContext, Suspense, use } from 'react';
 import type { ReactNode } from 'react';
 
@@ -84,7 +84,7 @@ export const FallbackBoundary = ({
   children: ReactNode;
 }): ReactNode => (
   <FallbackCatch
-    generation={use(NavigationGeneration)}
+    generation={useNavigationGeneration()}
     show={use(ShowNotFound)}
   >
     {children}

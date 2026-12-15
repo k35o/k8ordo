@@ -1,6 +1,5 @@
-import { normalizePathname } from '@k8ordo/contracts';
+import { normalizePathname, TreePathname } from '@k8ordo/contracts';
 import { notFound, usePageView, usePathname } from '@k8ordo/router';
-import { TreePathname } from '@k8ordo/router/host';
 import { Component, Suspense, use, useLayoutEffect } from 'react';
 import type { ReactNode } from 'react';
 import {

@@ -29,6 +29,8 @@ Intercepts the navigations `handler` claims, loads each one, and applies it, wit
 
 ### Returns
 
+What `HostProvider` takes as `navigation`, passed on as it is.
+
 | Name         | Description                                                                                               |
 | ------------ | --------------------------------------------------------------------------------------------------------- |
 | `generation` | Changes exactly when a new page is put on screen, not when the URL moves.                                 |
@@ -37,23 +39,84 @@ Intercepts the navigations `handler` claims, loads each one, and applies it, wit
 ### Behavior
 
 - `handler` is read when the event fires. A new object each render needs no memoizing.
-- Render what `apply` stored through `useDeferredValue`, in the same component.
-- Provide, around the tree, the contexts below. Without `ShownPage`, `usePageView` throws. Without `TreePathname`, a `@k8ordo/state` page state follows the URL instead of the page on screen. Without `NavigationGeneration`, branch `error` boundaries never clear.
+- Render what `apply` stored through `useDeferredValue`, in the same component, inside `HostProvider`.
 
-## Contexts and providers
+## `HostProvider`
 
-| Export                 | Value                    | Description                                                                                                           |
-| ---------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `NavigationGeneration` | `number`                 | `generation`. Defaults to `-1`.                                                                                       |
-| `ShownPage`            | `Shown \| null`          | `shown`.                                                                                                              |
-| `TreePathname`         | `string \| null`         | The pathname of the page on screen, normalized, base included.                                                        |
-| `PathnameProvider`     | `{ pathname, children }` | The pathname a server render and hydration are for. `usePathname` returns it.                                         |
-| `BrowserPathname`      | `{ children }`           | Below it a server render has no pathname: `usePathname` and `useMatch` leave the nearest `<Suspense>` to the browser. |
+```ts
+function HostProvider(props: {
+  navigation: ReturnType<typeof useInterceptedNavigation>;
+  pathname: string;
+  treePathname: string | null;
+  children: ReactNode;
+}): ReactNode;
+```
 
-`<Router>` provides all of them except `BrowserPathname`. The framework's runtime provides all of them.
+Provides, around the tree a host renders, what everything below it reads to know where it is.
 
-## Types
+### Props
 
-| Type    | Description                                                                           |
-| ------- | ------------------------------------------------------------------------------------- |
-| `Shown` | `{ id, page }`. `page` is `{ url, navigationType }`, or `null` for the document load. |
+| Name           | Type                                          | Description                                                                                               |
+| -------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `navigation`   | `ReturnType<typeof useInterceptedNavigation>` | What `useInterceptedNavigation` returned.                                                                 |
+| `pathname`     | `string`                                      | The pathname a server render and hydration are for, in the table's terms. `usePathname` returns it there. |
+| `treePathname` | `string \| null`                              | The pathname of the page on screen, normalized, base included. `null` in a render that has no URL.        |
+| `children`     | `ReactNode`                                   | The tree.                                                                                                 |
+
+### Behavior
+
+- Without it, `usePageView` throws, `usePathname` and `useMatch` throw in a server render and while hydrating, a `@k8ordo/state` page state follows the URL instead of the page on screen, and branch `error` boundaries never clear.
+- Pass as `treePathname` the pathname of the value rendered through `useDeferredValue`, so it moves in the commit that puts its page on screen.
+- `<Router>` renders one, and so does `@k8ordo/framework`'s runtime.
+
+### Example
+
+```tsx
+import { HostProvider, useInterceptedNavigation } from '@k8ordo/router/host';
+import { useDeferredValue, useState } from 'react';
+
+function DocsHost() {
+  const [latest, setLatest] = useState(location.pathname);
+  const current = useDeferredValue(latest);
+  const intercepted = useInterceptedNavigation({
+    claim: (url) => url.pathname.startsWith('/docs/'),
+    load: (url) => url.pathname,
+    apply: setLatest,
+  });
+  return (
+    <HostProvider
+      navigation={intercepted}
+      pathname={location.pathname}
+      treePathname={current}
+    >
+      <DocsPage pathname={current} />
+    </HostProvider>
+  );
+}
+```
+
+## `useNavigationGeneration`
+
+```ts
+function useNavigationGeneration(): number;
+```
+
+Which navigation put the tree on screen: the `generation` that `HostProvider` was given.
+
+### Behavior
+
+- It changes exactly when a new page is put on screen, not when the URL moves. The URL commits before the page arrives, so a boundary of the host's own clears its failure on this rather than on the pathname, as a branch `error` boundary does.
+- `-1` with no `HostProvider` above it.
+
+## `BrowserPathname`
+
+```ts
+function BrowserPathname(props: { children: ReactNode }): ReactNode;
+```
+
+Marks a subtree whose server render is for a pathname no visitor is at, such as a `@k8ordo/framework` fallback shell.
+
+### Behavior
+
+- Below it, a server render has no pathname: `usePathname` and `useMatch` leave the nearest `<Suspense>` to the browser, and report no error.
+- In the browser, they answer with where the browser is.
