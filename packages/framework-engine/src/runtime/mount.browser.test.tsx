@@ -1,6 +1,9 @@
-import { browserPathname, hydratingPathnameSlot } from '@k8ordo/contracts';
+import {
+  browserPathname,
+  hydratingPathnameSlot,
+  TreePathname,
+} from '@k8ordo/contracts';
 import { usePathname } from '@k8ordo/router';
-import { TreePathname } from '@k8ordo/router/host';
 import { Suspense, use, useLayoutEffect } from 'react';
 import type { ReactNode } from 'react';
 import type { Root } from 'react-dom/client';

@@ -5,6 +5,7 @@ import {
   addTransitionType,
   createContext,
   startTransition,
+  use,
   useDeferredValue,
   useEffectEvent,
   useLayoutEffect,
@@ -47,6 +48,11 @@ type NavigationHandler<T> = {
    * was left once the page loaded again is on screen.
    */
   refresh?: (url: URL) => boolean;
+};
+
+export type InterceptedNavigation = {
+  readonly generation: number;
+  readonly shown: Shown;
 };
 
 type ScrollPlan =
@@ -216,15 +222,19 @@ export function usePendingPathname(): string | null {
   );
 }
 
+export const NavigationGeneration = createContext(-1);
+
 /**
  * Which navigation put the tree on screen — a number that changes exactly
  * when a new tree is applied, and not when only the URL moved. It is what an
  * error boundary clears its failure on: leaving the page that failed is what
  * should clear it, and the URL commits before the tree arrives, so the
  * pathname would clear it one render too early and let the old tree fail
- * again.
+ * again. `-1` with no `HostProvider` above it.
  */
-export const NavigationGeneration = createContext(-1);
+export function useNavigationGeneration(): number {
+  return use(NavigationGeneration);
+}
 
 /**
  * The navigation half of the router, on its own: intercept, load, apply, and
@@ -246,15 +256,13 @@ export const NavigationGeneration = createContext(-1);
  * client app, an RSC payload under the framework. Neither has to teach this
  * hook anything about the other.
  *
- * The host provides what it returns: `generation` under
- * `NavigationGeneration`, and `shown` — which showing of a page is on screen,
- * moving with a page change's tree and when the back/forward cache brings the
- * document back — under `ShownPage`, for `usePageView`.
+ * The host hands what it returns to `HostProvider`: `generation`, and
+ * `shown` — which showing of a page is on screen, moving with a page
+ * change's tree and when the back/forward cache brings the document back.
  */
-export function useInterceptedNavigation<T>(handler: NavigationHandler<T>): {
-  readonly generation: number;
-  readonly shown: Shown;
-} {
+export function useInterceptedNavigation<T>(
+  handler: NavigationHandler<T>,
+): InterceptedNavigation {
   // The handler is read at event time, not at render time, so a re-created
   // object per render costs nothing and needs no memoization at the call
   // site: each method is wrapped in an effect event, which always sees the

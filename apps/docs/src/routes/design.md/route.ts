@@ -362,7 +362,7 @@ import { ToastProvider, Button, Card } from '@k8ordo/ui';
 - **Badge** — \`label\`, \`tone: 'neutral'|'info'|'success'|'warning'|'error'\`, \`variant: 'solid'|'outline'\`, \`size\`, \`interactive\`
 - **Card** — \`width: 'full'|'fit'\`, \`variant: 'shadow'|'outline'\`, \`href\` / \`renderAnchor\` / \`openInNewTab\`（カード全体がリンク）, \`action\`（カード全体がボタン）, \`interactive\`（見た目だけ）
 - **Carousel**（compound: \`Root\`(\`label\`, \`slideSize: 'full'|'lg'|'md'|'sm'\`) / \`Slide\`(\`label?\`)）— スクロールスナップと前後ボタン。自動再生なし
-- **Code** — \`children: string\`（インラインコード。色文字列には色見本が付く）
+- **Code** — \`children: string\`, \`previewColors?\`（インラインコード。\`previewColors\` を渡すと、\`oklch()\` などの色の値に色見本が付く）
 - **Heading** — \`level: 'h1'..'h6'\`（必須）, \`id?\`, \`lineClamp?\`
 - **Kbd** — \`children: string\`（1 キー 1 要素。組み合わせは並べる）, \`label?\`（記号キーの読み上げ）
 - **Prose** — Markdown / MDX が描いた本文の組版を戻す入れ物。クラスの無い素の要素だけを組み、部品は自分の見た目のまま（日本語向け: 広い行間、em は傍点、縦書きは段落頭を 1 字下げ）
@@ -403,7 +403,7 @@ import { ToastProvider, Button, Card } from '@k8ordo/ui';
 
 ### Navigation
 
-- **Anchor** — テキストリンク。http(s) の絶対 URL と \`//\` で始まる URL は外部リンクとして新しいタブで開き、アイコンと読み上げ専用の「新しいタブで開きます」を添える。\`href\`, \`openInNewTab?\`, \`renderAnchor?\`
+- **Anchor** — テキストリンク。\`openInNewTab\` を渡したときだけ新しいタブで開き、アイコンと読み上げ専用の「新しいタブで開きます」を添える。URL が別のサイトでも、渡さなければ同じタブで開く。\`href\`, \`openInNewTab?\`, \`renderAnchor?\`（\`kind\` は同じタブで開くホストの無い URL なら \`internal\`、ホストのある URL か \`openInNewTab\` なら \`external\`）
 - **Breadcrumb**（compound: \`List\` / \`Item\` / \`Link\`(\`current?\`、ほかの \`<a>\` の属性も渡る) / \`Separator\`）
 - **Pagination** — \`totalPages\`、\`value\`（制御）か \`defaultValue\`（非制御）、\`changeAction\`。ページは 1 から数える
 - **SideNav**（compound: \`Root\`(\`label\`) / \`Group\`(\`title\`) / \`Link\`(\`href\`, \`current?\`, \`renderAnchor?\`)）— 今のページを傍線で示す
@@ -416,7 +416,7 @@ import { ToastProvider, Button, Card } from '@k8ordo/ui';
 - **Drawer** — \`title\` か \`label\`, \`description?\`, \`isOpen?\`/\`defaultOpen?\`/\`onChange?(isOpen)\`, \`side: 'left'|'right'\`（\`DrawerSide\`）
 - **Popover**（compound: \`Root\` / \`Trigger\` / \`Content\`、\`placement\`。いつも dialog で、\`Content\` は \`label\` を名前にして面（地・角丸・影）を描く。余白は中身で作る）
 - **Tooltip**（compound: \`Root\` / \`Trigger\` / \`Content\`、\`placement\`）
-- **DropdownMenu**（compound: \`Root\`(\`placement\`) / \`Trigger\`(\`label\`, \`size\`, \`variant\`, \`color\`) / \`IconTrigger\`(\`icon\`, \`label\`, \`size\`, \`variant\`, \`color\`) / \`Content\` / \`Item\`(\`label\` と \`onAction\`、またはリンクなら \`href\`) / \`RadioGroup\`(\`label\`, \`value\` / \`defaultValue\`, \`changeAction\`) / \`RadioItem\`(\`label\`, \`value\`)）
+- **DropdownMenu**（compound: \`Root\`(\`placement\`) / \`Trigger\`(\`label\`, \`icon?\`, \`iconOnly?\`, \`size\`, \`variant\`, \`color\`。\`iconOnly\` は \`icon\` だけのボタンで \`label\` を読み上げの名前にする) / \`Content\` / \`Item\`(\`label\` と \`onAction\`、またはリンクなら \`href\`) / \`RadioGroup\`(\`label\`, \`value\` / \`defaultValue\`, \`changeAction\`) / \`RadioItem\`(\`label\`, \`value\`)）
 
 ### Icons
 

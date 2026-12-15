@@ -62,10 +62,10 @@ you render.
   passed. While `disabled`, the supplied `onClick` calls `preventDefault()`,
   so the link does not navigate.
 - `Anchor` hands back `href`, `className`, `children` (with the new-tab icon
-  and the visually hidden new-tab wording on an external link), `target` /
-  `rel` on an external link, and every other
+  and the visually hidden new-tab wording with `openInNewTab`), `target` /
+  `rel` with `openInNewTab`, and every other
   anchor attribute the caller passed, plus `kind` (`'internal'` |
-  `'external'`). `kind` is not an attribute: destructure it away before
+  `'external'`, see [Anchor](#anchor)). `kind` is not an attribute: destructure it away before
   spreading, or use it to choose between a framework `<Link>` and a plain `<a>`.
   There is no `ref` and no disabled state.
 - `Breadcrumb.Link` hands back `href`, `className`, `children`, and every other
@@ -629,10 +629,8 @@ Props (Tabs.Tab):
 
 ### Anchor
 
-A text link. A link is external when its URL is an absolute `http:` / `https:`
-URL or starts with `//` (or `/\`, which browsers read the same); a relative
-path, a `?…`-only URL, and other schemes such as `mailto:` stay internal. An
-external link, or one with `openInNewTab`, opens in a new tab with
+A text link. It opens in the same tab, whatever its URL, unless it is written
+with `openInNewTab`. With `openInNewTab` it opens in a new tab with
 `rel="noopener noreferrer"`, shows the new-tab icon, and says so to assistive
 technology with visually hidden wording (`opensInNewTab`: "opens in a new
 tab" in `en`, 「新しいタブで開きます」 in `ja`). The link stays inline, so a
@@ -641,9 +639,31 @@ long one wraps with the text around it.
 ```tsx
 import { Anchor } from '@k8ordo/ui';
 
-<Anchor href="https://example.com">External link</Anchor>
-<Anchor href="/about">Internal link</Anchor>
-<Anchor href="/docs" openInNewTab>Open in a new tab</Anchor>
+<Anchor href="/about">Same tab</Anchor>
+<Anchor href="https://example.com">Another site, same tab</Anchor>
+<Anchor href="https://example.com" openInNewTab>Another site, new tab</Anchor>
+```
+
+`renderAnchor` also receives `kind`, which tells whether a framework's
+`<Link>` can take the link. It is `'internal'` for a link that opens in the
+same tab and whose URL has no host: a path, a `?…`-only URL, or another
+scheme such as `mailto:`. It is `'external'` for a URL with a host — an
+absolute `http:` / `https:` URL, or one that starts with `//` (or `/\`, which
+browsers read the same) — and for any link with `openInNewTab`.
+
+```tsx
+<Anchor
+  href={href}
+  renderAnchor={({ kind, children, ...props }) =>
+    kind === 'internal' ? (
+      <Link {...props}>{children}</Link>
+    ) : (
+      <a {...props}>{children}</a>
+    )
+  }
+>
+  {label}
+</Anchor>
 ```
 
 Props:
@@ -1707,9 +1727,23 @@ import { Code } from '@k8ordo/ui';
 <Code>{`const x = 1;`}</Code>;
 ```
 
+With `previewColors`, each CSS color value in the text gets a swatch before it,
+named for assistive technology (`color` wording: "Color: #ff0080" in `en`).
+It finds the color functions of CSS Color 4 (`rgb()`, `hsl()`, `hwb()`,
+`lab()`, `lch()`, `oklab()`, `oklch()`, `color()`, and the `rgba()` /
+`hsla()` aliases), hex colors of 3, 4, 6, or 8 digits, and the common color
+names (`red`, `teal`, …). It reads the text on the server, so the swatches are
+in the first HTML; a function whose arguments the browser cannot read gets an
+empty swatch. Under forced colors a swatch keeps its own color.
+
+```tsx
+<Code previewColors>{`color: oklch(70% 0.15 200);`}</Code>
+```
+
 Props:
 
 - `children`: `string` (required)
+- `previewColors`: `boolean` (default: `false`)
 - Other props are forwarded to `HTMLAttributes<HTMLElement>`, except `className` / `style`.
 
 ### CodeBlock
@@ -2714,22 +2748,20 @@ Props (Root):
 - `onChange`: `(isOpen: boolean) => void`
 - `placement`: `Placement` (default: `'bottom-start'`)
 
-Trigger variants:
+`DropdownMenu.Trigger` is a `Button` that shows `label`, an `icon` before it if
+one is given, and a chevron after it. With `iconOnly` it is an `IconButton`
+that shows `icon` alone and takes `label` as its accessible name; `iconOnly`
+without `icon` is a type error, and so is `variant="outline"`, which an
+`IconButton` does not have. An `iconOnly` trigger shows no tooltip, since the
+tooltip would cover the menu it opens. `variant` is `'solid'` unless given.
 
-- `DropdownMenu.Trigger`: text-based (`label`, and `Button`'s `size`, `variant`, `color`)
-- `DropdownMenu.IconTrigger`: icon-based (`icon`, `label`, and `IconButton`'s `size`, `variant`, `color`)
+```tsx
+<DropdownMenu.Trigger icon={<MoonIcon />} iconOnly label="Theme" />
+```
 
 Props (DropdownMenu.Content):
 
 - `children`: `ReactNode`
-
-Props (DropdownMenu.IconTrigger):
-
-- `icon`: `ReactNode` (required)
-- `label`: `string` (required)
-- `color`: `ComponentProps<typeof IconButton>['color']` (default: `'base'`)
-- `size`: `ComponentProps<typeof IconButton>['size']` (default: `'md'`)
-- `variant`: `ComponentProps<typeof IconButton>['variant']` (default: `'solid'`)
 
 Props (DropdownMenu.Item):
 
@@ -2761,9 +2793,11 @@ Props (DropdownMenu.SubMenu):
 Props (DropdownMenu.Trigger):
 
 - `label`: `string` (required)
-- `color`: `ComponentProps<typeof Button>['color']` (default: `'base'`)
-- `size`: `ComponentProps<typeof Button>['size']` (default: `'md'`)
-- `variant`: `ComponentProps<typeof Button>['variant']` (default: `'solid'`)
+- `color`: `'primary'` | `'secondary'` | `'base'` (default: `'base'`)
+- `icon`: `ReactNode`
+- `iconOnly`: `boolean`
+- `size`: `'sm'` | `'md'` | `'lg'` (default: `'md'`)
+- `variant`: `'solid'` | `'skeleton'` | `'outline'`
 
 ### ContextMenu
 

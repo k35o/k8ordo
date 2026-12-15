@@ -421,10 +421,11 @@ pnpm check         # check:write to auto-fix
   `fixtures/request-seed/` in both modes.
 - **A tree carries the pathname it is the page of.** `Applied` holds it
   beside the tree (normalized, in the URL's terms; `null` in the HTML
-  render), and `AppRouter` provides the deferred one under the router's
-  `TreePathname` context (`@k8ordo/router/host`, as every context a host
-  provides) for a page state to read the values of its own
-  page while the URL already names the next. Every road that applies a
+  render), and `AppRouter` hands the deferred one to the router's
+  `HostProvider` (`@k8ordo/router/host`, which places every context a host
+  provides) as `treePathname`, the contracts' `TreePathname`, for a page
+  state to read the values of its own page while the URL already names the
+  next. Every road that applies a
   tree sets it: a navigation with the URL it loaded, a Server Action's
   answer with the URL it was posted to (`answerAction`'s `url`), `vite
   dev`'s reload with the URL it fetched, and a shell's not-found with the
@@ -768,7 +769,7 @@ pnpm check         # check:write to auto-fix
   `src`s React writes again. So `renderedHere` (`runtime/mount.tsx`)
   compares the payload's `pathname` with `location` (normalized as
   `usePathname` normalizes), and HTML rendered elsewhere is hydrated as if
-  the browser were there: `usePathname` reads `PathnameProvider` while
+  the browser were there: `usePathname` reads `HostProvider`'s `pathname` while
   hydrating, and a message, which is no hook, reads the pathname `hydrateAs`
   puts in `hydratingPathnameSlot` (`runtime/hydrating-pathname.ts`), which
   `browserPathname` reads; both are `@k8ordo/contracts`', which the engine
@@ -1149,7 +1150,7 @@ pnpm check         # check:write to auto-fix
   URL it is being left for; `AppRouter` counts its loads, since
   `usePendingPathname` clears after the boundary's `componentDidCatch`), and
   never over a tree applied since. The boundary clears on a new
-  `NavigationGeneration`, as the router's does, so the same shell for the
+  `useNavigationGeneration()`, as the router's does, so the same shell for the
   next value renders again; the request it came on is kept while either of
   its trees is on screen; `reportCaught` stays quiet about a not-found it
   answered. `app-router.browser.test.tsx` holds each of these.

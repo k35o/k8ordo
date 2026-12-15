@@ -19,7 +19,7 @@ export default function AnchorPage() {
       description={pages.Anchor.description()}
       importCode="import { Anchor } from '@k8ordo/ui';"
       name="Anchor"
-      story="components-navigation-anchor--external"
+      story="components-navigation-anchor--open-in-new-tab"
     >
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
@@ -39,15 +39,23 @@ export default function AnchorPage() {
           en: 'Opening in a new tab',
         })}
       >
+        <p className={styles.note}>
+          <Rich>
+            {text({
+              ja: '新しいタブで開くのは`openInNewTab`を渡したときだけです。別のサイトへのURLでも、渡さなければ同じタブで開きます。',
+              en: 'A link opens in a new tab only with `openInNewTab`. Without it, even a URL to another site opens in the same tab.',
+            })}
+          </Rich>
+        </p>
         <ComponentPreview
-          code={`<Anchor href="#">
+          code={`<Anchor href="https://example.com">
   Same Tab Link
 </Anchor>
 <Anchor href="https://example.com" openInNewTab>
   New Tab Link
 </Anchor>`}
         >
-          <Anchor href="#">Same Tab Link</Anchor>
+          <Anchor href="https://example.com">Same Tab Link</Anchor>
           <Anchor href="https://example.com" openInNewTab>
             New Tab Link
           </Anchor>
@@ -63,8 +71,8 @@ export default function AnchorPage() {
         <p className={styles.note}>
           <Rich>
             {text({
-              ja: 'フレームワークの`Link`のようなリンクに差し替えるときは`renderAnchor`を渡します。受け取ったpropsは、`kind`を外してから差し替えた要素に展開します。`kind`は外部か内部かを示す値で、属性ではありません。',
-              en: 'To swap in a framework’s link component, pass `renderAnchor`. Spread the props it receives onto the replacement element, after taking out `kind`. It says whether the link is internal or external, and it is not an attribute.',
+              ja: 'フレームワークの`Link`のようなリンクに差し替えるときは`renderAnchor`を渡します。受け取ったpropsは、`kind`を外してから差し替えた要素に展開します。`kind`は`Link`に渡せるリンクかを示す値で、属性ではありません。同じタブで開くホストの無いURL（パスなど）は`internal`、ホストのあるURLと`openInNewTab`のリンクは`external`です。',
+              en: 'To swap in a framework’s link component, pass `renderAnchor`. Spread the props it receives onto the replacement element, after taking out `kind`. It says whether a `Link` can take the link, and it is not an attribute: `internal` for a URL with no host (such as a path) that opens in the same tab, `external` for a URL with a host and for a link with `openInNewTab`.',
             })}
           </Rich>
         </p>
@@ -73,9 +81,13 @@ export default function AnchorPage() {
 
 <Anchor
   href="/about"
-  renderAnchor={({ children, ...rest }) => (
-    <Link {...rest}>{children}</Link>
-  )}
+  renderAnchor={({ kind, children, ...rest }) =>
+    kind === 'internal' ? (
+      <Link {...rest}>{children}</Link>
+    ) : (
+      <a {...rest}>{children}</a>
+    )
+  }
 >
   About
 </Anchor>`}

@@ -4,7 +4,7 @@ let hydrated: PromiseWithResolvers<undefined> | undefined;
 
 /**
  * Has `@k8ordo/i18n` read `pathname` as the URL while HTML rendered for it
- * is hydrated somewhere else. `usePathname` reads it from `PathnameProvider`
+ * is hydrated somewhere else. `usePathname` reads it from `HostProvider`
  * then; `text()` is no hook, and reads it from here.
  */
 export const hydrateAs = (pathname: string): void => {

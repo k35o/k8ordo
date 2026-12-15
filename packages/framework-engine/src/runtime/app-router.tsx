@@ -6,13 +6,7 @@ import {
   withoutBase,
 } from '@k8ordo/contracts';
 import { usePendingPathname } from '@k8ordo/router';
-import {
-  NavigationGeneration,
-  PathnameProvider,
-  ShownPage,
-  TreePathname,
-  useInterceptedNavigation,
-} from '@k8ordo/router/host';
+import { HostProvider, useInterceptedNavigation } from '@k8ordo/router/host';
 import {
   createContext,
   startTransition,
@@ -507,7 +501,7 @@ export function AppRouter({
     inView.current?.pending(pendingPathname);
   }, [pendingPathname]);
 
-  const { generation, shown: pageShown } = useInterceptedNavigation<Loaded>({
+  const intercepted = useInterceptedNavigation<Loaded>({
     // The browser holds no route table, so this cannot answer "is it mine?"
     // the way the client router does. It claims every same-origin URL under
     // Vite's `base` and finds out from the answer — which is why `load` has
@@ -582,23 +576,19 @@ export function AppRouter({
   // `usePathname` until the browser can answer for itself.
   return (
     <Hydrating value={hydrating}>
-      <PathnameProvider pathname={arrived.pathname}>
-        <NavigationGeneration value={generation}>
-          <ShownPage value={pageShown}>
-            <TreePathname value={current.pathname}>
-              <Recover>
-                <ShowNotFound
-                  value={current.notFound === undefined ? null : show}
-                >
-                  <RequestSeedContext value={arrived.seed ?? null}>
-                    {current.tree}
-                  </RequestSeedContext>
-                </ShowNotFound>
-              </Recover>
-            </TreePathname>
-          </ShownPage>
-        </NavigationGeneration>
-      </PathnameProvider>
+      <HostProvider
+        navigation={intercepted}
+        pathname={arrived.pathname}
+        treePathname={current.pathname}
+      >
+        <Recover>
+          <ShowNotFound value={current.notFound === undefined ? null : show}>
+            <RequestSeedContext value={arrived.seed ?? null}>
+              {current.tree}
+            </RequestSeedContext>
+          </ShowNotFound>
+        </Recover>
+      </HostProvider>
     </Hydrating>
   );
 }

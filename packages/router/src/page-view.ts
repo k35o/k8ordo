@@ -21,7 +21,7 @@ export type PageView = {
 
 /**
  * Which showing of a page is on screen, as `useInterceptedNavigation`
- * returns it and `<ShownPage>` carries it. A host passes it on as it is.
+ * returns it.
  */
 export type Shown = {
   readonly id: number;

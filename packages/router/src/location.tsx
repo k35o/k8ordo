@@ -19,9 +19,6 @@ const ServerPathname = createContext<string | typeof IN_BROWSER | null>(null);
  * The pathname the render started from. A client component's first render can
  * happen where there is no Navigation API — on the server, and again during
  * hydration — so the value has to arrive from the renderer that did know it.
- *
- * `<Router>` supplies this on its own. Under the framework the mode's runtime
- * supplies it; an application never writes this itself.
  */
 export const PathnameProvider = ({
   pathname,

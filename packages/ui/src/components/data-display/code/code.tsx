@@ -9,11 +9,17 @@ import styles from './code.module.css';
 
 type Props = {
   children: string;
+  /** Draws a swatch before each CSS color value in `children`. */
+  previewColors?: boolean;
 } & Omit<HTMLAttributes<HTMLElement>, 'children' | 'className' | 'style'>;
 
-export const Code: FC<Props> = ({ children, ...rest }) => {
+export const Code: FC<Props> = ({
+  children,
+  previewColors = false,
+  ...rest
+}) => {
   const messages = getMessages();
-  const colors = findAllColors(children);
+  const colors = previewColors ? findAllColors(children) : [];
 
   if (colors.length === 0) {
     return (

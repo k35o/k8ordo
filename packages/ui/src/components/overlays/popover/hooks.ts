@@ -28,7 +28,7 @@ type PopoverContext = {
 
 // Tooltip とメニューの部品もこの context を読むが、どれも自分の context を先に
 // 読む。Root の外に置かれて最初にここで拒まれる公開の部品は、Popover の部品と
-// DropdownMenu の Trigger・IconTrigger だけなので、その 2 つを名指す
+// DropdownMenu の Trigger だけなので、その 2 つを名指す
 export const [PopoverProvider, usePopoverContext] =
   createSafeContext<PopoverContext>(
     'Popover, DropdownMenu: no <Popover.Root> or <DropdownMenu.Root> above it',

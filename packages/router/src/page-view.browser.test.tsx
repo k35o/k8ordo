@@ -5,10 +5,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-react';
 
 import { defineRoutes } from './define-routes';
+import { HostProvider, useInterceptedNavigation } from './host';
 import { href } from './links';
-import { useInterceptedNavigation } from './navigation';
 import { Outlet } from './outlet';
-import { ShownPage, usePageView } from './page-view';
+import { usePageView } from './page-view';
 import { Router } from './router';
 
 let told: Record<string, string[]> = {};
@@ -165,17 +165,21 @@ it('tells nothing when the host loads the page again in place for its search', a
   function Host() {
     const [value, setValue] = useState('initial');
     const current = useDeferredValue(value);
-    const { shown } = useInterceptedNavigation<string>({
+    const intercepted = useInterceptedNavigation<string>({
       claim: () => true,
       load: (url) => url.pathname + url.search,
       apply: setValue,
       refresh: (url) => url.searchParams.has('q'),
     });
     return (
-      <ShownPage value={shown}>
+      <HostProvider
+        navigation={intercepted}
+        pathname={location.pathname}
+        treePathname={location.pathname}
+      >
         <Reporter name="host" />
         <p data-testid="value">{current}</p>
-      </ShownPage>
+      </HostProvider>
     );
   }
   const screen = await render(<Host />);
