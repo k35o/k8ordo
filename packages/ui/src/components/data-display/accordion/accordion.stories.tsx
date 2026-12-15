@@ -149,6 +149,50 @@ export const Primary = meta.story({
   ),
 });
 
+// 回る・動く変化だけを数える。色の移り変わりは動きを減らす設定でも残す
+const motionsIn = (element: Element): Animation[] =>
+  element
+    .getAnimations({ subtree: true })
+    .filter(
+      (animation) =>
+        animation instanceof CSSTransition &&
+        ['rotate', 'scale', 'transform', 'translate'].includes(
+          animation.transitionProperty,
+        ),
+    );
+
+/**
+ * 動きを減らす設定では、矢印は回らずに向きだけを変える。テストは
+ * `prefers-reduced-motion: reduce` で走る。
+ */
+export const ReducedMotion = meta.story({
+  render: () => (
+    <Accordion.Root>
+      <Accordion.Item>
+        <Accordion.Button level="h3">
+          <span className={styles.title}>雨ニモマケズ</span>
+        </Accordion.Button>
+        <Accordion.Panel>
+          <p>風ニモマケズ</p>
+        </Accordion.Panel>
+      </Accordion.Item>
+    </Accordion.Root>
+  ),
+  afterEach: blurActiveElement,
+  play: async ({ canvas, userEvent }) => {
+    const heading = canvas.getByRole('heading', { name: '雨ニモマケズ' });
+    const summary = heading.closest('summary');
+    const chevron = summary?.querySelector('svg')?.parentElement;
+    if (summary === null || chevron === undefined || chevron === null) {
+      throw new Error('矢印が見つからない');
+    }
+
+    await userEvent.click(heading);
+    await expect(motionsIn(summary)).toHaveLength(0);
+    await expect(getComputedStyle(chevron).rotate).toBe('180deg');
+  },
+});
+
 export const Controlled = meta.story({
   render: () => <ControlledAccordion />,
   afterEach: blurActiveElement,

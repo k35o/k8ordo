@@ -7,10 +7,12 @@
 }
 
 .animate {
-  animation-name: pulse;
-  animation-duration: var(--duration-pulse);
-  animation-timing-function: var(--easing-pulse);
-  animation-iteration-count: infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    animation-name: pulse;
+    animation-duration: var(--duration-pulse);
+    animation-timing-function: var(--easing-pulse);
+    animation-iteration-count: infinite;
+  }
 }
 
 .rect {

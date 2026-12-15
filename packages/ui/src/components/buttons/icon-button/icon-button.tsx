@@ -18,10 +18,12 @@ import { getMessages } from '../../../i18n/current';
 import type { Placement } from '../../../types/variables';
 import { Tooltip } from '../../overlays/tooltip';
 import type { TooltipTriggerProps } from '../../overlays/tooltip';
+import { PendingSpinner, usePendingLook } from '../button/pending-look';
 import { chain } from './../../../helpers/chain';
 import { mergeRefs } from './../../../helpers/merge-refs';
 
 import focusRing from '../../_internal/focus-ring.module.css';
+import pendingLook from '../button/pending-look.module.css';
 import styles from './icon-button.module.css';
 
 type AnchorAttributes = Omit<
@@ -72,10 +74,11 @@ type ButtonProps = Look & {
   type?: 'button' | 'submit' | 'reset';
   /**
    * 押したときに transition の中で走らせる処理。返した Promise が解決するまで
-   * `aria-busy` と `aria-disabled` を立て、押されても何もしない。ボタンは
-   * フォーカスを持ったままでいる。続けて押す同期の更新や、イベントが要る処理は
-   * `onClick` に書く。両方あれば `onClick` → `action` の順に呼び、`onClick` が
-   * `preventDefault` したら `action` は呼ばない。
+   * `aria-busy` と `aria-disabled` を立て、押されても何もしない。待ちが長引けば
+   * アイコンの上にスピナーを重ねる。ボタンはフォーカスを持ったままでいる。
+   * 続けて押す同期の更新や、イベントが要る処理は `onClick` に書く。両方あれば
+   * `onClick` → `action` の順に呼び、`onClick` が `preventDefault` したら
+   * `action` は呼ばない。
    */
   action?: () => void | Promise<void>;
   /**
@@ -176,14 +179,17 @@ export const IconButton: IconButtonComponent = <T extends string>({
   const [transitionPending, startTransition] = useTransition();
   const { pending: formPending } = useFormStatus();
   const isPending = transitionPending || (type === 'submit' && formPending);
-  const isDisabled = disabled || ariaDisabled || isPending;
+  const showsPending = usePendingLook(isPending);
+  const isUnavailable = disabled || ariaDisabled;
+  const ignoresPresses = isUnavailable || isPending;
 
   const className = clsx(
     styles.root,
     focusRing.ring,
     variant === 'skeleton' ? styles.skeleton : SOLID[color],
     SIZE[size],
-    isDisabled && styles.disabled,
+    isUnavailable && styles.disabled,
+    showsPending && pendingLook.host,
   );
 
   let elementRef: Ref<HTMLButtonElement> | Ref<HTMLAnchorElement> | undefined;
@@ -256,9 +262,9 @@ export const IconButton: IconButtonComponent = <T extends string>({
     // 無効なときもハンドラを付けるのは、保留中と aria-disabled の <button> には
     // ネイティブの disabled が付かず、押せば click が届くため。
     const handleClick =
-      onClick || action || isDisabled
+      onClick || action || ignoresPresses
         ? (event: MouseEvent<HTMLButtonElement>) => {
-            if (isDisabled) {
+            if (ignoresPresses) {
               event.preventDefault();
               return;
             }
@@ -275,7 +281,7 @@ export const IconButton: IconButtonComponent = <T extends string>({
       <button
         {...buttonRest}
         aria-busy={isPending || undefined}
-        aria-disabled={isDisabled || undefined}
+        aria-disabled={ignoresPresses || undefined}
         aria-label={label}
         className={className}
         // 保留中にネイティブの disabled を付けないのは、押されてフォーカスを持つ要素が
@@ -305,7 +311,15 @@ export const IconButton: IconButtonComponent = <T extends string>({
           type === 'submit' ? 'submit' : type === 'reset' ? 'reset' : 'button'
         }
       >
-        {children}
+        <span
+          className={clsx(
+            styles.content,
+            showsPending && pendingLook.concealed,
+          )}
+        >
+          {children}
+        </span>
+        {showsPending && <PendingSpinner size={size === 'lg' ? 'md' : 'sm'} />}
       </button>
     );
   }

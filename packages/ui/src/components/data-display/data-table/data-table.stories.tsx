@@ -8,6 +8,7 @@ import {
   finishChange,
 } from '../../../../.storybook/pending-change';
 import preview from '../../../../.storybook/preview';
+import { tokenColor } from '../../../../.storybook/tokens';
 import { EmptyState } from '../../feedback/empty-state';
 import { Badge } from '../badge';
 
@@ -119,6 +120,68 @@ export const Sorting = meta.story({
     await expect(
       canvas.getByRole('columnheader', { name: '役割' }),
     ).not.toHaveAttribute('aria-sort');
+  },
+});
+
+// opacity は子に継がれないので、祖先の分も掛け合わせる
+const drawnOpacity = (element: Element): number => {
+  let opacity = 1;
+  for (
+    let node: Element | null = element;
+    node !== null;
+    node = node.parentElement
+  ) {
+    opacity *= Number(getComputedStyle(node).opacity);
+  }
+  return opacity;
+};
+
+// 印は aria-hidden で役割も名前も持たないので、要素で探す
+const sortIndicatorIn = (button: HTMLElement): HTMLElement => {
+  const indicator = button.querySelector<HTMLElement>('[aria-hidden="true"]');
+  if (indicator === null) throw new Error('並べ替えの印が見つからない');
+  return indicator;
+};
+
+/**
+ * 並べ替えられる列は、並べ替える前から薄い印で示す。ホバーできないタッチや
+ * キーボードでも、どの列を並べ替えられるかが分かる。並べ替えていない印は
+ * 昇順の印と形を変え、並べ替えた列は見出しの色で描く。
+ */
+export const SortableColumnsShowIndicator = meta.story({
+  render: () => <Controlled />,
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: 'プロジェクト' });
+    const indicator = sortIndicatorIn(button);
+    const unsortedGlyph = indicator.innerHTML;
+
+    await expect(drawnOpacity(indicator)).toBe(1);
+    await expect(getComputedStyle(indicator).color).toBe(
+      tokenColor('--color-fg-subtle'),
+    );
+
+    await userEvent.click(button);
+    await expect(
+      canvas.getByRole('columnheader', { name: 'プロジェクト' }),
+    ).toHaveAttribute('aria-sort', 'ascending');
+    await Promise.all(
+      indicator.getAnimations().map(async (animation) => animation.finished),
+    );
+    await expect(indicator.innerHTML).not.toBe(unsortedGlyph);
+    await expect(getComputedStyle(indicator).color).toBe(
+      getComputedStyle(button).color,
+    );
+  },
+});
+
+// 数の列（末尾にそろえた列）は数字を等幅で描き、桁を縦にそろえる
+export const NumbersLineUp = meta.story({
+  render: () => <Controlled />,
+  play: async ({ canvas }) => {
+    await expect(
+      getComputedStyle(canvas.getByRole('cell', { name: '8' }))
+        .fontVariantNumeric,
+    ).toBe('tabular-nums');
   },
 });
 

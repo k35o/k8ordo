@@ -1,0 +1,15 @@
+.host {
+  position: relative;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* 中身は消さずに見えなくする。場所を残して大きさを保ち、支援技術には名前を残す */
+.concealed {
+  opacity: 0;
+}

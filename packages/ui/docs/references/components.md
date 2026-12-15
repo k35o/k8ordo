@@ -134,9 +134,15 @@ Props:
 - Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `rel` / `target`.
 
 `action` runs inside a transition. While the promise it returns is pending —
-and, with `type="submit"`, while the form's action is pending — the button shows
-a spinner, carries `aria-busy` and `aria-disabled`, and ignores presses,
-including the implicit submission of pressing Enter in a field. It does not
+and, with `type="submit"`, while the form's action is pending — the button
+carries `aria-busy` and `aria-disabled` and ignores presses, including the
+implicit submission of pressing Enter in a field, from the moment it is
+pressed. The look follows later: only once the wait has lasted 200 ms does a
+spinner cover the label, which stays in place, hidden, so the button keeps its
+size; once shown, the spinner stays at least 500 ms, so a fast action shows
+nothing and a slow one does not blink. A pending button keeps its colors — it
+does not take the disabled look — and its accessible name: the spinner is
+hidden from assistive technology, which hears `aria-busy` instead. It does not
 become natively `disabled`: Chromium moves focus to `body` when the focused
 element is disabled, so a keyboard user who pressed the button would lose their
 place. The `disabled` you pass is native, and takes the button out of the tab
@@ -224,7 +230,8 @@ Props:
 - Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `rel` / `target`.
 
 `action` keeps the button busy the way `Button`'s does — `aria-busy`,
-`aria-disabled`, presses ignored, focus kept — without the spinner. `type`
+`aria-disabled`, presses ignored, focus kept — and covers the icon with the
+same delayed spinner, keeping the button's size, colors and name. `type`
 takes `'button'`, `'submit'`, or `'reset'`, and only a submit button follows
 the form's pending state. `disabled` and `aria-disabled` are `Button`'s too.
 
@@ -490,7 +497,9 @@ Props (SideNav.Root):
 
 A group can hold a level that opens and closes, `SideNav.Sub`, to make the
 navigation a tree. It is a `<details>`, so it opens and closes without
-JavaScript; open the one holding the current page with `defaultOpen`.
+JavaScript; open the one holding the current page with `defaultOpen`. Its
+chevron turns as it opens, and under `prefers-reduced-motion: reduce` points
+the new way without turning.
 
 ```tsx
 <SideNav.Group title="Components">
@@ -1919,8 +1928,9 @@ A container that puts the typesetting of body text back — for Markdown or MDX
 rendered to HTML. Only bare elements (no `class`) are typeset, so components
 placed inside keep their own look; the spacing between blocks applies to
 everything. Tuned for Japanese: loose leading, emphasis dots for `em`, and a
-one-character paragraph indent in vertical writing. See
-[Typography](typography.md#long-form-text-prose) for what it sets.
+one-character paragraph indent in vertical writing. A link turns to the base
+text color on hover only where the device can hover, so a tap leaves no color
+behind. See [Typography](typography.md#long-form-text-prose) for what it sets.
 
 ```tsx
 import { Prose } from '@k8ordo/ui';
@@ -1942,7 +1952,9 @@ Props:
 A data table, as a compound component. `Table.EmptyState` is the row to put in
 `Table.Body` when there are no rows: it spans `colSpan` columns and draws an
 `EmptyState` with the rest of its props. A cell's `align` is logical, like
-`Stack`'s: `start` and `end` follow the text direction.
+`Stack`'s: `start` and `end` follow the text direction. An `end` cell draws its
+digits at one width (`font-variant-numeric: tabular-nums`), so the numbers of a
+column line up.
 
 ```tsx
 import { Table } from '@k8ordo/ui';
@@ -2052,6 +2064,10 @@ const [hiddenColumnIds, setHiddenColumnIds] = useState<string[]>([]);
   the same component works when the server sorts. `sort` is
   `{ columnId, direction: 'ascending' | 'descending' } | null`; a sortable
   header cycles ascending → descending → unsorted and carries `aria-sort`.
+  An unsorted sortable header shows a muted up-and-down mark at rest, so the
+  sortable columns can be told apart without a pointer to hover them; the
+  sorted one shows its direction in the header's color. An `align: 'end'`
+  column is a `Table.Cell` with `align="end"`, so its digits line up.
   Put `Pagination` under it for pages.
 - Each feature appears only when you pass its handler: sort buttons on the
   `sortable` columns with `sortChangeAction`, a checkbox column with
@@ -2116,7 +2132,9 @@ import { Tree } from '@k8ordo/ui';
   parent, then moves to its first child; Left closes an open parent, or moves
   to the parent; Home / End go to the first / last visible node; Enter or Space
   selects; a character moves to the next node whose label starts with it.
-- Clicking a node selects it and, on a parent, opens or closes it.
+- Clicking a node selects it and, on a parent, opens or closes it. A parent's
+  chevron turns as it opens; under `prefers-reduced-motion: reduce` it points
+  the new way without turning.
 - One node takes Tab at a time (roving tabindex): the focused one, else the
   selected one, else the first.
 - The visible nodes render as one flat list of `treeitem`s, with no nested
@@ -2145,7 +2163,9 @@ closes before hydration and without JavaScript, and the browser opens it to
 show a find-in-page match. `Accordion.Button` takes the heading `level` of the
 title (required, the same words as `Heading`) and draws that heading element
 inside the `<summary>`; do not wrap it in a heading of your own. A controlled
-item (`isOpen`) opens only when its owner changes `isOpen`.
+item (`isOpen`) opens only when its owner changes `isOpen`. The chevron turns
+as the item opens; under `prefers-reduced-motion: reduce` it points the new way
+without turning.
 
 ```tsx
 import { Accordion } from '@k8ordo/ui';
@@ -2418,7 +2438,8 @@ Props:
 
 ### Skeleton
 
-A content placeholder.
+A content placeholder. With `animate` (the default) it pulses; under
+`prefers-reduced-motion: reduce` it is a still ground either way.
 
 ```tsx
 import { Skeleton } from '@k8ordo/ui';

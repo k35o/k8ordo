@@ -243,6 +243,65 @@ export const English = meta.story({
   },
 });
 
+// プレイのポインタは合成で :hover が付かず、ホバーできない端末も再現できない
+// ので、:hover の規則がどの条件の下にあるかをスタイルシートから読む
+const hoverRulesUnder = (
+  className: string,
+): Array<{ selector: string; onlyWhereHoverable: boolean }> => {
+  const found: Array<{ selector: string; onlyWhereHoverable: boolean }> = [];
+  const root = `.${CSS.escape(className)}`;
+  const walk = (
+    rules: CSSRuleList,
+    underRoot: boolean,
+    underHoverMedia: boolean,
+  ): void => {
+    for (const rule of rules) {
+      if (rule instanceof CSSMediaRule) {
+        walk(
+          rule.cssRules,
+          underRoot,
+          underHoverMedia || rule.conditionText.includes('hover: hover'),
+        );
+      } else if (rule instanceof CSSStyleRule) {
+        const inRoot = underRoot || rule.selectorText.includes(root);
+        if (inRoot && rule.selectorText.includes(':hover')) {
+          found.push({
+            selector: rule.selectorText,
+            onlyWhereHoverable: underHoverMedia,
+          });
+        }
+        walk(rule.cssRules, inRoot, underHoverMedia);
+      } else if (rule instanceof CSSGroupingRule) {
+        walk(rule.cssRules, underRoot, underHoverMedia);
+      }
+    }
+  };
+  for (const sheet of document.styleSheets) walk(sheet.cssRules, false, false);
+  return found;
+};
+
+/**
+ * リンクのホバーの色は、ホバーできる端末でだけ付ける。タップした後に色が
+ * 残らない。
+ */
+export const HoverOnlyWhereHoverable = meta.story({
+  render: () => (
+    <Prose data-testid="prose">
+      <p>
+        <a href="#prose-link">リンク</a>
+      </p>
+    </Prose>
+  ),
+  play: async ({ canvas }) => {
+    const rules = hoverRulesUnder(canvas.getByTestId('prose').className);
+
+    await expect(rules).not.toHaveLength(0);
+    await expect(
+      rules.filter((rule) => !rule.onlyWhereHoverable),
+    ).toStrictEqual([]);
+  },
+});
+
 // 縦書きの本文は、段落の頭を 1 字下げる
 export const Vertical = meta.story({
   parameters: {
