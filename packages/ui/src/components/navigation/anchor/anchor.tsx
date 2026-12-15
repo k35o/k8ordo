@@ -14,6 +14,11 @@ type RestProps = Omit<
 >;
 
 type RenderAnchorProps<T extends string> = {
+  /**
+   * `'internal'` for a link a framework's `<Link>` can take: one that opens
+   * in the same tab and whose URL has no host. `'external'` for a URL with a
+   * host (`https://…`, `//…`) or a link with `openInNewTab`.
+   */
   kind: 'internal' | 'external';
   href: NoInfer<T>;
   className: string;
@@ -51,25 +56,22 @@ export const Anchor = <T extends string>({
   const kind =
     !EXTERNAL_URL.test(href) && !openInNewTab ? 'internal' : 'external';
   const className = clsx(styles.root, focusRing.ringNoBorder);
-  const props =
-    kind === 'internal'
-      ? { className, children }
-      : {
-          className,
-          target: '_blank',
-          rel: 'noopener noreferrer',
-          children: (
-            <>
-              {children}
-              <span className={styles.icon}>
-                <ExternalLinkIcon size="sm" />
-              </span>
-              <span className={srOnly.srOnly}>
-                {getMessages().opensInNewTab}
-              </span>
-            </>
-          ),
-        };
+  const props = openInNewTab
+    ? {
+        className,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        children: (
+          <>
+            {children}
+            <span className={styles.icon}>
+              <ExternalLinkIcon size="sm" />
+            </span>
+            <span className={srOnly.srOnly}>{getMessages().opensInNewTab}</span>
+          </>
+        ),
+      }
+    : { className, children };
   return renderAnchor({
     ...rest,
     kind,

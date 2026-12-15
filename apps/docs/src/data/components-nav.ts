@@ -28,8 +28,8 @@ export const pages = {
     path: '/:locale/ui/components/anchor',
     description: () =>
       text({
-        ja: 'テキストのリンクです。`https://`や`//`で始まる外部のリンクは新しいタブで開き、アイコンと読み上げ専用の「新しいタブで開きます」が付きます。',
-        en: 'A text link. An external link, one starting with `https://` or `//`, opens in a new tab with an icon and visually hidden “opens in a new tab” wording.',
+        ja: 'テキストのリンクです。`openInNewTab`を渡したときだけ新しいタブで開き、アイコンと読み上げ専用の「新しいタブで開きます」が付きます。',
+        en: 'A text link. Only with `openInNewTab` does it open in a new tab, with an icon and visually hidden “opens in a new tab” wording.',
       }),
   },
   Avatar: {

@@ -403,7 +403,7 @@ import { ToastProvider, Button, Card } from '@k8ordo/ui';
 
 ### Navigation
 
-- **Anchor** — テキストリンク。http(s) の絶対 URL と \`//\` で始まる URL は外部リンクとして新しいタブで開き、アイコンと読み上げ専用の「新しいタブで開きます」を添える。\`href\`, \`openInNewTab?\`, \`renderAnchor?\`
+- **Anchor** — テキストリンク。\`openInNewTab\` を渡したときだけ新しいタブで開き、アイコンと読み上げ専用の「新しいタブで開きます」を添える。URL が別のサイトでも、渡さなければ同じタブで開く。\`href\`, \`openInNewTab?\`, \`renderAnchor?\`（\`kind\` は同じタブで開くホストの無い URL なら \`internal\`、ホストのある URL か \`openInNewTab\` なら \`external\`）
 - **Breadcrumb**（compound: \`List\` / \`Item\` / \`Link\`(\`current?\`、ほかの \`<a>\` の属性も渡る) / \`Separator\`）
 - **Pagination** — \`totalPages\`、\`value\`（制御）か \`defaultValue\`（非制御）、\`changeAction\`。ページは 1 から数える
 - **SideNav**（compound: \`Root\`(\`label\`) / \`Group\`(\`title\`) / \`Link\`(\`href\`, \`current?\`, \`renderAnchor?\`)）— 今のページを傍線で示す
