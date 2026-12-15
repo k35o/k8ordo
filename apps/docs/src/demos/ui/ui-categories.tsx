@@ -1,5 +1,4 @@
-import generated from '@k8ordo/ui/props.json';
-
+import generated from '../../../../../packages/ui/docs/props.generated.json';
 import { categoryTitles } from '../../data/components-nav';
 import type { ComponentCategory } from '../../data/components-nav';
 import { UiCategoryCards } from './ui-category-cards';
@@ -10,7 +9,7 @@ const ORDER = [
   'ai',
 ] as const;
 
-// props.json は複合コンポーネントを部品ごとに並べるので（Tabs.Root、Tabs.Tab）、名前の前半でまとめる
+// props.generated.json は複合コンポーネントを部品ごとに並べるので（Tabs.Root、Tabs.Tab）、名前の前半でまとめる
 const namesOf = (category: string): string[] => [
   ...new Set(
     generated.components
