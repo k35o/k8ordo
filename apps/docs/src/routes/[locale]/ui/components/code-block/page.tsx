@@ -138,8 +138,8 @@ export default function CodeBlockPage() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '色はk8oのブログと同じ固定の値で、デザイントークンは使いません。ライトはshikiの`one-light`、ダークは`plastic`です。色は`light-dark()`で書いているので、`.dark`が切り替える`color-scheme`に従います。外枠の線は無く、言語名かファイル名は同じ背景の上に小さなラベルとして置きます。shikiに無い言語名のコードは、色を付けずに表示します。',
-              en: 'The colors are fixed values matching k8o’s blog, not design tokens: shiki’s `one-light` in light and `plastic` in dark. They are written as `light-dark()`, so they follow the `color-scheme` that `.dark` switches. There is no outer border, and the language or the file name sits as a small label at the top of the same background. A language shiki does not know renders as plain text.',
+              ja: '色はk8oのブログと同じ固定の値で、デザイントークンは使いません。ライトはshikiの`one-light`、ダークは`plastic`です。色は`light-dark()`で書いているので、OSの設定と`data-color-scheme`が決める`color-scheme`に従います。外枠の線は無く、言語名かファイル名は同じ背景の上に小さなラベルとして置きます。shikiに無い言語名のコードは、色を付けずに表示します。',
+              en: 'The colors are fixed values matching k8o’s blog, not design tokens: shiki’s `one-light` in light and `plastic` in dark. They are written as `light-dark()`, so they follow the `color-scheme` that the OS setting and `data-color-scheme` decide. There is no outer border, and the language or the file name sits as a small label at the top of the same background. A language shiki does not know renders as plain text.',
             })}
           </Rich>
         </p>

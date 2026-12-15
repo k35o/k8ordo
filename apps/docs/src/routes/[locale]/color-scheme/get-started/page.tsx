@@ -167,16 +167,16 @@ export default function ColorSchemeGetStartedPage() {
         <p>
           <Rich>
             {text({
-              ja: '`ColorSchemeScript`は、ページが表示される前に配色を決め、ダークなら`<html>`へ`dark`クラスを付けます。サーバーがレンダーしなかったクラスが付くので、`<html>`に`suppressHydrationWarning`を付けます。',
-              en: '`ColorSchemeScript` settles the scheme before the page paints, and puts the `dark` class on `<html>` for dark. That is a class the server did not render, so put `suppressHydrationWarning` on `<html>`.',
+              ja: '`ColorSchemeScript`は、ページが表示される前に、ユーザーが選んだ配色を`<html>`の`data-color-scheme`に書きます。何も選んでいないときは書かず、OSの設定に従うのはCSSに任せます。サーバーがレンダーしなかった属性が付くので、`<html>`に`suppressHydrationWarning`を付けます。',
+              en: '`ColorSchemeScript` writes the visitor’s choice on `<html>` as `data-color-scheme` before the page paints. With nothing chosen it writes nothing, and the stylesheet follows the OS setting. That is an attribute the server did not render, so put `suppressHydrationWarning` on `<html>`.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '`ColorSchemeProvider`は`<body>`の中でページ全体を囲み、配色が変わるたびにクラスを付け替えます。',
-              en: '`ColorSchemeProvider` wraps everything inside `<body>` and moves the class whenever the scheme changes.',
+              ja: '`ColorSchemeProvider`は`<body>`の中でページ全体を囲み、選んだ配色が変わるたびに属性を書き換えます。',
+              en: '`ColorSchemeProvider` wraps everything inside `<body>` and rewrites the attribute whenever the choice changes.',
             })}
           </Rich>
         </p>

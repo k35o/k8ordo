@@ -6,53 +6,93 @@ import { LearnPage, LearnSection } from '../../../../components/learn-page';
 import { LocaleAnchor } from '../../../../components/locale-anchor';
 import { InlineCode, Rich } from '../../../../components/rich';
 
-const CLASS = `:root {
-  --page: #ffffff;
-  --text: #1f2933;
+const SCHEME = `:root {
+  color-scheme: light dark;
 }
 
-.dark {
-  --page: #1f2933;
-  --text: #f3f4f6;
-}`;
-
-const SCHEME = `:root {
+[data-color-scheme='light'] {
   color-scheme: light;
 }
 
-.dark {
+[data-color-scheme='dark'] {
   color-scheme: dark;
+}
+
+body {
+  background-color: light-dark(#ffffff, #1f2933);
+  color: light-dark(#1f2933, #f3f4f6);
+}`;
+
+const SELECTOR = `[data-color-scheme='dark'] .logo-light {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-color-scheme='light']) .logo-light {
+    display: none;
+  }
 }`;
 
 const TAILWIND = `@import 'tailwindcss';
 
-@custom-variant dark (&:where(.dark, .dark *));`;
+@custom-variant dark {
+  &:where([data-color-scheme='dark'], [data-color-scheme='dark'] *) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-color-scheme='light'], [data-color-scheme='light'] *)) {
+      @slot;
+    }
+  }
+}`;
 
 export default function ColorSchemeStylingPage() {
-  const stylingByTheClass = text({
-    ja: 'クラスでの書き分け',
-    en: 'Styling by the class',
+  const colorSchemeAndLightDark = text({
+    ja: 'color-schemeとlight-dark()',
+    en: 'color-scheme and light-dark()',
   });
-  const formControlsAndScrollbars = text({
-    ja: 'フォームの部品とスクロールバー',
-    en: 'Form controls and scrollbars',
+  const notAColour = text({
+    ja: '色ではない書き分け',
+    en: 'Styling that is not a colour',
   });
   const tailwindCss = text({ ja: 'Tailwind CSS', en: 'Tailwind CSS' });
   return (
     <LearnPage
       introduction={text({
-        ja: '`<html>`の`dark`クラスに合わせて、色を書き分けます。',
-        en: 'Write the colours for each scheme from the `dark` class on `<html>`.',
+        ja: 'OSの設定と、`<html>`の`data-color-scheme`に合わせて、色を書き分けます。',
+        en: 'Write the colours for each scheme from the OS setting and `data-color-scheme` on `<html>`.',
       })}
       path="/:locale/color-scheme/styling"
     >
-      <LearnSection id="class" title={stylingByTheClass}>
-        <CodeCard code={CLASS} lang="css" marks={[6]} title="src/styles.css" />
+      <LearnSection id="scheme" title={colorSchemeAndLightDark}>
+        <CodeCard
+          code={SCHEME}
+          lang="css"
+          marks={[2, 6, 10, 14, 15]}
+          title="src/styles.css"
+        />
         <p>
           <Rich>
             {text({
-              ja: 'ダークのときだけ、`<html>`に`dark`クラスが付きます。例では、`.dark`の中で`--page`と`--text`をダークの色にします。',
-              en: 'Only in dark does `<html>` have the `dark` class. Here, `.dark` sets `--page` and `--text` to the dark colours.',
+              ja: "`<html>`に`data-color-scheme`が付くのは、配色を固定したときだけです。値は`light`か`dark`です。ユーザーが選んでいなくて`defaultPreference`が`'system'`のときは属性が無く、OSの設定に従うのはCSSの役目です。",
+              en: "`<html>` carries `data-color-scheme` only while a scheme is pinned, as `light` or `dark`. While the visitor has chosen nothing and `defaultPreference` is `'system'`, there is no attribute, and following the OS setting is the stylesheet’s job.",
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '`:root`の`color-scheme`を`light dark`にすると、ブラウザはOSの設定で配色を選びます。属性に合わせて`color-scheme`を上書きすれば、ユーザーが選んだ配色が勝ちます。`light-dark()`で書いた色も、フォームの部品やスクロールバーも、どちらにも従います。',
+              en: 'With `color-scheme: light dark` on `:root`, the browser picks by the OS setting, and overriding `color-scheme` under the attribute lets the visitor’s choice win. Colours written with `light-dark()`, form controls and scrollbars all follow either.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: 'JavaScriptが動かない訪問者にも、OSの設定どおりの配色で表示されます。',
+              en: 'A visitor without JavaScript still sees the OS’s scheme.',
             })}
           </Rich>
         </p>
@@ -62,8 +102,8 @@ export default function ColorSchemeStylingPage() {
           </LocaleAnchor>
           <Rich>
             {text({
-              ja: 'のトークンも、このクラスで色が変わります。`@k8ordo/ui/styles.css`を読み込めば、コンポーネントもダークの色になります。',
-              en: '’s tokens change with this class too. Load `@k8ordo/ui/styles.css`, and its components turn dark with the page.',
+              ja: 'のトークンも、この仕組みで色が変わります。`@k8ordo/ui/styles.css`を読み込んでいるときは、`color-scheme`の指定は要りません。',
+              en: '’s tokens work this way too. An app that loads `@k8ordo/ui/styles.css` needs no `color-scheme` rule of its own.',
             })}
           </Rich>
         </p>
@@ -78,34 +118,18 @@ export default function ColorSchemeStylingPage() {
           </p>
         </Remark>
       </LearnSection>
-      <LearnSection id="scheme" title={formControlsAndScrollbars}>
+      <LearnSection id="selector" title={notAColour}>
         <CodeCard
-          code={SCHEME}
+          code={SELECTOR}
           lang="css"
-          marks={[2, 6]}
+          marks={[1, 5, 6]}
           title="src/styles.css"
         />
         <p>
           <Rich>
             {text({
-              ja: 'CSSの`color-scheme`もクラスに合わせると、フォームの部品やスクロールバーもユーザーが選んだ配色になります。',
-              en: 'Set the CSS `color-scheme` from the class too, and form controls and scrollbars follow the visitor’s choice.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '`color-scheme: light dark`と書くと、ブラウザはOSの設定で配色を選びます。ユーザーがライトを選んでも、OSがダークならフォームの部品はダークになります。',
-              en: 'With `color-scheme: light dark`, the browser picks by the OS setting. A visitor who chose light still gets dark form controls on a dark OS.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '`@k8ordo/ui`のトークンのCSSは、`:root`に`color-scheme: light`を、`.dark`に`color-scheme: dark`を書いています。読み込んでいるときは、この指定は要りません。',
-              en: '`@k8ordo/ui`’s token CSS already sets `color-scheme: light` on `:root` and `color-scheme: dark` on `.dark`, so an app that loads it needs no such rule.',
+              ja: '色ではないもの、たとえば配色ごとに違うロゴは、属性と`prefers-color-scheme`の両方を読みます。ダークに固定したときと、何も固定せずにOSがダークのときがダークです。',
+              en: 'What is not a colour, such as a logo drawn for each scheme, reads both the attribute and `prefers-color-scheme`. It is dark when dark is pinned, and when nothing is pinned and the OS is dark.',
             })}
           </Rich>
         </p>
@@ -114,22 +138,22 @@ export default function ColorSchemeStylingPage() {
         <CodeCard
           code={TAILWIND}
           lang="css"
-          marks={[3]}
+          marks={[3, 4, 8, 9]}
           title="src/styles.css"
         />
         <p>
           <Rich>
             {text({
-              ja: 'Tailwind CSS 4の`dark:`は、そのままでは`prefers-color-scheme`のメディアクエリで切り替わります。`@custom-variant`で、`dark`クラスで切り替わるバリアントに変えます。',
-              en: 'Tailwind CSS 4’s `dark:` reads the OS setting by default. `@custom-variant` turns it into a variant that reads the `dark` class.',
+              ja: 'Tailwind CSS 4の`dark:`は、そのままでは`prefers-color-scheme`だけを読み、ユーザーが選んだ配色を読みません。`@custom-variant`で、属性とOSの設定の両方を読むバリアントに変えます。',
+              en: 'Tailwind CSS 4’s `dark:` reads only `prefers-color-scheme` by default, never the visitor’s choice. `@custom-variant` turns it into a variant that reads both the attribute and the OS setting.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '`@k8ordo/ui/tailwind.css`は、`dark`クラスで切り替わる`dark:`を宣言しています。読み込んでいるときは、この行は要りません。',
-              en: '`@k8ordo/ui/tailwind.css` declares a `dark:` that reads the class, so an app that loads it needs no such line.',
+              ja: '`@k8ordo/ui/tailwind.css`は、同じように両方を読む`dark:`と`light:`を宣言しています。読み込んでいるときは、この指定は要りません。',
+              en: '`@k8ordo/ui/tailwind.css` declares a `dark:` and a `light:` that read both, so an app that loads it needs no such rule.',
             })}
           </Rich>
         </p>

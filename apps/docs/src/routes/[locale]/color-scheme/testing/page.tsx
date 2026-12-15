@@ -27,8 +27,8 @@ test('stores the choice', async () => {
   });
   await screen.getByRole('button', { name: 'Dark' }).click();
   await expect
-    .poll(() => document.documentElement.classList.contains('dark'))
-    .toBe(true);
+    .poll(() => document.documentElement.getAttribute('data-color-scheme'))
+    .toBe('dark');
 });`;
 
 const RESET = `import { resetColorScheme } from '@k8ordo/color-scheme/testing';
@@ -83,8 +83,8 @@ export default function ColorSchemeTestingPage() {
         <p>
           <Rich>
             {text({
-              ja: 'テストでレンダーしたコンポーネントでは、スクリプトは動きません。テストで確かめる`dark`クラスは、プロバイダが付けたものです。',
-              en: 'The script does not run in a component a test renders. The `dark` class the test sees is the provider’s.',
+              ja: 'テストでレンダーしたコンポーネントでは、スクリプトは動きません。テストで確かめる`data-color-scheme`は、プロバイダが書いたものです。',
+              en: 'The script does not run in a component a test renders. The `data-color-scheme` the test sees is the provider’s.',
             })}
           </Rich>
         </p>
@@ -109,8 +109,8 @@ export default function ColorSchemeTestingPage() {
         <p>
           <Rich>
             {text({
-              ja: '`resetColorScheme`は、保存した配色と`dark`クラスとtheme-colorの`<meta>`を消して、初めて開いた状態に戻します。',
-              en: '`resetColorScheme` removes the stored choice, the `dark` class and the theme-color `<meta>`, back to a first visit.',
+              ja: '`resetColorScheme`は、保存した配色と`data-color-scheme`とtheme-colorの`<meta>`を消して、初めて開いた状態に戻します。',
+              en: '`resetColorScheme` removes the stored choice, the `data-color-scheme` attribute and the theme-color `<meta>`, back to a first visit.',
             })}
           </Rich>
         </p>

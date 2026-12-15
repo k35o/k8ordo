@@ -199,7 +199,7 @@ UI では必ず以下のトークンを使う（\`var(--color-fg-base)\` のよ�
 
     `### ダークモード
 
-クラスベース（\`html\` に \`.dark\`）。\`.dark\` で \`color-scheme\` が \`dark\` になり、色のトークンは \`:root\` の \`light-dark()\` でダークの値になるため、トークンを読む CSS はダークを書き分けなくてよい。OS の配色に従わせたいページは、自分の CSS で \`:root\` に \`color-scheme: light dark\` を書く。ダークモードは「ライトの反転」ではなく独立したトーンで設計する。`,
+OS の配色に従う（\`:root\` が \`color-scheme: light dark\`）。配色を固定するときは \`data-color-scheme="light"\` か \`"dark"\` を \`html\` かページの一部に付ける。色のトークンは \`:root\` の \`light-dark()\` で \`color-scheme\` に合った値になるため、トークンを読む CSS はダークを書き分けなくてよい。ライトだけのページは、自分の CSS で \`:root\` に \`color-scheme: light\` を書く。ダークモードは「ライトの反転」ではなく独立したトーンで設計する。`,
 
     `### やってはいけないこと
 

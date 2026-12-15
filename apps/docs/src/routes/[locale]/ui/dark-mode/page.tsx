@@ -5,44 +5,61 @@ import { LearnPage, LearnSection } from '../../../../components/learn-page';
 import { LocaleAnchor } from '../../../../components/locale-anchor';
 import { InlineCode, Rich } from '../../../../components/rich';
 
-const CLASS = `<html className="dark" lang="en">`;
+const PIN = `<html data-color-scheme="dark" lang="en">`;
 
-const OS = `:root {
-  color-scheme: light dark;
-}`;
-
-const NESTED = `<section className="dark">
+const NESTED = `<section data-color-scheme="dark">
   <Card variant="shadow">…</Card>
 </section>`;
 
+const LIGHT_ONLY = `:root {
+  color-scheme: light;
+}`;
+
 export default function UiDarkModePage() {
-  const darkClass = text({ ja: 'darkクラス', en: 'The dark class' });
   const followingTheOs = text({ ja: 'OSの設定', en: 'Following the OS' });
+  const pinningAScheme = text({
+    ja: '配色を固定する',
+    en: 'Pinning a scheme',
+  });
   const partOfAPage = text({ ja: 'ページの一部', en: 'Part of a page' });
+  const lightOnly = text({
+    ja: 'ライトだけのサイト',
+    en: 'A light-only site',
+  });
   const highContrast = text({ ja: '高コントラスト', en: 'High contrast' });
   return (
     <LearnPage
       introduction={text({
-        ja: '`dark`クラスで、ページ全体や一部をダークモードにします。',
-        en: 'Turn a page, or part of one, dark with the `dark` class.',
+        ja: 'OSの設定に合わせてダークモードになり、`data-color-scheme`でページ全体や一部の配色を固定します。',
+        en: 'Follow the OS setting into dark mode, and pin the scheme of a page, or part of one, with `data-color-scheme`.',
       })}
       path="/:locale/ui/dark-mode"
     >
-      <LearnSection id="class" title={darkClass}>
-        <CodeCard code={CLASS} lang="tsx" />
+      <LearnSection id="os" title={followingTheOs}>
         <p>
           <Rich>
             {text({
-              ja: '`dark`クラスを付けた要素とその子孫は、暗い配色になります。ページ全体を暗くするときは、`<html>`に付けます。',
-              en: 'An element with the `dark` class, and everything in it, turns dark. To turn the whole page dark, put it on `<html>`.',
+              ja: '`@k8ordo/ui/styles.css`は、`:root`の`color-scheme`を`light dark`にしています。ブラウザはOSで選ばれている配色を使うので、何も書かなくてもOSの設定に合わせてダークになります。JavaScriptも要りません。',
+              en: '`@k8ordo/ui/styles.css` sets `color-scheme: light dark` on `:root`. The browser uses the scheme chosen in the OS, so the page turns dark with the OS setting, with nothing to write and no JavaScript.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: '`dark`クラスを付けると、`color-scheme`が`dark`になります。そのため、`light-dark()`で書いた色のトークンは暗い側の値をとり、ブラウザが提供するUIも暗くなります。',
-              en: 'With the class, `color-scheme` is `dark`, so each color token takes the dark side of its `light-dark()`, and the UI the browser provides turns dark too.',
+              ja: '`light-dark()`で書いた色のトークンは`color-scheme`で値が決まるので、ブラウザが提供するUIと一緒に暗くなります。',
+              en: 'Each color token takes its value from `color-scheme` through `light-dark()`, so it turns dark together with the UI the browser provides.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection id="pin" title={pinningAScheme}>
+        <CodeCard code={PIN} lang="tsx" />
+        <p>
+          <Rich>
+            {text({
+              ja: '`data-color-scheme`を付けた要素とその子孫は、OSの設定にかかわらずその配色になります。値は`light`か`dark`です。ページ全体を固定するときは、`<html>`に付けます。',
+              en: 'An element with `data-color-scheme`, and everything in it, takes that scheme whatever the OS says. The value is `light` or `dark`. To pin the whole page, put it on `<html>`.',
             })}
           </Rich>
         </p>
@@ -53,19 +70,8 @@ export default function UiDarkModePage() {
           </LocaleAnchor>
           <Rich>
             {text({
-              ja: 'を使うと、ユーザーが選んだ配色やOSの設定から`dark`クラスを付けられます。',
-              en: ', the `dark` class follows the user’s choice and the OS setting.',
-            })}
-          </Rich>
-        </p>
-      </LearnSection>
-      <LearnSection id="os" title={followingTheOs}>
-        <CodeCard code={OS} lang="css" title="src/app.css" />
-        <p>
-          <Rich>
-            {text({
-              ja: '`:root`の`color-scheme`を`light dark`にすると、クラスを使わずにOSの設定に合わせられます。`light dark`は明るい配色と暗い配色のどちらにも対応するという指定で、ブラウザはOSで選ばれているほうを使います。',
-              en: 'Set `color-scheme: light dark` on `:root` to follow the OS setting without the class. `light dark` says the page supports both schemes, and the browser uses the one chosen in the OS.',
+              ja: 'を使うと、ユーザーが選んだ配色を`<html>`に書きます。何も選んでいないときは書かないので、OSの設定に従います。',
+              en: ', the visitor’s choice is written on `<html>`. With nothing chosen nothing is written, and the page follows the OS setting.',
             })}
           </Rich>
         </p>
@@ -75,8 +81,19 @@ export default function UiDarkModePage() {
         <p>
           <Rich>
             {text({
-              ja: '`dark`クラスは、ページの一部にも付けられます。トークンの値は使う要素の`color-scheme`で決まるので、付けた要素とその子孫だけが暗くなります。',
-              en: 'The `dark` class works on part of a page too. A token’s value follows the `color-scheme` of the element that uses it, so only that element and what is in it turn dark.',
+              ja: '`data-color-scheme`は、ページの一部にも付けられます。トークンの値は使う要素の`color-scheme`で決まるので、付けた要素とその子孫だけがその配色になります。',
+              en: '`data-color-scheme` works on part of a page too. A token’s value follows the `color-scheme` of the element that uses it, so only that element and what is in it take the scheme.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection id="light-only" title={lightOnly}>
+        <CodeCard code={LIGHT_ONLY} lang="css" title="src/app.css" />
+        <p>
+          <Rich>
+            {text({
+              ja: 'ダークモードを用意しないサイトは、自分のCSSで`:root`の`color-scheme`を`light`にします。ライブラリの指定はレイヤーの中にあるので、レイヤーの外に書いた指定が勝ちます。',
+              en: 'A site without a dark mode sets `color-scheme: light` on `:root` in its own CSS. The library’s rule sits in a layer, so a rule outside any layer wins.',
             })}
           </Rich>
         </p>

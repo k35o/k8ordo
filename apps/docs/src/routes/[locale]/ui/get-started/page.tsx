@@ -81,8 +81,8 @@ export default function UiGetStartedPage() {
         <p>
           <Rich>
             {text({
-              ja: 'CSSのビルドの対象を、`@k8ordo/ui/css-target`の`cssTarget`にします。Baselineの新しい機能が使えるブラウザが入っています。対象が古いと、Lightning CSSが`light-dark()`などを書き換え、ページの一部に付けた`dark`クラスが効かなくなります。',
-              en: 'Set the CSS build target to `cssTarget` from `@k8ordo/ui/css-target`: the browsers that have the newest Baseline features. With an older target, Lightning CSS rewrites `light-dark()` and others, and a `dark` class on part of a page stops working.',
+              ja: 'CSSのビルドの対象を、`@k8ordo/ui/css-target`の`cssTarget`にします。Baselineの新しい機能が使えるブラウザが入っています。対象が古いと、Lightning CSSが`light-dark()`などを書き換え、ページの一部に付けた`data-color-scheme`が効かなくなります。',
+              en: 'Set the CSS build target to `cssTarget` from `@k8ordo/ui/css-target`: the browsers that have the newest Baseline features. With an older target, Lightning CSS rewrites `light-dark()` and others, and a `data-color-scheme` on part of a page stops working.',
             })}
           </Rich>
         </p>

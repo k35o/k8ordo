@@ -34,7 +34,7 @@ beforeAll(async () => {
   });
   written = readdirSync(client, { recursive: true, encoding: 'utf8' })
     // storybook/ は @k8ordo/ui の Storybook のビルドを置いたもので、サイトの
-    // ページではない。ルートレイアウトを通らないので、dark にもならない
+    // ページではない。サイトのヘッダーが無いので、data-scheme も無い
     .filter(
       (file) =>
         path.basename(file) === 'index.html' &&
@@ -65,13 +65,14 @@ beforeAll(async () => {
 // ことをどこにも知らせない。食い違いが報告されるのは、その境界を hydrate したとき。
 // システムの配色が dark に変わると、ルートレイアウトの ColorSchemeProvider の
 // context が変わり、React はその更新を commit する前に、下にある境界をすべて
-// hydrate する。<html> の dark クラスはその commit の effect が書くので、クラスが
-// 付いたときには、どの境界の食い違いも報告されている。読み込んだ時点で付いている
-// クラスは何も示さないので、付いていないことから確かめる
+// hydrate する。ヘッダーの配色の切り替えの data-scheme はその commit が書くので、
+// dark になったときには、どの境界の食い違いも報告されている。<html> には配色の
+// 固定しか書かれず、システムの配色が変わっても何も変わらないので、こちらを読む。
+// 読み込んだ時点の値は何も示さないので、light であることから確かめる
 const hydrated = async (page: Page): Promise<void> => {
-  await page.locator('html:not(.dark)').waitFor({ state: 'attached' });
+  await page.locator('[data-scheme="light"]').waitFor({ state: 'attached' });
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.locator('html.dark').waitFor({ state: 'attached' });
+  await page.locator('[data-scheme="dark"]').waitFor({ state: 'attached' });
 };
 
 // コアの数には合わせない。エンジンはページごとにプロセスを立てるので、同時に開く
@@ -127,7 +128,7 @@ describe.each(browserTypes)('the built site in $name', ({ type }) => {
       await hydrated(page);
     } catch (error) {
       throw new Error(
-        `${pathname} did not go from light to dark with the system, having reported ${JSON.stringify(problems)}`,
+        `${pathname} did not turn its scheme switcher from light to dark with the system, having reported ${JSON.stringify(problems)}`,
         { cause: error },
       );
     }
