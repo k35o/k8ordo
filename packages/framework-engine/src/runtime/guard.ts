@@ -1,13 +1,7 @@
-import type { Match } from '@k8ordo/router';
-
 import { endedBy } from './ended';
 import type { SaidNotFound } from './ended';
 import { inPhase } from './request-scope';
-
-type AnyGuard = (context: {
-  readonly request: Request;
-  readonly params: Match['params'];
-}) => unknown;
+import type { GuardCall, RoutesModule } from './route-files';
 
 /**
  * Runs the guards along a pattern, outer first, one at a time: an outer guard
@@ -15,8 +9,8 @@ type AnyGuard = (context: {
  * inner guard assume what an outer one checked.
  */
 export const runGuards = async (
-  guards: readonly AnyGuard[],
-  context: Parameters<AnyGuard>[0],
+  guards: RoutesModule['guards'][string],
+  context: GuardCall,
 ): Promise<Response | SaidNotFound | null> => {
   for (const guard of guards) {
     // 外の guard が通してから内の guard を走らせる。並べて走らせると、外が

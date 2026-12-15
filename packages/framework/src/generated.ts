@@ -21,5 +21,6 @@ export type {
   RedirectFrom,
   Register,
   RouteModule,
+  RoutesModule,
   SearchDefinition,
 } from '@k8ordo/framework-engine/route-files';

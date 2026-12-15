@@ -1,6 +1,7 @@
 import { normalizePathname } from '@k8ordo/contracts';
 
 import { currentPhase } from './request-scope';
+import type { DeclaredRedirect, RoutesModule } from './route-files';
 
 /** What `redirect()` throws, for whatever answers the request to catch. */
 export class Redirect extends Error {
@@ -33,14 +34,10 @@ export const redirect = (to: string): never => {
 export const redirectResponse = (to: string, status: number): Response =>
   new Response(null, { status, headers: { location: to } });
 
-type DeclaredTarget =
-  | string
-  | { readonly to: string; readonly permanent?: boolean };
-
 type ResolvedRedirect = { readonly to: string; readonly permanent: boolean };
 
 const resolveTarget = (
-  target: DeclaredTarget,
+  target: DeclaredRedirect,
   segments: Readonly<Record<string, string>>,
 ): ResolvedRedirect => {
   const { to, permanent } =
@@ -75,7 +72,7 @@ const resolveTarget = (
  * the table normalizes it, so `/old/` is `/old` here too.
  */
 export const resolveRedirects = (
-  declared: Readonly<Record<string, DeclaredTarget>>,
+  declared: RoutesModule['redirects'],
 ): ((pattern: string, pathname: string) => ResolvedRedirect | null) => {
   const matchers = new Map(
     Object.entries(declared).map(([pattern, target]) => [

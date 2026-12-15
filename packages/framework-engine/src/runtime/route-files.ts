@@ -6,11 +6,13 @@ import type {
   ValueOf,
 } from '@k8ordo/field';
 import type {
+  Match,
   ParamsOf,
   RegisteredNavigablePattern,
   RegisteredParams,
   RegisteredPattern,
   Register as RouterRegister,
+  Routes,
 } from '@k8ordo/router';
 import type { ComponentType, ReactNode } from 'react';
 
@@ -352,3 +354,96 @@ export type RedirectFrom<From extends string, Target extends RedirectTarget> = [
 ] extends [never]
   ? Target
   : `redirect.ts: ${Unfilled<From, Target>} has no value under ${From}`;
+
+/** A route file read when a request reaches it, as its module: whatever it exports. */
+export type Leaf = Readonly<Record<string, unknown>>;
+
+type Load = () => Promise<Leaf>;
+
+type DeclarationList = readonly unknown[];
+
+/** Where a `redirect.ts` sends the visitor, as the handler reads it. */
+export type DeclaredRedirect =
+  | string
+  | { readonly to: string; readonly permanent?: boolean };
+
+/** What the handler hands each guard along a pattern. */
+export type GuardCall = {
+  readonly request: Request;
+  readonly params: Match['params'];
+};
+
+/**
+ * The generated `.k8ordo/routes.gen.ts`'s default export, which the handler
+ * reads through `virtual:k8ordo/routes`. `Module` is what a function in it is
+ * handed to read a route file's exports off, and `Call` what a guard is
+ * handed.
+ */
+// 生成した表は RoutesModule<never, never> で照らし合わせる。表の関数はそれぞれ
+// 自分のルートファイルのモジュールを、guard は自分のパターンの params を受け取る
+// ので、どのモジュールもどの params も渡せる handler の側の型には代入できない
+export type RoutesModule<Module = Leaf, Call = GuardCall> = {
+  readonly routes: Routes;
+  /** Per pattern, where a `redirect.ts` sends the visitor. */
+  readonly redirects: Readonly<Record<string, DeclaredRedirect>>;
+  /**
+   * Per page pattern, the declarations along its stack — layouts first, then
+   * the page's own, read off the module of the file that answers it.
+   */
+  readonly paramDeclarations: Readonly<
+    Record<string, ((module: Module) => DeclarationList) | undefined>
+  >;
+  /**
+   * Per catch-all pattern, the declarations of the layouts above its
+   * not-found — read for the locale they accept, never to refuse it.
+   */
+  readonly catchAllDeclarations: Readonly<
+    Record<string, DeclarationList | undefined>
+  >;
+  /**
+   * Per page pattern, the page state the page exports as `search`, taken
+   * from the page's module.
+   */
+  readonly searchDefinitions: Readonly<
+    Record<string, ((module: Module) => unknown) | undefined>
+  >;
+  /** Per pattern, what reads the page or the not-found that answers it. */
+  readonly pageModules: Readonly<Record<string, Load | undefined>>;
+  /** Per pattern, what reads the `route.ts` module that answers it. */
+  readonly routeModules: Readonly<Record<string, Load | undefined>>;
+  /**
+   * Per pattern, the `guard.ts` default exports that run before it answers,
+   * outer first; `/*` carries the root's.
+   */
+  readonly guards: Readonly<
+    Record<string, ReadonlyArray<(call: Call) => unknown>>
+  >;
+  /**
+   * Per page pattern with a `fallback.tsx`, under a build into files: what
+   * reads its shell, the params a shell may leave to the browser, and the
+   * declarations of the layouts above it. Empty under a running server.
+   */
+  readonly fallbacks: Readonly<
+    Record<
+      string,
+      | {
+          readonly load: Load;
+          readonly open: readonly string[];
+          readonly declarations: DeclarationList;
+        }
+      | undefined
+    >
+  >;
+  /**
+   * Per `paths.ts`, by its file relative to `routes/`: what reads it, and the
+   * declarations of the layouts in the directories above its own. Empty under
+   * a running server.
+   */
+  readonly paths: Readonly<
+    Record<
+      string,
+      | { readonly load: Load; readonly declarations: DeclarationList }
+      | undefined
+    >
+  >;
+};

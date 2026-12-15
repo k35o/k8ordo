@@ -36,93 +36,9 @@ declare module 'virtual:k8ordo/env' {
 }
 
 declare module 'virtual:k8ordo/routes' {
-  import type { Routes } from '@k8ordo/router';
-
-  export const routes: Routes;
-  /** Per pattern, where a `redirect.ts` sends the visitor. */
-  export const redirects: Readonly<
-    Record<
-      string,
-      string | { readonly to: string; readonly permanent?: boolean }
-    >
-  >;
-  /**
-   * A route file read when a request reaches it — a page, a not-found, a
-   * `route.ts`, a `fallback.tsx` — as its module: whatever it exports.
-   */
-  export type Leaf = Readonly<Record<string, unknown>>;
-  type Load = () => Promise<Leaf>;
-  /**
-   * Per page pattern, the declarations along its stack — layouts first, then the
-   * page's own, read off the module of the file that answers it.
-   */
-  export const paramDeclarations: Readonly<
-    Record<string, ((leaf: Leaf) => Declarations) | undefined>
-  >;
-  /**
-   * Per catch-all pattern, the declarations of the layouts above its not-found —
-   * read for the locale they accept, never to refuse it.
-   */
-  export const catchAllDeclarations: Readonly<
-    Record<string, Declarations | undefined>
-  >;
-  /**
-   * Per page pattern, the page state the page exports as `search`, taken
-   * from the page's module.
-   */
-  export const searchDefinitions: Readonly<
-    Record<string, ((leaf: Leaf) => unknown) | undefined>
-  >;
-  /** Per pattern, what reads the page or the not-found that answers it. */
-  export const pageModules: Readonly<Record<string, Load | undefined>>;
-  /**
-   * Per `paths.ts`, by its file relative to `routes/`: what reads it, and the
-   * declarations of the layouts in the directories above its own. Empty under a
-   * running server.
-   */
-  export const paths: Readonly<
-    Record<
-      string,
-      { readonly load: Load; readonly declarations: Declarations } | undefined
-    >
-  >;
-  /** Per pattern, what reads the `route.ts` module that answers it. */
-  export const routeModules: Readonly<Record<string, Load | undefined>>;
-  /**
-   * Per pattern, the `guard.ts` default exports that run before it answers,
-   * outer first; `/*` carries the root's.
-   */
-  export const guards: Readonly<
-    Record<
-      string,
-      ReadonlyArray<
-        (context: {
-          readonly request: Request;
-          readonly params: Readonly<Record<string, string | readonly string[]>>;
-        }) => unknown
-      >
-    >
-  >;
-
-  /**
-   * Per page pattern with a `fallback.tsx`, under a build into files: what
-   * reads its shell, the params a shell may leave to the browser, and the
-   * declarations of the layouts above it. Empty under a running server.
-   */
-  export const fallbacks: Readonly<
-    Record<
-      string,
-      | {
-          readonly load: Load;
-          readonly open: readonly string[];
-          readonly declarations: Declarations;
-        }
-      | undefined
-    >
-  >;
-
-  /** Each route file's `params` export, checked as it is read. */
-  type Declarations = readonly unknown[];
+  // oxlint-disable-next-line typescript/consistent-type-imports -- an ambient module cannot import a relative path (TS2439)
+  const table: import('./route-files').RoutesModule;
+  export default table;
 }
 
 /**

@@ -714,6 +714,7 @@ export const emitRoutesModule = (
     ...(supplies.length > 0 ? ['Paths'] : []),
     ...(redirects.length > 0 ? ['RedirectFrom'] : []),
     ...(hasRoutes ? ['RouteModule'] : []),
+    'RoutesModule',
     ...(searchDefinitions.size > 0 ? ['SearchDefinition'] : []),
   ];
   const hasComponent =
@@ -724,9 +725,7 @@ export const emitRoutesModule = (
     bannerFrom('routes/'),
     '',
     `import { defineRoutes } from '${GENERATED_FROM}';`,
-    ...(typeImports.length > 0
-      ? [`import type { ${typeImports.join(', ')} } from '${GENERATED_FROM}';`]
-      : []),
+    `import type { ${typeImports.join(', ')} } from '${GENERATED_FROM}';`,
     ...(hasLazy ? [`import { lazy } from 'react';`] : []),
     ...(hasComponent ? [`import type { ComponentType } from 'react';`] : []),
     '',
@@ -788,7 +787,7 @@ export const emitRoutesModule = (
     '// layout above it that declared one, then its own, read off the file the',
     '// handler read for it. The handler runs them; a declaration that refuses makes',
     '// the pattern not answer the pathname.',
-    'export const paramDeclarations = {',
+    'const paramDeclarations = {',
     ...toFunctions(stacks),
     '} as const;',
     '',
@@ -800,7 +799,7 @@ export const emitRoutesModule = (
     '// Per catch-all pattern, the declarations of the layouts above its not-found.',
     '// The handler runs them for what they write to the render (the locale a',
     '// 404 is in); a refusal does not stop a catch-all from answering.',
-    'export const catchAllDeclarations = {',
+    'const catchAllDeclarations = {',
     ...toMap(catchAllStacks),
     '} as const;',
     '',
@@ -826,7 +825,7 @@ export const emitRoutesModule = (
     '// Per page pattern that exports `search`, the page state it exports, whose',
     '// `parseUrl` reads the search. The page receives what it read, and a',
     '// client navigation that changes the search loads it again.',
-    'export const searchDefinitions = {',
+    'const searchDefinitions = {',
     ...toFunctions(searchDefinitions),
     '} as const;',
     '',
@@ -837,7 +836,7 @@ export const emitRoutesModule = (
     '',
     '// Per pattern, what reads the page or the not-found that answers it. The',
     '// handler renders what it read in the place `lazy()` holds below.',
-    'export const pageModules = {',
+    'const pageModules = {',
     ...[...namer.names]
       .filter(
         ([file]) => slotOf(file) === 'page' || slotOf(file) === 'notFound',
@@ -850,19 +849,19 @@ export const emitRoutesModule = (
     '',
     '// Per pattern, what reads the route.ts that answers it, by the methods it',
     '// exports.',
-    'export const routeModules = {',
+    'const routeModules = {',
     ...routeFiles.map(({ pattern, name }) => `${pad(1)}'${pattern}': ${name},`),
     '} as const;',
     '',
     '// Per pattern, the guards that run before it answers — outer first. `/*`',
     "// carries the root's, for a URL nothing answers.",
-    'export const guards = {',
+    'const guards = {',
     ...toMap(guardStacks),
     '} as const;',
     '',
     '// Per pattern, where a redirect.ts sends the visitor, once the table',
     '// matched the pattern: a directory that redirects has no page to render.',
-    'export const redirects = {',
+    'const redirects = {',
     ...redirects.map(
       ({ pattern, name }) =>
         `${pad(1)}'${pattern}': ${name} satisfies RedirectFrom<'${pattern}', typeof ${name}>,`,
@@ -874,7 +873,7 @@ export const emitRoutesModule = (
           '// Per page pattern with a fallback.tsx: what reads its shell for a value',
           '// the build did not write, the params a shell may leave to the browser, and',
           '// the declarations of the layouts above it, which run over the params it fills.',
-          'export const fallbacks = {',
+          'const fallbacks = {',
           ...shells.flatMap(({ pattern, file, open }) => [
             `${pad(1)}'${pattern}': {`,
             `${pad(2)}load: ${namer.take(file)},`,
@@ -895,7 +894,7 @@ export const emitRoutesModule = (
         ]
       : [
           '// A running server renders every value with its page: no shells.',
-          'export const fallbacks = {} as const;',
+          'const fallbacks = {} as const;',
         ]),
     '',
     ...(options.mode === 'static'
@@ -904,7 +903,7 @@ export const emitRoutesModule = (
           '// parameter takes, and the declarations of the layouts above its directory,',
           '// which read the params above before it is asked. The build and',
           '// `vite dev` ask through `pathValues`.',
-          'export const paths = {',
+          'const paths = {',
           ...supplies.flatMap(({ file }) => [
             `${pad(1)}'${file}': {`,
             `${pad(2)}load: ${namer.take(file)},`,
@@ -924,7 +923,7 @@ export const emitRoutesModule = (
         ]
       : [
           '// A running server renders whatever value arrives: no values to list.',
-          'export const paths = {} as const;',
+          'const paths = {} as const;',
         ]),
     '',
     "// What a paths.ts receives, by its directory's pattern: the params above",
@@ -936,6 +935,20 @@ export const emitRoutesModule = (
     'export const routes = defineRoutes({',
     ...body,
     '});',
+    '',
+    '// What the handler reads, checked against what it expects of each part.',
+    'export default {',
+    '  routes,',
+    '  redirects,',
+    '  paramDeclarations,',
+    '  catchAllDeclarations,',
+    '  searchDefinitions,',
+    '  pageModules,',
+    '  routeModules,',
+    '  guards,',
+    '  fallbacks,',
+    '  paths,',
+    '} satisfies RoutesModule<never, never>;',
     '',
   ].join('\n');
 };

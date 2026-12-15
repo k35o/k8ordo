@@ -1169,6 +1169,16 @@ pnpm check         # check:write to auto-fix
   `fallback.tsx`, a `paths.ts`) is checked as a type, `Checked<T, U>`. `tsc` reports it in
   the generated file; `vite build` does not type-check, so the build itself
   still passes.
+- **What the handler reads of the table is one type.** `routes.gen.ts` ends
+  with a default export of every map the handler reads, `satisfies
+  RoutesModule<never, never>`, and `virtual.d.ts` declares
+  `virtual:k8ordo/routes`'s default export as `RoutesModule`, so a map the
+  emitter renames or reshapes fails `tsc` in the generated file instead of
+  reaching the handler. The generated side checks with `never` because each
+  of its functions takes its own route file's module and each guard its own
+  pattern's params, which the handler's `Leaf` and `GuardCall` are wider
+  than. Only `routes` stays a named export, for `register.gen.ts` to read
+  its type.
 - **The table reads a page when a request reaches it, and imports the frame.**
   `page.tsx`, `not-found.tsx`, `route.ts`, `fallback.tsx` and `paths.ts`
   are `() => import()` in `routes.gen.ts` (`isLate` in `emit.ts`); a page
@@ -1229,7 +1239,7 @@ src/
   runtime/request-scope.ts   the request in progress: phases, cookies() / requestHeaders() read in every phase, currentCookies() for the seed, responseHeaders() and cookie writes in what answers, nonce(), answer(); waitUntil() and the host it hands promises to (HandlerContext), readInRequest
   runtime/server.ts          the request API, which is @k8ordo/framework/server: the framework points that entry here
   runtime/cookies.ts         the Cookie header parsed, the per-request cookie jar and its Set-Cookie lines
-  runtime/route-files.ts     every route file's type: the props, Guard, Paths, RedirectTarget, what the generated table checks against, the framework's Register; ROUTE_METHODS
+  runtime/route-files.ts     every route file's type: the props, Guard, Paths, RedirectTarget, what the generated table checks against, the framework's Register; ROUTE_METHODS; RoutesModule, the generated table as the handler reads it
   runtime/guard.ts           runGuards (outer first, the first that ends it ends it)
   runtime/route.ts           which export answers a method, 405, running it in the route phase, its body read inside the request
   runtime/render.tsx         the matched stack, nested through children; the framework's own not-found, inside the root layout
@@ -1248,7 +1258,7 @@ src/
   plugin/document.ts         virtual:k8ordo/document: the concerns placed (src/color-scheme.ts, @k8ordo/ui), per environment
   runtime/document-head.ts   the head scripts placed, marked, and taken out before hydration
   plugin/env.ts              publicEnv (the client declaration's defines), the environment handed to vite dev and a static build, virtual:k8ordo/env, the import refusal
-  runtime/virtual.d.ts       types of virtual:k8ordo/routes, virtual:k8ordo/env and K8ORDO_MODE
+  runtime/virtual.d.ts       types of virtual:k8ordo/routes (RoutesModule), virtual:k8ordo/env and K8ORDO_MODE
   host.ts                    Mode, EngineOptions and FRAMEWORK, the package the engine is bundled into
   links.ts                   ./links: href, the router's with [locale] filled in by the current locale
   index.ts
