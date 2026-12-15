@@ -134,9 +134,15 @@ Props:
 - Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `rel` / `target`.
 
 `action` runs inside a transition. While the promise it returns is pending —
-and, with `type="submit"`, while the form's action is pending — the button shows
-a spinner, carries `aria-busy` and `aria-disabled`, and ignores presses,
-including the implicit submission of pressing Enter in a field. It does not
+and, with `type="submit"`, while the form's action is pending — the button
+carries `aria-busy` and `aria-disabled` and ignores presses, including the
+implicit submission of pressing Enter in a field, from the moment it is
+pressed. The look follows later: only once the wait has lasted 200 ms does a
+spinner cover the label, which stays in place, hidden, so the button keeps its
+size; once shown, the spinner stays at least 500 ms, so a fast action shows
+nothing and a slow one does not blink. A pending button keeps its colors — it
+does not take the disabled look — and its accessible name: the spinner is
+hidden from assistive technology, which hears `aria-busy` instead. It does not
 become natively `disabled`: Chromium moves focus to `body` when the focused
 element is disabled, so a keyboard user who pressed the button would lose their
 place. The `disabled` you pass is native, and takes the button out of the tab
@@ -224,7 +230,8 @@ Props:
 - Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `rel` / `target`.
 
 `action` keeps the button busy the way `Button`'s does — `aria-busy`,
-`aria-disabled`, presses ignored, focus kept — without the spinner. `type`
+`aria-disabled`, presses ignored, focus kept — and covers the icon with the
+same delayed spinner, keeping the button's size, colors and name. `type`
 takes `'button'`, `'submit'`, or `'reset'`, and only a submit button follows
 the form's pending state. `disabled` and `aria-disabled` are `Button`'s too.
 

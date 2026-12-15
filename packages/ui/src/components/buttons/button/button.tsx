@@ -11,11 +11,12 @@ import { useTransition } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { getMessages } from '../../../i18n/current';
-import { Spinner } from '../../feedback/spinner/spinner';
+import { PendingSpinner, usePendingLook } from './pending-look';
 
 import focusRing from '../../_internal/focus-ring.module.css';
 import srOnly from '../../_internal/sr-only.module.css';
 import styles from './button.module.css';
+import pendingLook from './pending-look.module.css';
 
 type AnchorAttributes = Omit<
   ComponentPropsWithRef<'a'>,
@@ -56,7 +57,8 @@ type ButtonProps = Look & {
   type?: 'button' | 'submit' | 'reset';
   /**
    * 押したときに transition の中で走らせる処理。返した Promise が解決するまで
-   * スピナーを出し、`aria-busy` と `aria-disabled` を立て、押されても何もしない。
+   * `aria-busy` と `aria-disabled` を立て、押されても何もしない。待ちが長引けば
+   * ラベルの上にスピナーを重ねる。
    * ボタンはフォーカスを持ったままでいる。続けて押す同期の更新や、イベントが
    * 要る処理は `onClick` に書く。両方あれば `onClick` → `action` の順に呼び、
    * `onClick` が `preventDefault` したら `action` は呼ばない。
@@ -154,15 +156,11 @@ export const Button: ButtonComponent = <T extends string>({
   const [transitionPending, startTransition] = useTransition();
   const { pending: formPending } = useFormStatus();
   const isPending = transitionPending || (type === 'submit' && formPending);
-  const isDisabled = disabled || ariaDisabled || isPending;
+  const showsPending = usePendingLook(isPending);
+  const isUnavailable = disabled || ariaDisabled;
+  const ignoresPresses = isUnavailable || isPending;
 
-  const spinnerSize = size === 'lg' ? 'md' : 'sm';
-  const resolvedStartIcon = isPending ? (
-    <Spinner size={spinnerSize} />
-  ) : (
-    startIcon
-  );
-  const hasStartIcon = resolvedStartIcon !== undefined;
+  const hasStartIcon = startIcon !== undefined;
   const hasEndIcon = endIcon !== undefined;
 
   const className = clsx(
@@ -172,20 +170,30 @@ export const Button: ButtonComponent = <T extends string>({
     SIZE[size],
     WIDTH[width],
     (hasStartIcon || hasEndIcon) && styles.withIcons,
-    hasStartIcon && !hasEndIcon && variant !== 'skeleton'
-      ? styles.iconsCentered
-      : hasEndIcon && styles.iconsApart,
-    isDisabled && styles.disabled,
+    isUnavailable && styles.disabled,
+    showsPending && pendingLook.host,
   );
   const opensInNewTab = isLink(rest) && rest.openInNewTab === true;
   const content = (
     <>
-      {resolvedStartIcon}
-      {children}
-      {opensInNewTab && (
-        <span className={srOnly.srOnly}>{getMessages().opensInNewTab}</span>
-      )}
-      {endIcon}
+      <span
+        className={clsx(
+          styles.content,
+          (hasStartIcon || hasEndIcon) && styles.iconRow,
+          hasStartIcon && !hasEndIcon && variant !== 'skeleton'
+            ? styles.iconsCentered
+            : hasEndIcon && styles.iconsApart,
+          showsPending && pendingLook.concealed,
+        )}
+      >
+        {startIcon}
+        {children}
+        {opensInNewTab && (
+          <span className={srOnly.srOnly}>{getMessages().opensInNewTab}</span>
+        )}
+        {endIcon}
+      </span>
+      {showsPending && <PendingSpinner size={size === 'lg' ? 'md' : 'sm'} />}
     </>
   );
 
@@ -220,9 +228,9 @@ export const Button: ButtonComponent = <T extends string>({
   // 無効なときもハンドラを付けるのは、保留中と aria-disabled の <button> には
   // ネイティブの disabled が付かず、押せば click が届くため。
   const handleClick =
-    onClick || action || isDisabled
+    onClick || action || ignoresPresses
       ? (event: MouseEvent<HTMLButtonElement>) => {
-          if (isDisabled) {
+          if (ignoresPresses) {
             event.preventDefault();
             return;
           }
@@ -240,7 +248,7 @@ export const Button: ButtonComponent = <T extends string>({
     <button
       {...buttonRest}
       aria-busy={isPending || undefined}
-      aria-disabled={isDisabled || undefined}
+      aria-disabled={ignoresPresses || undefined}
       className={className}
       // 保留中にネイティブの disabled を付けないのは、押されてフォーカスを持つ要素が
       // disabled になると、Chromium が描画の更新でフォーカスを body へ落とすため。
