@@ -264,6 +264,46 @@ export const PauseOnHover = meta.story({
   },
 });
 
+const centerOf = (element: Element) => {
+  const box = element.getBoundingClientRect();
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
+const pointerTargetAt = (element: Element) => {
+  const { x, y } = centerOf(element);
+  return element.ownerDocument.elementFromPoint(x, y);
+};
+
+// 合成のポインタはどの要素の上にあるかを確かめずに届くので、ブラウザの当たり
+// 判定（elementFromPoint）で、トーストの横のボタンにポインタが届くかを見る
+export const PointerReachesPageBesideToast = meta.story({
+  render: () => (
+    <>
+      <ToastTrigger options={{ duration: Number.POSITIVE_INFINITY }} />
+      <div className={styles.besideToasts}>
+        <Button>下書きを開く</Button>
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'トーストを呼ぶ' }),
+    );
+    const toast = await within(canvasElement.ownerDocument.body).findByRole(
+      'status',
+    );
+    const beside = canvas.getByRole('button', { name: '下書きを開く' });
+    const toastBox = toast.getBoundingClientRect();
+    const besideBox = beside.getBoundingClientRect();
+    await expect(besideBox.top).toBeLessThan(toastBox.bottom);
+    await expect(besideBox.bottom).toBeGreaterThan(toastBox.top);
+
+    await expect(beside.contains(pointerTargetAt(beside))).toBe(true);
+    await expect(toast.contains(pointerTargetAt(toast))).toBe(true);
+  },
+});
+
 export const PauseOnFocus = meta.story({
   render: () => (
     <ToastTrigger

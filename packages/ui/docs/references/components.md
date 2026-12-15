@@ -2301,6 +2301,11 @@ close(syncingId);
 the top layer would cover one opened outside; it goes away when the dialog
 closes.
 
+A toast's timer stops while the pointer is over a toast or focus is in one,
+and resumes with the time that was left. Only the toasts themselves take the
+pointer: the page beside and between them stays clickable, and passing over it
+does not stop the timer.
+
 What `useToast()` returns:
 
 - `open`: `(tone: Status, message: string, options?: ToastOptions) => string` (returns the toast's id; `ToastOptions` is `{ duration?: number; action?: ReactNode }`. `duration` is in milliseconds and defaults to `5000`; `Number.POSITIVE_INFINITY` keeps the toast until it is closed. `action` is a `ReactNode` placed as `Alert`'s `action` is.)
