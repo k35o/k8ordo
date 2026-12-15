@@ -498,7 +498,9 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
       src={props.src}
     />
   ),
-  Code: ({ props }) => <Code>{props.code}</Code>,
+  Code: ({ props }) => (
+    <Code previewColors={props.previewColors}>{props.code}</Code>
+  ),
   Kbd: ({ props }) => (
     <span className={styles.keys}>
       {props.keys.map((key, index) => (
