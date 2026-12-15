@@ -9,7 +9,7 @@ import {
   useMemo,
   useRef,
 } from 'react';
-import type { FC, PropsWithChildren, Ref } from 'react';
+import type { FC, MouseEvent, PropsWithChildren, Ref } from 'react';
 
 import type { ModalSide } from '../../../types/variables';
 import { ToastLayer } from '../../feedback/toast/provider';
@@ -29,6 +29,20 @@ const SIDE = {
   right: styles.right,
   left: styles.left,
 } as const;
+
+// <dialog> 自身に届いても、枠の内側（スクロールバーなど）を押したのなら背景ではない
+const isOnBackdrop = (event: MouseEvent<HTMLDialogElement>): boolean => {
+  if (event.target !== event.currentTarget) {
+    return false;
+  }
+  const box = event.currentTarget.getBoundingClientRect();
+  return (
+    event.clientX < box.left ||
+    event.clientX > box.right ||
+    event.clientY < box.top ||
+    event.clientY > box.bottom
+  );
+};
 
 export const Modal: FC<
   PropsWithChildren<{
@@ -141,19 +155,38 @@ export const Modal: FC<
     }
   }, [isOpen, drive]);
 
+  // click は押した要素と離した要素の共通の祖先に届くので、中の文字を選んで背景で
+  // 離しても <dialog> に届く。
+  // <dialog closedby="any"> がこの扱いそのものなので、Baseline になったら消す
+  const pressedOnBackdropRef = useRef(false);
+  const dismissible = role !== 'alertdialog';
+
   return (
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- onClick は枠外(backdrop)クリックで閉じるためのもの（closedby="any" は Baseline に無い）。キーボード等価操作はネイティブ modal dialog の Escape が担う
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- 背景を押して閉じるためのもの。キーボード等価操作はネイティブ modal dialog の Escape が担う
     <dialog
       aria-describedby={ariaDescribedBy}
       aria-label={label}
       aria-labelledby={ariaLabelledBy}
       className={clsx(styles.root, highContrast.edge, SIDE[side])}
       id={id}
-      onClick={(e) => {
-        if (e.target === e.currentTarget && dialogRef.current) {
-          dialogRef.current.close();
-        }
-      }}
+      onClick={
+        dismissible
+          ? (event) => {
+              const pressedOnBackdrop = pressedOnBackdropRef.current;
+              pressedOnBackdropRef.current = false;
+              if (pressedOnBackdrop && isOnBackdrop(event)) {
+                event.currentTarget.close();
+              }
+            }
+          : undefined
+      }
+      onPointerDown={
+        dismissible
+          ? (event) => {
+              pressedOnBackdropRef.current = isOnBackdrop(event);
+            }
+          : undefined
+      }
       ref={mergedRef}
       role={role === 'alertdialog' ? role : undefined}
     >

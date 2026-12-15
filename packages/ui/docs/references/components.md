@@ -2401,6 +2401,12 @@ text the dialog is described by: the body — a form, the buttons — is never
 read out as its description. `role="alertdialog"` goes on the `<dialog>`
 itself, for a confirmation that interrupts.
 
+Pressing the backdrop closes the dialog once JavaScript runs, when the press
+both starts and ends on the backdrop: selecting text inside and letting go
+outside, or pressing outside and letting go inside, leaves it open. An
+`alertdialog` waits for a choice and does not close from the backdrop at all;
+Escape still closes it.
+
 A button opens it through `renderTrigger`: spread its props onto a `<button>`
 (or `Button`), drawn just before the dialog, and the browser opens the dialog
 with `command="show-modal"` — before hydration, and without JavaScript. The
@@ -2455,7 +2461,7 @@ Props:
 
 Whether the dialog is open is the `<dialog>`'s own state: without `isOpen`
 nothing in React keeps a copy of it. `onChange` reports what the browser did,
-as it does it: `false` when the dialog closes — Escape, a click on the
+as it does it: `false` when the dialog closes — Escape, a press on the
 backdrop, the close button, a `<form method="dialog">`, `close()` on the
 `<dialog>` — and `true` when its trigger or `showModal()` on the `<dialog>`
 opens it. It is never called when you change `isOpen` yourself, so a
