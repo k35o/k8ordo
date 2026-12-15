@@ -193,7 +193,7 @@ const staticConfigFor = (
  * calls `fetch` with a `Request` and streams the `Response` back.
  */
 const FUNCTION_CONFIG = {
-  runtime: 'nodejs24.x',
+  runtime: 'nodejs26.x',
   handler: 'index.mjs',
   launcherType: 'Nodejs',
   shouldAddHelpers: false,

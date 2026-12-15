@@ -9,7 +9,7 @@ pnpm add react react-dom @k8ordo/field server-only
 pnpm add -D @k8ordo/framework @k8ordo/router vite typescript @types/react @types/react-dom @types/node
 ```
 
-It needs React 19.3 or later, Vite 8.1 or later and Node.js 24 or later. Install `@k8ordo/router` so the application and the framework share one copy, and import its names from `@k8ordo/framework`. Both are dev dependencies in either mode: a static build is files, and a server build bundles every dependency into `dist/`.
+It needs React 19.3 or later, Vite 8.1 or later and Node.js 26.13.1 or later. Install `@k8ordo/router` so the application and the framework share one copy, and import its names from `@k8ordo/framework`. Both are dev dependencies in either mode: a static build is files, and a server build bundles every dependency into `dist/`.
 
 `tsconfig.json` includes the generated `.k8ordo/` and resolves imports as a bundler:
 
