@@ -11,6 +11,7 @@ import {
 } from '../../../../.storybook/pending-form';
 import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
+import { targetSize } from '../../../../.storybook/target-size';
 import { FormControl } from '../form-control';
 import { RangeSlider } from './range-slider';
 
@@ -56,6 +57,58 @@ export const Default = meta.story({
 
     await expect(start).toHaveValue('21');
     await expect(args.onChange).toHaveBeenLastCalledWith([21, 80]);
+  },
+});
+
+// つまみは input の疑似要素なので、溝に沿って押せる点を拾い、その中ほどを
+// つまみの中心として測る
+const thumbTargetSize = (group: HTMLElement, thumb: HTMLElement) => {
+  const rect = group.getBoundingClientRect();
+  const vertical = rect.height > rect.width;
+  const length = vertical ? rect.height : rect.width;
+  const pointAt = (offset: number) =>
+    vertical
+      ? { x: rect.left + rect.width / 2, y: rect.top + offset }
+      : { x: rect.left + offset, y: rect.top + rect.height / 2 };
+  const hits: number[] = [];
+  for (let offset = -8; offset <= length + 8; offset += 1) {
+    const { x, y } = pointAt(offset);
+    if (document.elementFromPoint(x, y) === thumb) {
+      hits.push(offset);
+    }
+  }
+  const first = hits[0];
+  const last = hits.at(-1);
+  if (first === undefined || last === undefined) {
+    return { width: 0, height: 0 };
+  }
+  return targetSize(thumb, pointAt((first + last) / 2));
+};
+
+export const ThumbsAreLargeEnoughToPress = meta.story({
+  render: () => (
+    <div className={styles.column}>
+      <RangeSlider aria-label="中ほど" defaultValue={[30, 70]} />
+      <RangeSlider aria-label="両端" defaultValue={[0, 100]} />
+      <div dir="rtl">
+        <RangeSlider aria-label="右から左" defaultValue={[30, 70]} />
+      </div>
+      <div className="writing-v">
+        <RangeSlider aria-label="縦書き" defaultValue={[30, 70]} />
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const name of ['中ほど', '両端', '右から左', '縦書き']) {
+      const group = canvas.getByRole('group', { name });
+      for (const edge of ['最小', '最大']) {
+        const thumb = canvas.getByRole('slider', { name: `${name} ${edge}` });
+        const size = thumbTargetSize(group, thumb);
+
+        await expect(size.width, `${name} ${edge}`).toBeGreaterThanOrEqual(24);
+        await expect(size.height, `${name} ${edge}`).toBeGreaterThanOrEqual(24);
+      }
+    }
   },
 });
 

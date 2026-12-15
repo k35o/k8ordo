@@ -66,4 +66,22 @@
   border-radius: var(--radius-full);
   background-color: var(--color-bg-base);
   box-shadow: var(--shadow-xs);
+
+  /*
+   * IconButton の sm は 20px 四方なので、描く大きさは変えずに押せる範囲だけを
+   * 24px 四方に広げる。広げたぶんは右隣の添付に重なり、後に描かれる隣が覆うので、
+   * 押せる範囲だけを上に出す
+   */
+  @scope (&) {
+    & > * {
+      position: relative;
+    }
+
+    & > *::before {
+      position: absolute;
+      inset: calc(50% - var(--spacing) * 3);
+      z-index: var(--z-index-raised);
+      content: '';
+    }
+  }
 }

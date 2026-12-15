@@ -61,10 +61,9 @@ type UncontrolledProps = {
 
 type Props = BaseProps & (ControlledProps | UncontrolledProps);
 
-const percentOf = (value: number, min: number, max: number): string => {
+const ratioOf = (value: number, min: number, max: number): number => {
   const span = max > min ? max - min : 1;
-  const ratio = Math.min(Math.max((value - min) / span, 0), 1);
-  return `${String(ratio * 100)}%`;
+  return Math.min(Math.max((value - min) / span, 0), 1);
 };
 
 export const RangeSlider: FC<Props> = ({
@@ -188,8 +187,8 @@ export const RangeSlider: FC<Props> = ({
       role="group"
       style={
         {
-          '--range-start': percentOf(start, min, max),
-          '--range-end': percentOf(end, min, max),
+          '--range-start': `${String(ratioOf(start, min, max) * 100)}%`,
+          '--range-end': `${String(ratioOf(end, min, max) * 100)}%`,
         } as CSSProperties
       }
     >
@@ -227,6 +226,7 @@ export const RangeSlider: FC<Props> = ({
         onKeyDown={pending ? ignoreStepKeys : undefined}
         ref={startRef}
         step={step}
+        style={{ '--thumb-at': ratioOf(start, min, max) } as CSSProperties}
         type="range"
       />
       <input
@@ -245,6 +245,7 @@ export const RangeSlider: FC<Props> = ({
         onKeyDown={pending ? ignoreStepKeys : undefined}
         ref={endRef}
         step={step}
+        style={{ '--thumb-at': ratioOf(end, min, max) } as CSSProperties}
         type="range"
       />
     </div>

@@ -5,6 +5,7 @@ import { expect, fireEvent, fn, spyOn, waitFor } from 'storybook/test';
 import { PromptInput } from '.';
 import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
+import { targetSize } from '../../../../.storybook/target-size';
 
 const meta = preview.meta({
   title: 'components/ai/prompt-input',
@@ -308,6 +309,23 @@ export const RemoveAttachment = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: '送信' }));
 
     await expect(submittedFileNames()).toStrictEqual(['screenshot.png']);
+  },
+});
+
+export const RemoveButtonIsLargeEnoughToPress = meta.story({
+  args: { accept: 'image/*,application/pdf' },
+  render: withAttachments,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.upload(fileInputOf(canvasElement), [pdf, png]);
+
+    for (const button of canvas.getAllByRole('button', {
+      name: '添付を外す',
+    })) {
+      const size = targetSize(button);
+
+      await expect(size.width).toBeGreaterThanOrEqual(24);
+      await expect(size.height).toBeGreaterThanOrEqual(24);
+    }
   },
 });
 

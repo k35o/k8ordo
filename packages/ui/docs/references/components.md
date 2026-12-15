@@ -1283,7 +1283,8 @@ mark.
 input's `indeterminate` property, so it is announced as partly checked.
 `labelHidden` keeps `label` as the accessible name but does not draw it, for a
 place with no room for text such as a table cell; the required mark is not
-drawn either.
+drawn either. The 20px box then takes a pointer over 24 × 24 CSS px around it,
+so leave that much room between it and the next control.
 
 Props:
 
@@ -1522,6 +1523,11 @@ a `role="group"`: name it with `aria-label` or `aria-labelledby`
 as that name followed by the built-in `rangeSliderStart` / `rangeSliderEnd`
 wording.
 
+Only the thumbs take a pointer; a press on the track elsewhere does nothing.
+Each thumb is drawn 16px across but takes a pointer up to 16px either side of
+its centre along the track, and across the slider's whole 32px, so it can be
+grabbed a little off its edge.
+
 As on `Slider`, `required` is written to no thumb. With `aria-labelledby`, as
 in `<FormControl labelAs="group" required>`, it adds the built-in `required`
 wording after that label, so the group's name and each thumb's carry it.
@@ -1731,6 +1737,9 @@ import { Badge } from '@k8ordo/ui';
 <Badge label="Done" tone="success" variant="outline" />
 <Badge label="Filter" interactive />
 ```
+
+`interactive` renders a `<button>`. It takes a pointer over at least
+24 × 24 CSS px however small it is drawn (`sm` is 22px tall).
 
 Props:
 

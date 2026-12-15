@@ -142,7 +142,7 @@ export const CheckboxField: FC<FieldProps> = ({
       <label
         className={clsx(
           styles.root,
-          !labelHidden && styles.withLabel,
+          labelHidden ? styles.labelHidden : styles.withLabel,
           disabledResolved && styles.disabled,
         )}
         onClickCapture={pending ? ignoreClick : undefined}
