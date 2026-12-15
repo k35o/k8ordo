@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { expect, fn, screen, waitFor } from 'storybook/test';
+import { expect, fireEvent, fn, screen, waitFor } from 'storybook/test';
 
 import { DropdownMenu } from '.';
 import {
@@ -582,6 +582,121 @@ export const ItemsInOwnComponent = meta.story({
         expect(screen.getByRole('menuitem', { name })).toHaveFocus();
       });
     }
+  },
+});
+
+const typeaheadMenu = (
+  <DropdownMenu.Root>
+    <DropdownMenu.Trigger label="Edit" />
+    <DropdownMenu.Content>
+      <DropdownMenu.Item label="Copy" onAction={() => undefined} />
+      <DropdownMenu.Item label="Cut" onAction={() => undefined} />
+      <DropdownMenu.Item label="Delete" onAction={() => undefined} />
+      <DropdownMenu.Item label="Duplicate" onAction={() => undefined} />
+      <DropdownMenu.Item label="Paste" onAction={() => undefined} />
+      <DropdownMenu.SubMenu label="Share">
+        <DropdownMenu.Item label="Email" onAction={() => undefined} />
+        <DropdownMenu.Item label="Post" onAction={() => undefined} />
+      </DropdownMenu.SubMenu>
+    </DropdownMenu.Content>
+  </DropdownMenu.Root>
+);
+
+const expectFocusOn = async (name: string) => {
+  await waitFor(() => {
+    expect(screen.getByRole('menuitem', { name })).toHaveFocus();
+  });
+};
+
+const openTypeaheadMenu = async (
+  trigger: HTMLElement,
+  keyboard: (text: string) => Promise<void>,
+) => {
+  trigger.focus();
+  await keyboard('{Enter}');
+  await expectFocusOn('Copy');
+};
+
+/**
+ * 文字を打つと、その文字で始まる次の項目へ移る。大文字と小文字は区別しない。
+ * 同じ文字を続けて打つと、その文字で始まる項目を順に回り、500ms 以内に続けて
+ * 打った別の文字はつないで探す。
+ */
+export const Typeahead = meta.story({
+  render: () => typeaheadMenu,
+  play: async ({ canvas, userEvent }) => {
+    await openTypeaheadMenu(
+      canvas.getByRole('button', { name: 'Edit' }),
+      async (text) => userEvent.keyboard(text),
+    );
+
+    await userEvent.keyboard('d');
+    await expectFocusOn('Delete');
+    await userEvent.keyboard('d');
+    await expectFocusOn('Duplicate');
+    await userEvent.keyboard('d');
+    await expectFocusOn('Delete');
+
+    await new Promise((resolve) => {
+      setTimeout(resolve, 600);
+    });
+    await userEvent.keyboard('cu');
+    await expectFocusOn('Cut');
+
+    await new Promise((resolve) => {
+      setTimeout(resolve, 600);
+    });
+    await userEvent.keyboard('{Shift>}P{/Shift}');
+    await expectFocusOn('Paste');
+  },
+});
+
+/**
+ * 修飾キーと一緒に押した文字、変換中の文字、どの項目にも当たらない文字では
+ * 移らない。
+ */
+export const TypeaheadIgnoredKeys = meta.story({
+  render: () => typeaheadMenu,
+  play: async ({ canvas, userEvent }) => {
+    await openTypeaheadMenu(
+      canvas.getByRole('button', { name: 'Edit' }),
+      async (text) => userEvent.keyboard(text),
+    );
+    const copy = screen.getByRole('menuitem', { name: 'Copy' });
+
+    await userEvent.keyboard('{Control>}d{/Control}');
+    await userEvent.keyboard('{Alt>}d{/Alt}');
+    await userEvent.keyboard('{Meta>}d{/Meta}');
+    fireEvent.keyDown(copy, { key: 'd', isComposing: true });
+    await userEvent.keyboard('z');
+
+    await expect(copy).toHaveFocus();
+  },
+});
+
+/**
+ * サブメニューの中で打った文字は、サブメニューの項目だけを探し、親のメニューの
+ * 項目へは移らない。
+ */
+export const TypeaheadInSubMenu = meta.story({
+  render: () => typeaheadMenu,
+  play: async ({ canvas, userEvent }) => {
+    await openTypeaheadMenu(
+      canvas.getByRole('button', { name: 'Edit' }),
+      async (text) => userEvent.keyboard(text),
+    );
+
+    await userEvent.keyboard('s');
+    await expectFocusOn('Share');
+    await userEvent.keyboard('{ArrowRight}');
+    await expectFocusOn('Email');
+
+    // 親で打った s とつながらないよう、間を置いてから打つ
+    await new Promise((resolve) => {
+      setTimeout(resolve, 600);
+    });
+    await userEvent.keyboard('p');
+    await expectFocusOn('Post');
   },
 });
 

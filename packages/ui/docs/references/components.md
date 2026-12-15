@@ -2700,6 +2700,13 @@ never differ; it takes focus without scrolling the page. Only a moving pointer
 does that: items the keys scroll under a pointer at rest do not take focus from
 the active one.
 
+Typing moves to the next item whose label starts with what was typed, ignoring
+case. Characters typed less than 500 ms apart are searched together, and typing
+the same character again moves on to the next item that starts with it. A
+submenu searches its own items only. Space chooses the active item instead of
+searching, and a key held with Ctrl, Alt, or Meta, or typed while an input
+method is composing, moves nothing.
+
 An item is an action or a link. With `onAction` it renders a `<button
 role="menuitem">` and calls `onAction` when chosen. With `href` it renders an
 `<a role="menuitem">`: choosing it closes the menu and leaves the navigation to

@@ -27,14 +27,6 @@ import styles from './sub-menu.module.css';
 
 const SUBMENU_CLOSE_DELAY = 150;
 
-const NAVIGATION_KEYS = new Set([
-  'ArrowDown',
-  'ArrowUp',
-  'ArrowRight',
-  'Home',
-  'End',
-]);
-
 export type SubMenuProps = PropsWithChildren<{
   label: string;
 }>;
@@ -133,8 +125,9 @@ const SubMenuInner: FC<
       return;
     }
     navContentProps.onKeyDown(event);
-    // 同じキーで親メニューのリストナビゲーションまで動かさない。
-    if (NAVIGATION_KEYS.has(event.key)) {
+    // サブメニューで受けたキー（移動と typeahead）で、親メニューのリスト
+    // ナビゲーションまで動かさない。
+    if (event.isDefaultPrevented()) {
       event.stopPropagation();
     }
   };
