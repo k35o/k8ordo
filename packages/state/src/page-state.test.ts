@@ -189,6 +189,27 @@ describe('href', () => {
     expect(listState.href('/products')).toBe('/products');
   });
 
+  it('writes an empty value only where the default is another, so the URL reads it back', () => {
+    const blankState = definePageState('blank', {
+      url: {
+        q: field.string(),
+        scope: field.string({ default: 'all' }),
+        open: field.boolean(),
+        shown: field.boolean({ default: true }),
+        sort: field.enum(['new', 'old']),
+      },
+    });
+    expect(
+      blankState.href('/products', {
+        q: '',
+        scope: '',
+        open: false,
+        shown: false,
+        sort: undefined,
+      }),
+    ).toBe('/products?scope=&shown=false');
+  });
+
   it('serializes a list as repeated params', () => {
     expect(listState.href('', { tags: ['a', 'b'] })).toBe('?tags=a&tags=b');
   });
@@ -276,6 +297,17 @@ describe('the hash slot', () => {
   it('writes no fragment for the default', () => {
     expect(deckState.href('/items', { hash: 1 })).toBe('/items');
     expect(deckState.href('/items')).toBe('/items');
+  });
+
+  it('writes an empty value only where the default is another', () => {
+    const shownState = definePageState('shown', {
+      hash: field.boolean({ default: true }),
+    });
+    expect(shownState.href('/items', { hash: false })).toBe('/items#false');
+    expect(shownState.href('/items', { hash: true })).toBe('/items');
+    const openState = definePageState('open', { hash: field.boolean() });
+    expect(openState.href('/items', { hash: false })).toBe('/items');
+    expect(openState.href('/items', { hash: true })).toBe('/items#true');
   });
 
   it('replaces the fragment of the URL it is given, and drops it at the default', () => {

@@ -1,7 +1,8 @@
-import { read, write } from '@k8ordo/field';
+import { read } from '@k8ordo/field';
 
 import { refuseUnheld } from '../fields';
 import type { HashField } from '../fields';
+import { writerOf } from '../url/writer';
 import { describeValue } from '../values';
 
 export type HashCodec = {
@@ -33,6 +34,7 @@ export const createHashCodec = (
 ): HashCodec => {
   refuseUnheld(api, 'hash', 'hash', declared);
   const fallback = read(declared, undefined).value;
+  const write = writerOf(declared);
 
   const parse = (hash: string): unknown =>
     hash.length <= 1
@@ -40,7 +42,7 @@ export const createHashCodec = (
       : read(declared, decodeOrKeep(hash.slice(1))).value;
 
   const fragment = (value: unknown, caller: string): string => {
-    const spelled = write(declared, value);
+    const spelled = write(value);
     if (spelled === null) {
       throw new TypeError(
         `${caller}: hash holds ${describeValue(value)}, which field.${declared['~kind']}() cannot write to a fragment`,
