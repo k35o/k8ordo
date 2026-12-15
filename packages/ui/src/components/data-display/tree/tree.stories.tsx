@@ -232,6 +232,40 @@ export const Unselected = meta.story({
   },
 });
 
+// 回る・動く変化だけを数える。色の移り変わりは動きを減らす設定でも残す
+const motionsIn = (element: Element): Animation[] =>
+  element
+    .getAnimations({ subtree: true })
+    .filter(
+      (animation) =>
+        animation instanceof CSSTransition &&
+        ['rotate', 'scale', 'transform', 'translate'].includes(
+          animation.transitionProperty,
+        ),
+    );
+
+/**
+ * 動きを減らす設定では、開いた項目の矢印は回らずに向きだけを変える。
+ * テストは `prefers-reduced-motion: reduce` で走る。
+ */
+export const ReducedMotion = meta.story({
+  args: {
+    items: FILES,
+    label: 'ファイル',
+  },
+  play: async ({ canvas, userEvent }) => {
+    const src = item(canvas)('src');
+    const chevron = src.querySelector('svg')?.parentElement;
+    if (chevron === undefined || chevron === null) {
+      throw new Error('矢印が見つからない');
+    }
+
+    await userEvent.click(canvas.getByText('src'));
+    await expect(motionsIn(src)).toHaveLength(0);
+    await expect(getComputedStyle(chevron).rotate).toBe('90deg');
+  },
+});
+
 // 縦書きでは項目が右から左へ並ぶので、左が次、下が開く
 export const Vertical = meta.story({
   parameters: {

@@ -497,7 +497,9 @@ Props (SideNav.Root):
 
 A group can hold a level that opens and closes, `SideNav.Sub`, to make the
 navigation a tree. It is a `<details>`, so it opens and closes without
-JavaScript; open the one holding the current page with `defaultOpen`.
+JavaScript; open the one holding the current page with `defaultOpen`. Its
+chevron turns as it opens, and under `prefers-reduced-motion: reduce` points
+the new way without turning.
 
 ```tsx
 <SideNav.Group title="Components">
@@ -2082,7 +2084,9 @@ import { Tree } from '@k8ordo/ui';
   parent, then moves to its first child; Left closes an open parent, or moves
   to the parent; Home / End go to the first / last visible node; Enter or Space
   selects; a character moves to the next node whose label starts with it.
-- Clicking a node selects it and, on a parent, opens or closes it.
+- Clicking a node selects it and, on a parent, opens or closes it. A parent's
+  chevron turns as it opens; under `prefers-reduced-motion: reduce` it points
+  the new way without turning.
 - One node takes Tab at a time (roving tabindex): the focused one, else the
   selected one, else the first.
 - The visible nodes render as one flat list of `treeitem`s, with no nested
@@ -2111,7 +2115,9 @@ closes before hydration and without JavaScript, and the browser opens it to
 show a find-in-page match. `Accordion.Button` takes the heading `level` of the
 title (required, the same words as `Heading`) and draws that heading element
 inside the `<summary>`; do not wrap it in a heading of your own. A controlled
-item (`isOpen`) opens only when its owner changes `isOpen`.
+item (`isOpen`) opens only when its owner changes `isOpen`. The chevron turns
+as the item opens; under `prefers-reduced-motion: reduce` it points the new way
+without turning.
 
 ```tsx
 import { Accordion } from '@k8ordo/ui';
@@ -2378,7 +2384,8 @@ Props:
 
 ### Skeleton
 
-A content placeholder.
+A content placeholder. With `animate` (the default) it pulses; under
+`prefers-reduced-motion: reduce` it is a still ground either way.
 
 ```tsx
 import { Skeleton } from '@k8ordo/ui';
