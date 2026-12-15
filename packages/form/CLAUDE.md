@@ -28,7 +28,7 @@ pnpm check       # check:write to auto-fix
 - **A result is identified by content plus `token`**, since callers write `useForm(prepared, { state: {} })` and two identical failures must read as two. Client notes are replaced during the render that brings the result.
 - **Row keys are kept while the count is unchanged**, so a failed submit does not remount rows and lose focus.
 - **The select echo goes into `option.defaultSelected`** in a layout effect: React applies a select's `defaultValue` only at mount, and its post-action reset then follows the written defaults.
-- **Starting values are spelled with the default stripped**, because `write` gives nothing for a value equal to the default but a control must still show it. When they change, the form resets, so unsent typing the URL no longer holds is dropped.
+- **When the starting values change, the form resets**, so unsent typing the URL no longer holds is dropped.
 - **Reset re-reads dirtiness a task later**, because the `reset` event fires before the browser restores the controls.
 - **`HiddenValue` is a component** that dispatches `input`, since React updates a controlled value without a DOM event; its baseline is kept in `data-initial`.
 - **Rule messages are tracked as owned**, so a clean rule pass never erases an async check's answer in the same validity slot. A check's answer reaches the hook through `evaluate`, never a synthetic `focusout`.
