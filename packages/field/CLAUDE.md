@@ -25,7 +25,8 @@ pnpm check       # check:write to auto-fix
 - **The checks copy the browser's:** HTML's floating-point spelling instead of `Number()`, which accepts `'0x10'` and `' 1 '`; HTML's e-mail definition; `URL.canParse`; `pattern` as `^(?:…)$` with the `v` flag; lengths in UTF-16 code units; `step` from `min`.
 - **`''` is absence for every kind but text**, because a form submits an empty control as `''`. An empty `File` is absence, because that is what an empty file input submits.
 - **Dates and times stay strings.** There are no transforms: a value is what the input types submit and what JSON keeps.
-- **`write` returns `null` rather than throwing**, so the caller names its own API in the error. It writes `[]` at the fallback, so a URL leaves the default out.
+- **`write` returns `null` rather than throwing**, so the caller names its own API in the error.
+- **`write` leaves out the kind's empty value, never the default.** The empty value is the one `fallbackOf` gives without a default, so a place without one reads back what was written. Leaving the default out is a place's rule — state's URL and fragment do it — and a form's starting values must still show a value equal to the default.
 - **`explain` leaves the value out**, since an environment variable may be a secret.
 - **It imports nothing.** Every member declares with it, so any dependency would be a cycle. `pnpm check:principles` refuses an `@k8ordo/*` import here.
 - **It is not `@k8ordo/contracts`.** Contracts are promises between combined packages and are bundled; field is a published required peer, because an application imports `field` itself.
