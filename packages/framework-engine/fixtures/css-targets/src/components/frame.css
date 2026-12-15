@@ -3,7 +3,7 @@
   --ink: light-dark(#111, #eee);
 }
 
-.dark {
+[data-color-scheme='dark'] {
   color-scheme: dark;
 }
 

@@ -264,9 +264,9 @@ pnpm check         # check:write to auto-fix
   newly available, unless it names its own.** Vite's default is the widely
   available set it fixed at a release (Chrome 111, Safari 16.4), for which
   Lightning CSS rewrites `light-dark()` into variables resolved where a
-  token is declared — a `.dark` below the root no longer darkens what it
-  holds — and `:dir(rtl)` into `:lang()` selectors, which no longer follow
-  `dir`. `newlyAvailableTargets` (`@k8ordo/contracts`, which
+  token is declared — a `data-color-scheme` below the root no longer
+  changes what it holds — and `:dir(rtl)` into `:lang()` selectors, which
+  no longer follow `dir`. `newlyAvailableTargets` (`@k8ordo/contracts`, which
   `@k8ordo/ui/css-target` reads too) asks
   `baseline-browser-mapping` for the versions as browserslist's `baseline
   newly available` does (widely available 30 months from now), and the
