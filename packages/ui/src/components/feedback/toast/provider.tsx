@@ -16,12 +16,12 @@ import { getMessages } from '../../../i18n/current';
 import type { Status } from './../../../types/variables';
 import { ToastStoreContext } from './context';
 import type { ToastOptions, ToastType } from './context';
+import { durationFor } from './duration';
 import { Toast } from './toast';
 
 import styles from './provider.module.css';
 
 const MAX_TOAST_COUNT = 5;
-const DEFAULT_DURATION_MS = 5000;
 
 const POSITION = { fixed: styles.fixed, absolute: styles.absolute } as const;
 
@@ -195,7 +195,7 @@ export const ToastLayer: FC<
                 id,
                 tone,
                 message,
-                duration: options?.duration ?? DEFAULT_DURATION_MS,
+                duration: options?.duration ?? durationFor(message),
                 action: options?.action,
                 opener,
               },
