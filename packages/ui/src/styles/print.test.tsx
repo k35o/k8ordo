@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 
+import { COLOR_SCHEME_ATTRIBUTE } from '@k8ordo/contracts';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { commands } from 'vitest/browser';
 
@@ -46,19 +47,25 @@ const colorsOf = (names: string[]) => {
 const keepDarkInPrint = document.createElement('style');
 keepDarkInPrint.textContent = `
   @media print {
-    .dark {
-      color-scheme: dark;
+    :root {
+      color-scheme: light dark;
       print-color-adjust: exact;
+    }
+    [data-color-scheme='light'] {
+      color-scheme: light;
+    }
+    [data-color-scheme='dark'] {
+      color-scheme: dark;
     }
   }
 `;
 
 afterEach(async () => {
-  // .dark より先に外す。.dark を外してから外すと、Firefox は次の試験が .dark を
-  // 付けたとき、外した規則を当てたままにする
+  // 固定より先に外す。固定を外してから外すと、Firefox は次の試験が dark に
+  // 固定したとき、外した規則を当てたままにする
   keepDarkInPrint.remove();
   await commands.emulateMedia({ media: null });
-  root.classList.remove('dark');
+  root.removeAttribute(COLOR_SCHEME_ATTRIBUTE);
 });
 
 // contrast は試験の中で切り替えず、プロジェクトが contextOptions で敷く（vite.config.ts）
@@ -67,10 +74,10 @@ const contrast = matchMedia('(prefers-contrast: more)').matches
   : '既定のコントラスト';
 
 describe(`${contrast} で刷る`, () => {
-  it('.dark が付いていても、ダークの値を持つトークンはライトの色になる', async () => {
+  it('dark に固定していても、ダークの値を持つトークンはライトの色になる', async () => {
     const names = darkTokenNames();
     const light = colorsOf(names);
-    root.classList.add('dark');
+    root.setAttribute(COLOR_SCHEME_ATTRIBUTE, 'dark');
 
     await commands.emulateMedia({ media: 'print' });
 
@@ -78,10 +85,10 @@ describe(`${contrast} で刷る`, () => {
     expect(colorsOf(names)).toStrictEqual(light);
   });
 
-  it('レイヤーの外で印刷の .dark を color-scheme: dark に戻すと、ダークの色のまま刷る', async () => {
+  it('レイヤーの外で印刷の color-scheme の規則を書き直すと、dark に固定したページはダークの色のまま刷る', async () => {
     const names = darkTokenNames();
     const light = colorsOf(names);
-    root.classList.add('dark');
+    root.setAttribute(COLOR_SCHEME_ATTRIBUTE, 'dark');
     const dark = colorsOf(names);
     document.head.append(keepDarkInPrint);
 
@@ -93,8 +100,8 @@ describe(`${contrast} で刷る`, () => {
 });
 
 describe('刷るときの color-scheme', () => {
-  it('.dark が付いていても light になる', async () => {
-    root.classList.add('dark');
+  it('dark に固定していても light になる', async () => {
+    root.setAttribute(COLOR_SCHEME_ATTRIBUTE, 'dark');
 
     await commands.emulateMedia({ media: 'print' });
 

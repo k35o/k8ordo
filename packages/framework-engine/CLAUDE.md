@@ -264,9 +264,9 @@ pnpm check         # check:write to auto-fix
   newly available, unless it names its own.** Vite's default is the widely
   available set it fixed at a release (Chrome 111, Safari 16.4), for which
   Lightning CSS rewrites `light-dark()` into variables resolved where a
-  token is declared — a `.dark` below the root no longer darkens what it
-  holds — and `:dir(rtl)` into `:lang()` selectors, which no longer follow
-  `dir`. `newlyAvailableTargets` (`@k8ordo/contracts`, which
+  token is declared — a `data-color-scheme` below the root no longer
+  changes what it holds — and `:dir(rtl)` into `:lang()` selectors, which
+  no longer follow `dir`. `newlyAvailableTargets` (`@k8ordo/contracts`, which
   `@k8ordo/ui/css-target` reads too) asks
   `baseline-browser-mapping` for the versions as browserslist's `baseline
   newly available` does (widely available 30 months from now), and the
@@ -703,8 +703,8 @@ pnpm check         # check:write to auto-fix
   when `src/color-scheme.ts` appears or goes. `plugin/document.test.ts`,
   `runtime/head-scripts.test.ts`, `runtime/document-head.browser.test.tsx`
   and `runtime/render.test.ts` hold the parts; `runtime/color-scheme.test.ts`
-  hydrates, in every engine, a dark page whose root layout imports CSS
-  with nothing reported, from a build and under `vite dev`;
+  hydrates, in every engine, a page pinned dark by its definition whose
+  root layout imports CSS with nothing reported, from a build and under `vite dev`;
   `examples/static-basic` and `examples/server-basic` the placed script
   under each mode.
 - **A static page's HTML says which client modules its payload named, and

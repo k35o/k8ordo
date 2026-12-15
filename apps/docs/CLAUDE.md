@@ -56,15 +56,18 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   inside Suspense boundaries, which React hydrates later than the rest and
   without saying when it is done. A mismatch inside one is reported only then,
   so errors read as the page finishes loading are read too early. The test
-  switches the emulated system colour scheme to dark and waits for the `dark`
-  class on `<html>`: the `ColorSchemeProvider` the framework places changes
-  its context, React hydrates every boundary below a changed context before
-  it commits that update, and the provider writes the class in that commit's
-  effect. That holds while `src/color-scheme.ts` exports `colorScheme`, so
-  the framework keeps the provider around everything, following the system
-  by default. A page that is dark as it
-  loads, or that never turns dark, fails the test instead of passing
-  unchecked.
+  switches the emulated system colour scheme to dark and waits for the
+  header's scheme switcher (`src/components/theme-switcher.tsx`) to turn its
+  `data-scheme` from `light` to `dark`: the `ColorSchemeProvider` the
+  framework places changes its context, React hydrates every boundary below a
+  changed context before it commits that update, and the switcher renders
+  `useColorScheme()`'s `scheme` into that attribute in the same commit.
+  `<html>` cannot serve: the provider writes `data-color-scheme` there only
+  for a pinned scheme, and leaves it alone when the system changes. That holds
+  while `src/color-scheme.ts` exports `colorScheme`, so the framework keeps
+  the provider around everything, following the system by default, and while
+  every page has the site's header. A page whose switcher says dark as it
+  loads, or never does, fails the test instead of passing unchecked.
 - **A mismatch in an attribute is not seen.** A production build of React
   reports a mismatch in text or in elements, and keeps the server's value of
   an attribute without a word.

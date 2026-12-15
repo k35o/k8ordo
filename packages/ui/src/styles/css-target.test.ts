@@ -53,7 +53,7 @@ beforeAll(async () => {
 }, 60_000);
 
 describe('the stylesheets an application built for cssTarget and lightningcssTargets ships', () => {
-  it('keep light-dark() as written, so a .dark below the root darkens what it holds', () => {
+  it('keep light-dark() as written, so a data-color-scheme below the root changes what it holds', () => {
     expect(css).toContain('light-dark(');
     expect(css).not.toContain('--lightningcss-light');
   });

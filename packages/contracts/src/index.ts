@@ -1,3 +1,4 @@
+export { COLOR_SCHEME_ATTRIBUTE } from './color-scheme';
 export {
   envSourcesSlot,
   formMessagesSlot,

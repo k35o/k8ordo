@@ -75,7 +75,7 @@ The form renders from a Server Component and submits before JavaScript runs. The
 - Load `styles.css` once. Each component imports its own CSS, so a page loads only what it uses.
 - Components take no `className` and no `style`. Change how they look through the tokens, and style the element around one.
 - A framework's link component goes in through `renderAnchor`, which hands it everything the component would put on its own `<a>`.
-- Dark mode is the `dark` class. The library never adds it; `@k8ordo/color-scheme` does.
+- Dark mode follows the OS setting on its own. `data-color-scheme="light"` or `"dark"` on an element pins its scheme, there and below. The library never writes the attribute; `@k8ordo/color-scheme` writes it on `<html>`. A site that is light only sets `:root { color-scheme: light }` in its own CSS.
 - A value one action settles changes through `changeAction(next)`, run in a transition. A value that streams while the user types or drags reports through `onChange`.
 - A value or an open state is controlled or uncontrolled, never both: pass `value` (or `checked`, `selectedId`, `isOpen`) or `defaultValue` (`defaultChecked`, `defaultSelectedId`, `defaultOpen`), and the types refuse the two together.
 - Uncontrolled fields keep their values in the DOM, so a form reset and `@k8ordo/form` hear every change.
@@ -84,7 +84,7 @@ The form renders from a Server Component and submits before JavaScript runs. The
 
 ## What it does not own
 
-- The `dark` class: `@k8ordo/color-scheme`, or whatever toggles the class.
+- Pinning the scheme on `<html>`: `@k8ordo/color-scheme`, or whatever writes `data-color-scheme`.
 - The locale: `@k8ordo/i18n`.
 - Where a value lives: `@k8ordo/state`. Every value but `FileField`'s is controllable, and `DataTable` is fully controlled.
 - Deriving and checking a form's fields: `@k8ordo/form`. Every field takes a field's `props` from `form.fields`, spread as it is.

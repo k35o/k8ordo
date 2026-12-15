@@ -73,18 +73,16 @@ describe.each([
       await browser.close();
     });
 
-    it('hydrates the <html> of a root layout that imports CSS with the class the script gave it, and says nothing about it', async () => {
-      const page = await browser.newPage({ colorScheme: 'dark' });
+    it('hydrates the <html> of a root layout that imports CSS with the pinned scheme the script gave it, and says nothing about it', async () => {
+      const page = await browser.newPage();
       const reported = reportedOn(page);
       await page.goto(origin());
       await page.getByText('hydrated').waitFor();
 
       expect({
         reported,
-        className: await page.evaluate(
-          () => document.documentElement.className,
-        ),
-      }).toStrictEqual({ reported: [], className: 'dark' });
+        pinned: await page.locator('html').getAttribute('data-color-scheme'),
+      }).toStrictEqual({ reported: [], pinned: 'dark' });
       await page.close();
     }, 30_000);
   });

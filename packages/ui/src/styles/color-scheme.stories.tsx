@@ -1,4 +1,3 @@
-import { clsx } from 'clsx';
 import { expect } from 'storybook/test';
 
 import preview from '../../.storybook/preview';
@@ -10,8 +9,8 @@ const meta = preview.meta({
   render: () => (
     <div className={styles.column}>
       <p className={styles.text}>ページの配色に従う</p>
-      <div className={clsx('dark', styles.island)}>
-        <p className={styles.text}>.dark を付けた領域</p>
+      <div className={styles.island} data-color-scheme="dark">
+        <p className={styles.text}>dark に固定した領域</p>
       </div>
     </div>
   ),
@@ -37,7 +36,7 @@ export const LightPage = meta.story({
   parameters: { theme: 'light' },
   play: async ({ canvas }) => {
     const page = canvas.getByText('ページの配色に従う');
-    const island = canvas.getByText('.dark を付けた領域');
+    const island = canvas.getByText('dark に固定した領域');
 
     await expect(colorSchemeOf(document.documentElement)).toBe('light');
     await expect(colorSchemeOf(island)).toBe('dark');
@@ -50,7 +49,7 @@ export const DarkPage = meta.story({
   parameters: { theme: 'dark' },
   play: async ({ canvas }) => {
     const page = canvas.getByText('ページの配色に従う');
-    const island = canvas.getByText('.dark を付けた領域');
+    const island = canvas.getByText('dark に固定した領域');
 
     await expect(colorSchemeOf(document.documentElement)).toBe('dark');
     await expect(colorOf(island)).toBe(colorOf(page));

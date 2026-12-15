@@ -1257,16 +1257,14 @@ describe.each(browserTypes)('a written page in $name', ({ type }) => {
     await page.getByRole('button', { name: 'scheme: light' }).click();
     await page.getByRole('button', { name: 'scheme: dark' }).waitFor();
 
-    // モジュールを止めて読み直す。<html> に dark を付けられるのは、ポリシーが
+    // モジュールを止めて読み直す。<html> に dark を固定できるのは、ポリシーが
     // ハッシュで許したインラインスクリプトだけになる
     await page.route('**/*.js', (route) => route.abort());
     await page.reload();
 
     expect(
-      await page.evaluate(() =>
-        document.documentElement.classList.contains('dark'),
-      ),
-    ).toBe(true);
+      await page.evaluate(() => document.documentElement.dataset.colorScheme),
+    ).toBe('dark');
     await page.close();
   });
 

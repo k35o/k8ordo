@@ -10,6 +10,7 @@ import { playwright } from '@vitest/browser-playwright';
 import { build } from 'vite';
 import type { Plugin, ViteDevServer } from 'vite';
 import { defineConfig } from 'vite-plus';
+import type { BrowserCommand } from 'vitest/node';
 
 type Handler = (
   request: IncomingMessage,
@@ -153,6 +154,15 @@ const browsers = (['chromium', 'firefox', 'webkit'] as const).filter(
     process.env.TEST_BROWSER === browser,
 );
 
+const emulateMedia: BrowserCommand<
+  [
+    options: {
+      colorScheme?: 'light' | 'dark';
+      media?: 'print' | null;
+    },
+  ]
+> = ({ page }, options) => page.emulateMedia(options);
+
 export default defineConfig({
   plugins: [react(), tailwindcss(), claudeEndpoints(), mcpApps()],
   // 既定の target では Lightning CSS が ui の light-dark() と :dir() を
@@ -186,6 +196,7 @@ export default defineConfig({
             provider: playwright(),
             headless: true,
             screenshotFailures: false,
+            commands: { emulateMedia },
             instances: browsers.map((browser) => ({
               browser,
               context: { reducedMotion: 'reduce' },

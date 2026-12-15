@@ -1773,8 +1773,8 @@ import { CodeBlock } from '@k8ordo/ui/code-block';
   with no border, the language (or `title`, in monospace) as a small label at
   its top, and the copy button over its top corner. The syntax colors are
   shiki's `one-light` in light and `plastic` in dark, unchanged, written as
-  `light-dark()` so they follow the `color-scheme` the stylesheet sets with
-  `.dark`. Some of them, the comments among them, fall short of 4.5:1 on the
+  `light-dark()` so they follow the `color-scheme` the stylesheet sets from
+  the OS setting and `data-color-scheme`. Some of them, the comments among them, fall short of 4.5:1 on the
   surface; the library's own accessibility checks exempt the code's text from
   the contrast rule and nothing else. Stretched by its parent, the block gives
   the extra height to the code, never to the label.

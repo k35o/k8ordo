@@ -28,14 +28,14 @@ A frozen `ColorSchemeDefinition`: `defaultPreference` and, when given, `themeCol
 
 - The scheme on screen is decided in this order:
 
-  | Stored choice | `defaultPreference` | System | Scheme |
-  | ------------- | ------------------- | ------ | ------ |
-  | `'dark'`      | any                 | any    | dark   |
-  | `'light'`     | any                 | any    | light  |
-  | none          | `'dark'`            | any    | dark   |
-  | none          | `'light'`           | any    | light  |
-  | none          | `'system'`          | dark   | dark   |
-  | none          | `'system'`          | light  | light  |
+  | Stored choice | `defaultPreference` | System | Scheme | `data-color-scheme` on `<html>` |
+  | ------------- | ------------------- | ------ | ------ | ------------------------------- |
+  | `'dark'`      | any                 | any    | dark   | `dark`                          |
+  | `'light'`     | any                 | any    | light  | `light`                         |
+  | none          | `'dark'`            | any    | dark   | `dark`                          |
+  | none          | `'light'`           | any    | light  | `light`                         |
+  | none          | `'system'`          | dark   | dark   | none                            |
+  | none          | `'system'`          | light  | light  | none                            |
 
 - The default is never stored. Changing `defaultPreference` later moves every visitor who never chose.
 - The options are checked where `defineColorScheme` is called, not in a render.

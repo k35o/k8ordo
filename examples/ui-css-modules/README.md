@@ -17,9 +17,10 @@ import '@k8ordo/ui/styles.css';
   [`src/app.module.css`](src/app.module.css) にある。k8ordo UI の
   コンポーネントは `className` / `style` を受け取らない閉じたスタイリング API
   なので、カスタム UI は自分のマークアップ側に書く。
-- **デザイントークンはそのまま使える** — トークンは `:root` / `.dark` の
+- **デザイントークンはそのまま使える** — トークンは `:root` の
   CSS カスタムプロパティとして配布されるので、CSS Modules から
-  `var(--color-fg-mute)` のように参照でき、ダークモードにも自動で追従する。
+  `var(--color-fg-mute)` のように参照でき、OS の配色と `data-color-scheme`
+  の固定にも自動で追従する。
 - **カスケードは利用側が勝つ** — ライブラリのルールはすべて
   `@layer properties, theme, base, components, utilities` 内にあり（部品は
   `components`）、レイヤー外の CSS Modules はレイヤー内のルールより優先される

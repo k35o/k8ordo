@@ -1,8 +1,8 @@
 /*
  * k8o のブログのコードブロックと同じ見た目にする。面は bg-surface の 1 枚で、
  * ラベルとコピーボタンはその上に置き、帯も線も引かない。トークンの色は shiki
- * の one-light（ライト）と plastic（ダーク）で、light-dark() で書くので .dark
- * が切り替える color-scheme に従う。
+ * の one-light（ライト）と plastic（ダーク）で、light-dark() で書くので OS と
+ * data-color-scheme が決める color-scheme に従う。
  */
 .root {
   position: relative;
