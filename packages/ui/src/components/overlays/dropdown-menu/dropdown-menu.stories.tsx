@@ -611,6 +611,69 @@ export const RightToLeft = meta.story({
   },
 });
 
+/**
+ * 縦書きでは、項目は右から左へ並び、ArrowLeft で次へ、ArrowRight で前へ移る。
+ * サブメニューは行の終わり（下）に開き、ArrowDown で開いて ArrowUp で閉じる。
+ * 矢印の印も下を向く。
+ */
+export const VerticalWriting = meta.story({
+  // サブメニューは左へ広がるので、左に余白を空けて反転させない
+  render: () => (
+    <div style={{ paddingLeft: '240px' }}>
+      <div className="writing-v">{menuWithSubMenu}</div>
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: '操作' });
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    const edit = screen.getByRole('menuitem', { name: '編集' });
+    await waitFor(() => {
+      expect(edit).toHaveFocus();
+    });
+
+    await userEvent.keyboard('{ArrowLeft}');
+    const subTrigger = screen.getByRole('menuitem', { name: '共有' });
+    await waitFor(() => {
+      expect(subTrigger).toHaveFocus();
+    });
+    expect(
+      getComputedStyle(
+        subTrigger.querySelector('svg')?.parentElement ?? subTrigger,
+      ).rotate,
+    ).toBe('90deg');
+
+    await userEvent.keyboard('{ArrowDown}');
+    const copy = screen.getByRole('menuitem', { name: 'リンクをコピー' });
+    await waitFor(() => {
+      expect(copy).toHaveFocus();
+    });
+    expect(menuOf(copy).getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      menuOf(edit).getBoundingClientRect().bottom,
+    );
+
+    await userEvent.keyboard('{ArrowLeft}');
+    await waitFor(() => {
+      expect(
+        screen.getByRole('menuitem', { name: 'メールで送る' }),
+      ).toHaveFocus();
+    });
+
+    await userEvent.keyboard('{ArrowUp}');
+    await waitFor(() => {
+      expect(subTrigger).toHaveFocus();
+    });
+    await expect(isOpen(subTrigger)).toBe(false);
+
+    // 前の項目へ戻るキーは、サブメニューを開かずに一覧を戻る
+    await userEvent.keyboard('{ArrowRight}');
+    await waitFor(() => {
+      expect(edit).toHaveFocus();
+    });
+    await expect(isOpen(subTrigger)).toBe(false);
+  },
+});
+
 // 項目を自前の部品にまとめても、矢印キーは描かれた並びのとおりに移る
 const ClipboardItems = () => (
   <>

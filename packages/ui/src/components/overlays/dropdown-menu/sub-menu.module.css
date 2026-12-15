@@ -10,12 +10,16 @@
   }
 }
 
-/* 印はサブメニューが開く側を向く */
+/* 印はサブメニューが開く側（行の終わり）を向く。縦書きでは下を向く */
 .chevron {
   display: flex;
 
   &:dir(rtl) {
     scale: -1 1;
+  }
+
+  @container style(--writing: vertical) {
+    rotate: 90deg;
   }
 }
 

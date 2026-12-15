@@ -32,9 +32,46 @@ export type ListNavigation = {
   reset: () => void;
 };
 
-const isVerticalWritingMode = (el: HTMLElement): boolean => {
-  const wm = getComputedStyle(el).writingMode;
-  return wm.startsWith('vertical') || wm.startsWith('sideways');
+export type Side = 'top' | 'right' | 'bottom' | 'left';
+
+const OPPOSITE: Record<Side, Side> = {
+  top: 'bottom',
+  right: 'left',
+  bottom: 'top',
+  left: 'right',
+};
+
+export const oppositeOf = (side: Side): Side => OPPOSITE[side];
+
+const ARROW_KEY: Record<Side, string> = {
+  top: 'ArrowUp',
+  right: 'ArrowRight',
+  bottom: 'ArrowDown',
+  left: 'ArrowLeft',
+};
+
+/** その向きを指す矢印キーの `key` */
+export const arrowKeyOf = (side: Side): string => ARROW_KEY[side];
+
+/**
+ * 一覧の項目が並んでいく向き（ブロック方向の終わり）と、行が進む向き
+ * （インライン方向の終わり）を、要素の書字方向から読む。項目は前者の矢印キーで
+ * 進み、サブメニューは後者の側に開く。
+ */
+export const readListFlow = (
+  element: Element,
+): { blockEnd: Side; inlineEnd: Side } => {
+  const { writingMode, direction } = getComputedStyle(element);
+  const rtl = direction === 'rtl';
+  if (writingMode === 'horizontal-tb') {
+    return { blockEnd: 'bottom', inlineEnd: rtl ? 'left' : 'right' };
+  }
+  // sideways-lr だけは、行が下から上へ進む
+  const upward = (writingMode === 'sideways-lr') !== rtl;
+  return {
+    blockEnd: writingMode.endsWith('-lr') ? 'right' : 'left',
+    inlineEnd: upward ? 'top' : 'bottom',
+  };
 };
 
 // 続けて打った文字をつなぐ間隔
@@ -144,27 +181,15 @@ export const useListNavigation = ({
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    const vertical = isVerticalWritingMode(event.currentTarget);
+    const { blockEnd } = readListFlow(event.currentTarget);
     switch (event.key) {
-      case 'ArrowDown':
+      case arrowKeyOf(blockEnd):
         event.preventDefault();
         move(1);
         break;
-      case 'ArrowUp':
+      case arrowKeyOf(oppositeOf(blockEnd)):
         event.preventDefault();
         move(-1);
-        break;
-      case 'ArrowLeft':
-        if (vertical) {
-          event.preventDefault();
-          move(1);
-        }
-        break;
-      case 'ArrowRight':
-        if (vertical) {
-          event.preventDefault();
-          move(-1);
-        }
         break;
       case 'Home':
         event.preventDefault();

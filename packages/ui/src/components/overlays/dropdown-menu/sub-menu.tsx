@@ -20,6 +20,11 @@ import { mergeRefs } from '../../../helpers';
 import type { Placement } from '../../../types/variables';
 import { ChevronRightIcon } from '../../icons/chevron-right';
 import { useCanHover, useHoverIntent, useListNavigation } from '../_internal';
+import {
+  arrowKeyOf,
+  oppositeOf,
+  readListFlow,
+} from '../_internal/use-list-navigation';
 import { PopoverBase } from '../popover';
 import {
   popoverIdOf,
@@ -39,15 +44,12 @@ export type SubMenuProps = PropsWithChildren<{
 }>;
 
 // サブメニューは行の終わり側に開き、その側の矢印キーで開いて、反対側で閉じる。
-// 右から左の一覧では左右が入れ替わる
-const isRightToLeft = (element: Element): boolean =>
-  getComputedStyle(element).direction === 'rtl';
-
+// 右から左の一覧では左右が、縦書きでは上下が、その向きになる
 const openKeyOf = (element: Element): string =>
-  isRightToLeft(element) ? 'ArrowLeft' : 'ArrowRight';
+  arrowKeyOf(readListFlow(element).inlineEnd);
 
 const closeKeyOf = (element: Element): string =>
-  isRightToLeft(element) ? 'ArrowRight' : 'ArrowLeft';
+  arrowKeyOf(oppositeOf(readListFlow(element).inlineEnd));
 
 export const SubMenu: FC<SubMenuProps> = ({ label, children }) => {
   // メニューの外に置かれたとき、共有のポップオーバーの文ではなくメニューの文で
@@ -129,7 +131,7 @@ const SubMenuInner: FC<
   const handleBeforeToggle = useEffectEvent((event: ToggleEvent) => {
     const trigger = triggerRef.current;
     if (event.newState === 'open' && trigger !== null) {
-      onPlacement(isRightToLeft(trigger) ? 'left-start' : 'right-start');
+      onPlacement(`${readListFlow(trigger).inlineEnd}-start`);
     }
   });
   useLayoutEffect(() => {
@@ -218,7 +220,7 @@ const SubMenuInner: FC<
         onPointerMove={handleTriggerPointerMove}
         popoverTarget={popoverIdOf(popover.rootId)}
         // hover で開いた直後のクリックで閉じてしまわないよう、クリックは開く専用。
-        // 閉じる操作は light dismiss / Escape / ArrowLeft が担う。
+        // 閉じる操作は light dismiss / Escape / 閉じる側の矢印キーが担う。
         popoverTargetAction="show"
         role="menuitem"
         type="button"

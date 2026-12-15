@@ -2707,6 +2707,10 @@ submenu searches its own items only. Space chooses the active item instead of
 searching, and a key held with Ctrl, Alt, or Meta, or typed while an input
 method is composing, moves nothing.
 
+In vertical writing the items run from right to left, so ArrowLeft moves to the
+next item and ArrowRight to the previous one; ArrowDown and ArrowUp move
+nothing but open and close a submenu.
+
 The `-start` and `-end` of `placement` line the menu up with the trigger's
 start or end edge, so in a right-to-left document `'bottom-start'` lines it up
 with the trigger's right edge and text in the items starts at the right.
@@ -2805,7 +2809,7 @@ Props (DropdownMenu.RadioItem):
 - `label`: `string` (required)
 - `value`: `string` (required)
 
-`DropdownMenu.SubMenu` is a nested menu. Moving the mouse onto or clicking the `label` row, or opening it from the keyboard, opens the child menu at the end of the row: to the right, or to the left in a right-to-left document. The arrow key that points there (ArrowRight, or ArrowLeft right to left) opens it and moves into its first item, and the opposite one closes it and returns to the row. It is a popover nested in the menu's, so closing the menu closes it too. Moving to another item of the menu while it is open closes it, unless the move is into the child menu.
+`DropdownMenu.SubMenu` is a nested menu. Moving the mouse onto or clicking the `label` row, or opening it from the keyboard, opens the child menu at the end of the row: to the right, to the left in a right-to-left document, and below in vertical writing. The arrow key that points there (ArrowRight, ArrowLeft right to left, ArrowDown in vertical writing) opens it and moves into its first item, and the opposite one closes it and returns to the row. It is a popover nested in the menu's, so closing the menu closes it too. Moving to another item of the menu while it is open closes it, unless the move is into the child menu.
 
 Props (DropdownMenu.SubMenu):
 
