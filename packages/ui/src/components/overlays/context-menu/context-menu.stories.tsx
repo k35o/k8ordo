@@ -85,6 +85,33 @@ export const OpensAtThePointer = meta.story({
   },
 });
 
+// 右から左の文書では、メニューは指した点から左へ広がる。Firefox は、左から右の
+// 文書の一部だけを右から左にするとアンカーの位置をずらすので、文書ごと切り替える
+export const OpensAtThePointerRightToLeft = meta.story({
+  beforeEach: () => {
+    const root = document.documentElement;
+    const previous = root.dir;
+    root.dir = 'rtl';
+    return () => {
+      root.dir = previous;
+    };
+  },
+  play: async ({ canvas }) => {
+    const area = areaOf(canvas);
+    const rect = area.getBoundingClientRect();
+    // 左右どちらにも開ける位置で指す。片側にしか入らないと、反転しただけで通る
+    const pointerX = rect.left + 100;
+    fireEvent.contextMenu(area, {
+      clientX: pointerX,
+      clientY: rect.top + 30,
+    });
+
+    const menu = await canvas.findByRole('menu');
+    const menuRect = await settledRect(menu);
+    await expect(Math.round(menuRect.right)).toBe(Math.round(pointerX));
+  },
+});
+
 export const RunsAnItemAndReturnsFocus = meta.story({
   play: async ({ canvas, userEvent }) => {
     const area = areaOf(canvas);

@@ -1,7 +1,31 @@
+/* 位置を決める popover の要素。広い側では出せる広さまでに縮め、入りきらない
+   分はパネルの中でスクロールする。狭い側では縮めず、入りきらなければはみ出して
+   広い側への flip を起こす。CSS には条件分岐が無いので、狭い側でだけ大きくなる
+   値との max() で切り替える（8px はトリガーとの間の margin）。縦書きのパネルは
+   項目が横に並ぶので、縦と横の両方を抑える。
+   position-try-order: most-block-size で広い側を選ばせないのは、WebKit が base に
+   収まる限り並べ替えを使わないため。
+   スクロールを popover の要素ではなくパネルに持たせるのは、popover の要素で
+   切り取るとパネルの影が消えるため */
+.anchored:popover-open {
+  display: flex;
+  flex-direction: column;
+  max-width: max(
+    calc(100% - 8px),
+    calc((50dvw - anchor-size(width) / 2 - 100%) * 1000)
+  );
+  max-height: max(
+    calc(100% - 8px),
+    calc((50dvh - anchor-size(height) / 2 - 100%) * 1000)
+  );
+}
+
 .panel {
   display: flex;
   min-width: calc(var(--spacing) * 40);
   flex-direction: column;
+  overflow: auto;
+  overscroll-behavior: contain;
   border-radius: var(--radius-lg);
   border-style: solid;
   border-width: 1px;
@@ -17,13 +41,15 @@
 }
 
 /* 地の色だけのフォーカスは高コントラストでは見分けにくいので、そのときだけ線に
-   色を付ける。透明の線は強制カラーでは塗られて見える */
+   色を付ける。透明の線は強制カラーでは塗られて見える。
+   マウスで指した項目にもフォーカスを移すので、強調は :hover ではなく :focus で
+   描く。マウスの後の focus() には :focus-visible が付かないことがある */
 .item {
   display: block;
   width: 100%;
   padding-inline: calc(var(--spacing) * 2);
   padding-block: calc(var(--spacing) * 1);
-  text-align: left;
+  text-align: start;
   outline-color: transparent;
   outline-offset: -2px;
   transition-property:
@@ -32,7 +58,7 @@
   transition-duration: var(--duration-fast);
   transition-timing-function: var(--easing-out);
 
-  &:focus-visible {
+  &:focus {
     background-color: var(--color-bg-subtle);
     outline-style: solid;
     outline-width: 2px;
@@ -40,12 +66,6 @@
 
   @media (prefers-contrast: more) {
     outline-color: var(--color-border-base);
-  }
-}
-
-@media (hover: hover) {
-  .item:hover {
-    background-color: var(--color-bg-subtle);
   }
 }
 
