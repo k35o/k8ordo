@@ -1,9 +1,20 @@
 /// <reference types="vite/client" />
 
+import { COLOR_SCHEME_ATTRIBUTE } from '@k8ordo/contracts';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { commands } from 'vitest/browser';
 
 // 配布物そのものを読む。CI はテストの前に組み、手元では pnpm build のあとに走らせる
 import tokensCss from '../../dist/styles/tokens.css?raw';
+
+declare module 'vitest/browser' {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- augmentation needs a merge-open interface
+  interface BrowserCommands {
+    emulateMedia: (options: { media: 'print' | null }) => Promise<void>;
+  }
+}
+
+type Scheme = 'light' | 'dark';
 
 const sheet = new CSSStyleSheet();
 sheet.replaceSync(tokensCss);
@@ -17,6 +28,11 @@ const darkTokenNames = [...sheet.cssRules]
       rule.style.getPropertyValue(name).includes('light-dark('),
     ),
   );
+
+// OS の配色は試験の中で切り替えず、プロジェクトが contextOptions で敷く（vite.config.ts）
+const os: Scheme = matchMedia('(prefers-color-scheme: dark)').matches
+  ? 'dark'
+  : 'light';
 
 const openPage = async (...styles: string[]): Promise<Window> => {
   const frame = document.createElement('iframe');
@@ -32,9 +48,9 @@ const openPage = async (...styles: string[]): Promise<Window> => {
   if (!page) {
     throw new Error('ページを開けない');
   }
-  // OS の配色は試験の中で切り替えず、プロジェクトが contextOptions でダークを
-  // 敷く（vite.config.ts）
-  expect(page.matchMedia('(prefers-color-scheme: dark)').matches).toBe(true);
+  expect(page.matchMedia('(prefers-color-scheme: dark)').matches).toBe(
+    os === 'dark',
+  );
   return page;
 };
 
@@ -64,53 +80,96 @@ const sidesIn = (page: Window) => {
   return { light, dark };
 };
 
-afterEach(() => {
+afterEach(async () => {
+  await commands.emulateMedia({ media: null });
   for (const frame of document.querySelectorAll('iframe')) {
     frame.remove();
   }
 });
 
-describe('tokens.css だけを読んだページ', () => {
-  it('クラスが無ければ、OS がダークでも明るい側の色になる', async () => {
+describe(`OS が ${os} のとき、tokens.css だけを読んだページ`, () => {
+  it(`何も固定しなければ、OS に従って ${os} の側の色になる`, async () => {
     const page = await openPage(tokensCss);
+
+    expect(colorsIn(page, page.document.body)).toStrictEqual(sidesIn(page)[os]);
+  });
+
+  it.each(['light', 'dark'] as const)(
+    'html に %s を固定すると、OS にかかわらずその側の色になる',
+    async (scheme) => {
+      const page = await openPage(tokensCss);
+
+      page.document.documentElement.setAttribute(
+        COLOR_SCHEME_ATTRIBUTE,
+        scheme,
+      );
+
+      expect(colorsIn(page, page.document.body)).toStrictEqual(
+        sidesIn(page)[scheme],
+      );
+    },
+  );
+
+  it.each(['light', 'dark'] as const)(
+    'html に何も固定しないとき、%s の島はその中だけが島の側の色になる',
+    async (inner) => {
+      const page = await openPage(tokensCss);
+      const island = page.document.createElement('div');
+      island.setAttribute(COLOR_SCHEME_ATTRIBUTE, inner);
+
+      page.document.body.append(island);
+
+      const sides = sidesIn(page);
+      expect(colorsIn(page, island)).toStrictEqual(sides[inner]);
+      expect(colorsIn(page, page.document.body)).toStrictEqual(sides[os]);
+    },
+  );
+
+  it.each([
+    ['light', 'dark'],
+    ['dark', 'light'],
+  ] as const)(
+    'html を %s に固定したとき、%s の島はその中だけが島の側の色になる',
+    async (outer, inner) => {
+      const page = await openPage(tokensCss);
+      page.document.documentElement.setAttribute(COLOR_SCHEME_ATTRIBUTE, outer);
+      const island = page.document.createElement('div');
+      island.setAttribute(COLOR_SCHEME_ATTRIBUTE, inner);
+
+      page.document.body.append(island);
+
+      const sides = sidesIn(page);
+      expect(colorsIn(page, island)).toStrictEqual(sides[inner]);
+      expect(colorsIn(page, page.document.body)).toStrictEqual(sides[outer]);
+    },
+  );
+
+  it('ページがレイヤーなしで :root { color-scheme: light } と書くと、OS にかかわらず明るい側の色になる', async () => {
+    // tokens.css より先に書く。後に書くと、tokens.css の規則がレイヤーの外に
+    // あっても順で勝ってしまい、レイヤーの中にあることを確かめない
+    const page = await openPage(':root { color-scheme: light; }', tokensCss);
 
     expect(colorsIn(page, page.document.body)).toStrictEqual(
       sidesIn(page).light,
     );
   });
 
-  it('html に dark クラスを付けると、暗い側の色になる', async () => {
+  it('刷るときは、何も固定しなくても明るい側の色になる', async () => {
     const page = await openPage(tokensCss);
+    const { light } = sidesIn(page);
 
-    page.document.documentElement.classList.add('dark');
+    await commands.emulateMedia({ media: 'print' });
 
-    expect(colorsIn(page, page.document.body)).toStrictEqual(
-      sidesIn(page).dark,
-    );
-  });
-
-  it('入れ子の .dark は、その中だけが暗い側の色になる', async () => {
-    const page = await openPage(tokensCss);
-    const island = page.document.createElement('div');
-    island.className = 'dark';
-
-    page.document.body.append(island);
-
-    const { light, dark } = sidesIn(page);
-    expect(colorsIn(page, island)).toStrictEqual(dark);
     expect(colorsIn(page, page.document.body)).toStrictEqual(light);
   });
 
-  it('ページがレイヤーなしで color-scheme: light dark を書くと、OS がダークなら暗い側の色になる', async () => {
-    // tokens.css より先に書く。後に書くと、tokens.css の規則がレイヤーの外に
-    // あっても順で勝ってしまい、レイヤーの中にあることを確かめない
-    const page = await openPage(
-      ':root { color-scheme: light dark; }',
-      tokensCss,
-    );
+  it('刷るときは、dark に固定していても明るい側の色になる', async () => {
+    const page = await openPage(tokensCss);
+    const { light } = sidesIn(page);
+    page.document.documentElement.setAttribute(COLOR_SCHEME_ATTRIBUTE, 'dark');
 
-    expect(colorsIn(page, page.document.body)).toStrictEqual(
-      sidesIn(page).dark,
-    );
+    await commands.emulateMedia({ media: 'print' });
+
+    expect(colorsIn(page, page.document.body)).toStrictEqual(light);
   });
 });

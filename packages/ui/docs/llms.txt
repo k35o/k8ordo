@@ -1,6 +1,6 @@
 # @k8ordo/ui
 
-> React components in one visual language, every one renderable from a Server Component, styled by semantic tokens that follow the `dark` class, high contrast and forced colors, with built-in wording that follows `@k8ordo/i18n`, AI chat components, and a generative-UI catalog an LLM composes these components from.
+> React components in one visual language, every one renderable from a Server Component, styled by semantic tokens that follow the OS colour scheme or a `data-color-scheme` pin, high contrast and forced colors, with built-in wording that follows `@k8ordo/i18n`, AI chat components, and a generative-UI catalog an LLM composes these components from.
 
 When installed via npm, these docs live under `node_modules/@k8ordo/ui/docs/`.
 

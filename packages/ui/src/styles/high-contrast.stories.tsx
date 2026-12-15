@@ -234,7 +234,7 @@ export const ContrastMore = meta.story({
   render: () => (
     <div className={styles.column}>
       <Samples />
-      <div className="dark">
+      <div data-color-scheme="dark">
         <Samples />
       </div>
       <Card data-testid="card">

@@ -34,7 +34,7 @@ and minifies CSS in Vite and in Next.js, rewrites them for an older target,
 and the rewrites change what they do:
 
 - `light-dark()` becomes variables resolved where each token is declared,
-  so a `.dark` below `<html>` no longer darkens what it holds.
+  so a `data-color-scheme` below `<html>` no longer changes what it holds.
 - `:dir(rtl)` becomes `:lang()` selectors, which do not follow `dir`.
 - A `&` inside `@scope` becomes `:scope`, which adds a class's specificity,
   so the rule beats classes it was written to lose to.
@@ -103,11 +103,11 @@ and their dark values
 
 `@k8ordo/ui/tokens.css` is the tokens as a stylesheet of their own: the
 declarations at `:root`, the `prefers-contrast: more` overrides, and the base
-layer's `color-scheme` rules (`light` on `:root`, `dark` under `.dark`, `light`
-again in print), with no reset and no page-wide defaults. A page that loads
-only this file reads the tokens and darkens them with the `dark` class; to
-follow the OS setting instead, it sets `color-scheme: light dark` on `:root`
-outside any layer.
+layer's `color-scheme` rules (`light dark` on `:root`, the pinned scheme
+under `data-color-scheme`, `light` again in print), with no reset and no
+page-wide defaults. A page that loads only this file reads the tokens, which
+follow the OS setting and any `data-color-scheme`; to stay light whatever the
+OS says, it sets `color-scheme: light` on `:root` outside any layer.
 
 [better-css-modules](https://github.com/k35o/better-css-modules) holds CSS
 Modules to these tokens: list `@k8ordo/ui/styles.css` in its `globalCss`, and
@@ -144,40 +144,65 @@ see [Typography](typography.md#long-form-text-prose).
 
 ## Dark mode
 
-The tokens switch on a `dark` class, so everything under an element with the
-class is dark. The library never adds the class itself. In a k8ordo application
-`@k8ordo/color-scheme` does, resolving the visitor's choice and the system
-preference into `dark` on `<html>` before the first paint; anything else that
-toggles the class works the same.
+The tokens follow the OS setting on their own, and an element with
+`data-color-scheme="light"` or `data-color-scheme="dark"` pins its scheme,
+there and everywhere under it. The library never writes the attribute. In a
+k8ordo application `@k8ordo/color-scheme` writes it on `<html>` before the
+first paint when the visitor has chosen a scheme, or when the definition's
+default is one, and removes it to follow the OS again; anything else that
+writes the attribute works the same.
 
-The class works through the CSS `color-scheme` property. The base layer sets
-it to `light` on `:root` and `dark` under `.dark`, and each color token holds
-both of its values as `light-dark(<light>, <dark>)` at `:root`. The tokens and
-the browser's own rendering (scrollbars, form controls, a `<dialog>`'s default
-colors) therefore follow the class rather than the OS, and your own CSS follows
-the same way when it reads the tokens. A page that should follow the OS setting
-instead sets `color-scheme: light dark` on `:root` in its own CSS. With
-`tailwind.css`, the `dark:` variant applies under `.dark` and `light:`
-everywhere else.
+It works through the CSS `color-scheme` property. The base layer sets it to
+`light dark` on `:root`, `light` under `[data-color-scheme='light']` and
+`dark` under `[data-color-scheme='dark']`, and each color token holds both of
+its values as `light-dark(<light>, <dark>)` at `:root`. The tokens and the
+browser's own rendering (scrollbars, form controls, a `<dialog>`'s default
+colors) therefore follow the OS, or the nearest pin, and your own CSS follows
+the same way when it reads the tokens. Part of a page can be pinned too:
+
+```html
+<section data-color-scheme="dark">…</section>
+```
+
+A site that is light only sets `color-scheme` on `:root` in its own CSS,
+outside any layer:
+
+```css
+:root {
+  color-scheme: light;
+}
+```
+
+With `tailwind.css`, the `dark:` variant applies where the nearest pin is
+`dark`, or where nothing pins a scheme and the OS is dark, and `light:`
+everywhere else. The variants read two levels of pins, `<html>` and an island
+inside it; a pin nested inside an island is read as that island's.
 
 ## Printing
 
 Printing puts the light values back. Browsers leave a page's backgrounds out
 of a printout by default, so the dark values would print light text on white
-paper. Under `@media print`, a `.dark` element takes `color-scheme: light`, so
-the color tokens give their light values (the light high-contrast ones under
-`prefers-contrast: more`). With `tailwind.css`, `light:` applies everywhere in
-print and `dark:` nowhere.
+paper. Under `@media print`, `:root` and a `[data-color-scheme='dark']`
+element take `color-scheme: light`, so the color tokens give their light
+values (the light high-contrast ones under `prefers-contrast: more`). With
+`tailwind.css`, `light:` applies everywhere in print and `dark:` nowhere.
 
 To print in the scheme on screen, such as a slide deck printed with its
-backgrounds, set `color-scheme` back in your own CSS, outside any layer — the
-same override a page that follows the OS setting makes on `:root`:
+backgrounds, restate the base layer's three `color-scheme` rules for print in
+your own CSS, outside any layer — the same kind of override a light-only page
+makes on `:root`:
 
 ```css
 @media print {
-  .dark {
-    color-scheme: dark;
+  :root {
+    color-scheme: light dark;
     print-color-adjust: exact;
+  }
+  [data-color-scheme='light'] {
+    color-scheme: light;
+  }
+  [data-color-scheme='dark'] {
+    color-scheme: dark;
   }
 }
 ```

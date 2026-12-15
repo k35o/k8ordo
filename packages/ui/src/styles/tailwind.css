@@ -12,8 +12,8 @@
  *
  * The theme is `reference`, so it declares no variables of its own: the
  * tokens come from `styles.css`, and a utility reads them where it applies,
- * under `.dark` included. Breakpoints are written out, since a media query
- * cannot read a custom property.
+ * inside a `data-color-scheme` island included. Breakpoints are written out,
+ * since a media query cannot read a custom property.
  */
 
 @import './index.css';
@@ -150,20 +150,46 @@
   --breakpoint-2xl: 96rem;
 }
 
-/* 印刷では .dark の中もライトの側にするのは、トークンが印刷では .dark でもライトに
-   戻るから（tokens.css の color-scheme） */
+/* セレクタは「いちばん近い固定」を書けないので、外の固定の中にある逆の固定
+   （html の固定の中の島）までを除く。3 段目からの島は 2 段目の固定に従う。
+   印刷ではどこもライトの側にするのは、トークンが印刷ではライトに戻るから
+   （tokens.css の color-scheme） */
 @custom-variant dark {
   @media not print {
-    &:where(.dark, .dark *) {
+    &:where([data-color-scheme='dark'], [data-color-scheme='dark'] *):where(
+        :not(
+          [data-color-scheme='dark'] [data-color-scheme='light'],
+          [data-color-scheme='dark'] [data-color-scheme='light'] *
+        )
+      ) {
       @slot;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      &:where(
+        :not([data-color-scheme='light'], [data-color-scheme='light'] *)
+      ) {
+        @slot;
+      }
     }
   }
 }
 
 @custom-variant light {
   @media not print {
-    &:where(:not(.dark, .dark *)) {
+    &:where([data-color-scheme='light'], [data-color-scheme='light'] *):where(
+        :not(
+          [data-color-scheme='light'] [data-color-scheme='dark'],
+          [data-color-scheme='light'] [data-color-scheme='dark'] *
+        )
+      ) {
       @slot;
+    }
+
+    @media (prefers-color-scheme: light) {
+      &:where(:not([data-color-scheme='dark'], [data-color-scheme='dark'] *)) {
+        @slot;
+      }
     }
   }
 

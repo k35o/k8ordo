@@ -74,8 +74,8 @@ const annotate = (
   },
 });
 
-// 色は light-dark() で出す。tokens.css が .dark で color-scheme を切り替えるので、
-// ライトとダークの 2 つのテーマを、クラスの切り替えだけで出し分けられる
+// 色は light-dark() で出す。tokens.css が OS の設定と data-color-scheme で
+// color-scheme を切り替えるので、ライトとダークの 2 つのテーマを CSS だけで出し分けられる
 export const highlight = (code: string, options: Options): Promise<string> =>
   codeToHtml(code, {
     lang: resolveLang(options.lang),

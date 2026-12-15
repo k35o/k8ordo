@@ -1,3 +1,4 @@
+import { COLOR_SCHEME_ATTRIBUTE } from '@k8ordo/contracts';
 import { defineLocales } from '@k8ordo/i18n';
 import addonA11y from '@storybook/addon-a11y';
 import addonDocs from '@storybook/addon-docs';
@@ -64,7 +65,10 @@ export default definePreview({
   beforeEach: ({ globals, parameters }) => {
     const theme =
       parameters.theme ?? globals.theme ?? ('light' as 'light' | 'dark');
-    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.setAttribute(
+      COLOR_SCHEME_ATTRIBUTE,
+      theme === 'dark' ? 'dark' : 'light',
+    );
   },
   decorators: [
     (Story, { globals, parameters }) => {
