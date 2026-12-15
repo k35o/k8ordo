@@ -81,13 +81,14 @@ browser does not.
 
 - **State (controlled)**: `isOpen` for open/closed; a meaningful name such as `selectedId` or `value` for a selection.
 - **Initial value (uncontrolled)**: `defaultOpen` / `defaultValue` / `defaultSelectedId`.
+- **One or the other**: the props of a state (open/closed, a selection, a check, a page, a size, a text) are `BaseProps & (ControlledProps | UncontrolledProps)`, where `ControlledProps` holds `value: T` and `defaultValue?: never` and `UncontrolledProps` holds `defaultValue?: T` and `value?: never` (`isOpen` / `defaultOpen`, `checked` / `defaultChecked`, `selectedId` / `defaultSelectedId`, `expandedIds` / `defaultExpandedIds` alike), so passing both is a type error rather than a quiet win for the controlled prop. An internal part a public one forwards to (`PopoverBase.Root`, `Modal`, the AI parts' `Collapsible`) takes both loosely, since the public part has already refused the pair. A component with two such values (`Tree`) intersects one union per value. `src/components/controllable-props.test.tsx` holds every such component to it.
 - **Changing a value**: a value one action of the user settles (a check, an option, a tab, a page, a step, a day, a rating) changes through `changeAction?: (next) => void | Promise<void>`, built on `useChangeAction` (`src/components/_internal/change-action.ts`): it is called with the value, never an event, inside a transition; the component shows the value at once (`useOptimistic`, which a controlled native input needs, or React puts the DOM back until the transition commits); and while a returned promise is pending `busy` is set, the component takes `aria-busy` (and `aria-disabled` on what would change it) and ignores the next change. A value besides the main one is `<prop>ChangeAction` (`DataTable`'s `sortChangeAction`, `selectedIdsChangeAction`). One component has one prop per value: never `onChange` beside `changeAction`.
 - **Change notification**: a value that streams while the user types or drags (`TextField`, `Slider`, `ColorPicker`, `ResizablePanels`, …) and open/closed notify through `onChange?: (next) => void` (`onChange?: (isOpen: boolean) => void`), called for a change the component makes itself and never for a change of the controlled prop (a component with no open state, only a close button, takes `onClose?`: `Alert`); any other state notifies through `on<Prop>Change`, named after its prop (`expandedIds` → `onExpandedIdsChange`, `hiddenColumnIds` → `onHiddenColumnIdsChange`).
 - **Arrays**: a prop that takes an array takes it `readonly` (`readonly string[]`), and a notification hands over a new `string[]`, so a `useState<string[]>` setter can be passed as it is.
 
-For example: `Dialog`, `Drawer`, and `CommandPalette` take `isOpen?` + `defaultOpen?` + `onChange?`;
+For example: `Dialog`, `Drawer`, and `CommandPalette` take `isOpen` + `onChange?`, or `defaultOpen?` + `onChange?` when uncontrolled;
 `Tabs.Root` takes `selectedId` + `changeAction?`, or `defaultSelectedId` when uncontrolled;
-`Accordion.Item` takes `isOpen?` + `defaultOpen?` + `onChange?`; `Pagination` takes `value?` + `defaultValue?` + `changeAction?`.
+`Accordion.Item` takes `isOpen` or `defaultOpen?`, with `onChange?` either way; `Pagination` takes `value` + `changeAction?`, or `defaultValue?` + `changeAction?` when uncontrolled.
 
 ### Prop vocabulary
 
@@ -165,8 +166,11 @@ open/close handlers — and the prop is required rather than optional.
 
 `changeAction` takes **the value alone** — the checked state, the option, the
 tab's `id`, the page, `string[]` for a group or a multi-select — never an
-event: it runs in a transition, after the event is gone. A field that holds
-nothing chosen passes `''` (`Combobox`, `DatePicker`) or `null` (`Message.Feedback`).
+event: it runs in a transition, after the event is gone. A string value with
+nothing chosen is `''`, never `null` — in `value`, `defaultValue`, and what
+`changeAction` receives (`Combobox` and `DatePicker` cleared, `Calendar` with
+no day, `Tree` with no item, `Message.Feedback` with its rating taken back,
+`DropdownMenu.RadioGroup` with no item checked).
 
 `onChange` takes **the element's meaningful value as its first argument** —
 not the event object — except for the thin wrappers around a native element

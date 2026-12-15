@@ -39,7 +39,7 @@ export function TreeControlledPreview() {
     'src',
     'components',
   ]);
-  const [selectedId, setSelectedId] = useState<string | null>('card');
+  const [selectedId, setSelectedId] = useState('card');
   return (
     <div className={styles.root}>
       <Tree

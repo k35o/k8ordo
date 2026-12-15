@@ -275,11 +275,11 @@ export const WeekStartFollowsTheLocale = meta.story({
 });
 
 const ControlledRender = () => {
-  const [value, setValue] = useState<string | null>(null);
+  const [value, setValue] = useState('');
   return (
     <div className={styles.column}>
       <Calendar changeAction={setValue} value={value} />
-      <p data-testid="value">{value ?? '未選択'}</p>
+      <p data-testid="value">{value === '' ? '未選択' : value}</p>
       <button
         onClick={() => {
           setValue('2023-06-10');

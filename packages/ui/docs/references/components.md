@@ -679,7 +679,7 @@ Props:
 
 ## Forms
 
-Form components are used together with `FormControl`'s `renderInput` pattern. Every form component except `FileField` supports both controlled and uncontrolled use; `FileField.Root` takes only `defaultValue` and keeps the selected files itself.
+Form components are used together with `FormControl`'s `renderInput` pattern. Every form component except `FileField` supports both controlled and uncontrolled use, one at a time: passing `value` together with `defaultValue` (or `checked` with `defaultChecked`) is a type error; `FileField.Root` takes only `defaultValue` and keeps the selected files itself.
 
 `ref` reaches the real element (`input` / `textarea` / `select` / `fieldset`). `FileField` uses a ref internally but composes it with yours, so the `ref` you pass still reaches the element. `Radio` (a group that renders several inputs) puts its `ref` on the radiogroup `<div>`, and `FormControl` (a wrapper) on its wrapper `<div>`.
 
@@ -986,9 +986,9 @@ Props:
 ### Calendar
 
 A month grid for picking one day (the WAI-ARIA date picker grid). The value is
-a `YYYY-MM-DD` string. Arrow keys move by day and week, `Home` / `End` to the
-ends of the week, `PageUp` / `PageDown` by month (with `Shift`, by year), and
-`Enter` / `Space` select. Days outside `min` / `max` stay focusable but cannot
+a `YYYY-MM-DD` string, and `''` is no day picked. Arrow keys move by day and
+week, `Home` / `End` to the ends of the week, `PageUp` / `PageDown` by month
+(with `Shift`, by year), and `Enter` / `Space` select. Days outside `min` / `max` stay focusable but cannot
 be selected, and so do the month buttons that would leave them
 (`aria-disabled`).
 
@@ -1011,7 +1011,7 @@ Props:
 - `defaultValue`: `string`
 - `max`: `string`
 - `min`: `string`
-- `value`: `string` | `null`
+- `value`: `string`
 
 ### PasswordInput
 
@@ -2068,9 +2068,9 @@ import { Tree } from '@k8ordo/ui';
 
 - Which parents are open is controllable (`expandedIds` / `defaultExpandedIds`
   / `onExpandedIdsChange`, called with a new array), and so is the selected node (`selectedId` /
-  `defaultSelectedId` / `changeAction`, called with the node's `id`). Opening a
-  parent is a disclosure, so it keeps a plain notification; selecting is a
-  change of value.
+  `defaultSelectedId` / `changeAction`, called with the node's `id`; `''` is no
+  node selected). Opening a parent is a disclosure, so it keeps a plain
+  notification; selecting is a change of value.
 - Keyboard: Down / Up move between the visible nodes; Right opens a closed
   parent, then moves to its first child; Left closes an open parent, or moves
   to the parent; Home / End go to the first / last visible node; Enter or Space
@@ -2090,10 +2090,10 @@ Props:
 - `label`: `string` (required)
 - `changeAction`: `(id: string) => void | Promise<void>`
 - `defaultExpandedIds`: `readonly string[]`
-- `defaultSelectedId`: `string` | `null` (default: `null`)
+- `defaultSelectedId`: `string` (default: `''`)
 - `expandedIds`: `readonly string[]`
 - `onExpandedIdsChange`: `(ids: string[]) => void`
-- `selectedId`: `string` | `null`
+- `selectedId`: `string`
 - Other props are forwarded to `HTMLAttributes<HTMLUListElement>`, except `children` / `className` / `style` / `onChange` / `role` / `aria-label`.
 
 ### Accordion

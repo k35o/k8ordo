@@ -165,7 +165,7 @@ const ControlledTree = () => {
     'src',
     'components',
   ]);
-  const [selectedId, setSelectedId] = useState<string | null>('card');
+  const [selectedId, setSelectedId] = useState('card');
   return (
     <div className={styles.controlled}>
       <Tree
@@ -195,6 +195,40 @@ export const Controlled = meta.story({
     await waitFor(async () => {
       await expect(canvas.getByText('選択中: button')).toBeInTheDocument();
     });
+  },
+});
+
+const UnselectedTree = () => {
+  const [selectedId, setSelectedId] = useState('');
+  return (
+    <div className={styles.controlled}>
+      <Tree
+        items={FILES}
+        label="ファイル"
+        changeAction={setSelectedId}
+        selectedId={selectedId}
+      />
+      <p>選択中: {selectedId === '' ? 'なし' : selectedId}</p>
+    </div>
+  );
+};
+
+export const Unselected = meta.story({
+  render: () => <UnselectedTree />,
+  play: async ({ canvas, userEvent }) => {
+    const byName = item(canvas);
+
+    for (const treeItem of canvas.getAllByRole('treeitem')) {
+      await expect(treeItem).toHaveAttribute('aria-selected', 'false');
+    }
+    await userEvent.tab();
+    await expect(byName('src')).toHaveFocus();
+
+    await userEvent.keyboard('{Enter}');
+    await waitFor(async () => {
+      await expect(canvas.getByText('選択中: src')).toBeInTheDocument();
+    });
+    await expect(byName('src')).toHaveAttribute('aria-selected', 'true');
   },
 });
 

@@ -59,10 +59,8 @@ const [PromptInputProvider, usePromptInputContext] = createSafeContext<{
 const isBusy = (status: ChatStatus) =>
   status === 'submitted' || status === 'streaming';
 
-type RootProps = {
+type RootBaseProps = {
   status?: ChatStatus;
-  value?: string;
-  defaultValue?: string;
   onChange?: (value: string) => void;
   onSubmit?: (message: string, files: FileList) => void;
   onStop?: () => void;
@@ -70,6 +68,18 @@ type RootProps = {
   maxFiles?: number;
   children: ReactNode;
 };
+
+type ControlledRootProps = {
+  value: string;
+  defaultValue?: never;
+};
+
+type UncontrolledRootProps = {
+  defaultValue?: string;
+  value?: never;
+};
+
+type RootProps = RootBaseProps & (ControlledRootProps | UncontrolledRootProps);
 
 export const Root: FC<RootProps> = ({
   status = 'ready',

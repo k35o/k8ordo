@@ -152,25 +152,36 @@ export const Regenerate: FC<RegenerateProps> = ({
   );
 };
 
-type FeedbackProps = {
-  value?: MessageFeedback | null;
-  defaultValue?: MessageFeedback | null;
+type FeedbackBaseProps = {
   /**
-   * Called in a transition with the rating the user gave, or `null` when they
+   * Called in a transition with the rating the user gave, or `''` when they
    * took it back. The buttons show it at once and, until a returned promise
    * settles, the pressed one shows a spinner and ignores presses, and the
    * other one is disabled.
    */
-  changeAction?: (value: MessageFeedback | null) => void | Promise<void>;
+  changeAction?: (value: MessageFeedback | '') => void | Promise<void>;
 };
+
+type ControlledFeedbackProps = {
+  value: MessageFeedback | '';
+  defaultValue?: never;
+};
+
+type UncontrolledFeedbackProps = {
+  defaultValue?: MessageFeedback | '';
+  value?: never;
+};
+
+type FeedbackProps = FeedbackBaseProps &
+  (ControlledFeedbackProps | UncontrolledFeedbackProps);
 
 export const Feedback: FC<FeedbackProps> = ({
   value,
-  defaultValue = null,
+  defaultValue = '',
   changeAction,
 }) => {
   const messages = getMessages();
-  const rating = useChangeAction<MessageFeedback | null>({
+  const rating = useChangeAction<MessageFeedback | ''>({
     value,
     defaultValue,
     changeAction,
@@ -184,7 +195,7 @@ export const Feedback: FC<FeedbackProps> = ({
     if (rating.busy) return;
     startTransition(() => {
       setPressed(next);
-      return rating.run(feedback === next ? null : next);
+      return rating.run(feedback === next ? '' : next);
     });
   };
   const waitsOn = (button: MessageFeedback) =>

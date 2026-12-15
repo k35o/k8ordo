@@ -189,7 +189,7 @@ Props (Message.Content):
 
 - `Copy` is an icon-only, `sm` [`CopyButton`](components.md#copybutton): it writes `value` to the clipboard, shows a check icon — or an error icon when the clipboard refuses — for two seconds, and announces "Copied" or "Could not copy" through a `status` region. Nothing is thrown either way.
 - `Regenerate` and `Action` take `action`, which runs in a transition: a returned promise keeps the button busy (`aria-busy`, `aria-disabled`, presses ignored) until it settles, so `() => regenerate(...)` does not need its own pending state. The button keeps focus meanwhile.
-- `Feedback` is a pair of toggle buttons (`aria-pressed`). Pressing the pressed one again clears it, so `changeAction` receives `null`. The rating shows at once; while a returned promise is pending, the pressed button shows a spinner and ignores presses, and the other one is disabled.
+- `Feedback` is a pair of toggle buttons (`aria-pressed`). Pressing the pressed one again clears it, so `changeAction` receives `''`. The rating shows at once; while a returned promise is pending, the pressed button shows a spinner and ignores presses, and the other one is disabled.
 
 Props (Message.Actions):
 
@@ -215,7 +215,7 @@ Props (Message.Regenerate):
 
 Props (Message.Feedback):
 
-- `value` / `defaultValue` / `changeAction`: `MessageFeedback | null`, controlled or uncontrolled (`changeAction` is `(value: MessageFeedback | null) => void | Promise<void>`, called in a transition; `null` is no feedback)
+- `value` / `defaultValue` / `changeAction`: `MessageFeedback | ''`, controlled or uncontrolled, never both (`changeAction` is `(value: MessageFeedback | '') => void | Promise<void>`, called in a transition; `''` is no feedback)
 
 ## PromptInput
 
@@ -264,7 +264,7 @@ Put `Attachments` first: it takes a row of its own above the textarea. Choose `a
 Props (PromptInput.Root):
 
 - `status`: ChatStatus (default: `'ready'`)
-- `value` / `defaultValue` / `onChange`: supports both controlled and uncontrolled use (`onChange` is `(value: string) => void`)
+- `value` / `defaultValue` / `onChange`: controlled or uncontrolled, never both (`onChange` is `(value: string) => void`)
 - `onSubmit`: `(message: string, files: FileList) => void` (the trimmed body, and the attachments — an empty `FileList` when there are none)
 - `onStop`: `() => void` (when the stop button is pressed mid-send)
 - `accept`: string (the file types to take, in `<input accept>` syntax; omit to take no files)
@@ -356,7 +356,7 @@ import { Reasoning } from '@k8ordo/ui/ai';
 Props:
 
 - `isStreaming`: boolean
-- `isOpen` / `defaultOpen` / `onChange`: open state, controlled or uncontrolled (`onChange` is `(isOpen: boolean) => void`)
+- `isOpen` / `defaultOpen` / `onChange`: open state, controlled or uncontrolled, never both (`onChange` is `(isOpen: boolean) => void`)
 
 ## Response
 
@@ -455,7 +455,7 @@ Props:
 - `errorText`: string (shown when `state="output-error"`; falls back to the default wording)
 - `approval`: ToolApproval (the approval being asked for or answered; its `reason` explains an `output-denied` call)
 - `onApprovalResponse`: `(response: ToolApprovalResponse) => void | PromiseLike<void>` (called with the approval `id` and the user's answer)
-- `isOpen` / `defaultOpen` / `onChange`: open state, controlled or uncontrolled
+- `isOpen` / `defaultOpen` / `onChange`: open state, controlled or uncontrolled, never both
 
 ## With the AI SDK
 

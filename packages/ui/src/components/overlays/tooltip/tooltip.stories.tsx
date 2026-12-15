@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ComponentProps, FC } from 'react';
 import { expect, screen, waitFor } from 'storybook/test';
 
@@ -164,6 +165,57 @@ export const StaysOpenWhileMovingToContent = meta.story({
     await userEvent.unhover(tooltip);
     await waitFor(() => {
       expect(tooltip).not.toBeVisible();
+    });
+  },
+});
+
+const ControlledTooltip = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <Button
+        onClick={() => {
+          setIsOpen(true);
+        }}
+        type="button"
+      >
+        外から開く
+      </Button>
+      <Button
+        onClick={() => {
+          setIsOpen(false);
+        }}
+        type="button"
+      >
+        外から閉じる
+      </Button>
+      <Tooltip.Root isOpen={isOpen} onChange={setIsOpen} placement="bottom">
+        <Tooltip.Trigger
+          renderItem={(props) => (
+            <Button type="button" {...props}>
+              ヘルプ
+            </Button>
+          )}
+        />
+        <Tooltip.Content>
+          <p>ここに補足情報が表示されます</p>
+        </Tooltip.Content>
+      </Tooltip.Root>
+    </>
+  );
+};
+
+export const Controlled = meta.story({
+  render: () => <ControlledTooltip />,
+  play: async ({ canvas, userEvent }) => {
+    await expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole('button', { name: '外から開く' }));
+    await expect(await screen.findByRole('tooltip')).toBeVisible();
+
+    await userEvent.click(canvas.getByRole('button', { name: '外から閉じる' }));
+    await waitFor(async () => {
+      await expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     });
   },
 });

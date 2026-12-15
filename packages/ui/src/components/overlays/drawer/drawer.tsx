@@ -29,10 +29,12 @@ export const Drawer: FC<
       (
         | {
             isOpen: boolean;
+            defaultOpen?: never;
             renderTrigger?: never;
           }
         | {
             isOpen?: undefined;
+            defaultOpen?: boolean;
             /**
              * The button that opens the drawer, drawn just before it. Spread the
              * props onto a `<button>` (or `Button`): they open the drawer with
@@ -45,7 +47,6 @@ export const Drawer: FC<
         side?: DrawerSide;
         /** Drawn above the children; the only text the drawer is described by. */
         description?: ReactNode;
-        defaultOpen?: boolean;
         /**
          * Called with what the browser did: `false` when the drawer closes
          * (Escape, the close button, a press outside it), `true` when its

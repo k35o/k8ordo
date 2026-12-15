@@ -26,11 +26,8 @@ export type StepperStep = Readonly<{
 
 type Status = 'complete' | 'current' | 'upcoming';
 
-type Props = {
+type BaseProps = {
   steps: readonly StepperStep[];
-  /** いまの段（0 始まり）。 */
-  value?: number;
-  defaultValue?: number;
   /**
    * Called in a transition with the step the user went back to. The steps show
    * it at once and, until a returned promise settles, the list sets
@@ -45,6 +42,19 @@ type Props = {
   OlHTMLAttributes<HTMLOListElement>,
   'className' | 'style' | 'children' | 'onChange' | 'defaultValue'
 >;
+
+type ControlledProps = {
+  /** いまの段（0 始まり）。 */
+  value: number;
+  defaultValue?: never;
+};
+
+type UncontrolledProps = {
+  defaultValue?: number;
+  value?: never;
+};
+
+type Props = BaseProps & (ControlledProps | UncontrolledProps);
 
 export const Stepper: FC<Props> = ({
   steps,

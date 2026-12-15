@@ -8,13 +8,28 @@ import { AccordionItemContext } from './context';
 
 import styles from './accordion-item.module.css';
 
-export const AccordionItem: FC<
-  PropsWithChildren<{
-    isOpen?: boolean;
-    defaultOpen?: boolean;
-    onChange?: (isOpen: boolean) => void;
-  }>
-> = ({ children, isOpen, defaultOpen = false, onChange }) => {
+type BaseProps = PropsWithChildren<{
+  onChange?: (isOpen: boolean) => void;
+}>;
+
+type ControlledProps = {
+  isOpen: boolean;
+  defaultOpen?: never;
+};
+
+type UncontrolledProps = {
+  defaultOpen?: boolean;
+  isOpen?: never;
+};
+
+type Props = BaseProps & (ControlledProps | UncontrolledProps);
+
+export const AccordionItem: FC<Props> = ({
+  children,
+  isOpen,
+  defaultOpen = false,
+  onChange,
+}) => {
   const id = useId();
   const { detailsProps, summaryOnClick } = useDetailsState({
     isOpen,

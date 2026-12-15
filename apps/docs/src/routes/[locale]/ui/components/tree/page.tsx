@@ -66,14 +66,14 @@ export default function TreePage() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '開いている枝（`expandedIds`）と選択（`selectedId`）は、外から渡せます。`changeAction`は選んだ項目の`id`を受け取ります。',
-              en: 'The open branches (`expandedIds`) and the selection (`selectedId`) can be passed in. `changeAction` receives the `id` of the node picked.',
+              ja: "開いている枝（`expandedIds`）と選択（`selectedId`）は、外から渡せます。何も選んでいない`selectedId`は`''`です。`changeAction`は選んだ項目の`id`を受け取ります。",
+              en: "The open branches (`expandedIds`) and the selection (`selectedId`) can be passed in. A `selectedId` of `''` selects nothing. `changeAction` receives the `id` of the node picked.",
             })}
           </Rich>
         </p>
         <ComponentPreview
           code={`const [expandedIds, setExpandedIds] = useState<readonly string[]>(['src']);
-const [selectedId, setSelectedId] = useState<string | null>(null);
+const [selectedId, setSelectedId] = useState('');
 
 <Tree
   expandedIds={expandedIds}

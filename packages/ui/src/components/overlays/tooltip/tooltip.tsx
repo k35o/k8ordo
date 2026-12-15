@@ -77,21 +77,31 @@ const IntentProvider: FC<
   );
 };
 
-export const Root: FC<
-  PropsWithChildren<{
-    placement?: Placement;
-    isOpen?: boolean;
-    defaultOpen?: boolean;
-    onChange?: (isOpen: boolean) => void;
-    /** hover で開くまでの猶予(ms)。ポインタが通過しただけの誤表示を防ぐ。 */
-    openDelay?: number;
-    /**
-     * hover が外れてから閉じるまでの猶予(ms)。ブリッジ（隙間の当たり判定）が
-     * 守れない「content の中央へ斜めに向かう軌跡」を時間側でカバーする。
-     */
-    closeDelay?: number;
-  }>
-> = ({
+type RootBaseProps = PropsWithChildren<{
+  placement?: Placement;
+  onChange?: (isOpen: boolean) => void;
+  /** hover で開くまでの猶予(ms)。ポインタが通過しただけの誤表示を防ぐ。 */
+  openDelay?: number;
+  /**
+   * hover が外れてから閉じるまでの猶予(ms)。ブリッジ（隙間の当たり判定）が
+   * 守れない「content の中央へ斜めに向かう軌跡」を時間側でカバーする。
+   */
+  closeDelay?: number;
+}>;
+
+type ControlledRootProps = {
+  isOpen: boolean;
+  defaultOpen?: never;
+};
+
+type UncontrolledRootProps = {
+  defaultOpen?: boolean;
+  isOpen?: never;
+};
+
+type RootProps = RootBaseProps & (ControlledRootProps | UncontrolledRootProps);
+
+export const Root: FC<RootProps> = ({
   children,
   placement = 'bottom',
   isOpen,

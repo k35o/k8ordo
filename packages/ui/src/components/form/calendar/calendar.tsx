@@ -38,10 +38,7 @@ import { ChevronRightIcon } from '../../icons/chevron-right';
 import focusRing from '../../_internal/focus-ring.module.css';
 import styles from './calendar.module.css';
 
-type Props = {
-  /** `YYYY-MM-DD`。制御モードで未選択を表すときは `null`。 */
-  value?: string | null;
-  defaultValue?: string;
+type BaseProps = {
   /**
    * Called in a transition with the day the user picked (`YYYY-MM-DD`). The
    * calendar shows it at once and, until a returned promise settles, sets
@@ -53,6 +50,19 @@ type Props = {
   /** これより後の日は選べない（`YYYY-MM-DD`）。 */
   max?: string;
 };
+
+type ControlledProps = {
+  /** `YYYY-MM-DD`。未選択は `''`。 */
+  value: string;
+  defaultValue?: never;
+};
+
+type UncontrolledProps = {
+  defaultValue?: string;
+  value?: never;
+};
+
+type Props = BaseProps & (ControlledProps | UncontrolledProps);
 
 export const Calendar: FC<Props> = (props) => (
   <Suspense
@@ -123,16 +133,12 @@ const CalendarBody: FC<Props> = ({
   const max = orUndefined(maxProp);
   // 今日は時計という外部の値なので、描画の中で読み捨てずに購読し、日付が変わったら描き直す
   const today = useSyncExternalStore(subscribeToDateChange, readToday);
-  const shown = useChangeAction<string | null>({
+  const shown = useChangeAction({
     value,
-    defaultValue: defaultValue ?? null,
-    changeAction:
-      changeAction === undefined
-        ? undefined
-        : (next) => (next === null ? undefined : changeAction(next)),
+    defaultValue: defaultValue ?? '',
+    changeAction,
   });
-  const selectedDate =
-    shown.value !== null && isIsoDate(shown.value) ? shown.value : null;
+  const selectedDate = isIsoDate(shown.value) ? shown.value : null;
 
   const [focused, setFocused] = useState(() =>
     clampDate(selectedDate ?? today, min, max),

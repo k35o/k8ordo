@@ -14,7 +14,7 @@ import { ApprovalBar } from './approval-bar';
 
 import styles from './tool-invocation.module.css';
 
-type Props = {
+type BaseProps = {
   name: string;
   state: ToolState;
   input?: unknown;
@@ -26,10 +26,20 @@ type Props = {
   onApprovalResponse?: (
     response: ToolApprovalResponse,
   ) => void | PromiseLike<void>;
-  isOpen?: boolean;
-  defaultOpen?: boolean;
   onChange?: (isOpen: boolean) => void;
 };
+
+type ControlledProps = {
+  isOpen: boolean;
+  defaultOpen?: never;
+};
+
+type UncontrolledProps = {
+  defaultOpen?: boolean;
+  isOpen?: never;
+};
+
+type Props = BaseProps & (ControlledProps | UncontrolledProps);
 
 const stateIcon = (state: ToolState, awaitsUser: boolean): ReactNode => {
   if (awaitsUser) {
