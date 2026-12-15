@@ -38,12 +38,32 @@ const root = document.documentElement;
 
 const pinned = (): string | undefined => root.dataset.colorScheme;
 
+// Firefox は emulateMedia が返った後で、ページの配色を 1 フレームほど遅れて
+// 変える。返っただけで先へ進むと、片付けで light に戻したはずのダークが次の
+// テストに残るので、ページの prefers-color-scheme が変わったのを見届ける
+const emulateScheme = async (scheme: 'light' | 'dark'): Promise<void> => {
+  const query = matchMedia(`(prefers-color-scheme: ${scheme})`);
+  const applied = query.matches
+    ? Promise.resolve()
+    : new Promise<void>((resolve) => {
+        query.addEventListener(
+          'change',
+          () => {
+            resolve();
+          },
+          { once: true },
+        );
+      });
+  await commands.emulateMedia({ colorScheme: scheme });
+  await applied;
+};
+
 const preferDark = async (): Promise<void> => {
-  await commands.emulateMedia({ colorScheme: 'dark' });
+  await emulateScheme('dark');
   onTestFinished(async () => {
     // null はエミュレートをやめ、WebKit は手元の OS の配色に戻る。Playwright の
     // コンテキストの既定の light に戻す
-    await commands.emulateMedia({ colorScheme: 'light' });
+    await emulateScheme('light');
   });
 };
 
@@ -265,9 +285,6 @@ describe('useColorScheme', () => {
 
     await preferDark();
 
-    await vi.waitFor(() => {
-      expect(matchMedia('(prefers-color-scheme: dark)').matches).toBe(true);
-    });
     expect(result.current.scheme).toBe('light');
     expect(pinned()).toBe('light');
   });
