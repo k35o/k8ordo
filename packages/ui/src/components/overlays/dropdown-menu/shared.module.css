@@ -17,7 +17,9 @@
 }
 
 /* 地の色だけのフォーカスは高コントラストでは見分けにくいので、そのときだけ線に
-   色を付ける。透明の線は強制カラーでは塗られて見える */
+   色を付ける。透明の線は強制カラーでは塗られて見える。
+   マウスで指した項目にもフォーカスを移すので、強調は :hover ではなく :focus で
+   描く。マウスの後の focus() には :focus-visible が付かないことがある */
 .item {
   display: block;
   width: 100%;
@@ -32,7 +34,7 @@
   transition-duration: var(--duration-fast);
   transition-timing-function: var(--easing-out);
 
-  &:focus-visible {
+  &:focus {
     background-color: var(--color-bg-subtle);
     outline-style: solid;
     outline-width: 2px;
@@ -40,12 +42,6 @@
 
   @media (prefers-contrast: more) {
     outline-color: var(--color-border-base);
-  }
-}
-
-@media (hover: hover) {
-  .item:hover {
-    background-color: var(--color-bg-subtle);
   }
 }
 

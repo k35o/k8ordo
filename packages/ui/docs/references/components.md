@@ -2693,6 +2693,13 @@ import { DropdownMenu } from '@k8ordo/ui';
 </DropdownMenu.Root>;
 ```
 
+One item of an open menu is active: the one with focus, which the arrow keys
+move from and which alone is highlighted. Moving the mouse over an item makes it
+the active one, so the item under the pointer and the one the keys continue from
+never differ; it takes focus without scrolling the page. Only a moving pointer
+does that: items the keys scroll under a pointer at rest do not take focus from
+the active one.
+
 An item is an action or a link. With `onAction` it renders a `<button
 role="menuitem">` and calls `onAction` when chosen. With `href` it renders an
 `<a role="menuitem">`: choosing it closes the menu and leaves the navigation to
@@ -2783,7 +2790,7 @@ Props (DropdownMenu.RadioItem):
 - `label`: `string` (required)
 - `value`: `string` (required)
 
-`DropdownMenu.SubMenu` is a nested menu. Hovering or clicking the `label` row, or opening it from the keyboard, opens the child menu to the right; it is a popover nested in the menu's, so closing the menu closes it too.
+`DropdownMenu.SubMenu` is a nested menu. Moving the mouse onto or clicking the `label` row, or opening it from the keyboard, opens the child menu to the right; it is a popover nested in the menu's, so closing the menu closes it too. Moving to another item of the menu while it is open closes it, unless the move is into the child menu.
 
 Props (DropdownMenu.SubMenu):
 

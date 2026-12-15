@@ -1,7 +1,12 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import type { Dispatch, KeyboardEvent, SetStateAction } from 'react';
+import type {
+  Dispatch,
+  KeyboardEvent,
+  PointerEvent,
+  SetStateAction,
+} from 'react';
 
 export type ListItemProps = {
   id: string;
@@ -13,6 +18,7 @@ export type ListItemProps = {
 export type ListNavigation = {
   getContentProps: () => {
     onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
+    onPointerMove: (event: PointerEvent<HTMLElement>) => void;
   };
   /** `id` は項目自身の `useId`。項目の順番は DOM の並びで決まる */
   getItemProps: (id: string) => ListItemProps;
@@ -47,6 +53,11 @@ const inDocumentOrder = (items: ReadonlySet<HTMLElement>): HTMLElement[] =>
  * サブメニューのようにフォーカスを奪ってはいけない場合は activateInitial を呼ばず、
  * キーボード開時だけ activateFirst する。
  *
+ * マウスを動かして指した項目もアクティブにする（フォーカスを移す）ので、強調
+ * される項目と矢印キーの起点はいつも 1 つになる。キーで送った一覧が止まった
+ * ポインタの下を流れても項目を奪わないよう、mouseenter ではなくポインタの移動で
+ * 指す。
+ *
  * 項目は index を受け取らない。子を合成するメニューでは、項目が自分の位置を
  * 知るには親が数えて注入するしかなく、条件付きで出し入れすると数え直しになる。
  * 登録された要素を DOM の順に並べ直せば、描かれた並びがそのまま順番になる。
@@ -65,7 +76,7 @@ export const useListNavigation = ({
       return;
     }
     for (const item of itemElementsRef.current) {
-      if (item.id === activeId) {
+      if (item.id === activeId && document.activeElement !== item) {
         item.focus();
       }
     }
@@ -127,8 +138,23 @@ export const useListNavigation = ({
     }
   };
 
+  // 項目ごとではなく一覧で受ける。項目の props は renderAnchor に渡す公開の形で、
+  // 増やすと自前のリンクの部品がそれを展開し忘れる
+  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
+    const { target } = event;
+    if (event.pointerType !== 'mouse' || !(target instanceof Node)) {
+      return;
+    }
+    for (const item of itemElementsRef.current) {
+      if (item.contains(target) && document.activeElement !== item) {
+        // 指しただけでページやパネルをスクロールさせない
+        item.focus({ preventScroll: true });
+      }
+    }
+  };
+
   return {
-    getContentProps: () => ({ onKeyDown }),
+    getContentProps: () => ({ onKeyDown, onPointerMove }),
     getItemProps: (id) => ({
       id,
       ref: (node) => {

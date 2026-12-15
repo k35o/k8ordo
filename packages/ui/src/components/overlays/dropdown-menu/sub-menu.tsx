@@ -2,7 +2,13 @@
 
 import { clsx } from 'clsx';
 import { useId, useRef, useState } from 'react';
-import type { FC, KeyboardEvent, PropsWithChildren } from 'react';
+import type {
+  FC,
+  FocusEvent,
+  KeyboardEvent,
+  PointerEvent,
+  PropsWithChildren,
+} from 'react';
 
 import { mergeRefs } from '../../../helpers';
 import { ChevronRightIcon } from '../../icons/chevron-right';
@@ -135,6 +141,25 @@ const SubMenuInner: FC<
 
   const updateSafeTriangle = useSafeTriangle(panelRef, canHover);
 
+  // mouseenter で開くと、キーで送ったメニューが止まったポインタの下を流れた
+  // だけで開いてしまう。項目と同じく、ポインタを動かしたときだけ開く
+  const handleTriggerPointerMove = (event: PointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType === 'mouse') {
+      intent.hoverStart();
+    }
+    updateSafeTriangle(event);
+  };
+
+  // 指して開いたまま矢印キーで隣の項目へ移ると、開いたトリガーと移った先が
+  // 両方強調される。サブメニューの中へ移ったとき以外は閉じる
+  const handleTriggerBlur = (event: FocusEvent<HTMLButtonElement>) => {
+    const next = event.relatedTarget;
+    if (next === null || (panelRef.current?.contains(next) ?? false)) {
+      return;
+    }
+    popover.hide();
+  };
+
   const parentItemProps = parentMenu.getItemProps(id);
 
   return (
@@ -147,10 +172,10 @@ const SubMenuInner: FC<
           canHover && styles.safeTriangle,
         )}
         data-submenu-trigger=""
+        onBlur={handleTriggerBlur}
         onKeyDown={handleTriggerKeyDown}
-        onMouseEnter={intent.hoverStart}
         onMouseLeave={intent.hoverEnd}
-        onPointerMove={updateSafeTriangle}
+        onPointerMove={handleTriggerPointerMove}
         popoverTarget={popoverIdOf(popover.rootId)}
         // hover で開いた直後のクリックで閉じてしまわないよう、クリックは開く専用。
         // 閉じる操作は light dismiss / Escape / ArrowLeft が担う。
@@ -172,6 +197,7 @@ const SubMenuInner: FC<
               onKeyDown={handlePanelKeyDown}
               onMouseEnter={intent.hoverStart}
               onMouseLeave={intent.hoverEnd}
+              onPointerMove={navContentProps.onPointerMove}
               ref={panelRef}
               role="menu"
               tabIndex={-1}
