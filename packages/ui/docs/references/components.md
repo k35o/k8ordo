@@ -1727,9 +1727,23 @@ import { Code } from '@k8ordo/ui';
 <Code>{`const x = 1;`}</Code>;
 ```
 
+With `previewColors`, each CSS color value in the text gets a swatch before it,
+named for assistive technology (`color` wording: "Color: #ff0080" in `en`).
+It finds the color functions of CSS Color 4 (`rgb()`, `hsl()`, `hwb()`,
+`lab()`, `lch()`, `oklab()`, `oklch()`, `color()`, and the `rgba()` /
+`hsla()` aliases), hex colors of 3, 4, 6, or 8 digits, and the common color
+names (`red`, `teal`, …). It reads the text on the server, so the swatches are
+in the first HTML; a function whose arguments the browser cannot read gets an
+empty swatch. Under forced colors a swatch keeps its own color.
+
+```tsx
+<Code previewColors>{`color: oklch(70% 0.15 200);`}</Code>
+```
+
 Props:
 
 - `children`: `string` (required)
+- `previewColors`: `boolean` (default: `false`)
 - Other props are forwarded to `HTMLAttributes<HTMLElement>`, except `className` / `style`.
 
 ### CodeBlock

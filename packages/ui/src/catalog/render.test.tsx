@@ -633,6 +633,21 @@ describe('入力欄の描画', () => {
   });
 });
 
+describe('Code の描画', () => {
+  it('previewColors を書いたときだけ、色の値に見本を付ける', () => {
+    const code = 'color: #ff0080';
+
+    expect(
+      renderToStaticMarkup(renderers.Code({ props: { code } })),
+    ).not.toContain('role="img"');
+    expect(
+      renderToStaticMarkup(
+        renderers.Code({ props: { code, previewColors: true } }),
+      ),
+    ).toMatch(/<span aria-label="色: #ff0080"[^>]* role="img"/u);
+  });
+});
+
 describe('Toast の描画', () => {
   const toast = {
     props: { triggerLabel: '通知を表示', tone: 'success', message: '保存した' },

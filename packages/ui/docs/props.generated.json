@@ -1170,6 +1170,12 @@
           "types": ["string"],
           "defaultValue": null,
           "required": true
+        },
+        {
+          "name": "previewColors",
+          "types": ["boolean"],
+          "defaultValue": "false",
+          "required": false
         }
       ],
       "inherits": "HTMLAttributes<HTMLElement>",
