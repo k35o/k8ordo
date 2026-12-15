@@ -30,6 +30,15 @@ const subscribeNever = (): (() => void) => () => {
   // 通知は起きない
 };
 
+const subscribeVisibility = (onChange: () => void): (() => void) => {
+  document.addEventListener('visibilitychange', onChange);
+  return () => {
+    document.removeEventListener('visibilitychange', onChange);
+  };
+};
+
+const isDocumentHidden = (): boolean => document.visibilityState === 'hidden';
+
 const FOCUSABLE_SELECTOR =
   'a[href], button:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
@@ -243,7 +252,12 @@ export const ToastLayer: FC<
     () => portalRef?.current ?? document.body,
     () => null,
   );
-  const isPaused = state.isHovered || state.isFocused;
+  const isHidden = useSyncExternalStore(
+    subscribeVisibility,
+    isDocumentHidden,
+    () => false,
+  );
+  const isPaused = state.isHovered || state.isFocused || isHidden;
 
   return (
     <ToastStoreContext value={store}>
