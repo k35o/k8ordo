@@ -1,12 +1,70 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
+import { describe, expect, it, onTestFinished, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
 
 import { Dialog } from '.';
+import { Button } from '../../buttons/button';
 
 import '../../../styles/index.css';
 
 const backdropCorner = { coords: { x: 4, y: 4 } };
+
+const LongPage = () => (
+  <>
+    <Dialog
+      label="設定"
+      renderTrigger={(trigger) => <Button {...trigger}>設定を開く</Button>}
+    >
+      <p>本文の段落</p>
+    </Dialog>
+    <div style={{ blockSize: '300vh' }}>長い本文</div>
+  </>
+);
+
+const waitForScrolling = async () => {
+  await new Promise((resolve) => {
+    setTimeout(resolve, 300);
+  });
+};
+
+describe('Dialog を開いたページ', () => {
+  it('スクロールを止めたビューポートに、スクロールバーの溝を残す', async () => {
+    // 試験のブラウザはビューポートのスクロールバーに幅を取らない（Chromium は隠し、
+    // macOS の Firefox と WebKit は重ねて描く）ので、開く前後の幅は比べられない。
+    // ビューポートに効くのはルート要素の overflow と scrollbar-gutter なので、そこを読む
+    await render(<LongPage />);
+
+    await userEvent.click(page.getByRole('button', { name: '設定を開く' }));
+    await expect
+      .element(page.getByRole('dialog', { name: '設定' }))
+      .toBeVisible();
+
+    const root = getComputedStyle(document.documentElement);
+    expect({
+      overflow: root.overflow,
+      scrollbarGutter: root.scrollbarGutter,
+    }).toStrictEqual({ overflow: 'hidden', scrollbarGutter: 'stable' });
+  });
+
+  it('開いている間はページがスクロールせず、閉じるとまたスクロールする', async () => {
+    await render(<LongPage />);
+    onTestFinished(() => {
+      window.scrollTo(0, 0);
+    });
+    const dialog = page.getByRole('dialog', { name: '設定' });
+    await userEvent.click(page.getByRole('button', { name: '設定を開く' }));
+    await expect.element(dialog).toBeVisible();
+
+    await userEvent.wheel(dialog, { delta: { y: 200 } });
+    await waitForScrolling();
+    expect(window.scrollY).toBe(0);
+
+    await userEvent.keyboard('{Escape}');
+    await expect.element(dialog).not.toBeInTheDocument();
+    await userEvent.wheel(page.getByText('長い本文'), { delta: { y: 200 } });
+    await expect.poll(() => window.scrollY).toBeGreaterThan(0);
+  });
+});
 
 // 押してから離すまでの間に要素をまたぐ操作は、ストーリーの合成のポインタでは
 // 起きない（click の届き先をブラウザが決めない）ので、本物の入力で確かめる。
