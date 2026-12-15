@@ -157,7 +157,8 @@ export const Modal: FC<
 
   // click は押した要素と離した要素の共通の祖先に届くので、中の文字を選んで背景で
   // 離しても <dialog> に届く。
-  // <dialog closedby="any"> がこの扱いそのものなので、Baseline になったら消す
+  // <dialog closedby="any"> は、Firefox と WebKit では背景をタップして閉じると、
+  // そのタップが下の要素まで押してしまう（Firefox は bug 2022750）
   const pressedOnBackdropRef = useRef(false);
   const dismissible = role !== 'alertdialog';
 
