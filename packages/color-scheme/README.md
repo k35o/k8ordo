@@ -2,7 +2,7 @@
 
 Light and dark mode for React, with the visitor's choice stored and on screen from the first paint.
 
-Declare the scheme once with `defineColorScheme`. An inline script puts the `dark` class on `<html>` before the page paints, so a visitor who chose dark never sees the light page first, and `useColorScheme` returns `[value, update]` for a switcher. A visitor who never chose follows the system, and a choice made in one tab reaches every other tab.
+Declare the scheme once with `defineColorScheme`. An inline script pins the visitor's choice on `<html>` before the page paints, so a visitor who chose dark never sees the light page first, and `useColorScheme` returns `[value, update]` for a switcher. A visitor who never chose follows the system through the stylesheet alone, and a choice made in one tab reaches every other tab.
 
 Like every [k8ordo](https://ordo.k8o.me) package it assumes React 19 and Server Components, uses only what has reached Baseline newly available, and ships no polyfills.
 

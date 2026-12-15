@@ -11,6 +11,7 @@ import {
   vi,
 } from 'vite-plus/test';
 import { renderHook } from 'vitest-browser-react';
+import { commands } from 'vitest/browser';
 
 import * as main from './index';
 import { ColorSchemeProvider, useColorScheme } from './provider';
@@ -24,9 +25,27 @@ import type { ColorSchemePreference } from './scheme';
 import { ColorSchemeScript } from './script';
 import { resetColorScheme } from './testing';
 
+declare module 'vitest/browser' {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- augmentation needs a merge-open interface
+  interface BrowserCommands {
+    emulateMedia: (options: { colorScheme: 'light' | 'dark' }) => Promise<void>;
+  }
+}
+
 type Options = Parameters<typeof defineColorScheme>[0];
 
 const root = document.documentElement;
+
+const pinned = (): string | undefined => root.dataset.colorScheme;
+
+const preferDark = async (): Promise<void> => {
+  await commands.emulateMedia({ colorScheme: 'dark' });
+  onTestFinished(async () => {
+    // null はエミュレートをやめ、WebKit は手元の OS の配色に戻る。Playwright の
+    // コンテキストの既定の light に戻す
+    await commands.emulateMedia({ colorScheme: 'light' });
+  });
+};
 
 const themeColor = { light: '#fafafa', dark: '#18181b' } as const;
 
@@ -93,21 +112,21 @@ it('offers resetColorScheme from the testing entry, and keeps the preference’s
 });
 
 describe('resetColorScheme', () => {
-  it('puts back what a visit left: the stored choice, the class, the theme colour and the store', async () => {
+  it('puts back what a visit left: the stored choice, the attribute, the theme colour and the store', async () => {
     run({ themeColor });
     const first = await renderHook(() => useChoice(), {
       wrapper: SystemByDefault,
     });
     first.result.current.setPreference('dark');
     await vi.waitFor(() => {
-      expect(root.classList.contains('dark')).toBe(true);
+      expect(pinned()).toBe('dark');
     });
     await first.unmount();
 
     resetColorScheme();
 
     expect(localStorage.getItem(colorSchemeState.storageKey)).toBeNull();
-    expect(root.classList.contains('dark')).toBe(false);
+    expect(pinned()).toBeUndefined();
     expect(document.querySelector('meta[name="theme-color"]')).toBeNull();
     const next = await renderHook(() => useChoice(), {
       wrapper: SystemByDefault,
@@ -150,10 +169,10 @@ describe('useColorScheme', () => {
     });
 
     expect(result.current.scheme).toBe('light');
-    expect(root.classList.contains('dark')).toBe(false);
+    expect(pinned()).toBe('light');
   });
 
-  it('follows the system when nothing is stored', async () => {
+  it('follows the system when nothing is stored, and pins nothing on <html>', async () => {
     const { result } = await renderHook(() => useChoice(), {
       wrapper: SystemByDefault,
     });
@@ -161,26 +180,26 @@ describe('useColorScheme', () => {
     // The test browser prefers light, which is what "system" resolves to.
     expect(result.current.preference).toBe('system');
     expect(result.current.scheme).toBe('light');
-    expect(root.classList.contains('dark')).toBe(false);
+    expect(pinned()).toBeUndefined();
   });
 
-  it('starts from the default the provider was given, until the visitor chooses', async () => {
+  it('pins the default the provider was given, until the visitor chooses', async () => {
     const { result } = await renderHook(() => useChoice(), {
       wrapper: DarkByDefault,
     });
 
     expect(result.current.preference).toBe('system');
     expect(result.current.scheme).toBe('dark');
-    expect(root.classList.contains('dark')).toBe(true);
+    expect(pinned()).toBe('dark');
 
     result.current.setPreference('light');
     await vi.waitFor(() => {
       expect(result.current.scheme).toBe('light');
     });
-    expect(root.classList.contains('dark')).toBe(false);
+    expect(pinned()).toBe('light');
   });
 
-  it('stores a preference, puts the class on <html>, and takes it off again', async () => {
+  it('stores a preference, pins it on <html>, and takes the pin off again for the system', async () => {
     const { result } = await renderHook(() => useChoice(), {
       wrapper: SystemByDefault,
     });
@@ -190,20 +209,67 @@ describe('useColorScheme', () => {
       expect(result.current.scheme).toBe('dark');
     });
     expect(result.current.preference).toBe('dark');
-    expect(root.classList.contains('dark')).toBe(true);
+    expect(pinned()).toBe('dark');
     expect(localStorage.getItem(colorSchemeState.storageKey)).toContain(
       '"preference":"dark"',
     );
 
+    result.current.setPreference('light');
+    await vi.waitFor(() => {
+      expect(pinned()).toBe('light');
+    });
+    expect(result.current.scheme).toBe('light');
+
     result.current.setPreference('system');
     await vi.waitFor(() => {
-      expect(result.current.scheme).toBe('light');
+      expect(pinned()).toBeUndefined();
     });
     expect(result.current.preference).toBe('system');
-    expect(root.classList.contains('dark')).toBe(false);
+    expect(result.current.scheme).toBe('light');
     expect(localStorage.getItem(colorSchemeState.storageKey)).not.toContain(
       'preference',
     );
+  });
+
+  it('leaves <html> alone when the system changes, and still names the scheme the system now gives', async () => {
+    const { result } = await renderHook(() => useChoice(), {
+      wrapper: SystemByDefault,
+    });
+    const records: MutationRecord[] = [];
+    const observer = new MutationObserver((each) => {
+      records.push(...each);
+    });
+    observer.observe(root, { attributes: true });
+    onTestFinished(() => {
+      observer.disconnect();
+    });
+
+    await preferDark();
+    await vi.waitFor(() => {
+      expect(result.current.scheme).toBe('dark');
+    });
+    records.push(...observer.takeRecords());
+
+    expect(records).toStrictEqual([]);
+    expect(pinned()).toBeUndefined();
+  });
+
+  it('keeps a pinned scheme on <html> whatever the system says', async () => {
+    const { result } = await renderHook(() => useChoice(), {
+      wrapper: SystemByDefault,
+    });
+    result.current.setPreference('light');
+    await vi.waitFor(() => {
+      expect(pinned()).toBe('light');
+    });
+
+    await preferDark();
+
+    await vi.waitFor(() => {
+      expect(matchMedia('(prefers-color-scheme: dark)').matches).toBe(true);
+    });
+    expect(result.current.scheme).toBe('light');
+    expect(pinned()).toBe('light');
   });
 
   it('hands out @k8ordo/state’s update: a patch from the current choice, and a handle that settles once it is stored', async () => {
@@ -251,7 +317,7 @@ describe('useColorScheme', () => {
       expect(result.current.scheme).toBe('dark');
     });
     expect(result.current.preference).toBe('dark');
-    expect(root.classList.contains('dark')).toBe(true);
+    expect(pinned()).toBe('dark');
   });
 
   it('keeps the theme colour with what the visitor picks, and hands it back to the system on system', async () => {
@@ -319,20 +385,20 @@ const hydrateStoredDark = async (): Promise<string> => {
 };
 
 describe('ColorSchemeProvider under hydration', () => {
-  it('writes nothing around its children, and never takes off the class the script put on', async () => {
+  it('writes nothing around its children, and never moves the pin off the one the script wrote', async () => {
     localStorage.setItem(
       colorSchemeState.storageKey,
       JSON.stringify({ preference: 'dark' }),
     );
     // What the inline script did before React loaded.
-    root.classList.add('dark');
+    root.dataset.colorScheme = 'dark';
     const seen: Array<string | null> = [];
     const observer = new MutationObserver((records) => {
       for (const record of records) seen.push(record.oldValue);
     });
     observer.observe(root, {
       attributes: true,
-      attributeFilter: ['class'],
+      attributeFilter: ['data-color-scheme'],
       attributeOldValue: true,
     });
 
@@ -341,11 +407,44 @@ describe('ColorSchemeProvider under hydration', () => {
     observer.disconnect();
 
     expect(html).toBe('<span>light</span>');
-    // A record whose old value lacks the class is a moment it was off.
-    expect(
-      seen.filter((value) => !String(value).includes('dark')),
-    ).toStrictEqual([]);
-    expect(root.classList.contains('dark')).toBe(true);
+    expect(seen.filter((value) => value !== 'dark')).toStrictEqual([]);
+    expect(pinned()).toBe('dark');
+  });
+
+  it('pins nothing on <html> for a visitor who follows a dark system', async () => {
+    await preferDark();
+    const records: MutationRecord[] = [];
+    const observer = new MutationObserver((each) => {
+      records.push(...each);
+    });
+    observer.observe(root, { attributes: true });
+    const committed: string[] = [];
+    const app = (
+      <ColorSchemeProvider scheme={defineColorScheme()}>
+        <Probe
+          onCommit={(scheme) => {
+            committed.push(scheme);
+          }}
+        />
+      </ColorSchemeProvider>
+    );
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(app);
+    document.body.append(container);
+    const hydrated = hydrateRoot(container, app);
+    onTestFinished(() => {
+      hydrated.unmount();
+      container.remove();
+    });
+
+    await vi.waitFor(() => {
+      expect(committed).toContain('dark');
+    });
+    records.push(...observer.takeRecords());
+    observer.disconnect();
+
+    expect(records).toStrictEqual([]);
+    expect(pinned()).toBeUndefined();
   });
 
   it('never moves the theme colour off the one the script chose', async () => {
@@ -436,7 +535,7 @@ describe('ColorSchemeScript', () => {
       expect(recoverable).toStrictEqual([]);
       expect(container.querySelector('script')).toBe(script);
       // innerHTML の script は動かず、hydrate も動かさない
-      expect(root.classList.contains('dark')).toBe(false);
+      expect(pinned()).toBeUndefined();
       expect(themeColorOf(document)).toBeUndefined();
     },
   );
@@ -471,7 +570,7 @@ describe('colorSchemeScriptHash', () => {
     const framed = await underPolicy(`script-src ${hash}`, {
       defaultPreference: 'dark',
     });
-    expect(framed.documentElement.classList.contains('dark')).toBe(true);
+    expect(framed.documentElement.dataset.colorScheme).toBe('dark');
   });
 
   it('is what a policy has to name: without it the script is refused', async () => {
@@ -479,7 +578,7 @@ describe('colorSchemeScriptHash', () => {
       `script-src ${await colorSchemeScriptHash(defineColorScheme({ defaultPreference: 'light' }))}`,
       { defaultPreference: 'dark' },
     );
-    expect(framed.documentElement.classList.contains('dark')).toBe(false);
+    expect(framed.documentElement.dataset.colorScheme).toBeUndefined();
   });
 
   it('carries the theme colour, so the hash of a script without it is refused', async () => {
@@ -494,42 +593,50 @@ describe('colorSchemeScriptHash', () => {
       `script-src ${await colorSchemeScriptHash(defineColorScheme({ defaultPreference: 'dark' }))}`,
       options,
     );
-    expect(refused.documentElement.classList.contains('dark')).toBe(false);
+    expect(refused.documentElement.dataset.colorScheme).toBeUndefined();
     expect(themeColorOf(refused)).toBeUndefined();
   });
 });
 
 describe('the inline script', () => {
-  it('puts the class on before hydration when dark is stored', () => {
+  it('pins the stored choice before hydration', () => {
     localStorage.setItem(
       colorSchemeState.storageKey,
       JSON.stringify({ preference: 'dark' }),
     );
     run();
-    expect(root.classList.contains('dark')).toBe(true);
+    expect(pinned()).toBe('dark');
   });
 
-  it('starts from the default when nothing is stored', () => {
+  it('pins the default when nothing is stored, and the stored choice over it', () => {
     run({ defaultPreference: 'dark' });
-    expect(root.classList.contains('dark')).toBe(true);
-  });
+    expect(pinned()).toBe('dark');
 
-  it('leaves it off for light, and reads anything else as nothing chosen', () => {
     localStorage.setItem(
       colorSchemeState.storageKey,
       JSON.stringify({ preference: 'light' }),
     );
     run({ defaultPreference: 'dark' });
-    expect(root.classList.contains('dark')).toBe(false);
+    expect(pinned()).toBe('light');
+  });
 
-    // A row the fields would refuse is nothing chosen — the system, light here.
-    localStorage.setItem(colorSchemeState.storageKey, '{"preference":"sepia"}');
+  it('pins nothing while nothing is chosen and the default is the system, even when the system is dark', async () => {
+    await preferDark();
+
     run();
-    expect(root.classList.contains('dark')).toBe(false);
 
+    expect(pinned()).toBeUndefined();
+  });
+
+  it('reads a row the fields would refuse as nothing chosen', () => {
+    localStorage.setItem(colorSchemeState.storageKey, '{"preference":"sepia"}');
+    run({ defaultPreference: 'dark' });
+    expect(pinned()).toBe('dark');
+
+    delete root.dataset.colorScheme;
     localStorage.setItem(colorSchemeState.storageKey, 'not json');
     run();
-    expect(root.classList.contains('dark')).toBe(false);
+    expect(pinned()).toBeUndefined();
   });
 });
 

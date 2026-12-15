@@ -63,7 +63,11 @@ pnpm check         # check:write to auto-fix
   the framework aims an application's build at them, and
   `@k8ordo/ui/css-target` hands them to an application built without the
   framework, so either way Lightning CSS leaves ui's `light-dark()`,
-  `:dir()` and nesting as written. Plus every name the family keeps on `globalThis`, even
+  `:dir()` and nesting as written. And the attribute that pins the colour
+  scheme (`COLOR_SCHEME_ATTRIBUTE`): color-scheme writes it on `<html>`, and
+  ui's stylesheet reads it. A stylesheet cannot import the name, so ui's
+  `tokens-css` test sets the attribute by this constant and reads the
+  colours back. Plus every name the family keeps on `globalThis`, even
   one only its owner reads (`uiMessagesSlot`, `formMessagesSlot`,
   `envSourcesSlot`), so the
   list is whole. Anything else stays in its package.
@@ -87,6 +91,7 @@ src/
   navigation.ts     routerIntercepts, NavigationFacts
   not-found.ts      NOT_FOUND_BRAND
   targets.ts        newlyAvailableTargets, Targets: the browsers Baseline has newly available, as Vite's targets
+  color-scheme.ts   COLOR_SCHEME_ATTRIBUTE, the attribute that pins the colour scheme
   index.ts
 ```
 

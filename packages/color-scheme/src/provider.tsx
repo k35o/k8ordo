@@ -1,5 +1,6 @@
 'use client';
 
+import { COLOR_SCHEME_ATTRIBUTE } from '@k8ordo/contracts';
 import { useAppState } from '@k8ordo/state';
 import {
   createContext,
@@ -12,7 +13,6 @@ import type { ReactNode } from 'react';
 
 import {
   colorSchemeState,
-  DARK_CLASS,
   DARK_QUERY,
   pinnedScheme,
   resolve,
@@ -81,10 +81,12 @@ export type ColorSchemeProviderProps = {
 /**
  * The one place the scheme is decided and written after the first paint.
  * Goes in the root layout, inside `<body>`, around everything: it keeps the
- * class on `<html>` — and the theme-color `<meta>` `ColorSchemeScript`
- * wrote, when it was given the colours — in step with the stored preference
- * and the system, and hands `useColorScheme` what it reads and the way to
- * change it. What the page shows before the first paint is
+ * `data-color-scheme` attribute on `<html>` — written only while a scheme
+ * is pinned, so the stylesheet follows the system otherwise — and the
+ * theme-color `<meta>` `ColorSchemeScript` wrote, when it was given the
+ * colours, in step with the stored preference. It reads the system, and
+ * never writes it, for the scheme `useColorScheme` hands out with the way
+ * to change it. What the page shows before the first paint is
  * `ColorSchemeScript`'s, in `<head>`.
  */
 export function ColorSchemeProvider({
@@ -103,11 +105,11 @@ export function ColorSchemeProvider({
 
   useEffect(() => {
     if (!readsStore) return;
-    document.documentElement.classList.toggle(DARK_CLASS, scheme === 'dark');
-  }, [readsStore, scheme]);
-
-  useEffect(() => {
-    if (!readsStore) return;
+    if (pinned === undefined) {
+      document.documentElement.removeAttribute(COLOR_SCHEME_ATTRIBUTE);
+    } else {
+      document.documentElement.setAttribute(COLOR_SCHEME_ATTRIBUTE, pinned);
+    }
     for (const each of ['light', 'dark'] as const) {
       const meta = document.querySelector<HTMLMetaElement>(
         `meta[${THEME_COLOR_ATTRIBUTE}="${each}"]`,
@@ -128,7 +130,7 @@ export function ColorSchemeProvider({
  * `[{ scheme, preference }, update]` from the provider above: the scheme on
  * screen, what the visitor chose, and `@k8ordo/state`'s `update` of that
  * choice, which the provider subscribes to — so a write anywhere moves the
- * class on `<html>`, here and in every other tab.
+ * attribute on `<html>`, here and in every other tab.
  */
 export function useColorScheme(): readonly [
   ColorSchemeValues,

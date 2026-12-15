@@ -1,6 +1,6 @@
 # ColorSchemeScript
 
-The inline script that puts the `dark` class on `<html>` before the page paints, and the hash a Content Security Policy needs to allow it.
+The inline script that pins the scheme on `<html>` before the page paints, and the hash a Content Security Policy needs to allow it.
 
 ## `ColorSchemeScript`
 
@@ -29,14 +29,14 @@ A `<script>` element, with `nonce` when given.
 - When the browser parses it, the script:
   1. reads the stored choice with `@k8ordo/state`'s `inlineRead()`, which gives `null` for no value, a value that is not JSON, or blocked storage;
   2. takes the choice when it is exactly `'light'` or `'dark'`, else `defaultPreference`;
-  3. adds `dark` to `<html>` when that is `'dark'`, or when it is `'system'` and `prefers-color-scheme: dark` matches. It only adds the class, never removes it;
+  3. sets `data-color-scheme` on `<html>` to it when it is `'light'` or `'dark'`. For `'system'` it writes nothing and leaves the scheme to the stylesheet's `prefers-color-scheme`; it never reads the system itself;
   4. with `themeColor`, appends the two `<meta name="theme-color">` described in [Theme color](theme-color.md).
-- It must come before the stylesheets. A script after a stylesheet waits for it to load, and the browser may paint the light page meanwhile.
+- It must come before the stylesheets. A script after a stylesheet waits for it to load, and the browser may paint the system's scheme meanwhile.
 - `@k8ordo/framework` places it right after `<meta charset>` (and the policy `<meta>` in static mode). React writes hoisted stylesheets ahead of the head's own children, so outside the framework, check the HTML.
 - It is a Client Component with no state or effect. Only its props reach a page's RSC payload, not the script text. The server render and the hydration render compute the same text.
 - Hydration finds the same node and does not run it again.
-- React does not run an inline `<script>` it creates in the browser, so in an app with no server render the script does nothing. The provider then puts the class on after hydration.
-- With the script blocked by a policy, a dark visitor sees the light page until the provider's effect runs, and the theme-color `<meta>` are never written.
+- React does not run an inline `<script>` it creates in the browser, so in an app with no server render the script does nothing. The provider then pins the choice after hydration.
+- With the script blocked by a policy, a visitor who chose a scheme sees the system's until the provider's effect runs, and the theme-color `<meta>` are never written.
 
 ### Example
 
