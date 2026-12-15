@@ -6,9 +6,13 @@
   flex-direction: column;
 }
 
+/* column-reverse は並びを逆にするためではなく、スクロールの原点を下端に置くため。
+   そうすると、下端にいる間は内容が伸びても下端が見えたままになる */
 .messages {
+  display: flex;
   min-height: 0;
   flex: 1;
+  flex-direction: column-reverse;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -17,6 +21,8 @@
   display: flex;
   flex-direction: column;
   gap: calc(var(--spacing) * 6);
+  /* 原点が下端なので、短い会話を上に寄せるには余りを下に回す */
+  margin-block-end: auto;
   padding: calc(var(--spacing) * 4);
 }
 

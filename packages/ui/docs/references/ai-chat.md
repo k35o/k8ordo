@@ -115,7 +115,7 @@ export function Chat() {
 
 ## Conversation
 
-The scrolling region for the conversation log, as a compound component. It sticks to the bottom and auto-scrolls on a new message. Once you scroll away from the bottom, a `ScrollButton` appears.
+The scrolling region for the conversation log, as a compound component. It opens at the bottom, already in the server-rendered page, and follows new messages while you stay there. Once you scroll away from the bottom, a `ScrollButton` appears.
 
 ```tsx
 import { Conversation } from '@k8ordo/ui/ai';

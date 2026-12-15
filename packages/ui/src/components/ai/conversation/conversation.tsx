@@ -1,13 +1,12 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { FC, ReactNode } from 'react';
 
 import { createSafeContext } from '../../../helpers/create-safe-context';
 import { getMessages } from '../../../i18n/current';
 import { InView } from '../../_internal/in-view';
-import { Resize } from '../../_internal/resize';
 import { ChevronDownIcon } from '../../icons/chevron-down';
 
 import focusRing from '../../_internal/focus-ring.module.css';
@@ -22,43 +21,25 @@ const [ConversationProvider, useConversationContext] = createSafeContext<{
   viewport: HTMLDivElement | null;
   setViewport: (el: HTMLDivElement | null) => void;
   updateAtBottom: (next: boolean) => void;
-  followContent: () => void;
 }>('Conversation: no <Conversation.Root> above it');
 
 export const Root: FC<{ children: ReactNode }> = ({ children }) => {
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
   const [isAtBottom, setIsAtBottom] = useState(true);
-  const isAtBottomRef = useRef(true);
-
-  const updateAtBottom = useCallback((next: boolean) => {
-    isAtBottomRef.current = next;
-    setIsAtBottom(next);
-  }, []);
 
   const scrollToBottom = useCallback(
     (behavior: ScrollBehavior = 'smooth') => {
       if (!viewport) {
         return;
       }
+      // 原点は下端（column-reverse）なので、下端は 0
       viewport.scrollTo({
-        top: viewport.scrollHeight,
+        top: 0,
         behavior: prefersReducedMotion() ? 'instant' : behavior,
       });
     },
     [viewport],
   );
-
-  const followContent = useCallback(() => {
-    if (isAtBottomRef.current && viewport) {
-      viewport.scrollTo({ top: viewport.scrollHeight, behavior: 'instant' });
-    }
-  }, [viewport]);
-
-  useEffect(() => {
-    if (viewport) {
-      viewport.scrollTo({ top: viewport.scrollHeight, behavior: 'instant' });
-    }
-  }, [viewport]);
 
   const contextValue = useMemo(
     () => ({
@@ -66,10 +47,9 @@ export const Root: FC<{ children: ReactNode }> = ({ children }) => {
       scrollToBottom,
       viewport,
       setViewport,
-      updateAtBottom,
-      followContent,
+      updateAtBottom: setIsAtBottom,
     }),
-    [isAtBottom, scrollToBottom, viewport, updateAtBottom, followContent],
+    [isAtBottom, scrollToBottom, viewport],
   );
 
   return (
@@ -91,8 +71,7 @@ export const Messages: FC<MessagesProps> = ({
   children,
 }) => {
   const messages = getMessages();
-  const { viewport, setViewport, updateAtBottom, followContent } =
-    useConversationContext();
+  const { viewport, setViewport, updateAtBottom } = useConversationContext();
 
   return (
     <div
@@ -106,18 +85,16 @@ export const Messages: FC<MessagesProps> = ({
       // oxlint-disable-next-line eslint-plugin-jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
     >
-      <Resize onChange={followContent}>
-        <div className={styles.list}>
-          {children}
-          <InView
-            onChange={updateAtBottom}
-            root={viewport}
-            rootMargin="0px 0px 24px 0px"
-          >
-            <div aria-hidden className={styles.sentinel} />
-          </InView>
-        </div>
-      </Resize>
+      <div className={styles.list}>
+        {children}
+        <InView
+          onChange={updateAtBottom}
+          root={viewport}
+          rootMargin="0px 0px 24px 0px"
+        >
+          <div aria-hidden className={styles.sentinel} />
+        </InView>
+      </div>
     </div>
   );
 };
