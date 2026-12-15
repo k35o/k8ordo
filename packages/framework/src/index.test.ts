@@ -20,13 +20,13 @@ const WITHHELD: Readonly<Record<string, string>> = {
   ErrorComponent:
     'what the generated table checks error.tsx against; the component itself takes ErrorProps',
   ParamsOf:
-    'what the generated table types layouts and guards by; a route file reads PageProps or LayoutProps, which take its pattern whether or not a page is there',
+    'the params as strings, which layouts and guards receive; a route file reads LayoutProps or Guard, which take its pattern',
   ParamsDeclarationFor:
     'what the generated table checks a params export against',
   ParsedParams: 'what the generated table types pages by',
   ParsedParamsMap: 'what the generated Register types links by',
   Register:
-    'the generated register.gen.ts merges into it, through @k8ordo/framework/generated',
+    'the generated register.gen.ts merges into it, as RouterRegister through @k8ordo/framework/generated',
   Match: 'the match of a hand-written table',
   RouteComponent: 'a node of a hand-written table',
   RouteNode: 'a node of a hand-written table',
@@ -48,6 +48,11 @@ const WITHHELD: Readonly<Record<string, string>> = {
  */
 const REPLACED: Readonly<Record<string, string>> = {
   href: 'fills [locale] with the current locale, so a framework application binds no locale itself',
+  PageProps:
+    'a route file’s type, which reads the framework’s Register for its search',
+  LayoutProps: 'a route file’s type, beside PageProps',
+  RouteContext: 'a route file’s type, beside PageProps',
+  RegisteredPageParams: 'what PageProps and RouteContext type params by',
 };
 
 /** The names a module exports, types included, by the module they come from. */
@@ -93,14 +98,21 @@ describe('the root entry', () => {
     ).toStrictEqual([]);
   });
 
-  it('exports nothing of the router’s own making — only its own href and the types a paths.ts and a redirect.ts are written against', async () => {
+  it('exports nothing of the router’s own making — only its own href and the types route files are written against', async () => {
     const own = (
       await exportsOf(fileURLToPath(new URL('index.ts', import.meta.url)))
     ).filter(({ from }) => from !== '@k8ordo/router');
     expect(own).toStrictEqual([
       { name: 'href', from: '@k8ordo/framework-engine/links' },
-      { name: 'RedirectTarget', from: '@k8ordo/framework-engine/redirect' },
-      { name: 'Paths', from: './paths-type' },
+      { name: 'LayoutProps', from: '@k8ordo/framework-engine/route-files' },
+      { name: 'PageProps', from: '@k8ordo/framework-engine/route-files' },
+      { name: 'Paths', from: '@k8ordo/framework-engine/route-files' },
+      { name: 'RedirectTarget', from: '@k8ordo/framework-engine/route-files' },
+      {
+        name: 'RegisteredPageParams',
+        from: '@k8ordo/framework-engine/route-files',
+      },
+      { name: 'RouteContext', from: '@k8ordo/framework-engine/route-files' },
     ]);
   });
 });

@@ -8,6 +8,15 @@ import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 import { devServer, failedBuild, staticBuild } from '../fixtures/build';
 import { typeDiagnostics } from '../fixtures/diagnostics';
 
+const routeFiles = JSON.stringify(
+  fileURLToPath(
+    new URL(
+      '../../framework-engine/src/runtime/route-files.ts',
+      import.meta.url,
+    ),
+  ),
+);
+
 describe('the params a paths.ts below another receives', () => {
   it('are read by the layouts above its directory and not by the page beside it, under the build', async () => {
     const client = await staticBuild('paths-above');
@@ -52,15 +61,19 @@ describe('the params a paths.ts below another receives', () => {
 
 describe('Paths', () => {
   it('types the params above as the layouts above its directory read them whatever the page beside it reads, as strings where none reads them, and the values of a directory with no page as anything with a spelling', async () => {
-    const pathsType = fileURLToPath(new URL('paths-type.ts', import.meta.url));
     const diagnostics = await typeDiagnostics(`
-import type { Paths } from ${JSON.stringify(pathsType)};
+import type { Paths } from ${routeFiles};
 
 declare module '@k8ordo/router' {
   interface Register {
     params: {
       '/:year/:slug': { readonly year: string; readonly slug: string };
     };
+  }
+}
+
+declare module ${routeFiles} {
+  interface Register {
     pathsParams: {
       '/:year/:slug': { readonly year: number; readonly slug: string };
     };
@@ -80,17 +93,15 @@ export const unread: Paths<'/:locale/posts/:id'> = ({ locale }) => [locale.toUpp
   }, 60_000);
 
   it('types the params above, where paths.ts files under different layouts share a pattern, as what every one of them receives', async () => {
-    const pathsType = fileURLToPath(new URL('paths-type.ts', import.meta.url));
     const diagnostics = await typeDiagnostics(`
-import type { ParsedParamsMap } from '@k8ordo/router';
-import type { Paths } from ${JSON.stringify(pathsType)};
+import type { ParsedParamsMap, Paths } from ${routeFiles};
 
 // field の宣言が型に持つ値の型だけを書く
 type Declared<Value> = { readonly '~types'?: { readonly value: Value } };
 declare const locale_layout_params: Declared<{ readonly locale: 'ja' | 'en' }>;
 declare const year_layout_params: Declared<{ readonly year: number }>;
 
-declare module '@k8ordo/router' {
+declare module ${routeFiles} {
   interface Register {
     pathsParams: ParsedParamsMap<{
       '/:locale/:id': [typeof locale_layout_params] | [];

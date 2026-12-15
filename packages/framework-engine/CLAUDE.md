@@ -15,11 +15,14 @@ beside `dist/runtime/` too. `@k8ordo/field` is a peer, never bundled: the
 runtime imports it by name, so the framework's `dist/runtime/` resolves it
 from the framework's own peer, the copy an application's declarations come
 from.
-`./redirect` (`runtime/redirect.ts`) is the third entry, for types only:
-the framework's root re-exports `RedirectTarget` from it, and its
-`./generated` `RedirectFrom`, since a type taken from `.` brings the
-plugin's chunk, and with it Vite's and React's
-types, into the root's declarations.
+`./route-files` (`runtime/route-files.ts`) is the third entry, for the
+types of every route file: the framework's root re-exports the props
+(`PageProps`, `LayoutProps`, `RouteContext`), `Paths` and
+`RedirectTarget` from it, and its `./generated` what the generated files
+check against and the framework's own `Register`, since a type taken from
+`.` brings the plugin's chunk, and with it Vite's types, into the root's
+declarations. It sits in `runtime/` because `./server` re-exports `Guard`
+from it, and only `runtime/` is copied beside the framework.
 
 The framework's job is to make the application's structure a checkable form:
 `routes/` is the pathname space and holds nothing else, execution boundaries
@@ -67,14 +70,20 @@ pnpm check         # check:write to auto-fix
   building, write the same files and refuse a broken `routes/` with the
   same message, every problem in it.
 - **The generated table is ordinary source.** It uses the router's public API
-  — through `@k8ordo/framework/generated`, so the generated files never name
-  the router — and would be identical to what someone wrote by hand from the
+  and the route file types of `runtime/route-files.ts` — through
+  `@k8ordo/framework/generated`, so the generated files never name the
+  router — and would be identical to what someone wrote by hand from the
   same directories — reviewable in a diff, with no private hooks into the
-  router. `register.gen.ts` augments `Register` on that entry; the
-  re-export carries the merge through to the router's own `Register`.
-  `fixtures/build.ts` aliases `@k8ordo/framework/generated` to
-  `@k8ordo/router`, since this package cannot depend on the one that
-  bundles it.
+  router. It writes no type of its own beyond `Loaded` and `Checked`, so a
+  route file's type is declared once. `register.gen.ts` augments two
+  interfaces on that entry: `RouterRegister`, the router's `Register`
+  re-exported under that name, which the re-export carries through to the
+  router's own declaration (`routes`, and `params`, what a link takes), and
+  the framework's own `Register` (`search`, `pathsParams`, `boundParams`),
+  which only the framework's types read. `fixtures/build.ts` aliases
+  `@k8ordo/framework/generated` to `@k8ordo/router`, since this package
+  cannot depend on the one that bundles it; the build reads only
+  `defineRoutes` from it, the rest being types.
 - **The locale set's `Register` is generated from `src/i18n.ts`.**
   `localeSetOf` (`generate/write.ts`) looks for it only in an application
   whose `package.json` lists `@k8ordo/i18n` and from whose root the package
@@ -108,7 +117,7 @@ pnpm check         # check:write to auto-fix
   and `/fr/…` is a pathname the patterns below do not answer, with no
   route file writing it. Without the set `[locale]` is an ordinary
   parameter. `register.gen.ts` adds `boundParams: { locale }` to the
-  router's `Register` then, which `src/links.ts`' `href` (the framework's,
+  framework's `Register` then, which `src/links.ts`' `href` (the framework's,
   `./links`) reads: the router's `bindParams` over `currentLocale()` from
   `@k8ordo/contracts`, so a link to a `/:locale/…` pattern takes no locale.
   `generate/emit.test.ts` holds the stacks and the register.
@@ -1114,11 +1123,11 @@ pnpm check         # check:write to auto-fix
   it is `{}` and no paths.ts is compiled in. Under either mode the table
   types what each receives by its directory's pattern in `PathsDeclarations`
   (those layouts' `*_params`, imported with the table in both modes), which
-  the register writes into the router's `Register` as `pathsParams` for
+  the register writes into the framework's `Register` as `pathsParams` for
   `Paths` to read, so a paths.ts type-checks the same under both modes.
   Where sibling route groups put two paths.ts under one pattern, the entry
   is the union of one tuple per distinct stack (`[typeof a_params] | []`),
-  and the router's `ParsedParams` distributes over it, so `Paths` is the
+  and `ParsedParams` distributes over it, so `Paths` is the
   union of what each receives.
   `entry.rsc` exports `pathValues(file, above)`, which reads the spellings
   the build wrote with those declarations (`parseParams`),
@@ -1220,8 +1229,9 @@ src/
   runtime/request-scope.ts   the request in progress: phases, cookies() / requestHeaders() read in every phase, currentCookies() for the seed, responseHeaders() and cookie writes in what answers, nonce(), answer(); waitUntil() and the host it hands promises to (HandlerContext), readInRequest
   runtime/server.ts          the request API, which is @k8ordo/framework/server: the framework points that entry here
   runtime/cookies.ts         the Cookie header parsed, the per-request cookie jar and its Set-Cookie lines
-  runtime/guard.ts           Guard / GuardContext, runGuards (outer first, the first that ends it ends it)
-  runtime/route.ts           ROUTE_METHODS, which export answers a method, 405, running it in the route phase, its body read inside the request
+  runtime/route-files.ts     every route file's type: the props, Guard, Paths, RedirectTarget, what the generated table checks against, the framework's Register; ROUTE_METHODS
+  runtime/guard.ts           runGuards (outer first, the first that ends it ends it)
+  runtime/route.ts           which export answers a method, 405, running it in the route phase, its body read inside the request
   runtime/render.tsx         the matched stack, nested through children; the framework's own not-found, inside the root layout
   runtime/client-reference.ts  whether a component is a client reference, by React's own mark
   runtime/page-watch.ts      a page called as the render calls it, its answer watched

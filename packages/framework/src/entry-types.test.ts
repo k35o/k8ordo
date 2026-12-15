@@ -49,9 +49,13 @@ describe('the types of the entries a route file reads', () => {
   // そこから vite の型に届くと、@types/node の無いアプリが skipLibCheck: false
   // で型検査に落ちる
   it.each(['runtime/server.d.mts', 'index.d.mts', 'generated.d.mts'])(
-    '%s reaches the router and nothing else',
+    '%s reaches the router, the declarations and React, and nothing else',
     async (entry) => {
-      expect(await packagesReachedBy(entry)).toStrictEqual(['@k8ordo/router']);
+      expect(await packagesReachedBy(entry)).toStrictEqual([
+        '@k8ordo/field',
+        '@k8ordo/router',
+        'react',
+      ]);
     },
   );
 

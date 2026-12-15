@@ -1,19 +1,8 @@
 import { endedBy } from './ended';
 import type { SaidNotFound } from './ended';
 import { inPhase, readInRequest } from './request-scope';
-
-/** The request methods a `route.ts` answers by exporting a function named so. */
-export const ROUTE_METHODS = [
-  'GET',
-  'HEAD',
-  'POST',
-  'PUT',
-  'PATCH',
-  'DELETE',
-  'OPTIONS',
-] as const;
-
-export type RouteMethod = (typeof ROUTE_METHODS)[number];
+import { ROUTE_METHODS } from './route-files';
+import type { RouteMethod } from './route-files';
 
 type RouteContext = {
   readonly request: Request;

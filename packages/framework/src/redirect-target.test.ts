@@ -4,15 +4,18 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { typeDiagnostics } from '../fixtures/diagnostics';
 
-const redirectTypes = JSON.stringify(
+const routeFiles = JSON.stringify(
   fileURLToPath(
-    new URL('../../framework-engine/src/runtime/redirect.ts', import.meta.url),
+    new URL(
+      '../../framework-engine/src/runtime/route-files.ts',
+      import.meta.url,
+    ),
   ),
 );
 
 const registered = `
 import type { RouteComponent, Routes } from '@k8ordo/router';
-import type { RedirectFrom, RedirectTarget } from ${redirectTypes};
+import type { RedirectFrom, RedirectTarget } from ${routeFiles};
 
 declare const routes: Routes<{
   '/products': RouteComponent;
@@ -44,7 +47,7 @@ export const missing = '/prodcts' satisfies RedirectTarget;
 
   it('names the cause when no route table is registered', async () => {
     const diagnostics = await typeDiagnostics(`
-import type { RedirectTarget } from ${redirectTypes};
+import type { RedirectTarget } from ${routeFiles};
 
 export const page = '/products' satisfies RedirectTarget;
 `);

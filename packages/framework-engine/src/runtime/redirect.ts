@@ -1,5 +1,4 @@
 import { normalizePathname } from '@k8ordo/contracts';
-import type { PathFor, RegisteredNavigablePattern } from '@k8ordo/router';
 
 import { currentPhase } from './request-scope';
 
@@ -33,66 +32,6 @@ export const redirect = (to: string): never => {
 /** A redirect's answer: `to` in `location`, under `status`. */
 export const redirectResponse = (to: string, status: number): Response =>
   new Response(null, { status, headers: { location: to } });
-
-/**
- * Where a `redirect.ts` sends the visitor, among the table's `Pattern`s: a
- * path written from the root as the patterns are, a param given a value
- * (`/posts/1`) or named as the pattern answering the redirect names it
- * (`/:locale/posts/1`), or a URL on another origin, sent as written.
- */
-// 型引数で受けるのは、登録の無い engine 自身の型検査で PathFor が never に
-// なり、和の中の never として lint に拒まれるのを避けるため
-type RedirectTo<Pattern extends string> =
-  | PathFor<Pattern>
-  | `https://${string}`
-  | `http://${string}`;
-
-type TargetTo<To extends string> =
-  | To
-  | { readonly to: To; readonly permanent?: boolean };
-
-/**
- * What a `redirect.ts` route file default-exports: where it sends the
- * visitor, or `{ to, permanent }` — a path of the registered route table or
- * a URL on another origin. Write it `satisfies RedirectTarget`, so the
- * target is checked against the table where it is written and an object's
- * `to` keeps its literal type for the generated table's check. Without a
- * registered table it is the string that names the cause.
- */
-// 登録が無いときは理由の文そのものにする。別名の和のままだと、エラー文に
-// 出るのが RedirectTarget という名前だけになり、理由が読めない
-export type RedirectTarget = RegisteredNavigablePattern extends `/${string}`
-  ? TargetTo<RedirectTo<RegisteredNavigablePattern>>
-  : RegisteredNavigablePattern;
-
-type ParamSegments<Path extends string> =
-  Path extends `${infer Head}/${infer Tail}`
-    ? ParamSegments<Head> | ParamSegments<Tail>
-    : Path extends `:${string}`
-      ? Path
-      : never;
-
-type TargetPath<Target> = Target extends { readonly to: infer To }
-  ? To & string
-  : Target & string;
-
-type Unfilled<From extends string, Target> = Exclude<
-  ParamSegments<TargetPath<Target>>,
-  ParamSegments<From>
->;
-
-/**
- * A `redirect.ts` target, checked against the pattern `From` it answers:
- * each param it names (`:locale`, `:path+` for a rest param) is one of
- * `From`'s, spelled the same way, since that is where its value comes from.
- * The generated table checks every `redirect.ts` with it; a param `From`
- * lacks is a type error that names it.
- */
-export type RedirectFrom<From extends string, Target extends RedirectTarget> = [
-  Unfilled<From, Target>,
-] extends [never]
-  ? Target
-  : `redirect.ts: ${Unfilled<From, Target>} has no value under ${From}`;
 
 type DeclaredTarget =
   | string

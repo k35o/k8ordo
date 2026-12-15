@@ -45,6 +45,14 @@ describe('the emitted table', () => {
     expect(source).not.toContain('@k8ordo/router');
   });
 
+  it('imports the types it checks route files against from the framework, and writes none of its own', () => {
+    expect(source).toContain(
+      "import type { Layout, Page } from '@k8ordo/framework/generated';",
+    );
+    expect(source).not.toMatch(/^type (?:Page|Layout)\b/mu);
+    expect(source).not.toContain('ComponentType');
+  });
+
   it('wraps everything in the root layout through the transparent key', () => {
     expect(source).toContain('export const routes = defineRoutes({');
     expect(source).toMatch(
@@ -95,8 +103,9 @@ describe('naming', () => {
       "  '/about': lazy(about_page) satisfies Page<'/about'>,",
     );
     expect(source).not.toContain('layout:');
-    // Layout の別名は使うときだけ出す(未使用のローカル型になるため)
-    expect(source).not.toContain('type Layout<');
+    expect(source).toContain(
+      "import type { Page } from '@k8ordo/framework/generated';",
+    );
   });
 });
 
@@ -159,8 +168,30 @@ describe('the emitted register', () => {
   it('wires the table into the router through the framework, never naming the router', () => {
     const source = emitRegisterModule({ routesModule: './routes.gen' });
     expect(source).toContain("declare module '@k8ordo/framework/generated' {");
-    expect(source).toContain('routes: typeof routes;');
+    expect(source).toContain(
+      [
+        '  interface RouterRegister {',
+        '    routes: typeof routes;',
+        '    // A link takes a param as the page receives it — typed by its declaration.',
+        '    params: ParsedParamsMap<ParamDeclarations>;',
+        '  }',
+      ].join('\n'),
+    );
     expect(source).not.toContain('@k8ordo/router');
+  });
+
+  it('tells the framework’s own Register what route files receive beyond their params', () => {
+    const source = emitRegisterModule({ routesModule: './routes.gen' });
+    expect(source).toContain(
+      [
+        '  interface Register {',
+        '    // A paths.ts receives the params above it as the layouts above read them.',
+        '    pathsParams: ParsedParamsMap<PathsDeclarations>;',
+        '    // A page that exports `search` receives what it reads.',
+        '    search: SearchReads;',
+        '  }',
+      ].join('\n'),
+    );
   });
 
   it('types what each paths.ts receives, the same under both modes', () => {
@@ -750,7 +781,7 @@ describe('a page that exports search', () => {
     const plain = emit(['page.tsx']);
     expect(plain).toContain("lazy(page) satisfies Page<'/'>");
     expect(plain).toContain('export const searchDefinitions = {\n} as const;');
-    expect(plain).not.toContain('type SearchDefinition');
+    expect(plain).not.toContain('SearchDefinition');
   });
 });
 

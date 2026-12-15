@@ -3,7 +3,6 @@ import type { Problem, RouteDir, Slot } from '../grammar/tree';
 import { FRAMEWORK } from '../host';
 import type { Mode } from '../host';
 import { ENV_MODULE } from '../runtime/env-schema';
-import { ROUTE_METHODS } from '../runtime/route';
 
 /**
  * The generator writes the route table and the type wiring so an application
@@ -225,8 +224,8 @@ const LOCALE_KEY = '/:locale';
 /** What holds a route.ts's or a redirect.ts's place in the table. */
 const ANSWERED = 'answered';
 /**
- * What the generated files import from the router, through the framework:
- * the application installs the router, but only ever names the framework.
+ * What the generated files import, the router's names included: the
+ * application installs the router, but only ever names the framework.
  */
 const GENERATED_FROM = `${FRAMEWORK}/generated`;
 
@@ -560,7 +559,7 @@ export const emitRoutesModule = (
   // function of that file's module.
   const stacks = new Map<string, string>();
   // Per catch-all pattern, the layouts' above its not-found. Kept apart from
-  // `stacks`: the router types a page's params, and links to it, by those.
+  // `stacks`: a page's params, and links to it, are typed by those.
   const catchAllStacks = new Map<string, readonly string[]>();
   // Per page pattern that exports `search`, what reads it, made from the
   // page's module.
@@ -617,6 +616,9 @@ export const emitRoutesModule = (
   );
   const hasLayout = [...asserted.values()].some((type) =>
     type.startsWith('Layout<'),
+  );
+  const hasPage = [...asserted.values()].some((type) =>
+    type.startsWith('Page<'),
   );
   const hasLazy = [...namer.names.keys()].some(
     (file) => slotOf(file) === 'page' || slotOf(file) === 'notFound',
@@ -706,20 +708,27 @@ export const emitRoutesModule = (
   const typeImports = [
     ...(hasError ? ['ErrorComponent'] : []),
     ...(hasGuards ? ['Guard'] : []),
-    ...(hasLayout ? ['ParamsOf'] : []),
+    ...(hasLayout ? ['Layout'] : []),
+    ...(hasPage ? ['Page'] : []),
     ...(paramsChecks.length > 0 ? ['ParamsDeclarationFor'] : []),
-    'ParsedParams',
     ...(supplies.length > 0 ? ['Paths'] : []),
     ...(redirects.length > 0 ? ['RedirectFrom'] : []),
+    ...(hasRoutes ? ['RouteModule'] : []),
+    ...(searchDefinitions.size > 0 ? ['SearchDefinition'] : []),
   ];
+  const hasComponent =
+    [...asserted.values()].includes('ComponentType') ||
+    fallbackChecks.length > 0;
 
   return [
     bannerFrom('routes/'),
     '',
     `import { defineRoutes } from '${GENERATED_FROM}';`,
-    `import type { ${typeImports.join(', ')} } from '${GENERATED_FROM}';`,
+    ...(typeImports.length > 0
+      ? [`import type { ${typeImports.join(', ')} } from '${GENERATED_FROM}';`]
+      : []),
     ...(hasLazy ? [`import { lazy } from 'react';`] : []),
-    `import type { ComponentType${hasLayout ? ', ReactNode' : ''} } from 'react';`,
+    ...(hasComponent ? [`import type { ComponentType } from 'react';`] : []),
     '',
     ...(importLines.length > 0 ? [...importLines, ''] : []),
     ...(localesModule !== null && declaresLocale
@@ -740,45 +749,21 @@ export const emitRoutesModule = (
           '',
         ]
       : []),
-    "// What the renderer passes. `satisfies` below is where a route file's",
-    '// own props are checked against the pattern its directory puts it under,',
-    '// and where its params take the types the `params` exports along',
-    '// its stack produce.',
-    'type Page<',
-    '  P extends string,',
-    '  S extends readonly unknown[] = [],',
-    '  Q = Record<never, never>,',
-    '> = ComponentType<',
-    '  {',
-    '    params: ParsedParams<P, S>;',
-    '    pathname: string;',
-    '  } & Q',
-    '>;',
-    ...(hasLayout
-      ? [
-          'type Layout<P extends string> = ComponentType<{',
-          '  params: ParamsOf<P>;',
-          '  pathname: string;',
-          '  children: ReactNode;',
-          '}>;',
-        ]
-      : []),
     ...(readsLate
       ? [
-          '',
           '// A file read when a request reaches it, as the module it is read as.',
           'type Loaded<L extends () => Promise<unknown>> = Awaited<ReturnType<L>>;',
+          '',
         ]
       : []),
     ...(hasChecks
       ? [
-          '',
           '// `satisfies`, for an export the table holds no value of: compiles only',
           '// when T is assignable to U.',
           'type Checked<T extends U, U> = T;',
+          '',
         ]
       : []),
-    '',
     ...(paramsChecks.length > 0
       ? [
           '// The `params` exports the route files declared, each checked against',
@@ -807,7 +792,7 @@ export const emitRoutesModule = (
     ...toFunctions(stacks),
     '} as const;',
     '',
-    "// The same stacks, as the router types a page's params and links to it.",
+    "// The same stacks, as a page's params and the links to it are typed.",
     'export type ParamDeclarations = {',
     '  readonly [P in keyof typeof paramDeclarations]: (typeof paramDeclarations)[P] extends (...args: never) => infer S ? S : never;',
     '};',
@@ -821,19 +806,6 @@ export const emitRoutesModule = (
     '',
     ...(hasRoutes
       ? [
-          '// What a route.ts exports: a function per request method it answers,',
-          '// handed the request and the params, answering with a Response.',
-          'type RouteHandler<',
-          '  P extends string,',
-          '  S extends readonly unknown[] = [],',
-          '> = (context: {',
-          '  readonly request: Request;',
-          '  readonly params: ParsedParams<P, S>;',
-          '}) => Response | Promise<Response>;',
-          'type RouteModule<P extends string, S extends readonly unknown[] = []> = {',
-          `  readonly [M in ${ROUTE_METHODS.map((method) => `'${method}'`).join(' | ')}]?: RouteHandler<P, S>;`,
-          '};',
-          '',
           '// The route.ts modules, each checked against the pattern its directory',
           '// puts it under.',
           'export type RouteChecks = [',
@@ -848,18 +820,6 @@ export const emitRoutesModule = (
           '// `routeModules` or `redirects` before anything renders, so its place',
           '// here is only where it matches.',
           `const ${ANSWERED} = (): null => null;`,
-          '',
-        ]
-      : []),
-    ...(searchDefinitions.size > 0
-      ? [
-          '// What a page exports as `search`: a page state of @k8ordo/state that',
-          '// declares url fields.',
-          'type SearchDefinition = {',
-          "  readonly kind: 'page';",
-          '  readonly url: object;',
-          '  readonly parseUrl: (input: URLSearchParams) => object;',
-          '};',
           '',
         ]
       : []),
@@ -1044,8 +1004,10 @@ const envLines = (env: NonNullable<RegisterOptions['envModule']>): string[] => [
 /**
  * The router reads the app's route table through declaration merging, so the
  * app gets typed links everywhere without writing the ceremony itself. Its
- * `Register` is augmented through the framework's re-export of it, which
- * TypeScript merges into the router's own declaration. The locale set reaches
+ * `Register` is augmented through the framework's re-export of it as
+ * `RouterRegister`, which TypeScript merges into the router's own
+ * declaration, with the table and the params a link takes; the framework's
+ * own `Register` gets what only route files receive. The locale set reaches
  * `@k8ordo/i18n`'s `Register` the same way, so every message is held to it.
  */
 export const emitRegisterModule = (options: RegisterOptions): string => {
@@ -1076,10 +1038,13 @@ export const emitRegisterModule = (options: RegisterOptions): string => {
     `import type { ParamDeclarations, PathsDeclarations, routes, SearchReads } from '${options.routesModule}';`,
     '',
     `declare module '${GENERATED_FROM}' {`,
-    '  interface Register {',
+    '  interface RouterRegister {',
     '    routes: typeof routes;',
     '    // A link takes a param as the page receives it — typed by its declaration.',
     '    params: ParsedParamsMap<ParamDeclarations>;',
+    '  }',
+    '',
+    '  interface Register {',
     '    // A paths.ts receives the params above it as the layouts above read them.',
     '    pathsParams: ParsedParamsMap<PathsDeclarations>;',
     '    // A page that exports `search` receives what it reads.',

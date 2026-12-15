@@ -96,6 +96,7 @@ Static mode only. Beside a `page.tsx`, it is the shell the host answers a value 
 
 ## Types
 
-| Type       | Description                                                                                             |
-| ---------- | ------------------------------------------------------------------------------------------------------- |
-| `Paths<P>` | `(params) => values \| Promise<values>`: what a `paths.ts` default-exports for its directory's pattern. |
+| Type                      | Description                                                                                                           |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `RegisteredPageParams<P>` | The params a page and a `route.ts` under `P` receive: parsed where `params` declares them, strings where it does not. |
+| `Paths<P>`                | `(params) => values \| Promise<values>`: what a `paths.ts` default-exports for its directory's pattern.               |
