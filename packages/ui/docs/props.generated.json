@@ -1923,44 +1923,6 @@
       "omitted": []
     },
     {
-      "name": "DropdownMenu.IconTrigger",
-      "category": "overlays",
-      "props": [
-        {
-          "name": "icon",
-          "types": ["ReactNode"],
-          "defaultValue": null,
-          "required": true
-        },
-        {
-          "name": "label",
-          "types": ["string"],
-          "defaultValue": null,
-          "required": true
-        },
-        {
-          "name": "color",
-          "types": ["ComponentProps<typeof IconButton>['color']"],
-          "defaultValue": "'base'",
-          "required": false
-        },
-        {
-          "name": "size",
-          "types": ["ComponentProps<typeof IconButton>['size']"],
-          "defaultValue": "'md'",
-          "required": false
-        },
-        {
-          "name": "variant",
-          "types": ["ComponentProps<typeof IconButton>['variant']"],
-          "defaultValue": "'solid'",
-          "required": false
-        }
-      ],
-      "inherits": null,
-      "omitted": []
-    },
-    {
       "name": "DropdownMenu.Item",
       "category": "overlays",
       "props": [
@@ -2120,20 +2082,32 @@
         },
         {
           "name": "color",
-          "types": ["ComponentProps<typeof Button>['color']"],
+          "types": ["'primary'", "'secondary'", "'base'"],
           "defaultValue": "'base'",
           "required": false
         },
         {
+          "name": "icon",
+          "types": ["ReactNode"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
+          "name": "iconOnly",
+          "types": ["boolean"],
+          "defaultValue": null,
+          "required": false
+        },
+        {
           "name": "size",
-          "types": ["ComponentProps<typeof Button>['size']"],
+          "types": ["'sm'", "'md'", "'lg'"],
           "defaultValue": "'md'",
           "required": false
         },
         {
           "name": "variant",
-          "types": ["ComponentProps<typeof Button>['variant']"],
-          "defaultValue": "'solid'",
+          "types": ["'solid'", "'skeleton'", "'outline'"],
+          "defaultValue": null,
           "required": false
         }
       ],

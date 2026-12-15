@@ -2714,22 +2714,20 @@ Props (Root):
 - `onChange`: `(isOpen: boolean) => void`
 - `placement`: `Placement` (default: `'bottom-start'`)
 
-Trigger variants:
+`DropdownMenu.Trigger` is a `Button` that shows `label`, an `icon` before it if
+one is given, and a chevron after it. With `iconOnly` it is an `IconButton`
+that shows `icon` alone and takes `label` as its accessible name; `iconOnly`
+without `icon` is a type error, and so is `variant="outline"`, which an
+`IconButton` does not have. An `iconOnly` trigger shows no tooltip, since the
+tooltip would cover the menu it opens. `variant` is `'solid'` unless given.
 
-- `DropdownMenu.Trigger`: text-based (`label`, and `Button`'s `size`, `variant`, `color`)
-- `DropdownMenu.IconTrigger`: icon-based (`icon`, `label`, and `IconButton`'s `size`, `variant`, `color`)
+```tsx
+<DropdownMenu.Trigger icon={<MoonIcon />} iconOnly label="Theme" />
+```
 
 Props (DropdownMenu.Content):
 
 - `children`: `ReactNode`
-
-Props (DropdownMenu.IconTrigger):
-
-- `icon`: `ReactNode` (required)
-- `label`: `string` (required)
-- `color`: `ComponentProps<typeof IconButton>['color']` (default: `'base'`)
-- `size`: `ComponentProps<typeof IconButton>['size']` (default: `'md'`)
-- `variant`: `ComponentProps<typeof IconButton>['variant']` (default: `'solid'`)
 
 Props (DropdownMenu.Item):
 
@@ -2761,9 +2759,11 @@ Props (DropdownMenu.SubMenu):
 Props (DropdownMenu.Trigger):
 
 - `label`: `string` (required)
-- `color`: `ComponentProps<typeof Button>['color']` (default: `'base'`)
-- `size`: `ComponentProps<typeof Button>['size']` (default: `'md'`)
-- `variant`: `ComponentProps<typeof Button>['variant']` (default: `'solid'`)
+- `color`: `'primary'` | `'secondary'` | `'base'` (default: `'base'`)
+- `icon`: `ReactNode`
+- `iconOnly`: `boolean`
+- `size`: `'sm'` | `'md'` | `'lg'` (default: `'md'`)
+- `variant`: `'solid'` | `'skeleton'` | `'outline'`
 
 ### ContextMenu
 

@@ -67,8 +67,9 @@ export function Navigation() {
           <LanguageSwitcher />
           <div className={styles.menu}>
             <DropdownMenu.Root>
-              <DropdownMenu.IconTrigger
+              <DropdownMenu.Trigger
                 icon={<MenuIcon />}
+                iconOnly
                 label={text({
                   ja: 'メニューを開く',
                   en: 'Open menu',
