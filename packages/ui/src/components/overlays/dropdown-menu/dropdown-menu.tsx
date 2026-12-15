@@ -29,7 +29,13 @@ import {
   useMenuItem,
   useMenuRadioItem,
 } from './hooks';
-import { checkClass, itemClass, panelClass, radioLabelClass } from './shared';
+import {
+  anchoredClass,
+  checkClass,
+  itemClass,
+  panelClass,
+  radioLabelClass,
+} from './shared';
 
 type RootBaseProps = PropsWithChildren<{
   placement?: Placement;
@@ -94,6 +100,7 @@ export const Content: FC<PropsWithChildren> = ({ children }) => {
 
   return (
     <PopoverBase.Content
+      anchoredClassName={anchoredClass}
       renderItem={(props) => (
         <div {...props} {...contentProps} className={panelClass}>
           {children}

@@ -1,7 +1,31 @@
+/* 位置を決める popover の要素。広い側では出せる広さまでに縮め、入りきらない
+   分はパネルの中でスクロールする。狭い側では縮めず、入りきらなければはみ出して
+   広い側への flip を起こす。CSS には条件分岐が無いので、狭い側でだけ大きくなる
+   値との max() で切り替える（8px はトリガーとの間の margin）。縦書きのパネルは
+   項目が横に並ぶので、縦と横の両方を抑える。
+   position-try-order: most-block-size で広い側を選ばせないのは、WebKit が base に
+   収まる限り並べ替えを使わないため。
+   スクロールを popover の要素ではなくパネルに持たせるのは、popover の要素で
+   切り取るとパネルの影が消えるため */
+.anchored:popover-open {
+  display: flex;
+  flex-direction: column;
+  max-width: max(
+    calc(100% - 8px),
+    calc((50dvw - anchor-size(width) / 2 - 100%) * 1000)
+  );
+  max-height: max(
+    calc(100% - 8px),
+    calc((50dvh - anchor-size(height) / 2 - 100%) * 1000)
+  );
+}
+
 .panel {
   display: flex;
   min-width: calc(var(--spacing) * 40);
   flex-direction: column;
+  overflow: auto;
+  overscroll-behavior: contain;
   border-radius: var(--radius-lg);
   border-style: solid;
   border-width: 1px;

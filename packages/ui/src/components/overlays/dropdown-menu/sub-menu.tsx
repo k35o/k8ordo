@@ -20,7 +20,7 @@ import {
   usePopoverToggle,
 } from '../popover/hooks';
 import { MenuContextProvider, useMenuContext } from './hooks';
-import { itemClass, panelClass } from './shared';
+import { anchoredClass, itemClass, panelClass } from './shared';
 import { useSafeTriangle } from './use-safe-triangle';
 
 import styles from './sub-menu.module.css';
@@ -183,6 +183,7 @@ const SubMenuInner: FC<
       </button>
       <MenuContextProvider value={{ ...nav, closeRoot: parentMenu.closeRoot }}>
         <PopoverBase.Content
+          anchoredClassName={anchoredClass}
           renderItem={(props) => (
             <div
               {...props}

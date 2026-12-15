@@ -2707,6 +2707,11 @@ submenu searches its own items only. Space chooses the active item instead of
 searching, and a key held with Ctrl, Alt, or Meta, or typed while an input
 method is composing, moves nothing.
 
+A menu, and a submenu, opens on the side `placement` names when it fits there,
+and on the opposite side when only that one fits. A menu too long for either
+side opens on the side with more room, no larger than that room, and its items
+scroll inside it.
+
 An item is an action or a link. With `onAction` it renders a `<button
 role="menuitem">` and calls `onAction` when chosen. With `href` it renders an
 `<a role="menuitem">`: choosing it closes the menu and leaves the navigation to

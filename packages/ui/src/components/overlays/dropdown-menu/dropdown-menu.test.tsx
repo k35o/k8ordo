@@ -198,3 +198,97 @@ describe('サブメニューへ向かう斜めの移動（safe triangle）', () 
     await expect.element(item('メールで送る')).not.toBeInTheDocument();
   });
 });
+
+const LONG_LABELS = Array.from(
+  { length: 40 },
+  (_, index) => `項目 ${String(index + 1)}`,
+);
+
+const LongMenu = ({ triggerOffset }: { triggerOffset: string }) => (
+  <div style={{ paddingBlockStart: triggerOffset }}>
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger label="操作" />
+      <DropdownMenu.Content>
+        {LONG_LABELS.map((label) => (
+          <DropdownMenu.Item key={label} label={label} onAction={() => {}} />
+        ))}
+      </DropdownMenu.Content>
+    </DropdownMenu.Root>
+  </div>
+);
+
+const openLongMenu = async () => {
+  page.getByRole('button', { name: '操作' }).element().focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(item('項目 1')).toHaveFocus();
+  return page.getByRole('menu').element().getBoundingClientRect();
+};
+
+const isInside = (inner: DOMRect, outer: DOMRect) =>
+  inner.top >= outer.top &&
+  inner.bottom <= outer.bottom &&
+  inner.left >= outer.left &&
+  inner.right <= outer.right;
+
+const viewportRect = () =>
+  new DOMRect(0, 0, window.innerWidth, window.innerHeight);
+
+// パネルの中に見えていて、画面からもはみ出していない
+const isShownIn = (name: string, menu: DOMRect) => {
+  const rect = item(name).element().getBoundingClientRect();
+  return isInside(rect, menu) && isInside(rect, viewportRect());
+};
+
+describe('画面に収まらない長さのメニュー', () => {
+  it('画面に収まる大きさで開き、末尾の項目へは中をスクロールして届く', async () => {
+    await render(<LongMenu triggerOffset="0px" />);
+    const menu = await openLongMenu();
+
+    expect(isInside(menu, viewportRect())).toBe(true);
+
+    await userEvent.keyboard('{End}');
+    await expect.element(item('項目 40')).toHaveFocus();
+    expect(isShownIn('項目 40', menu)).toBe(true);
+  });
+
+  it('トリガーが画面の下寄りにあると、広い上側に収めて開く', async () => {
+    await render(<LongMenu triggerOffset="calc(100dvh - 120px)" />);
+    const menu = await openLongMenu();
+    const trigger = page
+      .getByRole('button', { name: '操作' })
+      .element()
+      .getBoundingClientRect();
+
+    expect(menu.bottom).toBeLessThanOrEqual(trigger.top);
+    expect(isInside(menu, viewportRect())).toBe(true);
+  });
+
+  it('下寄りのトリガーでも、下に入りきる短いメニューは下に開く', async () => {
+    await render(
+      <div style={{ paddingBlockStart: '60dvh' }}>
+        <Menu />
+      </div>,
+    );
+    await openByKeyboard();
+    const trigger = page
+      .getByRole('button', { name: '操作' })
+      .element()
+      .getBoundingClientRect();
+    const menu = page.getByRole('menu').element().getBoundingClientRect();
+
+    expect(menu.top).toBeGreaterThanOrEqual(trigger.bottom);
+    expect(isInside(menu, viewportRect())).toBe(true);
+  });
+
+  it('止まったポインタの下を矢印キーでスクロールしても、アクティブな項目は奪われない', async () => {
+    await render(<LongMenu triggerOffset="0px" />);
+    const menu = await openLongMenu();
+    await userEvent.hover(item('項目 3'));
+    await expect.element(item('項目 3')).toHaveFocus();
+
+    await userEvent.keyboard('{ArrowDown}'.repeat(27));
+
+    await expect.element(item('項目 30')).toHaveFocus();
+    expect(isShownIn('項目 30', menu)).toBe(true);
+  });
+});
