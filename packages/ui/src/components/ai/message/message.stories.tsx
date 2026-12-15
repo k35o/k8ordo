@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { expect, fn, spyOn, waitFor } from 'storybook/test';
 
 import { Message } from '.';
@@ -11,6 +12,7 @@ import { Avatar } from '../../data-display/avatar';
 import { BotMessageIcon } from '../../icons/bot-message';
 import { Attachment } from '../attachment';
 import { Source } from '../source';
+import type { MessageFeedback } from '../types';
 
 import styles from './message.stories.module.css';
 
@@ -216,6 +218,44 @@ export const Feedback = meta.story({
     await userEvent.click(bad);
     await expect(bad).toHaveAttribute('aria-pressed', 'false');
     await expect(onFeedback).toHaveBeenLastCalledWith('');
+  },
+});
+
+const ControlledFeedback = () => {
+  const [feedback, setFeedback] = useState<MessageFeedback | ''>('positive');
+  return (
+    <>
+      <Message.Root avatar={assistantAvatar} from="assistant">
+        <Message.Content>{ANSWER}</Message.Content>
+        <Message.Actions>
+          <Message.Feedback changeAction={setFeedback} value={feedback} />
+        </Message.Actions>
+      </Message.Root>
+      <p data-testid="feedback">{feedback === '' ? '未評価' : feedback}</p>
+    </>
+  );
+};
+
+export const FeedbackControlled = meta.story({
+  render: () => <ControlledFeedback />,
+  play: async ({ canvas, userEvent }) => {
+    const good = canvas.getByRole('button', { name: '良い回答' });
+    const bad = canvas.getByRole('button', { name: '良くない回答' });
+    await expect(good).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(good);
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('feedback')).toHaveTextContent('未評価');
+    });
+    await expect(good).toHaveAttribute('aria-pressed', 'false');
+
+    await userEvent.click(bad);
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('feedback')).toHaveTextContent(
+        'negative',
+      );
+    });
+    await expect(bad).toHaveAttribute('aria-pressed', 'true');
   },
 });
 

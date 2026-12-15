@@ -67,24 +67,34 @@ const measure = (root: HTMLElement, axis: 'x' | 'y') => {
       };
 };
 
-export const Root: FC<
-  {
-    /** 2 枚を並べる向き。`horizontal` は書字方向の行に沿って並べる。 */
-    orientation?: Orientation;
-    /** 1 枚目が占める割合（%）。 */
-    value?: number;
-    defaultValue?: number;
-    onChange?: (value: number) => void;
-    min?: number;
-    max?: number;
-    /** 矢印キー 1 回で動く割合（%）。 */
-    step?: number;
-    ref?: Ref<HTMLDivElement>;
-  } & Omit<
-    HTMLAttributes<HTMLDivElement>,
-    'className' | 'style' | 'defaultValue' | 'onChange'
-  >
-> = ({
+type RootBaseProps = {
+  /** 2 枚を並べる向き。`horizontal` は書字方向の行に沿って並べる。 */
+  orientation?: Orientation;
+  onChange?: (value: number) => void;
+  min?: number;
+  max?: number;
+  /** 矢印キー 1 回で動く割合（%）。 */
+  step?: number;
+  ref?: Ref<HTMLDivElement>;
+} & Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'className' | 'style' | 'defaultValue' | 'onChange'
+>;
+
+type ControlledRootProps = {
+  /** 1 枚目が占める割合（%）。 */
+  value: number;
+  defaultValue?: never;
+};
+
+type UncontrolledRootProps = {
+  defaultValue?: number;
+  value?: never;
+};
+
+type RootProps = RootBaseProps & (ControlledRootProps | UncontrolledRootProps);
+
+export const Root: FC<RootProps> = ({
   orientation = 'horizontal',
   value,
   defaultValue = 50,

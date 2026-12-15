@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fireEvent, fn, spyOn, waitFor } from 'storybook/test';
 
@@ -34,6 +35,49 @@ export const EnterToSend = meta.story({
       expect.any(FileList),
     );
     await expect(textarea).toHaveValue('');
+  },
+});
+
+const submitControlled = fn();
+
+const ControlledPromptInput = () => {
+  const [value, setValue] = useState('下書き');
+  return (
+    <>
+      <PromptInput.Root
+        onChange={setValue}
+        onSubmit={(message, files) => {
+          submitControlled(message, files);
+          setValue('');
+        }}
+        value={value}
+      >
+        <PromptInput.Textarea placeholder="メッセージを入力" />
+        <PromptInput.Submit />
+      </PromptInput.Root>
+      <p data-testid="value">{value}</p>
+    </>
+  );
+};
+
+export const Controlled = meta.story({
+  render: () => <ControlledPromptInput />,
+  play: async ({ canvas, userEvent }) => {
+    submitControlled.mockClear();
+    const textarea = canvas.getByRole('textbox');
+    await expect(textarea).toHaveValue('下書き');
+
+    await userEvent.type(textarea, 'の続き');
+    await expect(canvas.getByTestId('value')).toHaveTextContent('下書きの続き');
+
+    await userEvent.keyboard('{Enter}');
+    await expect(submitControlled).toHaveBeenCalledWith(
+      '下書きの続き',
+      expect.any(FileList),
+    );
+    await waitFor(async () => {
+      await expect(textarea).toHaveValue('');
+    });
   },
 });
 

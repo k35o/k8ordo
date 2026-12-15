@@ -81,13 +81,14 @@ browser does not.
 
 - **State (controlled)**: `isOpen` for open/closed; a meaningful name such as `selectedId` or `value` for a selection.
 - **Initial value (uncontrolled)**: `defaultOpen` / `defaultValue` / `defaultSelectedId`.
+- **One or the other**: a value's props (a selection, a check, a page, a size, a text; not open/closed) are `BaseProps & (ControlledProps | UncontrolledProps)`, where `ControlledProps` holds `value: T` and `defaultValue?: never` and `UncontrolledProps` holds `defaultValue?: T` and `value?: never` (`checked` / `defaultChecked`, `selectedId` / `defaultSelectedId`, `expandedIds` / `defaultExpandedIds` alike), so passing both is a type error rather than a quiet win for `value`. A component with two such values (`Tree`) intersects one union per value. `src/components/controllable-props.test.tsx` holds every such component to it.
 - **Changing a value**: a value one action of the user settles (a check, an option, a tab, a page, a step, a day, a rating) changes through `changeAction?: (next) => void | Promise<void>`, built on `useChangeAction` (`src/components/_internal/change-action.ts`): it is called with the value, never an event, inside a transition; the component shows the value at once (`useOptimistic`, which a controlled native input needs, or React puts the DOM back until the transition commits); and while a returned promise is pending `busy` is set, the component takes `aria-busy` (and `aria-disabled` on what would change it) and ignores the next change. A value besides the main one is `<prop>ChangeAction` (`DataTable`'s `sortChangeAction`, `selectedIdsChangeAction`). One component has one prop per value: never `onChange` beside `changeAction`.
 - **Change notification**: a value that streams while the user types or drags (`TextField`, `Slider`, `ColorPicker`, `ResizablePanels`, …) and open/closed notify through `onChange?: (next) => void` (`onChange?: (isOpen: boolean) => void`), called for a change the component makes itself and never for a change of the controlled prop (a component with no open state, only a close button, takes `onClose?`: `Alert`); any other state notifies through `on<Prop>Change`, named after its prop (`expandedIds` → `onExpandedIdsChange`, `hiddenColumnIds` → `onHiddenColumnIdsChange`).
 - **Arrays**: a prop that takes an array takes it `readonly` (`readonly string[]`), and a notification hands over a new `string[]`, so a `useState<string[]>` setter can be passed as it is.
 
 For example: `Dialog`, `Drawer`, and `CommandPalette` take `isOpen?` + `defaultOpen?` + `onChange?`;
 `Tabs.Root` takes `selectedId` + `changeAction?`, or `defaultSelectedId` when uncontrolled;
-`Accordion.Item` takes `isOpen?` + `defaultOpen?` + `onChange?`; `Pagination` takes `value?` + `defaultValue?` + `changeAction?`.
+`Accordion.Item` takes `isOpen?` + `defaultOpen?` + `onChange?`; `Pagination` takes `value` + `changeAction?`, or `defaultValue?` + `changeAction?` when uncontrolled.
 
 ### Prop vocabulary
 

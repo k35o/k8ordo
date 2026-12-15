@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { expect, fn, screen, waitFor } from 'storybook/test';
 
 import { DropdownMenu } from '.';
@@ -233,6 +234,48 @@ export const RadioItems = meta.story({
     await userEvent.click(trigger);
     await expect(
       await screen.findByRole('menuitemradio', { name: '版 3' }),
+    ).toHaveAttribute('aria-checked', 'true');
+  },
+});
+
+const ControlledRadioItems = () => {
+  const [version, setVersion] = useState('');
+  return (
+    <>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger label="版" />
+        <DropdownMenu.Content>
+          <DropdownMenu.RadioGroup
+            changeAction={setVersion}
+            label="表示する版"
+            value={version}
+          >
+            <DropdownMenu.RadioItem label="版 1" value="1" />
+            <DropdownMenu.RadioItem label="版 2" value="2" />
+          </DropdownMenu.RadioGroup>
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>
+      <p data-testid="version">{version === '' ? '未選択' : version}</p>
+    </>
+  );
+};
+
+export const RadioItemsControlled = meta.story({
+  render: () => <ControlledRadioItems />,
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: '版' });
+    await userEvent.click(trigger);
+    for (const item of await screen.findAllByRole('menuitemradio')) {
+      await expect(item).toHaveAttribute('aria-checked', 'false');
+    }
+
+    await userEvent.click(screen.getByRole('menuitemradio', { name: '版 2' }));
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('version')).toHaveTextContent('2');
+    });
+    await userEvent.click(trigger);
+    await expect(
+      await screen.findByRole('menuitemradio', { name: '版 2' }),
     ).toHaveAttribute('aria-checked', 'true');
   },
 });

@@ -152,9 +152,7 @@ export const Regenerate: FC<RegenerateProps> = ({
   );
 };
 
-type FeedbackProps = {
-  value?: MessageFeedback | '';
-  defaultValue?: MessageFeedback | '';
+type FeedbackBaseProps = {
   /**
    * Called in a transition with the rating the user gave, or `''` when they
    * took it back. The buttons show it at once and, until a returned promise
@@ -163,6 +161,19 @@ type FeedbackProps = {
    */
   changeAction?: (value: MessageFeedback | '') => void | Promise<void>;
 };
+
+type ControlledFeedbackProps = {
+  value: MessageFeedback | '';
+  defaultValue?: never;
+};
+
+type UncontrolledFeedbackProps = {
+  defaultValue?: MessageFeedback | '';
+  value?: never;
+};
+
+type FeedbackProps = FeedbackBaseProps &
+  (ControlledFeedbackProps | UncontrolledFeedbackProps);
 
 export const Feedback: FC<FeedbackProps> = ({
   value,

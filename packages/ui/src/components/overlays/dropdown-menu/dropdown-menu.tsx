@@ -170,17 +170,34 @@ export const Item: ItemComponent = <T extends string>({
   );
 };
 
-export const RadioGroup: FC<
-  PropsWithChildren<{
-    /** 読み上げ用の名前。 */
-    label: string;
-    /** 印の付いた項目の `value`。`''` はどれにも付いていない。 */
-    value?: string;
-    defaultValue?: string;
-    /** 印の付いていない項目を選んだときに、その `value` で呼ぶ。 */
-    changeAction?: (next: string) => void | Promise<void>;
-  }>
-> = ({ label, value, defaultValue = '', changeAction, children }) => {
+type RadioGroupBaseProps = PropsWithChildren<{
+  /** 読み上げ用の名前。 */
+  label: string;
+  /** 印の付いていない項目を選んだときに、その `value` で呼ぶ。 */
+  changeAction?: (next: string) => void | Promise<void>;
+}>;
+
+type ControlledRadioGroupProps = {
+  /** 印の付いた項目の `value`。`''` はどれにも付いていない。 */
+  value: string;
+  defaultValue?: never;
+};
+
+type UncontrolledRadioGroupProps = {
+  defaultValue?: string;
+  value?: never;
+};
+
+type RadioGroupProps = RadioGroupBaseProps &
+  (ControlledRadioGroupProps | UncontrolledRadioGroupProps);
+
+export const RadioGroup: FC<RadioGroupProps> = ({
+  label,
+  value,
+  defaultValue = '',
+  changeAction,
+  children,
+}) => {
   const {
     value: shown,
     busy,

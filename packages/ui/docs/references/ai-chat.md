@@ -215,7 +215,7 @@ Props (Message.Regenerate):
 
 Props (Message.Feedback):
 
-- `value` / `defaultValue` / `changeAction`: `MessageFeedback | ''`, controlled or uncontrolled (`changeAction` is `(value: MessageFeedback | '') => void | Promise<void>`, called in a transition; `''` is no feedback)
+- `value` / `defaultValue` / `changeAction`: `MessageFeedback | ''`, controlled or uncontrolled, never both (`changeAction` is `(value: MessageFeedback | '') => void | Promise<void>`, called in a transition; `''` is no feedback)
 
 ## PromptInput
 
@@ -264,7 +264,7 @@ Put `Attachments` first: it takes a row of its own above the textarea. Choose `a
 Props (PromptInput.Root):
 
 - `status`: ChatStatus (default: `'ready'`)
-- `value` / `defaultValue` / `onChange`: supports both controlled and uncontrolled use (`onChange` is `(value: string) => void`)
+- `value` / `defaultValue` / `onChange`: controlled or uncontrolled, never both (`onChange` is `(value: string) => void`)
 - `onSubmit`: `(message: string, files: FileList) => void` (the trimmed body, and the attachments — an empty `FileList` when there are none)
 - `onStop`: `() => void` (when the stop button is pressed mid-send)
 - `accept`: string (the file types to take, in `<input accept>` syntax; omit to take no files)
