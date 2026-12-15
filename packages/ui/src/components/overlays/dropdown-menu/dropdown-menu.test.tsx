@@ -118,3 +118,83 @@ describe('DropdownMenu のマウスとキーボード', () => {
     await expect.poll(highlightedNames).toStrictEqual(['削除']);
   });
 });
+
+type Point = { x: number; y: number };
+
+const centerOf = (element: Element): Point => {
+  const rect = element.getBoundingClientRect();
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+};
+
+// Playwright の mouse.move の steps と同じく、途中の点を 1 つずつ踏んで動かす。
+// 1 回の hover は 1 点へ跳ぶので、間にある項目にはポインタが届かない。
+// 三角形が上に重なる項目を指すので、当たり判定の確かめ（force）は外す
+const moveMouse = async (from: Point, to: Point, steps: number) => {
+  for (let step = 1; step <= steps; step += 1) {
+    await userEvent.hover(page.elementLocator(document.documentElement), {
+      force: true,
+      position: {
+        x: from.x + ((to.x - from.x) * step) / steps,
+        y: from.y + ((to.y - from.y) * step) / steps,
+      },
+    });
+  }
+};
+
+// サブメニューのトリガーの左寄りに止まったところから動かす。三角形は
+// トリガーの上でポインタが動いたときに描かれるので、止まる前に少し動かす
+const restOnShareTrigger = async (): Promise<Point> => {
+  await openByKeyboard();
+  const trigger = item('共有').element();
+  await userEvent.hover(trigger);
+  await expect.element(item('リンクをコピー')).toBeVisible();
+  const { left, top, height } = trigger.getBoundingClientRect();
+  const rest = { x: left + 12, y: top + height / 2 };
+  await moveMouse(centerOf(trigger), rest, 4);
+  return rest;
+};
+
+describe('サブメニューへ向かう斜めの移動（safe triangle）', () => {
+  it('開いたサブメニューへ斜めに動かすと、途中で横切った項目は指されず、サブメニューは開いたまま', async () => {
+    await render(<Menu />);
+    const rest = await restOnShareTrigger();
+    const passed = item('削除').element();
+    const focused: string[] = [];
+    passed.addEventListener('focus', () => {
+      focused.push('削除');
+    });
+    const mail = item('メールで送る').element();
+    const target = {
+      x: mail.getBoundingClientRect().left + 12,
+      y: centerOf(mail).y,
+    };
+    const passedRect = passed.getBoundingClientRect();
+    const crossing = {
+      x: rest.x + (target.x - rest.x) * 0.75,
+      y: rest.y + (target.y - rest.y) * 0.75,
+    };
+    expect(crossing.x).toBeGreaterThan(passedRect.left);
+    expect(crossing.x).toBeLessThan(passedRect.right);
+    expect(crossing.y).toBeGreaterThan(passedRect.top);
+    expect(crossing.y).toBeLessThan(passedRect.bottom);
+
+    await moveMouse(rest, target, 12);
+
+    await expect.element(item('メールで送る')).toHaveFocus();
+    expect(focused).toStrictEqual([]);
+  });
+
+  it('トリガーから真下の項目へ動かすと、その項目が指されてサブメニューは閉じる', async () => {
+    await render(<Menu />);
+    const rest = await restOnShareTrigger();
+
+    await moveMouse(
+      rest,
+      { x: rest.x, y: centerOf(item('削除').element()).y },
+      6,
+    );
+
+    await expect.element(item('削除')).toHaveFocus();
+    await expect.element(item('メールで送る')).not.toBeInTheDocument();
+  });
+});
