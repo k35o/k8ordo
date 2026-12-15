@@ -84,16 +84,16 @@ export const HoverForgivenessComparison = meta.story({
         triggerText="ブリッジのみ"
       />
       <ComparisonRow
-        caption="② 閉じ遅延 150ms ＋ ブリッジ（既定値）"
+        caption="② 開き遅延 500ms ＋ 閉じ遅延 150ms ＋ ブリッジ（既定値）"
         delays={{}}
         description="外れても 150ms は猶予があり、斜め移動でも content に入れば維持される。"
         triggerText="閉じ遅延あり"
       />
       <ComparisonRow
-        caption="③ 開き遅延 300ms ＋ 閉じ遅延 150ms"
-        delays={{ openDelay: 300 }}
-        description="通過しただけでは開かない。意図して留まったときだけ表示される。"
-        triggerText="開き遅延もあり"
+        caption="③ 開き遅延なし（openDelay: 0 を明示）"
+        delays={{ openDelay: 0 }}
+        description="通過しただけでも開く。"
+        triggerText="開き遅延なし"
       />
     </div>
   ),

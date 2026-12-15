@@ -5495,7 +5495,7 @@
         {
           "name": "openDelay",
           "types": ["number"],
-          "defaultValue": "0",
+          "defaultValue": "500",
           "required": false
         },
         {

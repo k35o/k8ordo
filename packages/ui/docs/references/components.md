@@ -2654,6 +2654,13 @@ the menus and popovers that are open (`popover="hint"` and `interestfor` are
 not Baseline). The trigger is described by the content (`aria-describedby`)
 whether it is open or not.
 
+A hover opens it after `openDelay` (500ms by default), so a pointer passing
+over a row of triggers does not flash every tooltip on the way; keyboard focus
+opens it at once. The tooltips on a page share one delay: while one is open, or
+within 300ms of the last one closing, a hover opens the next at once, so moving
+along a toolbar does not wait again at each button. `IconButton`'s tooltip
+follows the same rules.
+
 ```tsx
 import { Tooltip } from '@k8ordo/ui';
 
@@ -2670,7 +2677,7 @@ Props (Root):
 - `defaultOpen`: `boolean`
 - `isOpen`: `boolean`
 - `onChange`: `(isOpen: boolean) => void`
-- `openDelay`: `number` (default: `0`)
+- `openDelay`: `number` (default: `500`)
 - `placement`: `Placement` (default: `'bottom'`)
 
 Props (Tooltip.Content):
