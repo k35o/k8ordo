@@ -196,7 +196,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        # Firefox は同じテストに Chromium の 3 倍近い CPU を使う。examples を
+        # 既定の 4 つずつ同時に流すと、4 vCPU では CPU を待つ時間が伸びて、
+        # ブラウザの立ち上げとテストが上限に届く。Firefox だけ 2 つずつにする。
+        include:
+          - browser: chromium
+            concurrency: 4
+          - browser: firefox
+            concurrency: 2
+          - browser: webkit
+            concurrency: 4
     env:
       TEST_BROWSER: ${{ matrix.browser }}
     steps:
@@ -214,6 +223,8 @@ jobs:
       # 主張する test を回す。ビルドは、その出力を読むテストがそれぞれ走らせる
       - name: Verify examples
         run: pnpm test:examples
+        env:
+          VP_RUN_CONCURRENCY_LIMIT: ${{ matrix.concurrency }}
 
   tokens:
     name: Tokens
