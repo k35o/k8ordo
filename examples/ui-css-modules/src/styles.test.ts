@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 const css = readFileSync(require.resolve('@k8ordo/ui/styles.css'), 'utf8');
 
 // トップレベル（どの @layer にも属さない）ブロックのうち、@ルールでも
-// トークン変数ブロック（:root / .dark。利用側が上書きして勝てる）でもない
+// トークン変数ブロック（:root。利用側が上書きして勝てる）でもない
 // スタイルルールのセレクタを列挙する。CSS のネストは波括弧の深さだけで
 // 判定できる。
 const collectUnlayeredSelectors = (source: string): string[] => {
@@ -33,8 +33,7 @@ const collectUnlayeredSelectors = (source: string): string[] => {
     }
   }
   return selectors.filter(
-    (selector) =>
-      !selector.startsWith('@') && selector !== ':root' && selector !== '.dark',
+    (selector) => !selector.startsWith('@') && selector !== ':root',
   );
 };
 

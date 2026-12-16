@@ -12,12 +12,8 @@ import { ChevronRightIcon } from '../../icons/chevron-right';
 
 import styles from './pagination.module.css';
 
-type Props = {
+type BaseProps = {
   totalPages: number;
-  /** The page shown, from 1 (controlled). */
-  value?: number;
-  /** The page shown first, from 1 (uncontrolled). */
-  defaultValue?: number;
   /**
    * Called in a transition with the page the user moved to. The status shows
    * it at once and, until a returned promise settles, the pressed button
@@ -38,6 +34,20 @@ type Props = {
   | 'aria-label'
   | 'defaultValue'
 >;
+
+type ControlledProps = {
+  /** The page shown, from 1 (controlled). */
+  value: number;
+  defaultValue?: never;
+};
+
+type UncontrolledProps = {
+  /** The page shown first, from 1 (uncontrolled). */
+  defaultValue?: number;
+  value?: never;
+};
+
+type Props = BaseProps & (ControlledProps | UncontrolledProps);
 
 export const Pagination: FC<Props> = ({
   totalPages,

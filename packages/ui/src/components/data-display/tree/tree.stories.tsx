@@ -165,7 +165,7 @@ const ControlledTree = () => {
     'src',
     'components',
   ]);
-  const [selectedId, setSelectedId] = useState<string | null>('card');
+  const [selectedId, setSelectedId] = useState('card');
   return (
     <div className={styles.controlled}>
       <Tree
@@ -195,6 +195,74 @@ export const Controlled = meta.story({
     await waitFor(async () => {
       await expect(canvas.getByText('選択中: button')).toBeInTheDocument();
     });
+  },
+});
+
+const UnselectedTree = () => {
+  const [selectedId, setSelectedId] = useState('');
+  return (
+    <div className={styles.controlled}>
+      <Tree
+        items={FILES}
+        label="ファイル"
+        changeAction={setSelectedId}
+        selectedId={selectedId}
+      />
+      <p>選択中: {selectedId === '' ? 'なし' : selectedId}</p>
+    </div>
+  );
+};
+
+export const Unselected = meta.story({
+  render: () => <UnselectedTree />,
+  play: async ({ canvas, userEvent }) => {
+    const byName = item(canvas);
+
+    for (const treeItem of canvas.getAllByRole('treeitem')) {
+      await expect(treeItem).toHaveAttribute('aria-selected', 'false');
+    }
+    await userEvent.tab();
+    await expect(byName('src')).toHaveFocus();
+
+    await userEvent.keyboard('{Enter}');
+    await waitFor(async () => {
+      await expect(canvas.getByText('選択中: src')).toBeInTheDocument();
+    });
+    await expect(byName('src')).toHaveAttribute('aria-selected', 'true');
+  },
+});
+
+// 回る・動く変化だけを数える。色の移り変わりは動きを減らす設定でも残す
+const motionsIn = (element: Element): Animation[] =>
+  element
+    .getAnimations({ subtree: true })
+    .filter(
+      (animation) =>
+        animation instanceof CSSTransition &&
+        ['rotate', 'scale', 'transform', 'translate'].includes(
+          animation.transitionProperty,
+        ),
+    );
+
+/**
+ * 動きを減らす設定では、開いた項目の矢印は回らずに向きだけを変える。
+ * テストは `prefers-reduced-motion: reduce` で走る。
+ */
+export const ReducedMotion = meta.story({
+  args: {
+    items: FILES,
+    label: 'ファイル',
+  },
+  play: async ({ canvas, userEvent }) => {
+    const src = item(canvas)('src');
+    const chevron = src.querySelector('svg')?.parentElement;
+    if (chevron === undefined || chevron === null) {
+      throw new Error('矢印が見つからない');
+    }
+
+    await userEvent.click(canvas.getByText('src'));
+    await expect(motionsIn(src)).toHaveLength(0);
+    await expect(getComputedStyle(chevron).rotate).toBe('90deg');
   },
 });
 

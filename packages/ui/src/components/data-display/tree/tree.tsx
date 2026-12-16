@@ -71,14 +71,10 @@ const directionOf = (
 // 既定の空の配列。描画ごとに作り直すと、同じ値でも別の参照になる
 const NONE: readonly string[] = [];
 
-type Props = {
+type BaseProps = {
   label: string;
   items: readonly TreeItem[];
-  expandedIds?: readonly string[];
-  defaultExpandedIds?: readonly string[];
   onExpandedIdsChange?: (ids: string[]) => void;
-  selectedId?: string | null;
-  defaultSelectedId?: string | null;
   /**
    * Called in a transition with the item the user selected. The tree shows it
    * at once and, until a returned promise settles, sets `aria-busy` and
@@ -90,6 +86,31 @@ type Props = {
   'children' | 'className' | 'style' | 'onChange' | 'role' | 'aria-label'
 >;
 
+type ControlledExpansionProps = {
+  expandedIds: readonly string[];
+  defaultExpandedIds?: never;
+};
+
+type UncontrolledExpansionProps = {
+  defaultExpandedIds?: readonly string[];
+  expandedIds?: never;
+};
+
+type ControlledSelectionProps = {
+  /** 選んだ項目の `id`。未選択は `''`。 */
+  selectedId: string;
+  defaultSelectedId?: never;
+};
+
+type UncontrolledSelectionProps = {
+  defaultSelectedId?: string;
+  selectedId?: never;
+};
+
+type Props = BaseProps &
+  (ControlledExpansionProps | UncontrolledExpansionProps) &
+  (ControlledSelectionProps | UncontrolledSelectionProps);
+
 export const Tree: FC<Props> = ({
   label,
   items,
@@ -97,7 +118,7 @@ export const Tree: FC<Props> = ({
   defaultExpandedIds,
   onExpandedIdsChange,
   selectedId,
-  defaultSelectedId = null,
+  defaultSelectedId = '',
   changeAction,
   ...rest
 }) => {
@@ -105,13 +126,10 @@ export const Tree: FC<Props> = ({
     value: expandedIds,
     defaultValue: defaultExpandedIds ?? NONE,
   });
-  const selection = useChangeAction<string | null>({
+  const selection = useChangeAction({
     value: selectedId,
     defaultValue: defaultSelectedId,
-    changeAction:
-      changeAction === undefined
-        ? undefined
-        : (id) => (id === null ? undefined : changeAction(id)),
+    changeAction,
   });
   const selected = selection.value;
   const visible = visibleItemsOf(items, expanded);

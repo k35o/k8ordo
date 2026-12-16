@@ -25,10 +25,8 @@ export type CommandPaletteItem = Readonly<{
   shortcut?: readonly string[];
 }>;
 
-type Props = {
+type BaseProps = {
   items: readonly CommandPaletteItem[];
-  isOpen?: boolean;
-  defaultOpen?: boolean;
   /**
    * Called with what the browser did: `false` when the palette closes
    * (Escape, a run item, a press outside it), `true` when `showModal()`
@@ -40,6 +38,18 @@ type Props = {
   label?: string;
   ref?: Ref<HTMLDialogElement>;
 };
+
+type ControlledProps = {
+  isOpen: boolean;
+  defaultOpen?: never;
+};
+
+type UncontrolledProps = {
+  defaultOpen?: boolean;
+  isOpen?: never;
+};
+
+type Props = BaseProps & (ControlledProps | UncontrolledProps);
 
 type Section = {
   group: string | undefined;

@@ -43,7 +43,7 @@ export const Root: FC<
     placement?: Placement;
     role?: 'dialog' | 'menu' | 'listbox';
     flipDisabled?: boolean;
-    popover?: 'auto' | 'manual';
+    popover?: 'auto' | 'manual' | 'hint';
     moveFocus?: boolean;
     isOpen?: boolean;
     defaultOpen?: boolean;
@@ -300,15 +300,26 @@ export const Trigger: FC<{
   renderItem: (props: PopoverTriggerProps) => ReactElement;
 }> = ({ renderItem }) => renderItem(usePopoverTrigger());
 
-export const PublicRoot: FC<
-  PropsWithChildren<{
-    placement?: Placement;
-    flipDisabled?: boolean;
-    isOpen?: boolean;
-    defaultOpen?: boolean;
-    onChange?: (isOpen: boolean) => void;
-  }>
-> = ({
+type PublicRootBaseProps = PropsWithChildren<{
+  placement?: Placement;
+  flipDisabled?: boolean;
+  onChange?: (isOpen: boolean) => void;
+}>;
+
+type ControlledPublicRootProps = {
+  isOpen: boolean;
+  defaultOpen?: never;
+};
+
+type UncontrolledPublicRootProps = {
+  defaultOpen?: boolean;
+  isOpen?: never;
+};
+
+type PublicRootProps = PublicRootBaseProps &
+  (ControlledPublicRootProps | UncontrolledPublicRootProps);
+
+export const PublicRoot: FC<PublicRootProps> = ({
   children,
   placement = 'bottom-start',
   flipDisabled = false,

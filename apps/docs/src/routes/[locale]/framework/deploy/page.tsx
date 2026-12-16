@@ -20,8 +20,10 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [
-    framework({ mode: 'server' }),
-    vercel({ regions: ['hnd1'] }),
+    framework({
+      mode: 'server',
+      deploy: vercel({ regions: ['hnd1'] }),
+    }),
   ],
 });`;
 
@@ -132,12 +134,20 @@ export default function FrameworkDeployPage() {
         </p>
       </LearnSection>
       <LearnSection id="vercel" title={vercelTitle}>
-        <CodeCard code={VERCEL} lang="ts" marks={[8]} title="vite.config.ts" />
+        <CodeCard code={VERCEL} lang="ts" marks={[9]} title="vite.config.ts" />
         <p>
           <Rich>
             {text({
-              ja: '`vercel()`は、`vite build`の後に`.vercel/output/`を書きます。これを`vercel deploy --prebuilt`でデプロイします。',
-              en: '`vercel()` writes `.vercel/output/` after `vite build`, for `vercel deploy --prebuilt`.',
+              ja: '`framework()`の`deploy`に`vercel()`を渡すと、`vite build`の後に`.vercel/output/`も書きます。これを`vercel deploy --prebuilt`でデプロイします。',
+              en: 'With `vercel()` as `framework()`’s `deploy`, `vite build` also writes `.vercel/output/`, for `vercel deploy --prebuilt`.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '`vercel()`のオプションは、モードごとに決まっています。ほかのモードのオプションを渡すと、型エラーになります。',
+              en: 'Each option of `vercel()` belongs to one mode. An option of the other mode is a type error.',
             })}
           </Rich>
         </p>

@@ -53,7 +53,7 @@ const SURFACES: Array<{
       }),
   },
   {
-    path: '@k8ordo/ui/props.json',
+    path: 'docs/props.generated.json',
     href: '/docs/references/components.md',
     description: () =>
       text({
@@ -154,8 +154,8 @@ a component that is listed in none of them does not exist.`}
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '`GUIDE.md`とリファレンスは、`node_modules`の中とこのサイトの両方にあります。`design.md`はこのサイトだけに、`props.json`はパッケージの中だけにあります。パッケージの`docs/llms.txt`は`@k8ordo/ui`の索引で、サイトの`/llms.txt`はすべてのパッケージの索引です。',
-              en: '`GUIDE.md` and the references are in both `node_modules` and this site. `design.md` is only on this site, and `props.json` only in the package. The package’s `docs/llms.txt` indexes `@k8ordo/ui`; the site’s `/llms.txt` indexes every package.',
+              ja: '`GUIDE.md`とリファレンスは、`node_modules`の中とこのサイトの両方にあります。`design.md`はこのサイトだけに、`props.generated.json`はパッケージの中だけにあります。パッケージの`docs/llms.txt`は`@k8ordo/ui`の索引で、サイトの`/llms.txt`はすべてのパッケージの索引です。',
+              en: '`GUIDE.md` and the references are in both `node_modules` and this site. `design.md` is only on this site, and `props.generated.json` only in the package. The package’s `docs/llms.txt` indexes `@k8ordo/ui`; the site’s `/llms.txt` indexes every package.',
             })}
           </Rich>
         </p>
@@ -193,8 +193,8 @@ refs: {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '`props.json`とコンポーネントのリファレンスのpropsは型から、`design.md`のトークンはCSSから生成しています。実装とずれるとCIが失敗するので、ドキュメントだけが古くなることはありません。',
-              en: 'The props in `props.json` and the component reference are generated from the types, and the tokens in `design.md` from the CSS. CI fails when either drifts from the implementation, so the docs never fall behind the code.',
+              ja: '`props.generated.json`とコンポーネントのリファレンスのpropsは型から、`design.md`のトークンはCSSから生成しています。実装とずれるとCIが失敗するので、ドキュメントだけが古くなることはありません。',
+              en: 'The props in `props.generated.json` and the component reference are generated from the types, and the tokens in `design.md` from the CSS. CI fails when either drifts from the implementation, so the docs never fall behind the code.',
             })}
           </Rich>
         </p>

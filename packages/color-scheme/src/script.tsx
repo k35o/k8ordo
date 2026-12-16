@@ -24,11 +24,12 @@ export type ColorSchemeScriptProps = {
 };
 
 /**
- * The inline script that puts the class on `<html>` before the first paint,
- * and the theme-color `<meta>` in `<head>` when it is given the colours.
- * Goes in the root layout's `<head>`, which `@k8ordo/framework` writes ahead
- * of every stylesheet: a script after a stylesheet waits for it to load, and
- * the browser may paint the page in the meantime.
+ * The inline script that pins the stored choice, or a default that is not
+ * `system`, on `<html>` before the first paint, and writes the theme-color
+ * `<meta>` in `<head>` when it is given the colours. Goes in the root
+ * layout's `<head>`, which `@k8ordo/framework` writes ahead of every
+ * stylesheet: a script after a stylesheet waits for it to load, and the
+ * browser may paint the page in the meantime.
  */
 export function ColorSchemeScript({
   scheme,

@@ -175,7 +175,7 @@ export const ForcedColorsOwnColors = meta.story({
   tags: ['forced-colors'],
   render: () => (
     <div className={styles.parts}>
-      <Code>#3366cc</Code>
+      <Code previewColors>#3366cc</Code>
       <ColorPicker aria-label="色" defaultValue="#3366cc" />
     </div>
   ),
@@ -234,7 +234,7 @@ export const ContrastMore = meta.story({
   render: () => (
     <div className={styles.column}>
       <Samples />
-      <div className="dark">
+      <div data-color-scheme="dark">
         <Samples />
       </div>
       <Card data-testid="card">

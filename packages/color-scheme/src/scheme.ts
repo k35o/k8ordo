@@ -1,3 +1,4 @@
+import { COLOR_SCHEME_ATTRIBUTE } from '@k8ordo/contracts';
 import { field } from '@k8ordo/field';
 import { defineLocalState } from '@k8ordo/state';
 
@@ -21,21 +22,15 @@ const systemQuery = (scheme: ColorScheme): string =>
 export const DARK_QUERY = systemQuery('dark');
 
 /**
- * The class `@k8ordo/ui` reads on `<html>` (and Tailwind's `dark:` under a
- * class-based `@custom-variant dark`).
- */
-export const DARK_CLASS = 'dark';
-
-/**
  * The attribute that marks the theme-color `<meta>` the inline script
  * writes, naming the scheme its colour is for.
  */
 export const THEME_COLOR_ATTRIBUTE = 'data-color-scheme';
 
 /**
- * The scheme the system has no say in: what the visitor chose, else the
- * definition's default — `undefined` while that default is `system`, the
- * default's default, and the visitor never chose.
+ * The scheme the system has no say in, and the one pinned on `<html>`: what
+ * the visitor chose, else the definition's default — `undefined` while that
+ * default is `system`, the default's default, and the visitor never chose.
  */
 export const pinnedScheme = (
   preference: ColorScheme | undefined,
@@ -132,7 +127,7 @@ export const defineColorScheme = (
 };
 
 /**
- * The inline script `ColorSchemeScript` renders: the rule above, run before
+ * The inline script `ColorSchemeScript` renders: `pinnedScheme`, run before
  * the first paint. The state's fields do not run there, so the stored value is
  * checked by hand and anything else reads as nothing chosen — the same
  * salvage the store applies.
@@ -141,7 +136,7 @@ export const scriptFor = ({
   defaultPreference,
   themeColor,
 }: ColorSchemeDefinition): string => {
-  const scheme = `const s=${colorSchemeState.inlineRead()};const v=s&&s.preference;const p=v==="dark"||v==="light"?v:${JSON.stringify(defaultPreference)};if(p==="dark"||(p!=="light"&&matchMedia(${JSON.stringify(DARK_QUERY)}).matches))document.documentElement.classList.add(${JSON.stringify(DARK_CLASS)})`;
+  const scheme = `const s=${colorSchemeState.inlineRead()};const v=s&&s.preference;const p=v==="dark"||v==="light"?v:${JSON.stringify(defaultPreference)};if(p!=="system")document.documentElement.setAttribute(${JSON.stringify(COLOR_SCHEME_ATTRIBUTE)},p)`;
   if (themeColor === undefined) return `(()=>{${scheme}})()`;
   // React は <meta> をスタイルシートの後ろに書き、スクリプトはその前で動くので、
   // meta はスクリプトが作る。並びを固定して、渡したオブジェクトのキーの順で

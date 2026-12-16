@@ -275,3 +275,34 @@ export const Collapsed = meta.story({
     await expect(label.closest('details')).toHaveAttribute('open');
   },
 });
+
+const ControlledToolInvocation = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <ToolInvocation
+        input={{ query: 'k8ordo UI とは' }}
+        isOpen={isOpen}
+        name="search_web"
+        onChange={setIsOpen}
+        output="k8o の React UI ライブラリです。"
+        state="output-available"
+      />
+      <p data-testid="state">{isOpen ? '開' : '閉'}</p>
+    </>
+  );
+};
+
+export const Controlled = meta.story({
+  render: () => <ControlledToolInvocation />,
+  play: async ({ canvas, userEvent }) => {
+    const name = canvas.getByText('search_web');
+    await expect(name.closest('details')).not.toHaveAttribute('open');
+
+    await userEvent.click(name);
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('state')).toHaveTextContent('開');
+    });
+    await expect(name.closest('details')).toHaveAttribute('open');
+  },
+});

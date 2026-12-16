@@ -47,9 +47,12 @@
   width: calc(var(--spacing) * 4);
   height: calc(var(--spacing) * 4);
   flex-shrink: 0;
-  transition-property: transform, translate, scale, rotate;
-  transition-duration: var(--duration-fast);
-  transition-timing-function: var(--easing-in-out);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: transform, translate, scale, rotate;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--easing-in-out);
+  }
 }
 
 /* 子のない項目も矢印の幅だけ空けて、ラベルの頭を揃える */

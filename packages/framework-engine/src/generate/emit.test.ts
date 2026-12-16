@@ -45,6 +45,35 @@ describe('the emitted table', () => {
     expect(source).not.toContain('@k8ordo/router');
   });
 
+  it('imports the types it checks route files against from the framework, and writes none of its own', () => {
+    expect(source).toContain(
+      "import type { Layout, Page, RoutesModule } from '@k8ordo/framework/generated';",
+    );
+    expect(source).not.toMatch(/^type (?:Page|Layout)\b/mu);
+    expect(source).not.toContain('ComponentType');
+  });
+
+  it('ends with what the handler reads, as one default export checked against the type the handler reads it as', () => {
+    expect(source.slice(source.indexOf('export default {'))).toBe(
+      [
+        'export default {',
+        '  routes,',
+        '  redirects,',
+        '  paramDeclarations,',
+        '  catchAllDeclarations,',
+        '  searchDefinitions,',
+        '  pageModules,',
+        '  routeModules,',
+        '  guards,',
+        '  fallbacks,',
+        '  paths,',
+        '} satisfies RoutesModule<never, never>;',
+        '',
+      ].join('\n'),
+    );
+    expect(source.match(/^export const /gmu)).toStrictEqual(['export const ']);
+  });
+
   it('wraps everything in the root layout through the transparent key', () => {
     expect(source).toContain('export const routes = defineRoutes({');
     expect(source).toMatch(
@@ -95,8 +124,9 @@ describe('naming', () => {
       "  '/about': lazy(about_page) satisfies Page<'/about'>,",
     );
     expect(source).not.toContain('layout:');
-    // Layout の別名は使うときだけ出す(未使用のローカル型になるため)
-    expect(source).not.toContain('type Layout<');
+    expect(source).toContain(
+      "import type { Page, RoutesModule } from '@k8ordo/framework/generated';",
+    );
   });
 });
 
@@ -159,8 +189,30 @@ describe('the emitted register', () => {
   it('wires the table into the router through the framework, never naming the router', () => {
     const source = emitRegisterModule({ routesModule: './routes.gen' });
     expect(source).toContain("declare module '@k8ordo/framework/generated' {");
-    expect(source).toContain('routes: typeof routes;');
+    expect(source).toContain(
+      [
+        '  interface RouterRegister {',
+        '    routes: typeof routes;',
+        '    // A link takes a param as the page receives it — typed by its declaration.',
+        '    params: ParsedParamsMap<ParamDeclarations>;',
+        '  }',
+      ].join('\n'),
+    );
     expect(source).not.toContain('@k8ordo/router');
+  });
+
+  it('tells the framework’s own Register what route files receive beyond their params', () => {
+    const source = emitRegisterModule({ routesModule: './routes.gen' });
+    expect(source).toContain(
+      [
+        '  interface Register {',
+        '    // A paths.ts receives the params above it as the layouts above read them.',
+        '    pathsParams: ParsedParamsMap<PathsDeclarations>;',
+        '    // A page that exports `search` receives what it reads.',
+        '    search: SearchReads;',
+        '  }',
+      ].join('\n'),
+    );
   });
 
   it('types what each paths.ts receives, the same under both modes', () => {
@@ -285,7 +337,7 @@ describe('params declarations', () => {
   });
 
   const map = (name: string): string => {
-    const start = source.indexOf(`export const ${name} = {`);
+    const start = source.indexOf(`const ${name} = {`);
     return source.slice(start, source.indexOf('} as const;', start));
   };
 
@@ -344,7 +396,7 @@ describe('params declarations', () => {
   it('lists, per catch-all, the declarations of the layouts above its not-found — apart from the pages, which they type', () => {
     // ルートの not-found の上にはスキーマが無いので、載るのは 1 つだけ
     expect(map('catchAllDeclarations')).toBe(
-      "export const catchAllDeclarations = {\n  '/:locale/*': [locale_layout_params],\n",
+      "const catchAllDeclarations = {\n  '/:locale/*': [locale_layout_params],\n",
     );
     expect(map('paramDeclarations')).not.toContain('/*');
   });
@@ -352,10 +404,8 @@ describe('params declarations', () => {
   it('emits empty maps, and no declaration import, when nothing declares one', () => {
     const { tree } = parseRouteTree(['page.tsx', 'not-found.tsx']);
     const plain = emitRoutesModule(tree, { importPrefix: './routes' });
-    expect(plain).toContain('export const paramDeclarations = {\n} as const;');
-    expect(plain).toContain(
-      'export const catchAllDeclarations = {\n} as const;',
-    );
+    expect(plain).toContain('const paramDeclarations = {\n} as const;');
+    expect(plain).toContain('const catchAllDeclarations = {\n} as const;');
     expect(plain).not.toContain('ParamsDeclarationFor');
   });
 });
@@ -380,7 +430,7 @@ describe('a [locale] directory under a locale set', () => {
     localesModule: '../src/i18n',
   });
   const map = (name: string): string => {
-    const start = source.indexOf(`export const ${name} = {`);
+    const start = source.indexOf(`const ${name} = {`);
     return source.slice(start, source.indexOf('} as const;', start));
   };
 
@@ -567,9 +617,7 @@ describe('redirect.ts in the emitted table', () => {
   });
 
   it('emits an empty map when nothing redirects', () => {
-    expect(emit(['page.tsx'])).toContain(
-      'export const redirects = {\n} as const;',
-    );
+    expect(emit(['page.tsx'])).toContain('const redirects = {\n} as const;');
   });
 });
 
@@ -589,7 +637,7 @@ describe('the request', () => {
 });
 
 const guardMap = (text: string): string => {
-  const start = text.indexOf('export const guards = {');
+  const start = text.indexOf('const guards = {');
   return text.slice(start, text.indexOf('} as const;', start));
 };
 
@@ -626,8 +674,7 @@ describe('guard.ts in the emitted table', () => {
   });
 
   it('keeps guards out of the route table, where nothing renders them', () => {
-    const table = source.slice(source.indexOf('export const routes'));
-    expect(table).not.toContain('guard');
+    expect(tableOf(source)).not.toContain('guard');
   });
 
   it('gives /* the root guards even where no not-found.tsx declares it', () => {
@@ -637,7 +684,7 @@ describe('guard.ts in the emitted table', () => {
 
   it('emits an empty map, and imports no Guard type, when nothing guards', () => {
     const plain = emit(['page.tsx']);
-    expect(plain).toContain('export const guards = {\n} as const;');
+    expect(plain).toContain('const guards = {\n} as const;');
     expect(plain).not.toContain('Guard');
   });
 });
@@ -671,9 +718,9 @@ describe('route.ts in the emitted table', () => {
   });
 
   it('lists each module under its pattern', () => {
-    const start = source.indexOf('export const routeModules = {');
+    const start = source.indexOf('const routeModules = {');
     expect(source.slice(start, source.indexOf('} as const;', start))).toBe(
-      "export const routeModules = {\n  '/feed.xml': feed_xml_route,\n  '/api/:id': api_id_route,\n",
+      "const routeModules = {\n  '/feed.xml': feed_xml_route,\n  '/api/:id': api_id_route,\n",
     );
   });
 
@@ -691,7 +738,7 @@ describe('route.ts in the emitted table', () => {
 
   it('emits an empty map, and no route types, when nothing answers from a route.ts', () => {
     const plain = emit(['page.tsx']);
-    expect(plain).toContain('export const routeModules = {\n} as const;');
+    expect(plain).toContain('const routeModules = {\n} as const;');
     expect(plain).not.toContain('RouteModule');
     expect(plain).not.toContain('answered');
   });
@@ -730,9 +777,9 @@ describe('a page that exports search', () => {
   );
 
   it('lists, per page, the page state it exports, checked to be one', () => {
-    const start = source.indexOf('export const searchDefinitions = {');
+    const start = source.indexOf('const searchDefinitions = {');
     expect(source.slice(start, source.indexOf('} as const;', start))).toBe(
-      "export const searchDefinitions = {\n  '/products': (page: Loaded<typeof products_page>) => page.search satisfies SearchDefinition,\n  '/products/:id': (page: Loaded<typeof products_id_page>) => page.search satisfies SearchDefinition,\n",
+      "const searchDefinitions = {\n  '/products': (page: Loaded<typeof products_page>) => page.search satisfies SearchDefinition,\n  '/products/:id': (page: Loaded<typeof products_id_page>) => page.search satisfies SearchDefinition,\n",
     );
     expect(source).not.toContain("from '@k8ordo/state");
   });
@@ -749,13 +796,15 @@ describe('a page that exports search', () => {
   it('leaves every other page alone', () => {
     const plain = emit(['page.tsx']);
     expect(plain).toContain("lazy(page) satisfies Page<'/'>");
-    expect(plain).toContain('export const searchDefinitions = {\n} as const;');
-    expect(plain).not.toContain('type SearchDefinition');
+    expect(plain).toContain('const searchDefinitions = {\n} as const;');
+    expect(plain).not.toContain('SearchDefinition');
   });
 });
 
-const tableOf = (source: string): string =>
-  source.slice(source.indexOf('export const routes'));
+const tableOf = (source: string): string => {
+  const start = source.indexOf('export const routes');
+  return source.slice(start, source.indexOf('\n});\n', start));
+};
 
 describe('fallback.tsx in the emitted table', () => {
   const files = [
@@ -784,7 +833,7 @@ describe('fallback.tsx in the emitted table', () => {
     );
     expect(source).toContain(
       [
-        'export const fallbacks = {',
+        'const fallbacks = {',
         "  '/:locale/posts/:id': {",
         '    load: locale_posts_id_fallback,',
         "    open: ['id'],",
@@ -800,7 +849,7 @@ describe('fallback.tsx in the emitted table', () => {
 
   it('lists no shell and imports no fallback.tsx under a running server', () => {
     const source = emitIn('server');
-    expect(source).toContain('export const fallbacks = {} as const;');
+    expect(source).toContain('const fallbacks = {} as const;');
     expect(source).not.toContain('fallback.tsx');
     expect(source).not.toContain('/fallback');
   });
@@ -815,7 +864,7 @@ describe('fallback.tsx in the emitted table', () => {
     );
     expect(source).toContain(
       [
-        'export const paths = {',
+        'const paths = {',
         "  '[locale]/paths.ts': {",
         '    load: locale_paths,',
         '    declarations: [layout_params],',
@@ -916,7 +965,7 @@ describe('fallback.tsx in the emitted table', () => {
       parseRouteTree([...files, '[locale]/paths.ts']).tree,
       { importPrefix: './routes', mode: 'server', withParams },
     );
-    expect(source).toContain('export const paths = {} as const;');
+    expect(source).toContain('const paths = {} as const;');
     expect(source).not.toContain('/paths');
     expect(source).not.toContain('PathsChecks');
     expect(source).toContain(
@@ -985,9 +1034,9 @@ describe('what the table reads only when a request reaches it', () => {
   });
 
   it('lists, per pattern, what reads the page or the not-found that answers it', () => {
-    const start = source.indexOf('export const pageModules = {');
+    const start = source.indexOf('const pageModules = {');
     expect(source.slice(start, source.indexOf('} as const;', start))).toBe(
-      "export const pageModules = {\n  '/': page,\n  '/products': products_page,\n  '/posts/:id': posts_id_page,\n  '/*': not_found,\n",
+      "const pageModules = {\n  '/': page,\n  '/products': products_page,\n  '/posts/:id': posts_id_page,\n  '/*': not_found,\n",
     );
   });
 });

@@ -48,8 +48,8 @@ export default function ColorSchemeFirstPaintPage() {
         <p>
           <Rich>
             {text({
-              ja: '`ColorSchemeScript`は、ページが表示される前に`<html>`へ`dark`クラスを付けます。スタイルシートより後ろにあると、読み込みを待つ間にライトの画面が表示されることがあります。',
-              en: '`ColorSchemeScript` puts the `dark` class on `<html>` before the page paints. After a stylesheet, it waits for the stylesheet, and the light page may paint meanwhile.',
+              ja: '`ColorSchemeScript`は、ページが表示される前に、ユーザーが選んだ配色を`<html>`の`data-color-scheme`に書きます。スタイルシートより後ろにあると、読み込みを待つ間にOSの設定の配色で表示されることがあります。',
+              en: '`ColorSchemeScript` writes the visitor’s choice on `<html>` as `data-color-scheme` before the page paints. After a stylesheet, it waits for the stylesheet, and the page may paint in the OS’s scheme meanwhile.',
             })}
           </Rich>
         </p>
@@ -86,16 +86,16 @@ export default function ColorSchemeFirstPaintPage() {
         <p>
           <Rich>
             {text({
-              ja: 'スクリプトはサーバーがレンダーしなかったクラスを足すので、`<html>`に`suppressHydrationWarning`を付けます。`@k8ordo/framework`は、一番外側のレイアウトが返す`<html>`に付け足します。',
-              en: 'The script adds a class the server did not render, so put `suppressHydrationWarning` on `<html>`. `@k8ordo/framework` adds it to the `<html>` the root layout returns.',
+              ja: 'スクリプトはサーバーがレンダーしなかった属性を足すので、`<html>`に`suppressHydrationWarning`を付けます。`@k8ordo/framework`は、一番外側のレイアウトが返す`<html>`に付け足します。',
+              en: 'The script adds an attribute the server did not render, so put `suppressHydrationWarning` on `<html>`. `@k8ordo/framework` adds it to the `<html>` the root layout returns.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: 'ハイドレーションのレンダーでは、プロバイダは`<html>`のクラスを書き換えません。そのため、スクリプトが付けた`dark`クラスは一瞬も外れません。保存した配色で再レンダーするのは、ハイドレーションの直後です。',
-              en: 'During the hydration render, the provider leaves the class on `<html>` alone, so the `dark` class the script put on never comes off, even for a moment. The page renders again from the stored choice right after hydration.',
+              ja: 'ハイドレーションのレンダーでは、プロバイダは`<html>`を書き換えません。そのため、スクリプトが書いた`data-color-scheme`は一瞬も変わりません。保存した配色で再レンダーするのは、ハイドレーションの直後です。',
+              en: 'During the hydration render, the provider leaves `<html>` alone, so the `data-color-scheme` the script wrote never changes, even for a moment. The page renders again from the stored choice right after hydration.',
             })}
           </Rich>
         </p>
@@ -103,8 +103,8 @@ export default function ColorSchemeFirstPaintPage() {
           <p>
             <Rich>
               {text({
-                ja: '一番外側のレイアウトは、サーバーでレンダーするか、ビルド時にレンダーしておきます。Reactは、ブラウザで作ったインラインのスクリプトを実行しません。ブラウザだけでレンダーするアプリでは、プロバイダのeffectが動くまでライトの画面が見えます。',
-                en: 'Render the root layout on the server, or prerender it. React does not run an inline script it creates in the browser, so an app rendered only in the browser shows the light page until the provider’s effect runs.',
+                ja: '一番外側のレイアウトは、サーバーでレンダーするか、ビルド時にレンダーしておきます。Reactは、ブラウザで作ったインラインのスクリプトを実行しません。ブラウザだけでレンダーするアプリでは、プロバイダのeffectが動くまでOSの設定の配色で表示されます。',
+                en: 'Render the root layout on the server, or prerender it. React does not run an inline script it creates in the browser, so an app rendered only in the browser shows the OS’s scheme until the provider’s effect runs.',
               })}
             </Rich>
           </p>
@@ -115,8 +115,8 @@ export default function ColorSchemeFirstPaintPage() {
         <p>
           <Rich>
             {text({
-              ja: 'CSPがスクリプトを止めると、ダークを選んだユーザーにも、プロバイダのeffectが動くまでライトの画面が見えます。theme-colorの`<meta>`も書かれません。',
-              en: 'When a Content Security Policy blocks the script, a dark visitor sees the light page until the provider’s effect runs, and no theme-color `<meta>` is written.',
+              ja: 'CSPがスクリプトを止めると、配色を選んだユーザーにも、プロバイダのeffectが動くまでOSの設定の配色で表示されます。theme-colorの`<meta>`も書かれません。',
+              en: 'When a Content Security Policy blocks the script, a visitor who chose a scheme sees the OS’s until the provider’s effect runs, and no theme-color `<meta>` is written.',
             })}
           </Rich>
         </p>

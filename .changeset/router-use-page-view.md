@@ -18,4 +18,4 @@ DOMの`pageshow`イベントとは別のものです。`pageshow`は文書の読
 - callbackは`{ url, navigationType }`（型は`PageView`）を受け取ります。文書の読み込みでは、`navigation.activation`の種類とURLです。
 - `<Router>`の下か、`@k8ordo/framework`が描くページの中で呼びます。それ以外では`usePageView: no <Router> above it, and no page rendered by @k8ordo/framework around it`のエラーになります。
 
-`@k8ordo/router/host`の`useInterceptedNavigation`は、`generation`に加えて`shown`を返すようになりました。自分のホストを作るアプリは、`<NavigationGeneration>`と並べて`<ShownPage value={shown}>`で配ってください。配らないと、その下の`usePageView`はエラーになります。
+`@k8ordo/router/host`の`useInterceptedNavigation`は、`generation`に加えて`shown`を返すようになりました。自分のホストを作るアプリは、返したものをそのまま`HostProvider`の`navigation`に渡してください。渡さないと、その下の`usePageView`はエラーになります。

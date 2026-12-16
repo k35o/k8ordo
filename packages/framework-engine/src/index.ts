@@ -42,7 +42,7 @@ export {
   REEXPORTS_ALL,
   scanRoutes,
 } from './generate/write';
-export { ROUTE_METHODS } from './runtime/route';
+export { ROUTE_METHODS } from './runtime/route-files';
 export { engine } from './plugin/core';
 export type { EngineApi } from './plugin/core';
 export { sharedDir } from './plugin/shared-dir';

@@ -1,6 +1,5 @@
 import {
   Content,
-  IconTrigger,
   Item,
   RadioGroup,
   RadioItem,
@@ -19,5 +18,4 @@ export const DropdownMenu = {
   RadioItem,
   SubMenu,
   Trigger,
-  IconTrigger,
 } as const;

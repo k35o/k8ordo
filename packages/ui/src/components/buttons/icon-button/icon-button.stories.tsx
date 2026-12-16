@@ -1,6 +1,6 @@
 import type { FC, MouseEvent, MouseEventHandler } from 'react';
 import { useRef, useState } from 'react';
-import { expect, fn, screen, waitFor } from 'storybook/test';
+import { expect, fn, screen, waitFor, within } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
@@ -106,6 +106,125 @@ export const PendingKeepsFocus = meta.story({
       expect(button).not.toHaveAttribute('aria-busy');
     });
     await expect(button).toHaveFocus();
+  },
+});
+
+// opacity は子に継がれないので、祖先の分も掛け合わせる
+const drawnOpacity = (element: Element): number => {
+  let opacity = 1;
+  for (
+    let node: Element | null = element;
+    node !== null;
+    node = node.parentElement
+  ) {
+    opacity *= Number(getComputedStyle(node).opacity);
+  }
+  return opacity;
+};
+
+// スピナーはボタンの名前を変えないよう支援技術から隠すので、隠れたものも探す
+const spinnerIn = (button: HTMLElement): HTMLElement | null =>
+  within(button).queryByRole('status', { hidden: true });
+
+// アイコンは aria-hidden で役割も名前も持たないので、要素で探す
+const iconIn = (button: HTMLElement): SVGSVGElement => {
+  const icon = button.querySelector('svg');
+  if (icon === null) throw new Error('アイコンが見つからない');
+  return icon;
+};
+
+const expectIdleLook = (button: HTMLElement): void => {
+  expect(spinnerIn(button)).toBeNull();
+  expect(drawnOpacity(iconIn(button))).toBe(1);
+};
+
+const expectPendingLook = (button: HTMLElement): void => {
+  const spinner = spinnerIn(button);
+  expect(spinner).not.toBeNull();
+  if (spinner !== null) expect(drawnOpacity(spinner)).toBe(1);
+  expect(drawnOpacity(iconIn(button))).toBe(0);
+};
+
+const sizeOf = (element: Element): { width: number; height: number } => {
+  const { width, height } = element.getBoundingClientRect();
+  return { width, height };
+};
+
+/**
+ * すぐ終わる `action` では待ちの見た目を出さない。`aria-busy` と
+ * `aria-disabled` は押してすぐ立つ。
+ */
+export const FastActionShowsNoPendingLook = meta.story({
+  args: {
+    action: fn(actionUntilFinished),
+    tooltipDisabled: true,
+  },
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: 'コピー' });
+
+    try {
+      await userEvent.click(button);
+      await waitFor(() => {
+        expect(button).toHaveAttribute('aria-busy', 'true');
+      });
+      await expect(button).toHaveAttribute('aria-disabled', 'true');
+      expectIdleLook(button);
+    } finally {
+      finishAction();
+    }
+    await waitFor(() => {
+      expect(button).not.toHaveAttribute('aria-busy');
+    });
+    // 見た目を出すまでの待ちを過ぎるまで見張らないと、遅れて出る見た目を見逃す
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 400);
+    });
+    expectIdleLook(button);
+  },
+});
+
+/**
+ * 時間のかかる `action` では、`Button` と同じく少し待ってからアイコンの上に
+ * スピナーを重ねる。大きさと名前は変わらず、押せない見た目も借りない。
+ */
+export const SlowActionShowsPendingLookAfterDelay = meta.story({
+  args: {
+    action: fn(actionUntilFinished),
+    tooltipDisabled: true,
+  },
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: 'コピー' });
+    const idleSize = sizeOf(button);
+
+    try {
+      await userEvent.click(button);
+      await waitFor(() => {
+        expect(button).toHaveAttribute('aria-busy', 'true');
+      });
+      expectIdleLook(button);
+
+      await waitFor(
+        () => {
+          expectPendingLook(button);
+        },
+        { timeout: 2000 },
+      );
+      await expect(button).toHaveAccessibleName('コピー');
+      await expect(sizeOf(button)).toStrictEqual(idleSize);
+    } finally {
+      finishAction();
+    }
+    await waitFor(() => {
+      expect(button).not.toHaveAttribute('aria-busy');
+    });
+    expectPendingLook(button);
+    await waitFor(
+      () => {
+        expectIdleLook(button);
+      },
+      { timeout: 2000 },
+    );
+    await expect(sizeOf(button)).toStrictEqual(idleSize);
   },
 });
 

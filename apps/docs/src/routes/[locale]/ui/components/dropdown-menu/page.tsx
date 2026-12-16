@@ -47,12 +47,30 @@ export default function DropdownMenuPage() {
           en: 'Icon trigger',
         })}
       >
+        <p>
+          <Rich>
+            {text({
+              ja: '`icon`は名前の前に描きます。`iconOnly`を付けるとアイコンだけのボタンになり、`label`は読み上げの名前になります。開いたメニューと重なるので、ツールチップは出しません。',
+              en: '`icon` is drawn before the name. With `iconOnly` the button shows the icon alone, and `label` becomes its accessible name. It shows no tooltip, which would cover the menu it opens.',
+            })}
+          </Rich>
+        </p>
         <ComponentPreview
           code={`import { MoonIcon } from '@k8ordo/ui/icons';
 
 <DropdownMenu.Root>
-  <DropdownMenu.IconTrigger
+  <DropdownMenu.Trigger icon={<MoonIcon size="sm" />} label="Theme" />
+  <DropdownMenu.Content>
+    <DropdownMenu.Item label="Light" onAction={() => {}} />
+    <DropdownMenu.Item label="Dark" onAction={() => {}} />
+    <DropdownMenu.Item label="System" onAction={() => {}} />
+  </DropdownMenu.Content>
+</DropdownMenu.Root>
+
+<DropdownMenu.Root>
+  <DropdownMenu.Trigger
     icon={<MoonIcon size="lg" />}
+    iconOnly
     label="Theme"
   />
   <DropdownMenu.Content>

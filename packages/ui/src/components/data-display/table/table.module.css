@@ -88,6 +88,7 @@
 
 .end {
   text-align: end;
+  font-variant-numeric: tabular-nums;
 }
 
 .caption {

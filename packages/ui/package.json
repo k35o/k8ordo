@@ -40,7 +40,6 @@
       "types": "./dist/styles/tokens.d.mts",
       "default": "./dist/styles/tokens.mjs"
     },
-    "./props.json": "./docs/props.generated.json",
     "./catalog": {
       "types": "./dist/catalog/index.d.mts",
       "default": "./dist/catalog/index.mjs"

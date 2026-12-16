@@ -59,7 +59,7 @@ export function SchemeDemo({ codes }: Props) {
           en: 'Set the OS to dark',
         })}
       />
-      <div className={scheme === 'dark' ? styles.dark : styles.light}>
+      <div className={styles.island} data-color-scheme={scheme}>
         <DemoWindow
           address={pathname}
           panel={

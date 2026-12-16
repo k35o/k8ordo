@@ -2,7 +2,6 @@
 
 import { useId, useState } from 'react';
 import type {
-  ComponentProps,
   FC,
   KeyboardEvent,
   KeyboardEventHandler,
@@ -30,16 +29,32 @@ import {
   useMenuItem,
   useMenuRadioItem,
 } from './hooks';
-import { checkClass, itemClass, panelClass, radioLabelClass } from './shared';
+import {
+  anchoredClass,
+  checkClass,
+  itemClass,
+  panelClass,
+  radioLabelClass,
+} from './shared';
 
-export const Root: FC<
-  PropsWithChildren<{
-    placement?: Placement;
-    isOpen?: boolean;
-    defaultOpen?: boolean;
-    onChange?: (isOpen: boolean) => void;
-  }>
-> = ({
+type RootBaseProps = PropsWithChildren<{
+  placement?: Placement;
+  onChange?: (isOpen: boolean) => void;
+}>;
+
+type ControlledRootProps = {
+  isOpen: boolean;
+  defaultOpen?: never;
+};
+
+type UncontrolledRootProps = {
+  defaultOpen?: boolean;
+  isOpen?: never;
+};
+
+type RootProps = RootBaseProps & (ControlledRootProps | UncontrolledRootProps);
+
+export const Root: FC<RootProps> = ({
   children,
   placement = 'bottom-start',
   isOpen,
@@ -85,6 +100,7 @@ export const Content: FC<PropsWithChildren> = ({ children }) => {
 
   return (
     <PopoverBase.Content
+      anchoredClassName={anchoredClass}
       renderItem={(props) => (
         <div {...props} {...contentProps} className={panelClass}>
           {children}
@@ -170,17 +186,34 @@ export const Item: ItemComponent = <T extends string>({
   );
 };
 
-export const RadioGroup: FC<
-  PropsWithChildren<{
-    /** 読み上げ用の名前。 */
-    label: string;
-    /** 印の付いた項目の `value`。`''` はどれにも付いていない。 */
-    value?: string;
-    defaultValue?: string;
-    /** 印の付いていない項目を選んだときに、その `value` で呼ぶ。 */
-    changeAction?: (next: string) => void | Promise<void>;
-  }>
-> = ({ label, value, defaultValue = '', changeAction, children }) => {
+type RadioGroupBaseProps = PropsWithChildren<{
+  /** 読み上げ用の名前。 */
+  label: string;
+  /** 印の付いていない項目を選んだときに、その `value` で呼ぶ。 */
+  changeAction?: (next: string) => void | Promise<void>;
+}>;
+
+type ControlledRadioGroupProps = {
+  /** 印の付いた項目の `value`。`''` はどれにも付いていない。 */
+  value: string;
+  defaultValue?: never;
+};
+
+type UncontrolledRadioGroupProps = {
+  defaultValue?: string;
+  value?: never;
+};
+
+type RadioGroupProps = RadioGroupBaseProps &
+  (ControlledRadioGroupProps | UncontrolledRadioGroupProps);
+
+export const RadioGroup: FC<RadioGroupProps> = ({
+  label,
+  value,
+  defaultValue = '',
+  changeAction,
+  children,
+}) => {
   const {
     value: shown,
     busy,
@@ -221,13 +254,57 @@ export const RadioItem: FC<{
   );
 };
 
-export const Trigger: FC<{
+type TriggerLook = {
+  /** The visible name, or the accessible name alone with `iconOnly`. */
   label: string;
-  size?: ComponentProps<typeof Button>['size'];
-  variant?: ComponentProps<typeof Button>['variant'];
-  color?: ComponentProps<typeof Button>['color'];
-}> = ({ label, size = 'md', variant = 'solid', color = 'base' }) => {
+  size?: 'sm' | 'md' | 'lg';
+  color?: 'primary' | 'secondary' | 'base';
+};
+
+type LabelTriggerProps = TriggerLook & {
+  /** Drawn before the name. */
+  icon?: ReactNode;
+  iconOnly?: false;
+  variant?: 'solid' | 'outline' | 'skeleton';
+};
+
+type IconOnlyTriggerProps = TriggerLook & {
+  icon: ReactNode;
+  /** Draws `icon` alone, as an `IconButton`, and names it with `label`. */
+  iconOnly: true;
+  variant?: 'solid' | 'skeleton';
+};
+
+// iconOnly と variant に既定値を書かないのは、書くと TypeScript が分割代入した
+// 変数を iconOnly で絞り込まず、variant に IconButton に無い outline が残るため
+export const Trigger: FC<LabelTriggerProps | IconOnlyTriggerProps> = ({
+  label,
+  icon,
+  iconOnly,
+  size = 'md',
+  variant,
+  color = 'base',
+}) => {
   const props = useMenuButton();
+
+  if (iconOnly) {
+    return (
+      <IconButton
+        {...props}
+        aria-haspopup="menu"
+        color={color}
+        label={label}
+        size={size}
+        // IconButton の tooltip は名前を hover とフォーカスで出す。開いた
+        // メニューと重なり、項目を覆うので付けない
+        tooltipDisabled
+        variant={variant ?? 'solid'}
+      >
+        {icon}
+      </IconButton>
+    );
+  }
+
   return (
     <Button
       {...props}
@@ -235,33 +312,11 @@ export const Trigger: FC<{
       color={color}
       endIcon={<ChevronDownIcon />}
       size={size}
+      startIcon={icon}
       type="button"
-      variant={variant}
+      variant={variant ?? 'solid'}
     >
       {label}
     </Button>
-  );
-};
-
-export const IconTrigger: FC<{
-  icon: ReactNode;
-  label: string;
-  size?: ComponentProps<typeof IconButton>['size'];
-  variant?: ComponentProps<typeof IconButton>['variant'];
-  color?: ComponentProps<typeof IconButton>['color'];
-}> = ({ icon, label, size = 'md', variant = 'solid', color = 'base' }) => {
-  const props = useMenuButton();
-  return (
-    <IconButton
-      {...props}
-      aria-haspopup="menu"
-      color={color}
-      label={label}
-      size={size}
-      tooltipDisabled
-      variant={variant}
-    >
-      {icon}
-    </IconButton>
   );
 };

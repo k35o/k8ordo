@@ -48,6 +48,10 @@
   margin-top: calc(var(--spacing) * 2);
 }
 
+.refused:not(:empty) {
+  margin-top: calc(var(--spacing) * 2);
+}
+
 .item {
   display: flex;
   align-items: center;

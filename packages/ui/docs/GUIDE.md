@@ -65,7 +65,6 @@ The form renders from a Server Component and submits before JavaScript runs. The
 | `@k8ordo/ui/code-block`   | `CodeBlock`, an async Server Component highlighted with shiki.                                 |
 | `@k8ordo/ui/catalog`      | The generative-UI catalog, server-safe. Drawing it is `@k8ordo/ui/catalog/render`.             |
 | `@k8ordo/ui/tokens`       | The tokens as a DTCG resolver document.                                                        |
-| `@k8ordo/ui/props.json`   | Every component's props and wording keys, as JSON.                                             |
 | `@k8ordo/ui/tokens.css`   | The tokens and the `color-scheme` rules alone.                                                 |
 | `@k8ordo/ui/tailwind.css` | In a Tailwind CSS 4 project, in place of `styles.css`, after Tailwind.                         |
 | `@k8ordo/ui/css-target`   | `cssTarget` and `lightningcssTargets`, the browsers the CSS is written for, for a Vite config. |
@@ -76,15 +75,16 @@ The form renders from a Server Component and submits before JavaScript runs. The
 - Load `styles.css` once. Each component imports its own CSS, so a page loads only what it uses.
 - Components take no `className` and no `style`. Change how they look through the tokens, and style the element around one.
 - A framework's link component goes in through `renderAnchor`, which hands it everything the component would put on its own `<a>`.
-- Dark mode is the `dark` class. The library never adds it; `@k8ordo/color-scheme` does.
+- Dark mode follows the OS setting on its own. `data-color-scheme="light"` or `"dark"` on an element pins its scheme, there and below. The library never writes the attribute; `@k8ordo/color-scheme` writes it on `<html>`. A site that is light only sets `:root { color-scheme: light }` in its own CSS.
 - A value one action settles changes through `changeAction(next)`, run in a transition. A value that streams while the user types or drags reports through `onChange`.
+- A value or an open state is controlled or uncontrolled, never both: pass `value` (or `checked`, `selectedId`, `isOpen`) or `defaultValue` (`defaultChecked`, `defaultSelectedId`, `defaultOpen`), and the types refuse the two together.
 - Uncontrolled fields keep their values in the DOM, so a form reset and `@k8ordo/form` hear every change.
 - Wording is Japanese until the application defines a locale set with `@k8ordo/i18n`. A wording prop on a component wins over any dictionary.
 - Test in a real browser. The components call `ResizeObserver`, `matchMedia`, `showModal` and the Popover API directly, and throw under jsdom.
 
 ## What it does not own
 
-- The `dark` class: `@k8ordo/color-scheme`, or whatever toggles the class.
+- Pinning the scheme on `<html>`: `@k8ordo/color-scheme`, or whatever writes `data-color-scheme`.
 - The locale: `@k8ordo/i18n`.
 - Where a value lives: `@k8ordo/state`. Every value but `FileField`'s is controllable, and `DataTable` is fully controlled.
 - Deriving and checking a form's fields: `@k8ordo/form`. Every field takes a field's `props` from `form.fields`, spread as it is.
@@ -96,7 +96,7 @@ The form renders from a Server Component and submits before JavaScript runs. The
 ## Reference
 
 - [Styles](references/styles.md): the stylesheets, layers, CSS targets, tokens, Tailwind CSS 4, dark mode and printing
-- [Components](references/components.md): every component, its props, render props, and the wording keys
+- [Components](references/components.md): every component, its props, render props, and the wording keys (the props and the keys as JSON: `docs/props.generated.json`)
 - [Wording](references/wording.md): the components' words in the current locale, and `registerMessages`
 - [Design](references/design.md): the design direction, aesthetic rules, component usage and anti-patterns
 - [Color](references/color.md): the color tokens, contrast, high contrast and forced colors

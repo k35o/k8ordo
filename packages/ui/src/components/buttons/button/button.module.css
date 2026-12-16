@@ -139,6 +139,19 @@
 
 .withIcons {
   display: flex;
+}
+
+/* 包む要素は見た目のためだけにある。押した先（event.target）と
+   elementFromPoint を、包む前と同じくボタンのままにする */
+.content {
+  pointer-events: none;
+}
+
+/* 並べ方はボタンでなく中身を包む要素が持つ。待ちのあいだ中身だけを見えなくし、
+   場所はそのまま残すため */
+.iconRow {
+  display: flex;
+  flex-grow: 1;
   align-items: center;
   gap: calc(var(--spacing) * 2);
 }

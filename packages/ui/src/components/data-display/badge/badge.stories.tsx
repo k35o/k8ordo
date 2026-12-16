@@ -1,6 +1,7 @@
 import { expect } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
+import { targetSize } from '../../../../.storybook/target-size';
 import { Badge } from './badge';
 
 import styles from './badge.stories.module.css';
@@ -59,5 +60,23 @@ export const Interactive = meta.story({
     await expect(
       canvas.getByRole('button', { name: 'フィルター' }),
     ).toBeInTheDocument();
+  },
+});
+
+export const InteractiveIsLargeEnoughToPress = meta.story({
+  render: () => (
+    <div className={styles.sizes}>
+      <Badge interactive label="Small" size="sm" />
+      <Badge interactive label="Medium" size="md" />
+      <Badge interactive label="Large" size="lg" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const name of ['Small', 'Medium', 'Large']) {
+      const size = targetSize(canvas.getByRole('button', { name }));
+
+      await expect(size.width).toBeGreaterThanOrEqual(24);
+      await expect(size.height).toBeGreaterThanOrEqual(24);
+    }
   },
 });

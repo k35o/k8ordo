@@ -57,9 +57,21 @@ export function SchemeIcon() {
   );
 }`;
 
-const ICON_CSS = `.dark .icon-light,
-:root:not(.dark) .icon-dark {
+const ICON_CSS = `[data-color-scheme='dark'] .icon-light,
+[data-color-scheme='light'] .icon-dark {
   display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-color-scheme]) .icon-light {
+    display: none;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-color-scheme]) .icon-dark {
+    display: none;
+  }
 }`;
 
 export default function ColorSchemeSwitcherPage() {
@@ -146,14 +158,14 @@ export default function ColorSchemeSwitcherPage() {
         <CodeCard
           code={ICON_CSS}
           lang="css"
-          marks={[1, 2]}
+          marks={[1, 2, 7, 13]}
           title="src/styles.css"
         />
         <p>
           <Rich>
             {text({
-              ja: 'アイコンを両方レンダーし、`<html>`の`dark`クラスでどちらかを隠します。クラスは、ページが表示される前にスクリプトが付けるので、最初の画面から配色に合ったアイコンが出ます。',
-              en: 'Draw both icons and hide one by the `dark` class on `<html>`. The script puts the class on before the page paints, so the right icon shows from the first screen.',
+              ja: 'アイコンを両方レンダーし、`<html>`の`data-color-scheme`で、それが無いときはOSの設定でどちらかを隠します。属性はページが表示される前にスクリプトが書き、OSの設定はCSSが読むので、最初の画面から配色に合ったアイコンが出ます。',
+              en: 'Draw both icons and hide one by `data-color-scheme` on `<html>`, or by the OS setting where there is none. The script writes the attribute before the page paints, and the stylesheet reads the OS setting itself, so the right icon shows from the first screen.',
             })}
           </Rich>
         </p>

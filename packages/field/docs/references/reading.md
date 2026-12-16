@@ -56,19 +56,30 @@ read(field.object({ page: field.integer({ min: 1, default: 1 }) }), {
 function write(field: FieldData, value: unknown): readonly string[] | null;
 ```
 
-Spells a value as the strings a URL holds.
+Spells a value as the strings a place that holds strings keeps, such as a URL's query or a form's echo.
 
 ### Returns
 
-The strings, or `null` when the kind or the value cannot be written to a URL.
+The strings, or `null` when the kind or the value cannot be written as strings.
 
 ### Behavior
 
-- A value equal to the fallback, or `undefined`, gives `[]`, so a URL leaves the default out.
+- `undefined` and the kind's empty value — `''` for text, `false` for a boolean, `[]` for a list — give `[]`, since an absent value reads as them when the declaration has no default.
+- A value equal to the default is written like any other. A place that reads an absent value as the default leaves it out itself, as `@k8ordo/state` does in a URL.
 - A number gives `String(value)`, a boolean `'true'` or `'false'`, and text, an enum, a date or a time the string itself.
-- A list gives one string per item. A list of lists or objects gives `null`.
-- A file, an object off its fallback, and a value of the wrong JavaScript type give `null`. The caller throws under its own name.
+- A list gives one string per item, an empty item included. A list of lists or objects gives `null`.
+- A file, an object, and a value of the wrong JavaScript type give `null`. The caller throws under its own name.
 - It does not check constraints: `write(field.integer({ min: 1 }), 0)` gives `['0']`. Read a value before writing it.
+
+### Example
+
+```ts
+const page = field.integer({ min: 1, default: 1 });
+
+write(page, 1); // ['1']
+write(field.string({ default: 'all' }), ''); // []
+write(field.list(field.string()), ['a', '']); // ['a', '']
+```
 
 ## `explain`
 

@@ -1,4 +1,5 @@
-import { expect, fn, screen, waitFor } from 'storybook/test';
+import { useState } from 'react';
+import { expect, fireEvent, fn, screen, waitFor } from 'storybook/test';
 
 import { DropdownMenu } from '.';
 import {
@@ -7,6 +8,7 @@ import {
 } from '../../../../.storybook/pending-change';
 import preview from '../../../../.storybook/preview';
 import { tokenColor } from '../../../../.storybook/tokens';
+import { Button } from '../../buttons/button';
 import { MoonIcon } from '../../icons/moon';
 
 const meta = preview.meta({
@@ -64,11 +66,29 @@ export const Default = meta.story({
   },
 });
 
-export const TriggerByIcon = meta.story({
+export const TriggerWithIcon = meta.story({
   render: () => (
     <DropdownMenu.Root>
-      <DropdownMenu.IconTrigger
+      <DropdownMenu.Trigger icon={<MoonIcon size="sm" />} label="テーマ" />
+      <DropdownMenu.Content>
+        <DropdownMenu.Item label="ライト" onAction={() => undefined} />
+      </DropdownMenu.Content>
+    </DropdownMenu.Root>
+  ),
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole('button', { name: 'テーマ' });
+    await expect(trigger).toHaveTextContent('テーマ');
+    await expect(trigger).not.toHaveAttribute('aria-label');
+    await expect(trigger.querySelectorAll('svg')).toHaveLength(2);
+  },
+});
+
+export const TriggerIconOnly = meta.story({
+  render: () => (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger
         icon={<MoonIcon size="lg" />}
+        iconOnly
         label="テーマ切替"
       />
       <DropdownMenu.Content>
@@ -93,12 +113,18 @@ export const TriggerByIcon = meta.story({
       </DropdownMenu.Content>
     </DropdownMenu.Root>
   ),
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, canvasElement, userEvent }) => {
     const trigger = canvas.getByRole('button', {
       name: 'テーマ切替',
     });
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
+    await expect(trigger.textContent).toBe('');
+    await expect(canvasElement.querySelector('[role="tooltip"]')).toBeNull();
     trigger.focus();
     await userEvent.keyboard('{Enter}');
+    await waitFor(() => {
+      expect(screen.getByRole('menuitem', { name: 'ライト' })).toHaveFocus();
+    });
   },
 });
 
@@ -237,6 +263,93 @@ export const RadioItems = meta.story({
   },
 });
 
+const ControlledMenu = () => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        onClick={() => {
+          setOpen(true);
+        }}
+        type="button"
+      >
+        外から開く
+      </Button>
+      <p data-testid="state">{open ? '開' : '閉'}</p>
+      <DropdownMenu.Root isOpen={open} onChange={setOpen}>
+        <DropdownMenu.Trigger label="操作" />
+        <DropdownMenu.Content>
+          <DropdownMenu.Item label="編集" onAction={() => {}} />
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>
+    </>
+  );
+};
+
+export const Controlled = meta.story({
+  render: () => <ControlledMenu />,
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: '操作' });
+    await expect(isOpen(trigger)).toBe(false);
+
+    await userEvent.click(canvas.getByRole('button', { name: '外から開く' }));
+    await waitFor(async () => {
+      await expect(
+        screen.getByRole('menuitem', { name: '編集' }),
+      ).toHaveFocus();
+    });
+    await expect(isOpen(trigger)).toBe(true);
+
+    await userEvent.click(trigger);
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('state')).toHaveTextContent('閉');
+    });
+    await expect(isOpen(trigger)).toBe(false);
+  },
+});
+
+const ControlledRadioItems = () => {
+  const [version, setVersion] = useState('');
+  return (
+    <>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger label="版" />
+        <DropdownMenu.Content>
+          <DropdownMenu.RadioGroup
+            changeAction={setVersion}
+            label="表示する版"
+            value={version}
+          >
+            <DropdownMenu.RadioItem label="版 1" value="1" />
+            <DropdownMenu.RadioItem label="版 2" value="2" />
+          </DropdownMenu.RadioGroup>
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>
+      <p data-testid="version">{version === '' ? '未選択' : version}</p>
+    </>
+  );
+};
+
+export const RadioItemsControlled = meta.story({
+  render: () => <ControlledRadioItems />,
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: '版' });
+    await userEvent.click(trigger);
+    for (const item of await screen.findAllByRole('menuitemradio')) {
+      await expect(item).toHaveAttribute('aria-checked', 'false');
+    }
+
+    await userEvent.click(screen.getByRole('menuitemradio', { name: '版 2' }));
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('version')).toHaveTextContent('2');
+    });
+    await userEvent.click(trigger);
+    await expect(
+      await screen.findByRole('menuitemradio', { name: '版 2' }),
+    ).toHaveAttribute('aria-checked', 'true');
+  },
+});
+
 const pendingVersion = fn(changeUntilFinished);
 
 /**
@@ -364,8 +477,9 @@ export const TriggerProps = meta.story({
         </DropdownMenu.Content>
       </DropdownMenu.Root>
       <DropdownMenu.Root>
-        <DropdownMenu.IconTrigger
+        <DropdownMenu.Trigger
           icon={<MoonIcon size="sm" />}
+          iconOnly
           label="テーマ切替"
           size="sm"
           variant="skeleton"
@@ -414,6 +528,149 @@ export const WithSubMenu = meta.story({
     await waitFor(() => {
       expect(subTrigger).toHaveFocus();
     });
+  },
+});
+
+const menuOf = (item: HTMLElement): HTMLElement => {
+  const menu = item.closest<HTMLElement>('[role="menu"]');
+  if (menu === null) {
+    throw new Error('the item is not in a menu');
+  }
+  return menu;
+};
+
+// 項目の文字が、項目の左右どちらの端に寄っているか
+const textSideOf = (item: HTMLElement): 'left' | 'right' => {
+  const range = document.createRange();
+  range.selectNodeContents(item);
+  const text = range.getBoundingClientRect();
+  const box = item.getBoundingClientRect();
+  return box.right - text.right < text.left - box.left ? 'right' : 'left';
+};
+
+/**
+ * 右から左の文書では、メニューはトリガーの右端（始まりの端）に揃い、項目の
+ * 文字は右に寄る。サブメニューは左に開き、ArrowLeft で開いて ArrowRight で
+ * 閉じる。矢印の印も左を向く。
+ */
+export const RightToLeft = meta.story({
+  // Firefox は、左から右の文書の一部だけを右から左にすると、アンカーの位置を
+  // ずらす（物理の span-right でも）。文書ごと右から左にして確かめる
+  beforeEach: () => {
+    const root = document.documentElement;
+    const previous = root.dir;
+    root.dir = 'rtl';
+    return () => {
+      root.dir = previous;
+    };
+  },
+  // 右端に置くと、はみ出して反転しただけでも右端に揃うので、右に余白を空ける
+  render: () => (
+    <div style={{ paddingInlineStart: '240px' }}>{menuWithSubMenu}</div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: '操作' });
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    const edit = screen.getByRole('menuitem', { name: '編集' });
+    await waitFor(() => {
+      expect(edit).toHaveFocus();
+    });
+    const menu = menuOf(edit).getBoundingClientRect();
+    expect(menu.right).toBeCloseTo(trigger.getBoundingClientRect().right, 0);
+    expect(textSideOf(edit)).toBe('right');
+
+    await userEvent.keyboard('{ArrowDown}');
+    const subTrigger = screen.getByRole('menuitem', { name: '共有' });
+    await waitFor(() => {
+      expect(subTrigger).toHaveFocus();
+    });
+    expect(
+      getComputedStyle(
+        subTrigger.querySelector('svg')?.parentElement ?? subTrigger,
+      ).scale,
+    ).toBe('-1 1');
+
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(isOpen(subTrigger)).toBe(false);
+
+    await userEvent.keyboard('{ArrowLeft}');
+    const copy = screen.getByRole('menuitem', { name: 'リンクをコピー' });
+    await waitFor(() => {
+      expect(copy).toHaveFocus();
+    });
+    expect(menuOf(copy).getBoundingClientRect().right).toBeLessThanOrEqual(
+      menu.left,
+    );
+
+    await userEvent.keyboard('{ArrowRight}');
+    await waitFor(() => {
+      expect(subTrigger).toHaveFocus();
+    });
+    await expect(isOpen(subTrigger)).toBe(false);
+  },
+});
+
+/**
+ * 縦書きでは、項目は右から左へ並び、ArrowLeft で次へ、ArrowRight で前へ移る。
+ * サブメニューは行の終わり（下）に開き、ArrowDown で開いて ArrowUp で閉じる。
+ * 矢印の印も下を向く。
+ */
+export const VerticalWriting = meta.story({
+  // サブメニューは左へ広がるので、左に余白を空けて反転させない
+  render: () => (
+    <div style={{ paddingLeft: '240px' }}>
+      <div className="writing-v">{menuWithSubMenu}</div>
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: '操作' });
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    const edit = screen.getByRole('menuitem', { name: '編集' });
+    await waitFor(() => {
+      expect(edit).toHaveFocus();
+    });
+
+    await userEvent.keyboard('{ArrowLeft}');
+    const subTrigger = screen.getByRole('menuitem', { name: '共有' });
+    await waitFor(() => {
+      expect(subTrigger).toHaveFocus();
+    });
+    expect(
+      getComputedStyle(
+        subTrigger.querySelector('svg')?.parentElement ?? subTrigger,
+      ).rotate,
+    ).toBe('90deg');
+
+    await userEvent.keyboard('{ArrowDown}');
+    const copy = screen.getByRole('menuitem', { name: 'リンクをコピー' });
+    await waitFor(() => {
+      expect(copy).toHaveFocus();
+    });
+    expect(menuOf(copy).getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      menuOf(edit).getBoundingClientRect().bottom,
+    );
+
+    await userEvent.keyboard('{ArrowLeft}');
+    await waitFor(() => {
+      expect(
+        screen.getByRole('menuitem', { name: 'メールで送る' }),
+      ).toHaveFocus();
+    });
+
+    await userEvent.keyboard('{ArrowUp}');
+    await waitFor(() => {
+      expect(subTrigger).toHaveFocus();
+    });
+    await expect(isOpen(subTrigger)).toBe(false);
+
+    // 前の項目へ戻るキーは、サブメニューを開かずに一覧を戻る
+    await userEvent.keyboard('{ArrowRight}');
+    await waitFor(() => {
+      expect(edit).toHaveFocus();
+    });
+    await expect(isOpen(subTrigger)).toBe(false);
   },
 });
 
@@ -468,6 +725,121 @@ export const ItemsInOwnComponent = meta.story({
         expect(screen.getByRole('menuitem', { name })).toHaveFocus();
       });
     }
+  },
+});
+
+const typeaheadMenu = (
+  <DropdownMenu.Root>
+    <DropdownMenu.Trigger label="Edit" />
+    <DropdownMenu.Content>
+      <DropdownMenu.Item label="Copy" onAction={() => undefined} />
+      <DropdownMenu.Item label="Cut" onAction={() => undefined} />
+      <DropdownMenu.Item label="Delete" onAction={() => undefined} />
+      <DropdownMenu.Item label="Duplicate" onAction={() => undefined} />
+      <DropdownMenu.Item label="Paste" onAction={() => undefined} />
+      <DropdownMenu.SubMenu label="Share">
+        <DropdownMenu.Item label="Email" onAction={() => undefined} />
+        <DropdownMenu.Item label="Post" onAction={() => undefined} />
+      </DropdownMenu.SubMenu>
+    </DropdownMenu.Content>
+  </DropdownMenu.Root>
+);
+
+const expectFocusOn = async (name: string) => {
+  await waitFor(() => {
+    expect(screen.getByRole('menuitem', { name })).toHaveFocus();
+  });
+};
+
+const openTypeaheadMenu = async (
+  trigger: HTMLElement,
+  keyboard: (text: string) => Promise<void>,
+) => {
+  trigger.focus();
+  await keyboard('{Enter}');
+  await expectFocusOn('Copy');
+};
+
+/**
+ * 文字を打つと、その文字で始まる次の項目へ移る。大文字と小文字は区別しない。
+ * 同じ文字を続けて打つと、その文字で始まる項目を順に回り、500ms 以内に続けて
+ * 打った別の文字はつないで探す。
+ */
+export const Typeahead = meta.story({
+  render: () => typeaheadMenu,
+  play: async ({ canvas, userEvent }) => {
+    await openTypeaheadMenu(
+      canvas.getByRole('button', { name: 'Edit' }),
+      async (text) => userEvent.keyboard(text),
+    );
+
+    await userEvent.keyboard('d');
+    await expectFocusOn('Delete');
+    await userEvent.keyboard('d');
+    await expectFocusOn('Duplicate');
+    await userEvent.keyboard('d');
+    await expectFocusOn('Delete');
+
+    await new Promise((resolve) => {
+      setTimeout(resolve, 600);
+    });
+    await userEvent.keyboard('cu');
+    await expectFocusOn('Cut');
+
+    await new Promise((resolve) => {
+      setTimeout(resolve, 600);
+    });
+    await userEvent.keyboard('{Shift>}P{/Shift}');
+    await expectFocusOn('Paste');
+  },
+});
+
+/**
+ * 修飾キーと一緒に押した文字、変換中の文字、どの項目にも当たらない文字では
+ * 移らない。
+ */
+export const TypeaheadIgnoredKeys = meta.story({
+  render: () => typeaheadMenu,
+  play: async ({ canvas, userEvent }) => {
+    await openTypeaheadMenu(
+      canvas.getByRole('button', { name: 'Edit' }),
+      async (text) => userEvent.keyboard(text),
+    );
+    const copy = screen.getByRole('menuitem', { name: 'Copy' });
+
+    await userEvent.keyboard('{Control>}d{/Control}');
+    await userEvent.keyboard('{Alt>}d{/Alt}');
+    await userEvent.keyboard('{Meta>}d{/Meta}');
+    fireEvent.keyDown(copy, { key: 'd', isComposing: true });
+    await userEvent.keyboard('z');
+
+    await expect(copy).toHaveFocus();
+  },
+});
+
+/**
+ * サブメニューの中で打った文字は、サブメニューの項目だけを探し、親のメニューの
+ * 項目へは移らない。
+ */
+export const TypeaheadInSubMenu = meta.story({
+  render: () => typeaheadMenu,
+  play: async ({ canvas, userEvent }) => {
+    await openTypeaheadMenu(
+      canvas.getByRole('button', { name: 'Edit' }),
+      async (text) => userEvent.keyboard(text),
+    );
+
+    await userEvent.keyboard('s');
+    await expectFocusOn('Share');
+    await userEvent.keyboard('{ArrowRight}');
+    await expectFocusOn('Email');
+
+    // 親で打った s とつながらないよう、間を置いてから打つ
+    await new Promise((resolve) => {
+      setTimeout(resolve, 600);
+    });
+    await userEvent.keyboard('p');
+    await expectFocusOn('Post');
   },
 });
 

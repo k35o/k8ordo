@@ -34,7 +34,7 @@ afterAll(async () => {
 });
 
 describe('the stylesheets an application that names no target builds', () => {
-  it('keep light-dark() as written, so a .dark below the root darkens what it holds', () => {
+  it('keep light-dark() as written, so a data-color-scheme below the root changes what it holds', () => {
     expect(css).toContain('--ink:light-dark(#111,#eee)');
     expect(css).toContain('background-color:light-dark(#fff,#000)');
   });

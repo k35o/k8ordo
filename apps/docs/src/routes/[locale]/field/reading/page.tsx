@@ -22,9 +22,10 @@ channel.addEventListener('message', (event) => {
 const WRITE = `import { field, write } from '@k8ordo/field';
 
 const page = field.integer({ min: 1, default: 1 });
+const tags = field.list(field.string());
 
-write(page, 3);
-write(page, 1);`;
+write(page, 1);
+write(tags, []);`;
 
 const EXPLAIN = `import { explain, field, read } from '@k8ordo/field';
 
@@ -76,12 +77,20 @@ export default function FieldReadingPage() {
         </p>
       </LearnSection>
       <LearnSection id="write" title={writingToAUrl}>
-        <CodeCard code={WRITE} lang="ts" marks={[5, 6]} />
+        <CodeCard code={WRITE} lang="ts" marks={[6, 7]} />
         <p>
           <Rich>
             {text({
-              ja: "`write`は、値をURLのクエリに書く文字列の配列にします。`write(page, 3)`は`['3']`を返します。デフォルト値と同じ`1`は`[]`になるので、URLに残りません。",
-              en: "`write` spells a value as the strings a URL’s query holds. `write(page, 3)` returns `['3']`. The default, `1`, gives `[]`, so it leaves the URL.",
+              ja: "`write`は、値をURLのクエリに書く文字列の配列にします。`write(page, 1)`は`['1']`を返します。デフォルト値と同じ値も書くので、URLから省くかどうかは呼ぶ側が決めます。",
+              en: "`write` spells a value as the strings a URL’s query holds. `write(page, 1)` returns `['1']`: a value equal to the default is written too, and leaving it out of the URL is up to the caller.",
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '`write(tags, [])`は`[]`を返します。空の文字列、`false`、`[]`は何も書きません。デフォルト値が無ければ、パラメータが無いときにその値として読むからです。',
+              en: '`write(tags, [])` returns `[]`. An empty string, `false` and `[]` are what an absent param reads as without a default, so nothing is written for them.',
             })}
           </Rich>
         </p>

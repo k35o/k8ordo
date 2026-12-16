@@ -124,6 +124,17 @@ export const equal = (a: unknown, b: unknown): boolean => {
   return false;
 };
 
+const emptyOf = (field: FieldData): unknown => {
+  switch (field['~kind']) {
+    case 'list':
+      return [];
+    case 'boolean':
+      return false;
+    default:
+      return isText(field) ? '' : undefined;
+  }
+};
+
 /**
  * What an absent value reads as: the `default`, else the kind's empty value
  * — `''` for text, `false` for a boolean, `[]` for a list, each field's own
@@ -138,14 +149,10 @@ export const fallbackOf = (field: FieldData): unknown => {
           fallbackOf(child),
         ]),
       );
-    case 'list':
-      return field.default ?? [];
-    case 'boolean':
-      return field.default ?? false;
     case 'file':
       return undefined;
     default:
-      return isText(field) ? (field.default ?? '') : field.default;
+      return field.default ?? emptyOf(field);
   }
 };
 
@@ -334,16 +341,19 @@ const spell = (field: FieldData, value: unknown): string | null => {
 };
 
 /**
- * The strings a value is written as where a place holds strings (a URL):
- * none at the fallback, one per item of a list. `null` when the value is not
- * one the declaration can spell — a value of another kind, or a kind no
- * string holds.
+ * The strings a value is written as where a place holds strings (a URL, a
+ * form's echo): one per item of a list, and none for `undefined` or the
+ * kind's empty value — `''`, `false`, `[]` — which an absent value reads as
+ * without a default. A value equal to the default is written: whether to
+ * leave it out is the place's. `null` when the value is not one the
+ * declaration can spell — a value of another kind, or a kind no string
+ * holds.
  */
 export const write = (
   field: FieldData,
   value: unknown,
 ): readonly string[] | null => {
-  if (value === undefined || equal(value, fallbackOf(field))) return [];
+  if (value === undefined || equal(value, emptyOf(field))) return [];
   if (field['~kind'] === 'list') {
     if (!Array.isArray(value)) return null;
     const spelled: string[] = [];

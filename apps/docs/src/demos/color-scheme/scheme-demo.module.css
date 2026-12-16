@@ -1,16 +1,6 @@
-/* トークンは light-dark() なので、窓の中だけ color-scheme を替えれば、サイトの配色を触らずに中の部品の色が替わる */
-.light,
-.dark {
+.island {
   width: 100%;
   color: var(--color-fg-base);
-}
-
-.light {
-  color-scheme: light;
-}
-
-.dark {
-  color-scheme: dark;
 }
 
 .card {

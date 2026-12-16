@@ -1,16 +1,7 @@
-import type {
-  Field,
-  ListData,
-  ObjectData,
-  ScalarData,
-  ValueOf,
-} from '@k8ordo/field';
-
 /**
  * The type half of the route table: everything here is derived from the
  * pattern strings by inference alone — no code generation. A pattern like
- * `'/:locale/products/:id'` yields its params (`{ locale, id }`) and its
- * concrete-path type (`` `/${string}/products/${string}` ``).
+ * `'/:locale/products/:id'` yields its params (`{ locale, id }`).
  */
 
 type SegParam<Segment extends string> = Segment extends `:${infer Name}+`
@@ -32,86 +23,6 @@ type SegListParams<Rest extends string> =
 export type ParamsOf<Pattern extends string> = Pattern extends `/${infer Rest}`
   ? SegListParams<Rest>
   : object;
-
-// param は文字（rest param はその並び）なので、フォームの入力欄の種類（password、
-// file）と、訪問者に見せる messages の印を型で拒む
-type ParamScalar = Field<unknown, ScalarData & { readonly messages?: never }>;
-
-type ParamField =
-  | ParamScalar
-  | Field<
-      unknown,
-      ListData & { readonly item: ParamScalar; readonly messages?: never }
-    >;
-
-/**
- * The declaration a route file may export as `params` for the params its
- * pattern names — `field.object({ id: field.integer({ min: 1 }) })`: its
- * value is an object whose keys are a subset of those params — a key the
- * pattern does not name has nothing to read — and each a param's string, or a
- * rest param's list of them.
- */
-export type ParamsDeclarationFor<Pattern extends string> = Field<
-  Partial<Record<keyof ParamsOf<Pattern> & string, unknown>>,
-  ObjectData & { readonly fields: Readonly<Record<string, ParamField>> }
->;
-
-type MergedOutput<Declarations extends readonly unknown[]> =
-  Declarations extends readonly [...infer Init, infer Last]
-    ? Omit<MergedOutput<Init>, keyof ValueOf<Last>> & ValueOf<Last>
-    : object;
-
-// 宣言は欠けた値を undefined と読むが、パターンの param は空でない文字で必ずある
-type Matched<Output, Names> = {
-  [Key in keyof Output]: Key extends Names
-    ? Exclude<Output[Key], undefined>
-    : Output[Key];
-};
-
-/**
- * A pattern's params after the declarations along its stack have read
- * them — outer layouts first, the page last — each replacing what it names
- * with what it read, so of two declarations that name one param, the later
- * one's value is what the page receives. A param of the pattern is never
- * absent, so a declaration's value for it is never `undefined`. Params no
- * declaration names stay strings. A union of stacks gives the union of what
- * each one reads.
- */
-export type ParsedParams<
-  Pattern extends string,
-  Declarations extends readonly unknown[],
-> = Declarations extends unknown
-  ? Omit<ParamsOf<Pattern>, keyof MergedOutput<Declarations>> &
-      Matched<MergedOutput<Declarations>, keyof ParamsOf<Pattern>>
-  : never;
-
-/** `{ '/products/:id': [declaration, …] }` → `{ '/products/:id': { id: number } }` */
-export type ParsedParamsMap<
-  Declarations extends Record<string, readonly unknown[]>,
-> = {
-  [Pattern in keyof Declarations & string]: ParsedParams<
-    Pattern,
-    Declarations[Pattern]
-  >;
-};
-
-type SegPath<Segment extends string> = Segment extends `:${string}`
-  ? string
-  : Segment;
-
-type SegListPath<Rest extends string> =
-  Rest extends `${infer Segment}/${infer Tail}`
-    ? `${SegPath<Segment>}/${SegListPath<Tail>}`
-    : SegPath<Rest>;
-
-/**
- * `'/:locale/products/:id'` → `` `/${string}/products/${string}` ``. A rest
- * param is a `${string}` too — `'/files/:path+'` → `` `/files/${string}` `` —
- * since a template's `${string}` spans the slashes between its segments.
- */
-export type PathFor<Pattern extends string> = Pattern extends `/${infer Rest}`
-  ? `/${SegListPath<Rest>}`
-  : never;
 
 /**
  * Keys that address the parent's own place instead of a place below it:

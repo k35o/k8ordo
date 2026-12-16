@@ -15,7 +15,7 @@
  * mode: 'static' the build refuses any module importing it.
  */
 export { redirect } from './redirect';
-export type { Guard, GuardContext } from './guard';
+export type { Guard, GuardContext } from './route-files';
 export {
   cookies,
   nonce,

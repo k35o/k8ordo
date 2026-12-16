@@ -1,6 +1,6 @@
 # useColorScheme
 
-The provider that keeps the `dark` class in step after hydration, and the hook a switcher reads and changes the choice with.
+The provider that keeps the pinned scheme on `<html>` in step after hydration, and the hook a switcher reads and changes the choice with.
 
 ## `ColorSchemeProvider`
 
@@ -11,7 +11,7 @@ function ColorSchemeProvider(props: {
 }): ReactNode;
 ```
 
-Reads the stored choice and the system preference, puts the `dark` class on `<html>` when they change, and hands both to `useColorScheme`. Place it in the root layout, inside `<body>`, around everything.
+Reads the stored choice and the system preference, pins the choice on `<html>` when it changes, and hands both to `useColorScheme`. Place it in the root layout, inside `<body>`, around everything.
 
 ### Parameters
 
@@ -26,11 +26,11 @@ Its children, under a context. It renders no element of its own.
 
 ### Behavior
 
-- It toggles `dark` on `<html>` whenever the scheme changes, and moves the `media` of the theme-color `<meta>` the script wrote. It creates no `<meta>`.
-- The hydration render writes nothing. The server cannot know the choice or the system, so it renders the default, and the class the script already put on is never removed, even for a moment. Right after hydration it renders again from the stored value.
-- While nothing is chosen, it follows the system as it changes.
+- It sets `data-color-scheme` on `<html>` to the visitor's choice, else to `defaultPreference` when that is a scheme, and removes it while nothing is pinned. It also moves the `media` of the theme-color `<meta>` the script wrote, and creates no `<meta>`.
+- The hydration render writes nothing. The server cannot know the choice or the system, so it renders the default, and the attribute the script already wrote never changes, even for a moment. Right after hydration it renders again from the stored value.
+- While nothing is chosen, `scheme` follows the system as it changes. `<html>` is left alone: the stylesheet follows the system by itself.
 - A choice made in another tab arrives through the `storage` event and changes this tab too.
-- Use one provider per page. A second one is not refused, and both would write the class.
+- Use one provider per page. A second one is not refused, and both would write the attribute.
 
 ## `useColorScheme`
 

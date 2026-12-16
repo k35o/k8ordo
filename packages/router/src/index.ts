@@ -18,23 +18,12 @@ export { matchPath, useMatch } from './match';
 export { isNotFound, notFound } from './not-found';
 export type { MatchablePattern, MatchOptions } from './match';
 export { usePendingPathname } from './navigation';
+export type { ParamsOf, ParamValue } from './paths';
 export type {
-  ParamsDeclarationFor,
-  ParamsOf,
-  ParamValue,
-  ParsedParams,
-  ParsedParamsMap,
-  PathFor,
-} from './paths';
-export type {
-  LayoutProps,
-  PageProps,
   Register,
   RegisteredNavigablePattern,
-  RegisteredPageParams,
   RegisteredParams,
   RegisteredPattern,
-  RouteContext,
 } from './register';
 export { Outlet } from './outlet';
 export { usePageView } from './page-view';

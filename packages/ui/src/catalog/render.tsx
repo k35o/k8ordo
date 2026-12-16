@@ -419,7 +419,13 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
     </Toolbar.Root>
   ),
   Anchor: ({ props }) => (
-    <Anchor href={props.href} openInNewTab={props.openInNewTab}>
+    <Anchor
+      href={props.href}
+      // Anchor は URL の形では新しいタブにしない。モデルが書いた別のサイトへの
+      // リンクで会話のページから離れないよう、http(s) の URL はここで新しいタブに
+      // する（href は http(s) の URL か / で始まるパスしか通らない）
+      openInNewTab={props.openInNewTab === true || !props.href.startsWith('/')}
+    >
       {props.label}
     </Anchor>
   ),
@@ -498,7 +504,9 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
       src={props.src}
     />
   ),
-  Code: ({ props }) => <Code>{props.code}</Code>,
+  Code: ({ props }) => (
+    <Code previewColors={props.previewColors}>{props.code}</Code>
+  ),
   Kbd: ({ props }) => (
     <span className={styles.keys}>
       {props.keys.map((key, index) => (
@@ -766,7 +774,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
       max={props.max}
       min={props.min}
       changeAction={setValue}
-      value={value === '' ? null : value}
+      value={value}
     />
   ),
   ColorPicker: ({ props, value, setValue }) =>

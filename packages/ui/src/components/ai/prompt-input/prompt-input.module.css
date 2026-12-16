@@ -50,6 +50,16 @@
   object-fit: cover;
 }
 
+.refused {
+  flex-basis: 100%;
+  padding-inline: calc(var(--spacing) * 2);
+}
+
+/* 空のあいだも flex の項目として残すと、gap のぶんだけ下に隙間が空く */
+.refused:empty {
+  position: absolute;
+}
+
 /* 削除ボタンが右上へはみ出すぶんの余白を取る */
 .attachments {
   width: 100%;

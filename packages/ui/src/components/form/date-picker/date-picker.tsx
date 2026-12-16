@@ -17,11 +17,8 @@ import { Calendar } from '../calendar';
 import focusRing from '../../_internal/focus-ring.module.css';
 import styles from './date-picker.module.css';
 
-type Props = {
+type BaseProps = {
   invalid?: boolean;
-  /** `YYYY-MM-DD`。未入力は `''`。 */
-  value?: string;
-  defaultValue?: string;
   /**
    * Called in a transition with the date the user entered or picked
    * (`YYYY-MM-DD`, `''` when cleared). The field shows it at once and, until a
@@ -39,6 +36,19 @@ type Props = {
   | 'onChange'
   | 'children'
 >;
+
+type ControlledProps = {
+  /** `YYYY-MM-DD`。未入力は `''`。 */
+  value: string;
+  defaultValue?: never;
+};
+
+type UncontrolledProps = {
+  defaultValue?: string;
+  value?: never;
+};
+
+type Props = BaseProps & (ControlledProps | UncontrolledProps);
 
 const asDate = (bound: number | string | undefined): string | undefined =>
   bound === undefined ? undefined : String(bound);

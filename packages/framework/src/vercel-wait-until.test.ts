@@ -107,7 +107,7 @@ const buildForVercel = async (root: string): Promise<void> => {
     root,
     configFile: false,
     logLevel: 'silent',
-    plugins: [framework({ mode: 'server' }), vercel()],
+    plugins: [framework({ mode: 'server', deploy: vercel() })],
   });
   await builder.buildApp();
 };

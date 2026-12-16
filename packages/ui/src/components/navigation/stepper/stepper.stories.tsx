@@ -68,6 +68,23 @@ export const Interactive = meta.story({
   },
 });
 
+export const Controlled = meta.story({
+  args: {
+    value: 2,
+    interactive: true,
+    changeAction: fn(),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /プラン/u }));
+
+    await expect(args.changeAction).toHaveBeenCalledWith(0);
+    const [, , confirm] = canvas.getAllByRole('listitem');
+    await waitFor(async () => {
+      await expect(confirm).toHaveAttribute('aria-current', 'step');
+    });
+  },
+});
+
 /**
  * `changeAction` が返した Promise を待つ間、戻った段を見せ、一覧は
  * `aria-busy` を立てて、ほかの済んだ段を押されても戻らない。

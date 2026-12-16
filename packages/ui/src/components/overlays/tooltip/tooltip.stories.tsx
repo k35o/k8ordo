@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ComponentProps, FC } from 'react';
 import { expect, screen, waitFor } from 'storybook/test';
 
@@ -83,16 +84,16 @@ export const HoverForgivenessComparison = meta.story({
         triggerText="ブリッジのみ"
       />
       <ComparisonRow
-        caption="② 閉じ遅延 150ms ＋ ブリッジ（既定値）"
+        caption="② 開き遅延 500ms ＋ 閉じ遅延 150ms ＋ ブリッジ（既定値）"
         delays={{}}
         description="外れても 150ms は猶予があり、斜め移動でも content に入れば維持される。"
         triggerText="閉じ遅延あり"
       />
       <ComparisonRow
-        caption="③ 開き遅延 300ms ＋ 閉じ遅延 150ms"
-        delays={{ openDelay: 300 }}
-        description="通過しただけでは開かない。意図して留まったときだけ表示される。"
-        triggerText="開き遅延もあり"
+        caption="③ 開き遅延なし（openDelay: 0 を明示）"
+        delays={{ openDelay: 0 }}
+        description="通過しただけでも開く。"
+        triggerText="開き遅延なし"
       />
     </div>
   ),
@@ -101,9 +102,17 @@ export const HoverForgivenessComparison = meta.story({
 /**
  * 透明ブリッジの可視化。trigger と content の 8px の隙間を覆う当たり判定が
  * 着色される。placement の辺（flip 前の要求値）に応じて付く側が変わる。
+ * Tooltip は同時に 1 つしか開かないので、辺は placement で切り替える。
  */
 export const BridgeDebug = meta.story({
-  render: () => (
+  args: { placement: 'bottom-start' },
+  argTypes: {
+    placement: {
+      control: 'inline-radio',
+      options: ['bottom-start', 'top-start', 'right', 'left'],
+    },
+  },
+  render: ({ placement }) => (
     <>
       <style>{`[popover]:has(> [role='tooltip'])::before {
         background: color-mix(in oklch, var(--color-primary-bg) 40%, transparent);
@@ -112,22 +121,18 @@ export const BridgeDebug = meta.story({
         background: color-mix(in oklch, var(--color-secondary-bg) 40%, transparent);
       }`}</style>
       <div className={styles.bridges}>
-        {(['bottom-start', 'top-start', 'right', 'left'] as const).map(
-          (placement) => (
-            <Tooltip.Root defaultOpen key={placement} placement={placement}>
-              <Tooltip.Trigger
-                renderItem={(props) => (
-                  <Button type="button" {...props}>
-                    {`トリガーの方が広い ${placement}`}
-                  </Button>
-                )}
-              />
-              <Tooltip.Content>
-                <p>短い</p>
-              </Tooltip.Content>
-            </Tooltip.Root>
-          ),
-        )}
+        <Tooltip.Root defaultOpen key={placement} placement={placement}>
+          <Tooltip.Trigger
+            renderItem={(props) => (
+              <Button type="button" {...props}>
+                トリガーの方が広い
+              </Button>
+            )}
+          />
+          <Tooltip.Content>
+            <p>短い</p>
+          </Tooltip.Content>
+        </Tooltip.Root>
       </div>
     </>
   ),
@@ -164,6 +169,57 @@ export const StaysOpenWhileMovingToContent = meta.story({
     await userEvent.unhover(tooltip);
     await waitFor(() => {
       expect(tooltip).not.toBeVisible();
+    });
+  },
+});
+
+const ControlledTooltip = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <Button
+        onClick={() => {
+          setIsOpen(true);
+        }}
+        type="button"
+      >
+        外から開く
+      </Button>
+      <Button
+        onClick={() => {
+          setIsOpen(false);
+        }}
+        type="button"
+      >
+        外から閉じる
+      </Button>
+      <Tooltip.Root isOpen={isOpen} onChange={setIsOpen} placement="bottom">
+        <Tooltip.Trigger
+          renderItem={(props) => (
+            <Button type="button" {...props}>
+              ヘルプ
+            </Button>
+          )}
+        />
+        <Tooltip.Content>
+          <p>ここに補足情報が表示されます</p>
+        </Tooltip.Content>
+      </Tooltip.Root>
+    </>
+  );
+};
+
+export const Controlled = meta.story({
+  render: () => <ControlledTooltip />,
+  play: async ({ canvas, userEvent }) => {
+    await expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole('button', { name: '外から開く' }));
+    await expect(await screen.findByRole('tooltip')).toBeVisible();
+
+    await userEvent.click(canvas.getByRole('button', { name: '外から閉じる' }));
+    await waitFor(async () => {
+      await expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     });
   },
 });

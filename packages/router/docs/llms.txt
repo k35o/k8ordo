@@ -15,6 +15,6 @@ Start with the [guide](GUIDE.md), then open the reference for the part you are w
 - [Location](references/location.md): `usePathname`, `useMatch`, `matchPath`, `usePendingPathname`
 - [Navigation](references/navigation.md): what is intercepted, page and state changes, `finished`, scroll, focus, transition types
 - [Page views](references/page-views.md): `usePageView`, `PageView`
-- [Types](references/types.md): `Register`, pattern and params types, `PageProps`, `LayoutProps`, `RouteContext`
-- [Host](references/host.md): `@k8ordo/router/host`, `useInterceptedNavigation` and the contexts a host provides
+- [Types](references/types.md): `Register`, pattern and params types
+- [Host](references/host.md): `@k8ordo/router/host`, `useInterceptedNavigation`, `HostProvider`, `useNavigationGeneration`, `BrowserPathname`
 - [Testing](references/testing.md): `resetRouter`, testing the table, links and pages that navigate

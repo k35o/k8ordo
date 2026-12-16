@@ -15,11 +15,14 @@ beside `dist/runtime/` too. `@k8ordo/field` is a peer, never bundled: the
 runtime imports it by name, so the framework's `dist/runtime/` resolves it
 from the framework's own peer, the copy an application's declarations come
 from.
-`./redirect` (`runtime/redirect.ts`) is the third entry, for types only:
-the framework's root re-exports `RedirectTarget` from it, and its
-`./generated` `RedirectFrom`, since a type taken from `.` brings the
-plugin's chunk, and with it Vite's and React's
-types, into the root's declarations.
+`./route-files` (`runtime/route-files.ts`) is the third entry, for the
+types of every route file: the framework's root re-exports the props
+(`PageProps`, `LayoutProps`, `RouteContext`), `Paths` and
+`RedirectTarget` from it, and its `./generated` what the generated files
+check against and the framework's own `Register`, since a type taken from
+`.` brings the plugin's chunk, and with it Vite's types, into the root's
+declarations. It sits in `runtime/` because `./server` re-exports `Guard`
+from it, and only `runtime/` is copied beside the framework.
 
 The framework's job is to make the application's structure a checkable form:
 `routes/` is the pathname space and holds nothing else, execution boundaries
@@ -67,14 +70,20 @@ pnpm check         # check:write to auto-fix
   building, write the same files and refuse a broken `routes/` with the
   same message, every problem in it.
 - **The generated table is ordinary source.** It uses the router's public API
-  — through `@k8ordo/framework/generated`, so the generated files never name
-  the router — and would be identical to what someone wrote by hand from the
+  and the route file types of `runtime/route-files.ts` — through
+  `@k8ordo/framework/generated`, so the generated files never name the
+  router — and would be identical to what someone wrote by hand from the
   same directories — reviewable in a diff, with no private hooks into the
-  router. `register.gen.ts` augments `Register` on that entry; the
-  re-export carries the merge through to the router's own `Register`.
-  `fixtures/build.ts` aliases `@k8ordo/framework/generated` to
-  `@k8ordo/router`, since this package cannot depend on the one that
-  bundles it.
+  router. It writes no type of its own beyond `Loaded` and `Checked`, so a
+  route file's type is declared once. `register.gen.ts` augments two
+  interfaces on that entry: `RouterRegister`, the router's `Register`
+  re-exported under that name, which the re-export carries through to the
+  router's own declaration (`routes`, and `params`, what a link takes), and
+  the framework's own `Register` (`search`, `pathsParams`, `boundParams`),
+  which only the framework's types read. `fixtures/build.ts` aliases
+  `@k8ordo/framework/generated` to `@k8ordo/router`, since this package
+  cannot depend on the one that bundles it; the build reads only
+  `defineRoutes` from it, the rest being types.
 - **The locale set's `Register` is generated from `src/i18n.ts`.**
   `localeSetOf` (`generate/write.ts`) looks for it only in an application
   whose `package.json` lists `@k8ordo/i18n` and from whose root the package
@@ -108,7 +117,7 @@ pnpm check         # check:write to auto-fix
   and `/fr/…` is a pathname the patterns below do not answer, with no
   route file writing it. Without the set `[locale]` is an ordinary
   parameter. `register.gen.ts` adds `boundParams: { locale }` to the
-  router's `Register` then, which `src/links.ts`' `href` (the framework's,
+  framework's `Register` then, which `src/links.ts`' `href` (the framework's,
   `./links`) reads: the router's `bindParams` over `currentLocale()` from
   `@k8ordo/contracts`, so a link to a `/:locale/…` pattern takes no locale.
   `generate/emit.test.ts` holds the stacks and the register.
@@ -264,9 +273,9 @@ pnpm check         # check:write to auto-fix
   newly available, unless it names its own.** Vite's default is the widely
   available set it fixed at a release (Chrome 111, Safari 16.4), for which
   Lightning CSS rewrites `light-dark()` into variables resolved where a
-  token is declared — a `.dark` below the root no longer darkens what it
-  holds — and `:dir(rtl)` into `:lang()` selectors, which no longer follow
-  `dir`. `newlyAvailableTargets` (`@k8ordo/contracts`, which
+  token is declared — a `data-color-scheme` below the root no longer
+  changes what it holds — and `:dir(rtl)` into `:lang()` selectors, which
+  no longer follow `dir`. `newlyAvailableTargets` (`@k8ordo/contracts`, which
   `@k8ordo/ui/css-target` reads too) asks
   `baseline-browser-mapping` for the versions as browserslist's `baseline
   newly available` does (widely available 30 months from now), and the
@@ -412,10 +421,11 @@ pnpm check         # check:write to auto-fix
   `fixtures/request-seed/` in both modes.
 - **A tree carries the pathname it is the page of.** `Applied` holds it
   beside the tree (normalized, in the URL's terms; `null` in the HTML
-  render), and `AppRouter` provides the deferred one under the router's
-  `TreePathname` context (`@k8ordo/router/host`, as every context a host
-  provides) for a page state to read the values of its own
-  page while the URL already names the next. Every road that applies a
+  render), and `AppRouter` hands the deferred one to the router's
+  `HostProvider` (`@k8ordo/router/host`, which places every context a host
+  provides) as `treePathname`, the contracts' `TreePathname`, for a page
+  state to read the values of its own page while the URL already names the
+  next. Every road that applies a
   tree sets it: a navigation with the URL it loaded, a Server Action's
   answer with the URL it was posted to (`answerAction`'s `url`), `vite
   dev`'s reload with the URL it fetched, and a shell's not-found with the
@@ -702,8 +712,8 @@ pnpm check         # check:write to auto-fix
   when `src/color-scheme.ts` appears or goes. `plugin/document.test.ts`,
   `runtime/head-scripts.test.ts`, `runtime/document-head.browser.test.tsx`
   and `runtime/render.test.ts` hold the parts; `runtime/color-scheme.test.ts`
-  hydrates, in every engine, a dark page whose root layout imports CSS
-  with nothing reported, from a build and under `vite dev`;
+  hydrates, in every engine, a page pinned dark by its definition whose
+  root layout imports CSS with nothing reported, from a build and under `vite dev`;
   `examples/static-basic` and `examples/server-basic` the placed script
   under each mode.
 - **A static page's HTML says which client modules its payload named, and
@@ -759,7 +769,7 @@ pnpm check         # check:write to auto-fix
   `src`s React writes again. So `renderedHere` (`runtime/mount.tsx`)
   compares the payload's `pathname` with `location` (normalized as
   `usePathname` normalizes), and HTML rendered elsewhere is hydrated as if
-  the browser were there: `usePathname` reads `PathnameProvider` while
+  the browser were there: `usePathname` reads `HostProvider`'s `pathname` while
   hydrating, and a message, which is no hook, reads the pathname `hydrateAs`
   puts in `hydratingPathnameSlot` (`runtime/hydrating-pathname.ts`), which
   `browserPathname` reads; both are `@k8ordo/contracts`', which the engine
@@ -1114,11 +1124,11 @@ pnpm check         # check:write to auto-fix
   it is `{}` and no paths.ts is compiled in. Under either mode the table
   types what each receives by its directory's pattern in `PathsDeclarations`
   (those layouts' `*_params`, imported with the table in both modes), which
-  the register writes into the router's `Register` as `pathsParams` for
+  the register writes into the framework's `Register` as `pathsParams` for
   `Paths` to read, so a paths.ts type-checks the same under both modes.
   Where sibling route groups put two paths.ts under one pattern, the entry
   is the union of one tuple per distinct stack (`[typeof a_params] | []`),
-  and the router's `ParsedParams` distributes over it, so `Paths` is the
+  and `ParsedParams` distributes over it, so `Paths` is the
   union of what each receives.
   `entry.rsc` exports `pathValues(file, above)`, which reads the spellings
   the build wrote with those declarations (`parseParams`),
@@ -1140,7 +1150,7 @@ pnpm check         # check:write to auto-fix
   URL it is being left for; `AppRouter` counts its loads, since
   `usePendingPathname` clears after the boundary's `componentDidCatch`), and
   never over a tree applied since. The boundary clears on a new
-  `NavigationGeneration`, as the router's does, so the same shell for the
+  `useNavigationGeneration()`, as the router's does, so the same shell for the
   next value renders again; the request it came on is kept while either of
   its trees is on screen; `reportCaught` stays quiet about a not-found it
   answered. `app-router.browser.test.tsx` holds each of these.
@@ -1160,6 +1170,16 @@ pnpm check         # check:write to auto-fix
   `fallback.tsx`, a `paths.ts`) is checked as a type, `Checked<T, U>`. `tsc` reports it in
   the generated file; `vite build` does not type-check, so the build itself
   still passes.
+- **What the handler reads of the table is one type.** `routes.gen.ts` ends
+  with a default export of every map the handler reads, `satisfies
+  RoutesModule<never, never>`, and `virtual.d.ts` declares
+  `virtual:k8ordo/routes`'s default export as `RoutesModule`, so a map the
+  emitter renames or reshapes fails `tsc` in the generated file instead of
+  reaching the handler. The generated side checks with `never` because each
+  of its functions takes its own route file's module and each guard its own
+  pattern's params, which the handler's `Leaf` and `GuardCall` are wider
+  than. Only `routes` stays a named export, for `register.gen.ts` to read
+  its type.
 - **The table reads a page when a request reaches it, and imports the frame.**
   `page.tsx`, `not-found.tsx`, `route.ts`, `fallback.tsx` and `paths.ts`
   are `() => import()` in `routes.gen.ts` (`isLate` in `emit.ts`); a page
@@ -1220,8 +1240,9 @@ src/
   runtime/request-scope.ts   the request in progress: phases, cookies() / requestHeaders() read in every phase, currentCookies() for the seed, responseHeaders() and cookie writes in what answers, nonce(), answer(); waitUntil() and the host it hands promises to (HandlerContext), readInRequest
   runtime/server.ts          the request API, which is @k8ordo/framework/server: the framework points that entry here
   runtime/cookies.ts         the Cookie header parsed, the per-request cookie jar and its Set-Cookie lines
-  runtime/guard.ts           Guard / GuardContext, runGuards (outer first, the first that ends it ends it)
-  runtime/route.ts           ROUTE_METHODS, which export answers a method, 405, running it in the route phase, its body read inside the request
+  runtime/route-files.ts     every route file's type: the props, Guard, Paths, RedirectTarget, what the generated table checks against, the framework's Register; ROUTE_METHODS; RoutesModule, the generated table as the handler reads it
+  runtime/guard.ts           runGuards (outer first, the first that ends it ends it)
+  runtime/route.ts           which export answers a method, 405, running it in the route phase, its body read inside the request
   runtime/render.tsx         the matched stack, nested through children; the framework's own not-found, inside the root layout
   runtime/client-reference.ts  whether a component is a client reference, by React's own mark
   runtime/page-watch.ts      a page called as the render calls it, its answer watched
@@ -1238,7 +1259,7 @@ src/
   plugin/document.ts         virtual:k8ordo/document: the concerns placed (src/color-scheme.ts, @k8ordo/ui), per environment
   runtime/document-head.ts   the head scripts placed, marked, and taken out before hydration
   plugin/env.ts              publicEnv (the client declaration's defines), the environment handed to vite dev and a static build, virtual:k8ordo/env, the import refusal
-  runtime/virtual.d.ts       types of virtual:k8ordo/routes, virtual:k8ordo/env and K8ORDO_MODE
+  runtime/virtual.d.ts       types of virtual:k8ordo/routes (RoutesModule), virtual:k8ordo/env and K8ORDO_MODE
   host.ts                    Mode, EngineOptions and FRAMEWORK, the package the engine is bundled into
   links.ts                   ./links: href, the router's with [locale] filled in by the current locale
   index.ts

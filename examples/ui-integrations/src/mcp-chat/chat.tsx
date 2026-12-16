@@ -107,9 +107,9 @@ export function McpChat() {
   const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', isDark);
+    document.documentElement.dataset.colorScheme = isDark ? 'dark' : 'light';
     return () => {
-      document.documentElement.classList.remove('dark');
+      delete document.documentElement.dataset.colorScheme;
     };
   }, [isDark]);
 

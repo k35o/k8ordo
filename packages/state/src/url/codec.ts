@@ -1,9 +1,10 @@
-import { read, write } from '@k8ordo/field';
+import { read } from '@k8ordo/field';
 
 import { refuseUnheld } from '../fields';
 import type { UrlFields } from '../fields';
 import { describeValue } from '../values';
 import type { StateValues } from '../values';
+import { writerOf } from './writer';
 
 /** `URLSearchParams`, or the object shape frameworks hand to a page. */
 export type UrlInput =
@@ -35,6 +36,9 @@ export const createUrlCodec = (api: string, fields: UrlFields): UrlCodec => {
   for (const [key, declared] of entries) {
     defaults[key] = read(declared, undefined).value;
   }
+  const writers = entries.map(
+    ([key, declared]) => [key, declared, writerOf(declared)] as const,
+  );
 
   const parse = (input: UrlInput): StateValues => {
     const values: StateValues = {};
@@ -49,9 +53,9 @@ export const createUrlCodec = (api: string, fields: UrlFields): UrlCodec => {
     caller: string,
   ): string => {
     const params = new URLSearchParams();
-    for (const [key, declared] of entries) {
+    for (const [key, declared, writeParam] of writers) {
       if (!(key in values)) continue;
-      const spelled = write(declared, values[key]);
+      const spelled = writeParam(values[key]);
       if (spelled === null) {
         throw new TypeError(
           `${caller}: url field "${key}" holds ${describeValue(values[key])}, which field.${declared['~kind']}() cannot write to a URL`,

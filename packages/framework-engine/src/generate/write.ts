@@ -9,7 +9,7 @@ import type { Problem } from '../grammar/tree';
 import { FRAMEWORK } from '../host';
 import type { Mode } from '../host';
 import { ENV_MODULE } from '../runtime/env-schema';
-import { ROUTE_METHODS } from '../runtime/route';
+import { ROUTE_METHODS } from '../runtime/route-files';
 import {
   emitRegisterModule,
   emitRoutesModule,

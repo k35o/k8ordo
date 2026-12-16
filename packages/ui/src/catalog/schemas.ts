@@ -9,6 +9,7 @@ import type { Avatar } from '../components/data-display/avatar';
 import type { Badge } from '../components/data-display/badge';
 import type { Card } from '../components/data-display/card';
 import type { Carousel } from '../components/data-display/carousel';
+import type { Code } from '../components/data-display/code';
 import type { Heading } from '../components/data-display/heading';
 import type { CellAlign } from '../components/data-display/table';
 import type { Alert } from '../components/feedback/alert';
@@ -208,9 +209,16 @@ export const avatarProps = z.object({
   size: z.enum(['sm', 'md', 'lg']).optional(),
 }) satisfies z.ZodType<AvatarIntegrationProps>;
 
-type CodeIntegrationProps = { code: string };
+type CodeIntegrationProps = {
+  code: string;
+  previewColors?: ComponentProps<typeof Code>['previewColors'];
+};
 export const codeProps = z.object({
   code: z.string(),
+  previewColors: z
+    .boolean()
+    .optional()
+    .describe('Draw a swatch before each CSS color value in code'),
 }) satisfies z.ZodType<CodeIntegrationProps>;
 
 // Kbd は 1 キー 1 要素だが、生成 UI では組み合わせを 1 項目で置けるようにする

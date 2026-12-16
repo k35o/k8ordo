@@ -20,9 +20,9 @@
       "types": "./dist/runtime/server.d.mts",
       "default": "./dist/runtime/server.mjs"
     },
-    "./redirect": {
-      "types": "./dist/runtime/redirect.d.mts",
-      "default": "./dist/runtime/redirect.mjs"
+    "./route-files": {
+      "types": "./dist/runtime/route-files.d.mts",
+      "default": "./dist/runtime/route-files.mjs"
     },
     "./links": {
       "types": "./dist/links.d.mts",
@@ -70,6 +70,6 @@
     "vite": ">=8.1.0"
   },
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=26.13.1"
   }
 }

@@ -223,18 +223,38 @@ describe('an object', () => {
 });
 
 describe('write', () => {
-  it('writes nothing at the fallback and a string per item otherwise', () => {
-    expect(write(field.integer({ default: 1 }), 1)).toStrictEqual([]);
+  it('writes a string per item, a value equal to the default included', () => {
     expect(write(field.integer({ default: 1 }), 2)).toStrictEqual(['2']);
-    expect(write(field.boolean({ default: true }), false)).toStrictEqual([
-      'false',
-    ]);
+    expect(write(field.integer({ default: 1 }), 1)).toStrictEqual(['1']);
+    expect(
+      write(field.enum(['new', 'old'], { default: 'new' }), 'new'),
+    ).toStrictEqual(['new']);
+    expect(write(field.boolean(), true)).toStrictEqual(['true']);
     expect(write(field.list(field.string()), ['a', 'b'])).toStrictEqual([
       'a',
       'b',
     ]);
-    expect(write(field.list(field.string()), [])).toStrictEqual([]);
+    expect(
+      write(field.list(field.string(), { default: ['a'] }), ['a']),
+    ).toStrictEqual(['a']);
+  });
+
+  it('writes nothing for what an absent value reads as without a default, whatever the default', () => {
+    expect(write(field.string(), '')).toStrictEqual([]);
+    expect(write(field.string({ default: 'x' }), '')).toStrictEqual([]);
+    expect(write(field.boolean({ default: true }), false)).toStrictEqual([]);
+    expect(
+      write(field.list(field.string(), { default: ['a'] }), []),
+    ).toStrictEqual([]);
+    expect(write(field.integer({ default: 1 }), undefined)).toStrictEqual([]);
     expect(write(field.string(), undefined)).toStrictEqual([]);
+  });
+
+  it('writes an item equal to its kind’s empty value, which a list keeps', () => {
+    expect(write(field.list(field.string()), [''])).toStrictEqual(['']);
+    expect(write(field.list(field.boolean()), [false])).toStrictEqual([
+      'false',
+    ]);
   });
 
   it('says null for a value of another kind or a kind no string holds', () => {

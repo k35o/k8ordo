@@ -29,8 +29,8 @@ export function InstallCommand({
 // アプリがすでに持っているもの。インストールのコマンドには並べず、動く環境に書く
 const HOST = new Set(['react', 'react-dom', 'vite', 'vite-plus']);
 
-// README の範囲（`≥19.3.0`）と engines（`>=24.0.0`）から下限だけを取り出し、
-// 末尾の `.0` を落として `19.3`、`24` のように人が書く形にする。上限のある
+// README の範囲（`≥19.3.0`）と engines（`>=26.13.1`）から下限だけを取り出し、
+// 末尾の `.0` を落として `19.3`、`26.13.1` のように人が書く形にする。上限のある
 // 範囲は「以上」と書けないので、ここで止めて書き方を考え直させる
 const lowerBound = (name: string, range: string): string => {
   const bound = /^(?:≥|>=)(?<version>\d+\.\d+\.\d+)$/u.exec(range)?.groups

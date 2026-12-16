@@ -62,6 +62,11 @@ export type VercelOptions = {
   readonly regions?: readonly string[];
 };
 
+export type StaticRoutes = Pick<
+  VercelOptions,
+  'beforeFiles' | 'beforeNotFound'
+>;
+
 /** Where the build writes the environments, all absolute. */
 export type BuildDirs = {
   readonly client: string;
@@ -152,7 +157,7 @@ const routeOf = (rule: Rewrite) => {
 const staticConfigFor = (
   base: string,
   { rewrites, notFound, types }: StaticOutput,
-  { beforeFiles = [], beforeNotFound = [] }: VercelOptions,
+  { beforeFiles = [], beforeNotFound = [] }: StaticRoutes,
   headers: DeclaredHeaders,
 ) => ({
   version: 3,
@@ -188,7 +193,7 @@ const staticConfigFor = (
  * calls `fetch` with a `Request` and streams the `Response` back.
  */
 const FUNCTION_CONFIG = {
-  runtime: 'nodejs24.x',
+  runtime: 'nodejs26.x',
   handler: 'index.mjs',
   launcherType: 'Nodejs',
   shouldAddHelpers: false,
@@ -296,7 +301,7 @@ export const writeStaticVercelOutput = async (
     base,
   }: { readonly root: string; readonly client: string; readonly base: string },
   output: StaticOutput,
-  routes: VercelOptions = {},
+  routes: StaticRoutes = {},
   headers: DeclaredHeaders = {},
 ): Promise<void> => {
   const dir = path.join(root, '.vercel', 'output');

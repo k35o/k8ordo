@@ -37,15 +37,27 @@
 }
 
 /*
- * ダークかどうかの目印。モジュールは .dark に届かないので、色ではない出し分け
- * （どちらか一方の要素だけを描く）は @container style(--scheme: dark) で読む。
- * --writing と同じく、子へ継ぐカスタムプロパティで伝える。
+ * ダークかどうかの目印。ダークは data-color-scheme の固定と、固定が無いときの
+ * OS の設定の 2 つで決まり、モジュールごとに両方を読むと長くなるので、色ではない
+ * 出し分け（どちらか一方の要素だけを描く）は @container style(--scheme: dark) で読む。
+ * --writing と同じく子へ継ぐカスタムプロパティで伝えるので、島ではいちばん近い
+ * 固定が勝つ。
  */
 :root {
   --scheme: light;
 }
 
-.dark {
+@media (prefers-color-scheme: dark) {
+  :root {
+    --scheme: dark;
+  }
+}
+
+[data-color-scheme='light'] {
+  --scheme: light;
+}
+
+[data-color-scheme='dark'] {
   --scheme: dark;
 }
 

@@ -1,5 +1,4 @@
 .trigger {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -11,14 +10,29 @@
   }
 }
 
+/* 印はサブメニューが開く側（行の終わり）を向く。縦書きでは下を向く */
+.chevron {
+  display: flex;
+
+  &:dir(rtl) {
+    scale: -1 1;
+  }
+
+  @container style(--writing: vertical) {
+    rotate: 90deg;
+  }
+}
+
 /* safe triangle の描画面。座標は useSafeTriangle が pointermove ごとに
-   CSS 変数へ書き込む */
+   CSS 変数へ書き込む。親のパネルはスクロールするので、トリガーに対する
+   absolute で描くと、パネルからはみ出す部分が切り取られる。fixed なら
+   画面に対して描かれ、スクロールする親に切り取られない */
 .safeTriangle:has(+ :popover-open)::after {
   content: '';
-  position: absolute;
-  /* better-css-modules-disable-next-line tokens/spacing -- --safe-top is the submenu panel's offset from the trigger, which useSafeTriangle measures on each pointer move, not a step of the scale */
+  position: fixed;
+  /* better-css-modules-disable-next-line tokens/spacing -- --safe-top is the submenu panel's top in the viewport, which useSafeTriangle measures on each pointer move, not a step of the scale */
   top: var(--safe-top);
-  /* better-css-modules-disable-next-line tokens/spacing -- --safe-left is where the triangle starts (the pointer or the panel's edge), which useSafeTriangle measures on each pointer move, not a step of the scale */
+  /* better-css-modules-disable-next-line tokens/spacing -- --safe-left is where the triangle starts in the viewport (the pointer or the panel's edge), which useSafeTriangle measures on each pointer move, not a step of the scale */
   left: var(--safe-left);
   z-index: var(--z-index-raised);
   height: var(--safe-height);

@@ -140,7 +140,7 @@ describe('writeVercelOutput', () => {
 
   it('declares the handler a streaming Node.js function', async () => {
     expect(await read('functions/handler.func/.vc-config.json')).toStrictEqual({
-      runtime: 'nodejs24.x',
+      runtime: 'nodejs26.x',
       handler: 'index.mjs',
       launcherType: 'Nodejs',
       shouldAddHelpers: false,
@@ -208,7 +208,7 @@ describe('writeVercelOutput', () => {
     );
 
     expect(durationOnly).toStrictEqual({
-      runtime: 'nodejs24.x',
+      runtime: 'nodejs26.x',
       handler: 'index.mjs',
       launcherType: 'Nodejs',
       shouldAddHelpers: false,
@@ -216,7 +216,7 @@ describe('writeVercelOutput', () => {
       maxDuration: 800,
     });
     expect(await read('functions/handler.func/.vc-config.json')).toStrictEqual({
-      runtime: 'nodejs24.x',
+      runtime: 'nodejs26.x',
       handler: 'index.mjs',
       launcherType: 'Nodejs',
       shouldAddHelpers: false,

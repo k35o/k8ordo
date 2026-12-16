@@ -62,10 +62,10 @@ you render.
   passed. While `disabled`, the supplied `onClick` calls `preventDefault()`,
   so the link does not navigate.
 - `Anchor` hands back `href`, `className`, `children` (with the new-tab icon
-  and the visually hidden new-tab wording on an external link), `target` /
-  `rel` on an external link, and every other
+  and the visually hidden new-tab wording with `openInNewTab`), `target` /
+  `rel` with `openInNewTab`, and every other
   anchor attribute the caller passed, plus `kind` (`'internal'` |
-  `'external'`). `kind` is not an attribute: destructure it away before
+  `'external'`, see [Anchor](#anchor)). `kind` is not an attribute: destructure it away before
   spreading, or use it to choose between a framework `<Link>` and a plain `<a>`.
   There is no `ref` and no disabled state.
 - `Breadcrumb.Link` hands back `href`, `className`, `children`, and every other
@@ -134,9 +134,15 @@ Props:
 - Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `rel` / `target`.
 
 `action` runs inside a transition. While the promise it returns is pending —
-and, with `type="submit"`, while the form's action is pending — the button shows
-a spinner, carries `aria-busy` and `aria-disabled`, and ignores presses,
-including the implicit submission of pressing Enter in a field. It does not
+and, with `type="submit"`, while the form's action is pending — the button
+carries `aria-busy` and `aria-disabled` and ignores presses, including the
+implicit submission of pressing Enter in a field, from the moment it is
+pressed. The look follows later: only once the wait has lasted 200 ms does a
+spinner cover the label, which stays in place, hidden, so the button keeps its
+size; once shown, the spinner stays at least 500 ms, so a fast action shows
+nothing and a slow one does not blink. A pending button keeps its colors — it
+does not take the disabled look — and its accessible name: the spinner is
+hidden from assistive technology, which hears `aria-busy` instead. It does not
 become natively `disabled`: Chromium moves focus to `body` when the focused
 element is disabled, so a keyboard user who pressed the button would lose their
 place. The `disabled` you pass is native, and takes the button out of the tab
@@ -224,7 +230,8 @@ Props:
 - Other props are forwarded to `ComponentPropsWithRef<'button'> | ComponentPropsWithRef<'a'>`, except `className` / `style` / `rel` / `target`.
 
 `action` keeps the button busy the way `Button`'s does — `aria-busy`,
-`aria-disabled`, presses ignored, focus kept — without the spinner. `type`
+`aria-disabled`, presses ignored, focus kept — and covers the icon with the
+same delayed spinner, keeping the button's size, colors and name. `type`
 takes `'button'`, `'submit'`, or `'reset'`, and only a submit button follows
 the form's pending state. `disabled` and `aria-disabled` are `Button`'s too.
 
@@ -490,7 +497,9 @@ Props (SideNav.Root):
 
 A group can hold a level that opens and closes, `SideNav.Sub`, to make the
 navigation a tree. It is a `<details>`, so it opens and closes without
-JavaScript; open the one holding the current page with `defaultOpen`.
+JavaScript; open the one holding the current page with `defaultOpen`. Its
+chevron turns as it opens, and under `prefers-reduced-motion: reduce` points
+the new way without turning.
 
 ```tsx
 <SideNav.Group title="Components">
@@ -629,10 +638,8 @@ Props (Tabs.Tab):
 
 ### Anchor
 
-A text link. A link is external when its URL is an absolute `http:` / `https:`
-URL or starts with `//` (or `/\`, which browsers read the same); a relative
-path, a `?…`-only URL, and other schemes such as `mailto:` stay internal. An
-external link, or one with `openInNewTab`, opens in a new tab with
+A text link. It opens in the same tab, whatever its URL, unless it is written
+with `openInNewTab`. With `openInNewTab` it opens in a new tab with
 `rel="noopener noreferrer"`, shows the new-tab icon, and says so to assistive
 technology with visually hidden wording (`opensInNewTab`: "opens in a new
 tab" in `en`, 「新しいタブで開きます」 in `ja`). The link stays inline, so a
@@ -641,9 +648,31 @@ long one wraps with the text around it.
 ```tsx
 import { Anchor } from '@k8ordo/ui';
 
-<Anchor href="https://example.com">External link</Anchor>
-<Anchor href="/about">Internal link</Anchor>
-<Anchor href="/docs" openInNewTab>Open in a new tab</Anchor>
+<Anchor href="/about">Same tab</Anchor>
+<Anchor href="https://example.com">Another site, same tab</Anchor>
+<Anchor href="https://example.com" openInNewTab>Another site, new tab</Anchor>
+```
+
+`renderAnchor` also receives `kind`, which tells whether a framework's
+`<Link>` can take the link. It is `'internal'` for a link that opens in the
+same tab and whose URL has no host: a path, a `?…`-only URL, or another
+scheme such as `mailto:`. It is `'external'` for a URL with a host — an
+absolute `http:` / `https:` URL, or one that starts with `//` (or `/\`, which
+browsers read the same) — and for any link with `openInNewTab`.
+
+```tsx
+<Anchor
+  href={href}
+  renderAnchor={({ kind, children, ...props }) =>
+    kind === 'internal' ? (
+      <Link {...props}>{children}</Link>
+    ) : (
+      <a {...props}>{children}</a>
+    )
+  }
+>
+  {label}
+</Anchor>
 ```
 
 Props:
@@ -659,7 +688,7 @@ Props:
 
 ## Forms
 
-Form components are used together with `FormControl`'s `renderInput` pattern. Every form component except `FileField` supports both controlled and uncontrolled use; `FileField.Root` takes only `defaultValue` and keeps the selected files itself.
+Form components are used together with `FormControl`'s `renderInput` pattern. Every form component except `FileField` supports both controlled and uncontrolled use, one at a time: passing `value` together with `defaultValue` (or `checked` with `defaultChecked`) is a type error; `FileField.Root` takes only `defaultValue` and keeps the selected files itself.
 
 `ref` reaches the real element (`input` / `textarea` / `select` / `fieldset`). `FileField` uses a ref internally but composes it with yours, so the `ref` you pass still reaches the element. `Radio` (a group that renders several inputs) puts its `ref` on the radiogroup `<div>`, and `FormControl` (a wrapper) on its wrapper `<div>`.
 
@@ -895,12 +924,36 @@ value. The field sets no validity message of its own, so whatever reports an
 out-of-range value — `@k8ordo/form`'s `parseForm`, when JavaScript has not
 run — keeps its own wording.
 
+The on-screen keyboard follows `min`: with `min` at `0` or above the input
+takes `inputmode="decimal"`, a numeric keypad, and otherwise
+`inputmode="text"`, since the numeric keypad of iOS has no minus key. Pass
+`inputMode` to choose another.
+
+Typed text is read in the locale the built-in wording follows: a group
+separator is skipped and the locale's decimal separator is the decimal point,
+so `1,500` is 1500 in `ja` and `en`, and `1,5` is 1.5 in `fr`. The field writes
+the value back with a `.`, the way it submits it, so where the decimal
+separator is a comma, a `.` in text with no comma is still the decimal point.
+Full-width digits, signs and decimal points typed with an IME on are read as
+their ASCII forms, and so are the `ー` and `。` a Japanese IME types for `-`
+and `.`, and the minus sign U+2212.
+
 `min` and `max` are numbers. An uncontrolled `defaultValue` also takes a
 string, and `step` takes `'any'`: `@k8ordo/form` derives numeric `min` /
 `max`, the `step` the field declares (else `1` for `field.integer()` and
 `'any'` for `field.number()`), and echoes the
 submitted text as a string `defaultValue`. `precision` defaults to the number
 of decimals in `step`; with `step="any"` the value is not rounded.
+
+ArrowUp / ArrowDown step the value and leave the caret where it is. While an
+IME is composing they are left to the IME, which picks a candidate with them,
+and Enter commits the composition rather than the value.
+
+The stepper buttons never take focus. Pressed with a mouse, they leave it in
+the input, or move it there, so typing and the arrow keys carry on; pressed by
+touch, they leave it where it was, so the on-screen keyboard does not open.
+Each takes a pointer over at least 24 × 24 CSS px, reaching to the field's
+outer edge, while it is drawn smaller.
 
 A value the field writes itself — an arrow key, a stepper press, formatting on
 blur or Enter — is announced with one `input` event, and `onChange` is still
@@ -966,9 +1019,9 @@ Props:
 ### Calendar
 
 A month grid for picking one day (the WAI-ARIA date picker grid). The value is
-a `YYYY-MM-DD` string. Arrow keys move by day and week, `Home` / `End` to the
-ends of the week, `PageUp` / `PageDown` by month (with `Shift`, by year), and
-`Enter` / `Space` select. Days outside `min` / `max` stay focusable but cannot
+a `YYYY-MM-DD` string, and `''` is no day picked. Arrow keys move by day and
+week, `Home` / `End` to the ends of the week, `PageUp` / `PageDown` by month
+(with `Shift`, by year), and `Enter` / `Space` select. Days outside `min` / `max` stay focusable but cannot
 be selected, and so do the month buttons that would leave them
 (`aria-disabled`).
 
@@ -991,7 +1044,7 @@ Props:
 - `defaultValue`: `string`
 - `max`: `string`
 - `min`: `string`
-- `value`: `string` | `null`
+- `value`: `string`
 
 ### PasswordInput
 
@@ -1239,7 +1292,8 @@ mark.
 input's `indeterminate` property, so it is announced as partly checked.
 `labelHidden` keeps `label` as the accessible name but does not draw it, for a
 place with no room for text such as a table cell; the required mark is not
-drawn either.
+drawn either. The 20px box then takes a pointer over 24 × 24 CSS px around it,
+so leave that much room between it and the next control.
 
 Props:
 
@@ -1478,6 +1532,11 @@ a `role="group"`: name it with `aria-label` or `aria-labelledby`
 as that name followed by the built-in `rangeSliderStart` / `rangeSliderEnd`
 wording.
 
+Only the thumbs take a pointer; a press on the track elsewhere does nothing.
+Each thumb is drawn 16px across but takes a pointer up to 16px either side of
+its centre along the track, and across the slider's whole 32px, so it can be
+grabbed a little off its edge.
+
 As on `Slider`, `required` is written to no thumb. With `aria-labelledby`, as
 in `<FormControl labelAs="group" required>`, it adds the built-in `required`
 wording after that label, so the group's name and each thumb's carry it.
@@ -1600,6 +1659,14 @@ submitted:
   dropped — after every pick, drop, and removal. Only a pick passes the
   `event`.
 
+A file that is not added is named on screen, under the field's parts: the
+built-in `fileRefusedType` wording lists the dropped files `accept` does not
+match, and `fileRefusedLimit` the files past `maxFiles` (past the one file a
+field without `multiple` holds). The text sits in a `role="status"` region
+that is rendered empty from the start, so a screen reader announces it when it
+appears. The next pick or drop replaces it, and one that adds everything it
+brought, or a form reset, empties it.
+
 ```tsx
 <FileField.Root accept="image/*" multiple name="photos">
   <FileField.Dropzone />
@@ -1688,6 +1755,9 @@ import { Badge } from '@k8ordo/ui';
 <Badge label="Filter" interactive />
 ```
 
+`interactive` renders a `<button>`. It takes a pointer over at least
+24 × 24 CSS px however small it is drawn (`sm` is 22px tall).
+
 Props:
 
 - `label`: `string` (required)
@@ -1707,9 +1777,23 @@ import { Code } from '@k8ordo/ui';
 <Code>{`const x = 1;`}</Code>;
 ```
 
+With `previewColors`, each CSS color value in the text gets a swatch before it,
+named for assistive technology (`color` wording: "Color: #ff0080" in `en`).
+It finds the color functions of CSS Color 4 (`rgb()`, `hsl()`, `hwb()`,
+`lab()`, `lch()`, `oklab()`, `oklch()`, `color()`, and the `rgba()` /
+`hsla()` aliases), hex colors of 3, 4, 6, or 8 digits, and the common color
+names (`red`, `teal`, …). It reads the text on the server, so the swatches are
+in the first HTML; a function whose arguments the browser cannot read gets an
+empty swatch. Under forced colors a swatch keeps its own color.
+
+```tsx
+<Code previewColors>{`color: oklch(70% 0.15 200);`}</Code>
+```
+
 Props:
 
 - `children`: `string` (required)
+- `previewColors`: `boolean` (default: `false`)
 - Other props are forwarded to `HTMLAttributes<HTMLElement>`, except `className` / `style`.
 
 ### CodeBlock
@@ -1739,8 +1823,8 @@ import { CodeBlock } from '@k8ordo/ui/code-block';
   with no border, the language (or `title`, in monospace) as a small label at
   its top, and the copy button over its top corner. The syntax colors are
   shiki's `one-light` in light and `plastic` in dark, unchanged, written as
-  `light-dark()` so they follow the `color-scheme` the stylesheet sets with
-  `.dark`. Some of them, the comments among them, fall short of 4.5:1 on the
+  `light-dark()` so they follow the `color-scheme` the stylesheet sets from
+  the OS setting and `data-color-scheme`. Some of them, the comments among them, fall short of 4.5:1 on the
   surface; the library's own accessibility checks exempt the code's text from
   the contrast rule and nothing else. Stretched by its parent, the block gives
   the extra height to the code, never to the label.
@@ -1844,8 +1928,9 @@ A container that puts the typesetting of body text back — for Markdown or MDX
 rendered to HTML. Only bare elements (no `class`) are typeset, so components
 placed inside keep their own look; the spacing between blocks applies to
 everything. Tuned for Japanese: loose leading, emphasis dots for `em`, and a
-one-character paragraph indent in vertical writing. See
-[Typography](typography.md#long-form-text-prose) for what it sets.
+one-character paragraph indent in vertical writing. A link turns to the base
+text color on hover only where the device can hover, so a tap leaves no color
+behind. See [Typography](typography.md#long-form-text-prose) for what it sets.
 
 ```tsx
 import { Prose } from '@k8ordo/ui';
@@ -1867,7 +1952,9 @@ Props:
 A data table, as a compound component. `Table.EmptyState` is the row to put in
 `Table.Body` when there are no rows: it spans `colSpan` columns and draws an
 `EmptyState` with the rest of its props. A cell's `align` is logical, like
-`Stack`'s: `start` and `end` follow the text direction.
+`Stack`'s: `start` and `end` follow the text direction. An `end` cell draws its
+digits at one width (`font-variant-numeric: tabular-nums`), so the numbers of a
+column line up.
 
 ```tsx
 import { Table } from '@k8ordo/ui';
@@ -1977,6 +2064,10 @@ const [hiddenColumnIds, setHiddenColumnIds] = useState<string[]>([]);
   the same component works when the server sorts. `sort` is
   `{ columnId, direction: 'ascending' | 'descending' } | null`; a sortable
   header cycles ascending → descending → unsorted and carries `aria-sort`.
+  An unsorted sortable header shows a muted up-and-down mark at rest, so the
+  sortable columns can be told apart without a pointer to hover them; the
+  sorted one shows its direction in the header's color. An `align: 'end'`
+  column is a `Table.Cell` with `align="end"`, so its digits line up.
   Put `Pagination` under it for pages.
 - Each feature appears only when you pass its handler: sort buttons on the
   `sortable` columns with `sortChangeAction`, a checkbox column with
@@ -2034,14 +2125,16 @@ import { Tree } from '@k8ordo/ui';
 
 - Which parents are open is controllable (`expandedIds` / `defaultExpandedIds`
   / `onExpandedIdsChange`, called with a new array), and so is the selected node (`selectedId` /
-  `defaultSelectedId` / `changeAction`, called with the node's `id`). Opening a
-  parent is a disclosure, so it keeps a plain notification; selecting is a
-  change of value.
+  `defaultSelectedId` / `changeAction`, called with the node's `id`; `''` is no
+  node selected). Opening a parent is a disclosure, so it keeps a plain
+  notification; selecting is a change of value.
 - Keyboard: Down / Up move between the visible nodes; Right opens a closed
   parent, then moves to its first child; Left closes an open parent, or moves
   to the parent; Home / End go to the first / last visible node; Enter or Space
   selects; a character moves to the next node whose label starts with it.
-- Clicking a node selects it and, on a parent, opens or closes it.
+- Clicking a node selects it and, on a parent, opens or closes it. A parent's
+  chevron turns as it opens; under `prefers-reduced-motion: reduce` it points
+  the new way without turning.
 - One node takes Tab at a time (roving tabindex): the focused one, else the
   selected one, else the first.
 - The visible nodes render as one flat list of `treeitem`s, with no nested
@@ -2056,10 +2149,10 @@ Props:
 - `label`: `string` (required)
 - `changeAction`: `(id: string) => void | Promise<void>`
 - `defaultExpandedIds`: `readonly string[]`
-- `defaultSelectedId`: `string` | `null` (default: `null`)
+- `defaultSelectedId`: `string` (default: `''`)
 - `expandedIds`: `readonly string[]`
 - `onExpandedIdsChange`: `(ids: string[]) => void`
-- `selectedId`: `string` | `null`
+- `selectedId`: `string`
 - Other props are forwarded to `HTMLAttributes<HTMLUListElement>`, except `children` / `className` / `style` / `onChange` / `role` / `aria-label`.
 
 ### Accordion
@@ -2070,7 +2163,9 @@ closes before hydration and without JavaScript, and the browser opens it to
 show a find-in-page match. `Accordion.Button` takes the heading `level` of the
 title (required, the same words as `Heading`) and draws that heading element
 inside the `<summary>`; do not wrap it in a heading of your own. A controlled
-item (`isOpen`) opens only when its owner changes `isOpen`.
+item (`isOpen`) opens only when its owner changes `isOpen`. The chevron turns
+as the item opens; under `prefers-reduced-motion: reduce` it points the new way
+without turning.
 
 ```tsx
 import { Accordion } from '@k8ordo/ui';
@@ -2267,9 +2362,15 @@ close(syncingId);
 the top layer would cover one opened outside; it goes away when the dialog
 closes.
 
+A toast's timer stops while the pointer is over a toast or focus is in one,
+and while the page is hidden (another tab, a minimized window), and resumes
+with the time that was left. Only the toasts themselves take the
+pointer: the page beside and between them stays clickable, and passing over it
+does not stop the timer.
+
 What `useToast()` returns:
 
-- `open`: `(tone: Status, message: string, options?: ToastOptions) => string` (returns the toast's id; `ToastOptions` is `{ duration?: number; action?: ReactNode }`. `duration` is in milliseconds and defaults to `5000`; `Number.POSITIVE_INFINITY` keeps the toast until it is closed. `action` is a `ReactNode` placed as `Alert`'s `action` is.)
+- `open`: `(tone: Status, message: string, options?: ToastOptions) => string` (returns the toast's id; `ToastOptions` is `{ duration?: number; action?: ReactNode }`. `duration` is in milliseconds; without it, a toast stays as long as its message takes to read at 200 words a minute (300ms a word), and never less than `5000`. Words are counted with `Intl.Segmenter`, so a Japanese message is measured by its words as an English one is, and the count can differ slightly between browsers. `Number.POSITIVE_INFINITY` keeps the toast until it is closed. `action` is a `ReactNode` placed as `Alert`'s `action` is.)
 - `close`: `(id: string) => void` (closes only the toast with the id `open` returned)
 - `closeAll`: `() => void`
 
@@ -2337,7 +2438,8 @@ Props:
 
 ### Skeleton
 
-A content placeholder.
+A content placeholder. With `animate` (the default) it pulses; under
+`prefers-reduced-motion: reduce` it is a still ground either way.
 
 ```tsx
 import { Skeleton } from '@k8ordo/ui';
@@ -2366,6 +2468,12 @@ other, never both). `description` is drawn above the children and is the only
 text the dialog is described by: the body — a form, the buttons — is never
 read out as its description. `role="alertdialog"` goes on the `<dialog>`
 itself, for a confirmation that interrupts.
+
+Pressing the backdrop closes the dialog once JavaScript runs, when the press
+both starts and ends on the backdrop: selecting text inside and letting go
+outside, or pressing outside and letting go inside, leaves it open. An
+`alertdialog` waits for a choice and does not close from the backdrop at all;
+Escape still closes it.
 
 A button opens it through `renderTrigger`: spread its props onto a `<button>`
 (or `Button`), drawn just before the dialog, and the browser opens the dialog
@@ -2421,7 +2529,7 @@ Props:
 
 Whether the dialog is open is the `<dialog>`'s own state: without `isOpen`
 nothing in React keeps a copy of it. `onChange` reports what the browser did,
-as it does it: `false` when the dialog closes — Escape, a click on the
+as it does it: `false` when the dialog closes — Escape, a press on the
 backdrop, the close button, a `<form method="dialog">`, `close()` on the
 `<dialog>` — and `true` when its trigger or `showModal()` on the `<dialog>`
 opens it. It is never called when you change `isOpen` yourself, so a
@@ -2608,11 +2716,17 @@ Props (Popover.Trigger):
 ### Tooltip
 
 A tooltip, as a compound component. It opens while its trigger is hovered or
-has keyboard focus, and Escape closes it without closing a menu or dialog
-around it. It is a `manual` popover, since opening an `auto` one would close
-the menus and popovers that are open (`popover="hint"` and `interestfor` are
-not Baseline). The trigger is described by the content (`aria-describedby`)
-whether it is open or not.
+has keyboard focus, and Escape or a press outside closes it without closing a
+menu or dialog around it. It is a `hint` popover, so opening it closes another
+tooltip but never a menu or popover that is open. The trigger is described by
+the content (`aria-describedby`) whether it is open or not.
+
+A hover opens it after `openDelay` (500ms by default), so a pointer passing
+over a row of triggers does not flash every tooltip on the way; keyboard focus
+opens it at once. The tooltips on a page share one delay: while one is open, or
+within 300ms of the last one closing, a hover opens the next at once, so moving
+along a toolbar does not wait again at each button. `IconButton`'s tooltip
+follows the same rules.
 
 ```tsx
 import { Tooltip } from '@k8ordo/ui';
@@ -2630,7 +2744,7 @@ Props (Root):
 - `defaultOpen`: `boolean`
 - `isOpen`: `boolean`
 - `onChange`: `(isOpen: boolean) => void`
-- `openDelay`: `number` (default: `0`)
+- `openDelay`: `number` (default: `500`)
 - `placement`: `Placement` (default: `'bottom'`)
 
 Props (Tooltip.Content):
@@ -2658,6 +2772,32 @@ import { DropdownMenu } from '@k8ordo/ui';
   </DropdownMenu.Content>
 </DropdownMenu.Root>;
 ```
+
+One item of an open menu is active: the one with focus, which the arrow keys
+move from and which alone is highlighted. Moving the mouse over an item makes it
+the active one, so the item under the pointer and the one the keys continue from
+never differ; it takes focus without scrolling the page. Only a moving pointer
+does that: items the keys scroll under a pointer at rest do not take focus from
+the active one.
+
+Typing moves to the next item whose label starts with what was typed, ignoring
+case. Characters typed less than 500 ms apart are searched together, and typing
+the same character again moves on to the next item that starts with it. A
+submenu searches its own items only. Space chooses the active item instead of
+searching, and a key held with Ctrl, Alt, or Meta, or typed while an input
+method is composing, moves nothing.
+
+In vertical writing the items run from right to left, so ArrowLeft moves to the
+next item and ArrowRight to the previous one; ArrowDown and ArrowUp move
+nothing but open and close a submenu.
+
+The `-start` and `-end` of `placement` line the menu up with the trigger's
+start or end edge, so in a right-to-left document `'bottom-start'` lines it up
+with the trigger's right edge and text in the items starts at the right.
+A menu, and a submenu, opens on the side `placement` names when it fits there,
+and on the opposite side when only that one fits. A menu too long for either
+side opens on the side with more room, no larger than that room, and its items
+scroll inside it.
 
 An item is an action or a link. With `onAction` it renders a `<button
 role="menuitem">` and calls `onAction` when chosen. With `href` it renders an
@@ -2714,22 +2854,20 @@ Props (Root):
 - `onChange`: `(isOpen: boolean) => void`
 - `placement`: `Placement` (default: `'bottom-start'`)
 
-Trigger variants:
+`DropdownMenu.Trigger` is a `Button` that shows `label`, an `icon` before it if
+one is given, and a chevron after it. With `iconOnly` it is an `IconButton`
+that shows `icon` alone and takes `label` as its accessible name; `iconOnly`
+without `icon` is a type error, and so is `variant="outline"`, which an
+`IconButton` does not have. An `iconOnly` trigger shows no tooltip, since the
+tooltip would cover the menu it opens. `variant` is `'solid'` unless given.
 
-- `DropdownMenu.Trigger`: text-based (`label`, and `Button`'s `size`, `variant`, `color`)
-- `DropdownMenu.IconTrigger`: icon-based (`icon`, `label`, and `IconButton`'s `size`, `variant`, `color`)
+```tsx
+<DropdownMenu.Trigger icon={<MoonIcon />} iconOnly label="Theme" />
+```
 
 Props (DropdownMenu.Content):
 
 - `children`: `ReactNode`
-
-Props (DropdownMenu.IconTrigger):
-
-- `icon`: `ReactNode` (required)
-- `label`: `string` (required)
-- `color`: `ComponentProps<typeof IconButton>['color']` (default: `'base'`)
-- `size`: `ComponentProps<typeof IconButton>['size']` (default: `'md'`)
-- `variant`: `ComponentProps<typeof IconButton>['variant']` (default: `'solid'`)
 
 Props (DropdownMenu.Item):
 
@@ -2751,7 +2889,7 @@ Props (DropdownMenu.RadioItem):
 - `label`: `string` (required)
 - `value`: `string` (required)
 
-`DropdownMenu.SubMenu` is a nested menu. Hovering or clicking the `label` row, or opening it from the keyboard, opens the child menu to the right; it is a popover nested in the menu's, so closing the menu closes it too.
+`DropdownMenu.SubMenu` is a nested menu. Moving the mouse onto or clicking the `label` row, or opening it from the keyboard, opens the child menu at the end of the row: to the right, to the left in a right-to-left document, and below in vertical writing. The arrow key that points there (ArrowRight, ArrowLeft right to left, ArrowDown in vertical writing) opens it and moves into its first item, and the opposite one closes it and returns to the row. It is a popover nested in the menu's, so closing the menu closes it too. Moving to another item of the menu while it is open closes it, unless the move is into the child menu.
 
 Props (DropdownMenu.SubMenu):
 
@@ -2761,9 +2899,11 @@ Props (DropdownMenu.SubMenu):
 Props (DropdownMenu.Trigger):
 
 - `label`: `string` (required)
-- `color`: `ComponentProps<typeof Button>['color']` (default: `'base'`)
-- `size`: `ComponentProps<typeof Button>['size']` (default: `'md'`)
-- `variant`: `ComponentProps<typeof Button>['variant']` (default: `'solid'`)
+- `color`: `'primary'` | `'secondary'` | `'base'` (default: `'base'`)
+- `icon`: `ReactNode`
+- `iconOnly`: `boolean`
+- `size`: `'sm'` | `'md'` | `'lg'` (default: `'md'`)
+- `variant`: `'solid'` | `'skeleton'` | `'outline'`
 
 ### ContextMenu
 
@@ -3082,7 +3222,7 @@ import { en, ja, registerMessages, type Messages } from '@k8ordo/ui/i18n';
 ### Key list
 
 Every key in the `Messages` type, grouped by the components that draw it —
-the same mapping `@k8ordo/ui/props.json` carries under `messages`. All values
+the same mapping `docs/props.generated.json` carries under `messages`. All values
 are `string`.
 
 <!-- generated:message-keys -->
@@ -3099,6 +3239,7 @@ are `string`.
 - Combobox: `comboboxToggle`, `comboboxEmpty`, `comboboxFailed`, `comboboxRemoveTag`, `comboboxClear`
 - FileField: `fileFieldRemove`
 - FileField.Dropzone / FileField (generative UI): `fileFieldTrigger`, `fileFieldDrop`
+- FileField.Root / FileField (generative UI) / PromptInput: `fileRefusedType`, `fileRefusedLimit`
 - NumberField: `numberFieldIncrement`, `numberFieldDecrement`
 - RangeSlider: `rangeSliderStart`, `rangeSliderEnd`
 - Calendar / DatePicker: `calendarPreviousMonth`, `calendarNextMonth`

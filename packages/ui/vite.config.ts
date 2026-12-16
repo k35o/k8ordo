@@ -116,6 +116,27 @@ const printProject = ({
   },
 });
 
+// tokens.css だけを読んだページが OS の配色に従うかは、OS の設定ごとにしか
+// 確かめられないので、contextOptions で敷いてプロジェクトを分ける。印刷は
+// 媒体を contextOptions で敷けないので、試験の中から emulateMedia で切り替える
+const tokensCssProject = (colorScheme: 'light' | 'dark') => ({
+  extends: true,
+  test: {
+    name: { label: `tokens-css-${colorScheme}`, color: 'white' as const },
+    include: ['src/styles/tokens-css.test.tsx'],
+    browser: {
+      enabled: true,
+      instances: browsers.map((browser) => ({ browser })),
+      provider: playwright({
+        contextOptions: { reducedMotion: 'reduce', colorScheme },
+      }),
+      headless: true,
+      screenshotFailures: false,
+      commands: { emulateMedia },
+    },
+  },
+});
+
 export default defineConfig({
   plugins: [react(), betterCssModules()],
   // 部品の CSS Modules は @scope (&) で書く。Vite 既定の postcss-modules は
@@ -244,25 +265,8 @@ export default defineConfig({
         color: 'cyan',
         context: { contrast: 'more' },
       }),
-      // tokens.css だけを読んだページは、OS がダークでも .dark が無ければ明るく、
-      // ページが color-scheme を上書きしたときだけ OS に従う。どちらも OS が
-      // ダークでないと確かめられないので、contextOptions でダークを敷く
-      {
-        extends: true,
-        test: {
-          name: { label: 'tokens-css', color: 'white' },
-          include: ['src/styles/tokens-css.test.tsx'],
-          browser: {
-            enabled: true,
-            instances: browsers.map((browser) => ({ browser })),
-            provider: playwright({
-              contextOptions: { reducedMotion: 'reduce', colorScheme: 'dark' },
-            }),
-            headless: true,
-            screenshotFailures: false,
-          },
-        },
-      },
+      tokensCssProject('light'),
+      tokensCssProject('dark'),
       {
         extends: true,
         test: {

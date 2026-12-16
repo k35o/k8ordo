@@ -1,5 +1,4 @@
-import generated from '@k8ordo/ui/props.json';
-
+import generated from '../../../../packages/ui/docs/props.generated.json';
 import { categoryTitles, pages } from './components-nav';
 import type {
   ComponentCategory,

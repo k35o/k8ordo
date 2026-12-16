@@ -277,9 +277,10 @@ describe('dist', () => {
     ).toStrictEqual([
       [
         '@layer base {',
-        ':root { color-scheme: light }',
-        '.dark { color-scheme: dark }',
-        '@media print { .dark { color-scheme: light } }',
+        ':root { color-scheme: light dark }',
+        '[data-color-scheme="light"] { color-scheme: light }',
+        '[data-color-scheme="dark"] { color-scheme: dark }',
+        '@media print { :root, [data-color-scheme="dark"] { color-scheme: light } }',
         '}',
       ].join(' '),
     ]);
@@ -287,7 +288,7 @@ describe('dist', () => {
 
   it('tokens.css は、light-dark() で書いた値を置き換えずに持つ', () => {
     // Lightning CSS は古い target に向けると light-dark() を --lightningcss-light /
-    // -dark の変数に置き換え、html のほかに付けた .dark の中が暗くならなくなる
+    // -dark の変数に置き換え、html のほかに付けた data-color-scheme の中が暗くならなくなる
     const source = postcss.parse(
       readFileSync(path.join(import.meta.dirname, 'tokens.css'), 'utf8'),
     );

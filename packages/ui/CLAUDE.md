@@ -1,6 +1,6 @@
 # Agent guide — packages/ui
 
-`@k8ordo/ui` — the React component library in k8ordo: the styled components, the CSS and the tokens they are drawn in, their built-in wording, the icons and the generative-UI catalog. It does not own the `dark` class (`@k8ordo/color-scheme`), the locale (`@k8ordo/i18n`), where a value lives (`@k8ordo/state`), deriving a form (`@k8ordo/form`), routing, fonts, or the glue to generative-UI formats (`examples/ui-integrations`). Its API is documented in [`docs/`](docs/GUIDE.md), shipped in the package; this file covers how the package is built. The shared discipline (React 19 / RSC assumed,
+`@k8ordo/ui` — the React component library in k8ordo: the styled components, the CSS and the tokens they are drawn in, their built-in wording, the icons and the generative-UI catalog. It does not own pinning the scheme on `<html>` (`@k8ordo/color-scheme`), the locale (`@k8ordo/i18n`), where a value lives (`@k8ordo/state`), deriving a form (`@k8ordo/form`), routing, fonts, or the glue to generative-UI formats (`examples/ui-integrations`). Its API is documented in [`docs/`](docs/GUIDE.md), shipped in the package; this file covers how the package is built. The shared discipline (React 19 / RSC assumed,
 Baseline newly available only, no polyfills) and how a new package joins are in the repository
 root's [`CLAUDE.md`](../../CLAUDE.md).
 
@@ -20,7 +20,8 @@ pnpm test --project=components-contrast-more # Stories tagged contrast-more, und
 pnpm test --project=forced-colors            # Screenshot comparisons under forced colors (src/styles/forced-colors.test.tsx)
 pnpm test --project=print                    # Tokens and color-scheme under print media (src/styles/print.test.tsx)
 pnpm test --project=print-contrast-more      # The same under prefers-contrast: more
-pnpm test --project=tokens-css               # The built tokens.css alone on a page, with the OS set to dark (src/styles/tokens-css.test.tsx)
+pnpm test --project=tokens-css-light         # The built tokens.css alone on a page, with the OS set to light (src/styles/tokens-css.test.tsx)
+pnpm test --project=tokens-css-dark          # The same with the OS set to dark
 pnpm test --project=form                     # Checks a story's play cannot make (real input, real :hover, the browser's Escape and light dismiss), FormValue included (Playwright)
 pnpm test --project=no-js                    # Server-rendered markup left unhydrated: what opens and closes before JavaScript runs, and what a reload hands back before hydration (Playwright)
 pnpm test --project=catalog                  # The generative-UI catalog's renderers and value checks (Playwright, locale en-US)
@@ -81,13 +82,14 @@ browser does not.
 
 - **State (controlled)**: `isOpen` for open/closed; a meaningful name such as `selectedId` or `value` for a selection.
 - **Initial value (uncontrolled)**: `defaultOpen` / `defaultValue` / `defaultSelectedId`.
+- **One or the other**: the props of a state (open/closed, a selection, a check, a page, a size, a text) are `BaseProps & (ControlledProps | UncontrolledProps)`, where `ControlledProps` holds `value: T` and `defaultValue?: never` and `UncontrolledProps` holds `defaultValue?: T` and `value?: never` (`isOpen` / `defaultOpen`, `checked` / `defaultChecked`, `selectedId` / `defaultSelectedId`, `expandedIds` / `defaultExpandedIds` alike), so passing both is a type error rather than a quiet win for the controlled prop. An internal part a public one forwards to (`PopoverBase.Root`, `Modal`, the AI parts' `Collapsible`) takes both loosely, since the public part has already refused the pair. A component with two such values (`Tree`) intersects one union per value. `src/components/controllable-props.test.tsx` holds every such component to it.
 - **Changing a value**: a value one action of the user settles (a check, an option, a tab, a page, a step, a day, a rating) changes through `changeAction?: (next) => void | Promise<void>`, built on `useChangeAction` (`src/components/_internal/change-action.ts`): it is called with the value, never an event, inside a transition; the component shows the value at once (`useOptimistic`, which a controlled native input needs, or React puts the DOM back until the transition commits); and while a returned promise is pending `busy` is set, the component takes `aria-busy` (and `aria-disabled` on what would change it) and ignores the next change. A value besides the main one is `<prop>ChangeAction` (`DataTable`'s `sortChangeAction`, `selectedIdsChangeAction`). One component has one prop per value: never `onChange` beside `changeAction`.
 - **Change notification**: a value that streams while the user types or drags (`TextField`, `Slider`, `ColorPicker`, `ResizablePanels`, …) and open/closed notify through `onChange?: (next) => void` (`onChange?: (isOpen: boolean) => void`), called for a change the component makes itself and never for a change of the controlled prop (a component with no open state, only a close button, takes `onClose?`: `Alert`); any other state notifies through `on<Prop>Change`, named after its prop (`expandedIds` → `onExpandedIdsChange`, `hiddenColumnIds` → `onHiddenColumnIdsChange`).
 - **Arrays**: a prop that takes an array takes it `readonly` (`readonly string[]`), and a notification hands over a new `string[]`, so a `useState<string[]>` setter can be passed as it is.
 
-For example: `Dialog`, `Drawer`, and `CommandPalette` take `isOpen?` + `defaultOpen?` + `onChange?`;
+For example: `Dialog`, `Drawer`, and `CommandPalette` take `isOpen` + `onChange?`, or `defaultOpen?` + `onChange?` when uncontrolled;
 `Tabs.Root` takes `selectedId` + `changeAction?`, or `defaultSelectedId` when uncontrolled;
-`Accordion.Item` takes `isOpen?` + `defaultOpen?` + `onChange?`; `Pagination` takes `value?` + `defaultValue?` + `changeAction?`.
+`Accordion.Item` takes `isOpen` or `defaultOpen?`, with `onChange?` either way; `Pagination` takes `value` + `changeAction?`, or `defaultValue?` + `changeAction?` when uncontrolled.
 
 ### Prop vocabulary
 
@@ -165,8 +167,11 @@ open/close handlers — and the prop is required rather than optional.
 
 `changeAction` takes **the value alone** — the checked state, the option, the
 tab's `id`, the page, `string[]` for a group or a multi-select — never an
-event: it runs in a transition, after the event is gone. A field that holds
-nothing chosen passes `''` (`Combobox`, `DatePicker`) or `null` (`Message.Feedback`).
+event: it runs in a transition, after the event is gone. A string value with
+nothing chosen is `''`, never `null` — in `value`, `defaultValue`, and what
+`changeAction` receives (`Combobox` and `DatePicker` cleared, `Calendar` with
+no day, `Tree` with no item, `Message.Feedback` with its rating taken back,
+`DropdownMenu.RadioGroup` with no item checked).
 
 `onChange` takes **the element's meaningful value as its first argument** —
 not the event object — except for the thin wrappers around a native element
@@ -443,7 +448,7 @@ of `'use client'`, along with `FormControl` (wording and `useId`) and `Form`
 `usage.ts` (the components that draw it); there is no provider and no context.
 `pnpm generate:props` writes the key list in `docs/references/components.md`
 from `usage.ts`, and the same mapping into `docs/props.generated.json`
-(`messages`), which ships as `@k8ordo/ui/props.json`.
+(`messages`), which ships in `docs/` with the rest.
 
 ### Pending state
 
@@ -526,13 +531,13 @@ A color token with a dark value is `light-dark(<light>, <dark>)` at `:root`. A
 custom property passes `light-dark()` on unresolved, and the element that uses
 the value picks the color by its own `color-scheme`, so a token that reads
 another one (`--shadow-ring-info` reads `--color-border-info`) is declared once,
-at `:root`, and is dark under a nested `.dark` too.
+at `:root`, and follows a nested `data-color-scheme` too.
 
 ### Dark Mode
 
-Dark mode is class-based (`.dark` on `html`, put there by `@k8ordo/color-scheme`; the library never adds it). `tokens.css` sets `color-scheme` from the class (`light` on `:root`, `dark` on `.dark`), not `light dark`, so the OS setting alone changes nothing. The color tokens' `light-dark()` follows `color-scheme`, so it follows `.dark`, and components never branch on it. A page that should follow the OS setting instead sets `color-scheme: light dark` on `:root` in its own CSS.
+Dark mode follows the OS setting, and `data-color-scheme="light"` or `"dark"` pins a scheme on an element and everything under it. `@k8ordo/color-scheme` writes the attribute on `<html>` only while a scheme is pinned, and the library never writes it. `tokens.css` sets `color-scheme: light dark` on `:root` and the pinned scheme under the attribute, so a page without JavaScript, or without `@k8ordo/color-scheme`, follows the OS. The color tokens' `light-dark()` follows `color-scheme`, and components never branch on it. A site that is light only sets `color-scheme: light` on `:root` in its own unlayered CSS. The attribute's name is `COLOR_SCHEME_ATTRIBUTE` in `@k8ordo/contracts`; a stylesheet cannot import it, so `src/styles/tokens-css.test.tsx` writes the attribute by that constant and reads the colors back. Once the User Preferences API (`navigator.preferences.colorScheme`) is Baseline in all four core engines, it is the candidate to replace the attribute.
 
-Under `@media print` every `.dark` goes back to light: `tokens.css` sets `color-scheme: light` on it in `@layer base`, so every `light-dark()` gives its light value (the light `prefers-contrast: more` values included). A page that prints in the screen scheme sets `color-scheme: dark` on `.dark` under `@media print` in its own unlayered CSS, as it sets `light dark` on `:root` to follow the OS; the library has no class for it. The bridge's `dark:` applies only `not print` and `light:` applies everywhere in print, so neither follows that override.
+Under `@media print` everything goes back to light: `tokens.css` sets `color-scheme: light` on `:root` and on `[data-color-scheme='dark']` in `@layer base`, so every `light-dark()` gives its light value (the light `prefers-contrast: more` values included). A page that prints in the screen scheme restates the three `color-scheme` rules under `@media print` in its own unlayered CSS; the library has no switch for it. The bridge's `dark:` applies only `not print` and `light:` applies everywhere in print, so neither follows that override.
 
 ### High Contrast and Forced Colors
 
@@ -549,7 +554,7 @@ The stylesheet follows `prefers-contrast: more` and `forced-colors: active`; `@k
 
 ### The Tailwind bridge
 
-`src/styles/tailwind.css` (published as `./tailwind.css`) is for consumers using Tailwind CSS 4, who import it after their own `@import 'tailwindcss'`: it imports `index.css`, maps Tailwind's theme namespaces onto the tokens with `@theme inline reference` (so `bg-bg-base` reads `var(--color-bg-base)` and the theme declares no variables of its own), and keeps the `dark:` / `light:` / `vertical:` variants and the `grid-cols-auto-fill-*`, `writing-*`, `z-overlay|modal|toast` utilities. It never imports `tailwindcss`, and the package does not depend on it, not even as a dev dependency: the bridge is compiled and checked where Tailwind is, by `examples/ui-integrations/src/tailwind.test.ts`, against the built `dist/` and the DTCG `./tokens`. Add a token to `tokens.css`, and a color token also needs its line in the bridge (that test fails until it has one).
+`src/styles/tailwind.css` (published as `./tailwind.css`) is for consumers using Tailwind CSS 4, who import it after their own `@import 'tailwindcss'`: it imports `index.css`, maps Tailwind's theme namespaces onto the tokens with `@theme inline reference` (so `bg-bg-base` reads `var(--color-bg-base)` and the theme declares no variables of its own), and keeps the `dark:` / `light:` / `vertical:` variants (`dark:` where the nearest pin is dark, or where nothing pins one and the OS is dark; a selector cannot name the nearest pin, so the variants read `<html>` and one island inside it, and `examples/ui-integrations/src/tailwind-variants.browser.test.tsx` checks every pairing under both OS settings and in print) and the `grid-cols-auto-fill-*`, `writing-*`, `z-overlay|modal|toast` utilities. It never imports `tailwindcss`, and the package does not depend on it, not even as a dev dependency: the bridge is compiled and checked where Tailwind is, by `examples/ui-integrations/src/tailwind.test.ts`, against the built `dist/` and the DTCG `./tokens`. Add a token to `tokens.css`, and a color token also needs its line in the bridge (that test fails until it has one).
 
 ## Testing
 
@@ -568,7 +573,7 @@ The stylesheet follows `prefers-contrast: more` and `forced-colors: active`; `@k
 - A test run that Storybook starts (its Testing panel, and `pnpm exec storybook tools test run`) sets `VITEST_STORYBOOK=true`, and `vite.config.ts` then builds only the `components` project: `@storybook/addon-vitest` renames each story project after its config dir, so the five would share one name and Vitest would not start. The dark, forced-colors and contrast-more projects run through `pnpm test`.
 - A focus mark a play function cannot read (a range thumb is a pseudo-element; WebKit emulates forced colors as the media query alone, so a transparent outline still reads as transparent) is compared as screenshots, with and without focus, in `src/styles/forced-colors.test.tsx`, run by the `forced-colors` project (plain Vitest browser tests under `forcedColors: 'active'`). WebKit keeps the `box-shadow` ring, so those tests catch a regression only in Chromium and Firefox.
 - Print media has no Playwright context option either, so `src/styles/print.test.tsx` runs in a `print` project of its own and switches the page with the `emulateMedia` command defined there (`page.emulateMedia` on the Playwright side). It reads the names of the `light-dark()` tokens from the loaded stylesheet and compares the colors they give in print with the ones measured on screen, so it never copies a token value. `prefers-contrast: more` is not switched by that command: `print-contrast-more` runs the same file with `contrast: 'more'` as a context option, because Firefox's emulation never restyles the page when only the contrast changes (`matchMedia` flips, computed styles do not).
-- `./tokens.css` is checked on a page that loads nothing else: `src/styles/tokens-css.test.tsx` puts the built `dist/styles/tokens.css` into an iframe and compares the colors the tokens give there with the ones an element gets under its own `color-scheme`. Its `tokens-css` project sets the OS to dark as a context option (`colorScheme: 'dark'`): only then does a page without `.dark` staying light, or a page that overrides `color-scheme` turning dark, show anything. It reads `dist/`, so build first.
+- `./tokens.css` is checked on a page that loads nothing else: `src/styles/tokens-css.test.tsx` puts the built `dist/styles/tokens.css` into an iframe and compares the colors the tokens give there with the ones an element gets under its own `color-scheme`: with nothing pinned, with `<html>` pinned, with an island, with a light-only override, and in print. The OS setting is a context option, so the file runs twice, in `tokens-css-light` and `tokens-css-dark` (`colorScheme`); print is switched with the same `emulateMedia` command as `print`. It reads `dist/`, so build first.
 - a11y addon fails a story on violations (`test: 'error'`), `color-contrast` included. Only overlay stories that axe misreads while they fade in turn `color-contrast` off for themselves: every `Dialog` and `CommandPalette` story, and one story in `Popover`.
 - Mock date is set to `2023-01-02 12:34:56` in Storybook.
 
@@ -577,7 +582,7 @@ The stylesheet follows `prefers-contrast: more` and `forced-colors: active`; `@k
 1. `vp pack` — tsdown emits every `src/**/*.{ts,tsx}` except stories and tests file by file (`unbundle`) → ESM with `.d.mts` type declarations, keeping the directory layout under `dist/`; in-source tests are dropped by defining `import.meta.vitest` as `undefined`. Each `*.module.css` becomes `*.module.css.mjs` plus a compiled `.css` it imports (`pack.css.inject`), wrapped in `@layer components` by the better-css-modules plugin; class names are hashed from the path under this directory (`css.lightningcss.projectRoot`). `src/styles/index.css` is an entry too and becomes `dist/styles/index.css` (`./styles.css`) with its `@import`s inlined, and so is `src/styles/tokens.css`, one of those imports, which becomes `dist/styles/tokens.css` (`./tokens.css`); `src/styles/tailwind.css` is copied as is.
 2. `node scripts/build-tokens.ts` — writes `dist/styles/tokens.mjs` / `.d.mts` (`./tokens`) from `exportTokens(await loadConfig())`.
 
-`./tokens.css` is for a page that reads the variables and nothing else: the tokens outside any layer, and the three `color-scheme` rules. Those rules live in `tokens.css` rather than in `base.css` for its sake — the colors are `light-dark()`, so without them such a page would not turn dark under `.dark` — and they stay in `@layer base`, so a page that should follow the OS overrides them with an unlayered `:root { color-scheme: light dark; }`. `--writing` is not a token and stays in `base.css`. `dist.test.ts` holds the file to the tokens `styles.css` declares outside a layer (all but `--writing`), those three rules and nothing else, with every `light-dark()` left as written.
+`./tokens.css` is for a page that reads the variables and nothing else: the tokens outside any layer, and the `color-scheme` rules. Those rules live in `tokens.css` rather than in `base.css` for its sake — the colors are `light-dark()`, so without them such a page would follow neither the OS nor `data-color-scheme` — and they stay in `@layer base`, so a page that is light only overrides them with an unlayered `:root { color-scheme: light; }`. `--writing` is not a token and stays in `base.css`. `dist.test.ts` holds the file to the tokens `styles.css` declares outside a layer (all but `--writing`), those rules and nothing else, with every `light-dark()` left as written.
 
 `src/styles/dist.test.ts` holds the output to the contract: every component CSS file is in `@layer components` after the full layer statement, every `.module.css.mjs` imports its CSS, `styles.css` puts nothing but tokens outside a layer, and `tokens.mjs` is the DTCG document. It reads `dist/`, so build first.
 
@@ -600,7 +605,6 @@ The authoritative list is the `exports` map in `package.json`.
 @k8ordo/ui/catalog             the generative-UI catalog, for no format in particular (server-safe)
 @k8ordo/ui/catalog/render      how each catalog component is drawn ('use client')
 @k8ordo/ui/tokens              design tokens as a DTCG resolver document
-@k8ordo/ui/props.json          machine-readable component props and wording keys (docs/props.generated.json)
 @k8ordo/ui/styles.css          layer order, tokens, reset and base (each component imports its own CSS)
 @k8ordo/ui/tokens.css          the tokens and the color-scheme rules of styles.css alone (no reset, no base)
 @k8ordo/ui/tailwind.css        Tailwind CSS 4 bridge, imported after tailwindcss (styles.css + utilities for the tokens)
