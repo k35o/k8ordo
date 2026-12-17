@@ -1,6 +1,7 @@
 import { field } from '@k8ordo/field';
 import { defineForm } from '@k8ordo/form';
 import { prepareForm } from '@k8ordo/form/server';
+import { defineLocales } from '@k8ordo/i18n';
 import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { expect, fireEvent, fn, waitFor } from 'storybook/test';
@@ -11,7 +12,11 @@ import {
   memo,
   MemoField,
 } from '../../../../.storybook/action-form';
+import { definitions } from '../../../../.storybook/locales';
 import preview from '../../../../.storybook/preview';
+import { targetSize } from '../../../../.storybook/target-size';
+import { en, registerMessages } from '../../../i18n';
+import { resetMessages } from '../../../testing';
 import { FormControl } from '../form-control';
 import { NumberField } from './number-field';
 
@@ -97,6 +102,83 @@ export const NegativeDecimal = meta.story({
   },
 });
 
+export const ReadsFullWidthDigits = meta.story({
+  args: {
+    step: 0.1,
+    onChange: fn(),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByRole('spinbutton');
+    await userEvent.type(input, '－１５．５[Tab]');
+
+    await expect(input).toHaveValue('-15.5');
+    await expect(args.onChange).toHaveBeenLastCalledWith(-15.5);
+  },
+});
+
+const inFrench = (): (() => void) => {
+  defineLocales({
+    locales: { fr: { timeZone: 'Europe/Paris' } },
+    default: 'fr',
+  });
+  registerMessages('fr', en);
+  return () => {
+    resetMessages();
+    defineLocales({ locales: definitions });
+  };
+};
+
+export const ReadsTheSeparatorsOfTheLocale = meta.story({
+  beforeEach: inFrench,
+  args: {
+    step: 'any',
+    onChange: fn(),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByRole('spinbutton');
+    await userEvent.type(input, '1 234,5[Tab]');
+
+    await expect(input).toHaveValue('1234.5');
+    await expect(args.onChange).toHaveBeenLastCalledWith(1234.5);
+
+    await userEvent.click(input);
+    await userEvent.tab();
+
+    await expect(input).toHaveValue('1234.5');
+  },
+});
+
+export const OffersAKeyboardWithAMinusSignForNegativeValues = meta.story({
+  render: (args) => (
+    <div className={styles.column}>
+      <NumberField {...args} id="number-field-any" />
+      <NumberField
+        {...args}
+        aria-label="気温"
+        id="number-field-below-zero"
+        min={-30}
+      />
+      <NumberField
+        {...args}
+        aria-label="人数"
+        id="number-field-from-zero"
+        min={0}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('spinbutton', { name: '数量' }),
+    ).toHaveAttribute('inputmode', 'text');
+    await expect(
+      canvas.getByRole('spinbutton', { name: '気温' }),
+    ).toHaveAttribute('inputmode', 'text');
+    await expect(
+      canvas.getByRole('spinbutton', { name: '人数' }),
+    ).toHaveAttribute('inputmode', 'decimal');
+  },
+});
+
 export const ReadOnly = meta.story({
   args: {
     readOnly: true,
@@ -112,6 +194,19 @@ export const ReadOnly = meta.story({
     );
 
     await expect(input).toHaveValue('5');
+  },
+});
+
+export const SteppersAreLargeEnoughToPress = meta.story({
+  play: async ({ canvas }) => {
+    for (const name of ['増やす', '減らす']) {
+      const size = targetSize(
+        canvas.getByRole('button', { name, hidden: true }),
+      );
+
+      await expect(size.width).toBeGreaterThanOrEqual(24);
+      await expect(size.height).toBeGreaterThanOrEqual(24);
+    }
   },
 });
 
@@ -608,6 +703,39 @@ export const EnterWhileComposingKeepsTheText = meta.story({
     await userEvent.tab();
 
     await expect(input).toHaveValue('10');
+  },
+});
+
+export const ArrowKeysDoNotMoveTheCaret = meta.story({
+  args: {
+    defaultValue: 5,
+  },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('spinbutton');
+
+    await expect(fireEvent.keyDown(input, { key: 'ArrowUp' })).toBe(false);
+    await expect(input).toHaveValue('6');
+    await expect(fireEvent.keyDown(input, { key: 'ArrowDown' })).toBe(false);
+    await expect(input).toHaveValue('5');
+  },
+});
+
+export const ArrowKeysWhileComposingAreLeftToTheIme = meta.story({
+  args: {
+    defaultValue: 5,
+    onChange: fn(),
+  },
+  play: async ({ args, canvas }) => {
+    const input = canvas.getByRole('spinbutton');
+
+    await expect(
+      fireEvent.keyDown(input, { key: 'ArrowDown', isComposing: true }),
+    ).toBe(true);
+    await expect(
+      fireEvent.keyDown(input, { key: 'ArrowUp', isComposing: true }),
+    ).toBe(true);
+    await expect(input).toHaveValue('5');
+    await expect(args.onChange).not.toHaveBeenCalled();
   },
 });
 

@@ -52,18 +52,17 @@
 
 .sortIcon {
   display: inline-flex;
-  transition-property: opacity;
+  transition-property: color;
   transition-duration: var(--duration-fast);
   transition-timing-function: var(--easing-in-out);
 }
 
-/* 並べ替えていない列の矢印は、ホバーしたときだけ薄く見せる */
 .unsorted {
-  opacity: 0;
+  color: var(--color-fg-subtle);
 }
 
 @media (hover: hover) {
   .sortButton:hover .unsorted {
-    opacity: 60%;
+    color: inherit;
   }
 }

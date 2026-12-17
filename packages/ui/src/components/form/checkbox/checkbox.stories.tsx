@@ -16,6 +16,7 @@ import {
 } from '../../../../.storybook/pending-form';
 import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
+import { targetSize } from '../../../../.storybook/target-size';
 import { Checkbox } from './checkbox';
 
 import styles from './checkbox.stories.module.css';
@@ -367,6 +368,25 @@ export const LabelHidden = meta.story({
       overflow: 'hidden',
       clipPath: 'inset(50%)',
     });
+  },
+});
+
+export const LabelHiddenIsLargeEnoughToPress = meta.story({
+  render: () => <Checkbox label="行を選択" labelHidden />,
+  play: async ({ canvas, userEvent }) => {
+    const checkbox = canvas.getByRole('checkbox', { name: '行を選択' });
+    const label = checkbox.closest('label');
+    if (label === null) {
+      throw new Error('Checkbox did not render its label');
+    }
+    const size = targetSize(label);
+
+    await expect(size.width).toBeGreaterThanOrEqual(24);
+    await expect(size.height).toBeGreaterThanOrEqual(24);
+
+    await userEvent.click(label);
+
+    await expect(checkbox).toBeChecked();
   },
 });
 

@@ -136,9 +136,10 @@ utilities. The components do not need Tailwind; it is only for your own markup.
 
 Note that `styles.css` applies base styles document-wide. On top of the reset
 (headings, lists, and margins), it unsets bold on `b` / `strong` and italics on
-`i` / `em`, and sets `body` typography defaults (`font-size`,
-`overflow-wrap: anywhere`, `scrollbar-gutter: stable`, …). Adding it to an
-existing app restyles more than the library's own components. Wrap rendered
+`i` / `em`, sets `body` typography defaults (`font-size`,
+`overflow-wrap: anywhere`, …), keeps a stable scrollbar gutter on the root
+element, and stops the page from scrolling while a `<dialog>` is open. Adding
+it to an existing app restyles more than the library's own components. Wrap rendered
 Markdown or MDX in `Prose` to get the typesetting of body text back inside it —
 see [Typography](typography.md#long-form-text-prose).
 

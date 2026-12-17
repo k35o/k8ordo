@@ -70,6 +70,7 @@
 }
 
 .step {
+  position: relative;
   display: flex;
   width: calc(var(--spacing) * 6);
   flex-grow: 1;
@@ -86,6 +87,34 @@
   @container style(--writing: vertical) {
     height: calc(var(--spacing) * 6);
     width: auto;
+  }
+}
+
+/*
+ * 横書きでは 2 つのボタンが枠の内側の高さを分け合い、描いた大きさのままでは
+ * 24px に届かない。押せる範囲だけを、上は枠の上端まで、下は枠の下端まで広げる
+ */
+.step::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.step:first-child::before {
+  /* better-css-modules-disable-next-line tokens/spacing -- the area reaches over the root's 1px border, which is not a step of the scale */
+  inset-block-start: calc(-1 * var(--spacing) - 1px);
+
+  @container style(--writing: vertical) {
+    inset-block-start: 0;
+  }
+}
+
+.step:last-child::before {
+  /* better-css-modules-disable-next-line tokens/spacing -- the area reaches over the root's 1px border, which is not a step of the scale */
+  inset-block-end: calc(-1 * var(--spacing) - 1px);
+
+  @container style(--writing: vertical) {
+    inset-block-end: 0;
   }
 }
 

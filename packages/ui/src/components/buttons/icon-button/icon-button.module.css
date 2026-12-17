@@ -9,6 +9,12 @@
   transition-timing-function: var(--easing-out);
 }
 
+/* アイコンを包むのは待ちのあいだアイコンだけを見えなくするため。flex にして
+   行の高さを持たせず、包む前と同じ大きさに保つ */
+.content {
+  display: flex;
+}
+
 .skeleton {
   background-color: transparent;
 }

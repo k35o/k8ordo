@@ -7,6 +7,7 @@ import { expect, fireEvent, fn, mocked, waitFor } from 'storybook/test';
 
 import { FileField } from '.';
 import { ActionForm } from '../../../../.storybook/action-form';
+import { inEnglish } from '../../../../.storybook/locales';
 import preview from '../../../../.storybook/preview';
 import { Button } from '../../buttons/button';
 import { FormControl } from '../form-control';
@@ -610,6 +611,132 @@ export const DropOfRejectedFilesKeepsTheSelection = meta.story({
     await expect(onInput).not.toHaveBeenCalled();
     await expect(submittedNames(input)).toEqual(['photo.png']);
     await expect(canvas.getByText('photo.png')).toBeInTheDocument();
+  },
+});
+
+export const TellsWhichDroppedFilesWereNotAdded = meta.story({
+  args: {
+    accept: 'image/*',
+    multiple: true,
+    maxFiles: 2,
+  },
+  render: DropzoneRender,
+  play: async ({ canvas, canvasElement }) => {
+    const status = canvas.getByRole('status');
+    await expect(status).toBeEmptyDOMElement();
+
+    drag(dropzoneOf(canvasElement), [
+      new File(['png'], 'photo.png', { type: 'image/png' }),
+      new File(['pdf'], 'report.pdf', { type: 'application/pdf' }),
+      new File(['png'], 'map.png', { type: 'image/png' }),
+      new File(['png'], 'extra.png', { type: 'image/png' }),
+      new File(['txt'], 'notes.txt', { type: 'text/plain' }),
+    ]).drop();
+    await canvas.findByText('map.png');
+
+    await expect(status.children).toHaveLength(2);
+    await expect(status.children[0]).toHaveTextContent(
+      '種類が合わないため追加しなかったファイル: report.pdf、notes.txt',
+    );
+    await expect(status.children[1]).toHaveTextContent(
+      '上限を超えるため追加しなかったファイル: extra.png',
+    );
+    await expect(status).toBeVisible();
+  },
+});
+
+export const TellsWhichPickedFilesWereNotAdded = meta.story({
+  args: { multiple: true, maxFiles: 2 },
+  render: InFormRender,
+  play: async ({ canvasElement, canvas }) => {
+    const input = fileInputOf(canvasElement);
+    pick(input, textFile('first.txt'));
+    await canvas.findByText('first.txt');
+    await expect(canvas.getByRole('status')).toBeEmptyDOMElement();
+
+    pick(input, textFile('second.txt'), textFile('third.txt'));
+    await canvas.findByText('second.txt');
+
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      '上限を超えるため追加しなかったファイル: third.txt',
+    );
+  },
+});
+
+// multiple でない欄は 1 つしか取らないので、まとめてドロップした残りは捨てる
+export const TellsWhichFilesWereNotAddedWithoutMultiple = meta.story({
+  render: DropzoneRender,
+  play: async ({ canvas, canvasElement }) => {
+    drag(dropzoneOf(canvasElement), [
+      textFile('first.txt'),
+      textFile('second.txt'),
+    ]).drop();
+    await canvas.findByText('first.txt');
+
+    await expect(canvas.queryByText('second.txt')).not.toBeInTheDocument();
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      '上限を超えるため追加しなかったファイル: second.txt',
+    );
+  },
+});
+
+export const NotAddedMessageClearsOnTheNextPick = meta.story({
+  args: { accept: 'image/*', multiple: true },
+  render: DropzoneRender,
+  play: async ({ canvas, canvasElement }) => {
+    drag(dropzoneOf(canvasElement), [
+      new File(['pdf'], 'report.pdf', { type: 'application/pdf' }),
+    ]).drop();
+    await waitFor(() =>
+      expect(canvas.getByRole('status')).toHaveTextContent('report.pdf'),
+    );
+
+    pick(
+      fileInputOf(canvasElement),
+      new File(['png'], 'photo.png', { type: 'image/png' }),
+    );
+    await canvas.findByText('photo.png');
+
+    await expect(canvas.getByRole('status')).toBeEmptyDOMElement();
+  },
+});
+
+export const NotAddedMessageClearsOnReset = meta.story({
+  args: { accept: 'image/*', multiple: true },
+  render: DropzoneRender,
+  play: async ({ canvas, canvasElement }) => {
+    drag(dropzoneOf(canvasElement), [
+      new File(['pdf'], 'report.pdf', { type: 'application/pdf' }),
+    ]).drop();
+    await waitFor(() =>
+      expect(canvas.getByRole('status')).toHaveTextContent('report.pdf'),
+    );
+
+    canvasElement.querySelector('form')?.reset();
+
+    await waitFor(() =>
+      expect(canvas.getByRole('status')).toBeEmptyDOMElement(),
+    );
+  },
+});
+
+export const NotAddedMessageInEnglish = meta.story({
+  args: { accept: 'image/*', multiple: true, maxFiles: 1 },
+  beforeEach: inEnglish,
+  render: DropzoneRender,
+  play: async ({ canvas, canvasElement }) => {
+    drag(dropzoneOf(canvasElement), [
+      new File(['png'], 'photo.png', { type: 'image/png' }),
+      new File(['png'], 'map.png', { type: 'image/png' }),
+      new File(['pdf'], 'report.pdf', { type: 'application/pdf' }),
+      new File(['txt'], 'notes.txt', { type: 'text/plain' }),
+    ]).drop();
+    await canvas.findByText('photo.png');
+
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'Not added because the file type is not accepted: report.pdf and notes.txt' +
+        'Not added because the file limit was reached: map.png',
+    );
   },
 });
 

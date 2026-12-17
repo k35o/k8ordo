@@ -102,8 +102,10 @@
       transition-duration: var(--duration-fast);
       transition-timing-function: var(--easing-out);
     }
-    a:hover {
-      color: var(--color-fg-base);
+    @media (hover: hover) {
+      a:hover {
+        color: var(--color-fg-base);
+      }
     }
     a:focus-visible {
       outline: none;

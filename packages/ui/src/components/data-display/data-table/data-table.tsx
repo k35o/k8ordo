@@ -12,6 +12,7 @@ import { CheckboxGroup } from '../../form/checkbox-group';
 import { CheckboxField } from '../../form/checkbox/checkbox';
 import { ChevronDownIcon } from '../../icons/chevron-down';
 import { ChevronUpIcon } from '../../icons/chevron-up';
+import { ChevronsUpDownIcon } from '../../icons/chevrons-up-down';
 import { Popover } from '../../overlays/popover';
 import { Table } from '../table';
 import type { CellAlign } from '../table';
@@ -103,7 +104,9 @@ const SortButton = <Row,>({
         aria-hidden="true"
         className={clsx(styles.sortIcon, direction === null && styles.unsorted)}
       >
-        {direction === 'descending' ? (
+        {direction === null ? (
+          <ChevronsUpDownIcon size="sm" />
+        ) : direction === 'descending' ? (
           <ChevronDownIcon size="sm" />
         ) : (
           <ChevronUpIcon size="sm" />

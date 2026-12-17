@@ -1,12 +1,30 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useId, useRef, useState } from 'react';
-import type { FC, KeyboardEvent, PropsWithChildren } from 'react';
+import {
+  useEffectEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import type {
+  FC,
+  FocusEvent,
+  KeyboardEvent,
+  PointerEvent,
+  PropsWithChildren,
+} from 'react';
 
 import { mergeRefs } from '../../../helpers';
+import type { Placement } from '../../../types/variables';
 import { ChevronRightIcon } from '../../icons/chevron-right';
 import { useCanHover, useHoverIntent, useListNavigation } from '../_internal';
+import {
+  arrowKeyOf,
+  oppositeOf,
+  readListFlow,
+} from '../_internal/use-list-navigation';
 import { PopoverBase } from '../popover';
 import {
   popoverIdOf,
@@ -14,34 +32,39 @@ import {
   usePopoverToggle,
 } from '../popover/hooks';
 import { MenuContextProvider, useMenuContext } from './hooks';
-import { itemClass, panelClass } from './shared';
+import { anchoredClass, itemClass, panelClass } from './shared';
 import { useSafeTriangle } from './use-safe-triangle';
 
 import styles from './sub-menu.module.css';
 
 const SUBMENU_CLOSE_DELAY = 150;
 
-const NAVIGATION_KEYS = new Set([
-  'ArrowDown',
-  'ArrowUp',
-  'ArrowRight',
-  'Home',
-  'End',
-]);
-
 export type SubMenuProps = PropsWithChildren<{
   label: string;
 }>;
+
+// サブメニューは行の終わり側に開き、その側の矢印キーで開いて、反対側で閉じる。
+// 右から左の一覧では左右が、縦書きでは上下が、その向きになる
+const openKeyOf = (element: Element): string =>
+  arrowKeyOf(readListFlow(element).inlineEnd);
+
+const closeKeyOf = (element: Element): string =>
+  arrowKeyOf(oppositeOf(readListFlow(element).inlineEnd));
 
 export const SubMenu: FC<SubMenuProps> = ({ label, children }) => {
   // メニューの外に置かれたとき、共有のポップオーバーの文ではなくメニューの文で
   // 拒むよう、親のメニューを先に読む
   const parentMenu = useMenuContext();
+  const [placement, setPlacement] = useState<Placement>('right-start');
   // hover で開いたときにフォーカスを奪わない。キーボードで開いたときだけ
   // 先頭の項目へ送る
   return (
-    <PopoverBase.Root moveFocus={false} placement="right-start" role="menu">
-      <SubMenuInner label={label} parentMenu={parentMenu}>
+    <PopoverBase.Root moveFocus={false} placement={placement} role="menu">
+      <SubMenuInner
+        label={label}
+        onPlacement={setPlacement}
+        parentMenu={parentMenu}
+      >
         {children}
       </SubMenuInner>
     </PopoverBase.Root>
@@ -51,9 +74,10 @@ export const SubMenu: FC<SubMenuProps> = ({ label, children }) => {
 const SubMenuInner: FC<
   PropsWithChildren<{
     label: string;
+    onPlacement: (placement: Placement) => void;
     parentMenu: ReturnType<typeof useMenuContext>;
   }>
-> = ({ label, parentMenu, children }) => {
+> = ({ label, onPlacement, parentMenu, children }) => {
   const id = useId();
   const popover = usePopoverContext();
   const canHover = useCanHover('(hover: hover) and (pointer: fine)');
@@ -101,6 +125,29 @@ const SubMenuInner: FC<
     }
   });
 
+  // 開く側は書字方向で決まるので、開く直前に読む。beforetoggle の中の更新は
+  // 描く前に反映されるので、逆側に一瞬出ることはない
+  const { popoverRef } = popover;
+  const handleBeforeToggle = useEffectEvent((event: ToggleEvent) => {
+    const trigger = triggerRef.current;
+    if (event.newState === 'open' && trigger !== null) {
+      onPlacement(`${readListFlow(trigger).inlineEnd}-start`);
+    }
+  });
+  useLayoutEffect(() => {
+    const element = popoverRef.current;
+    if (element === null) {
+      return undefined;
+    }
+    const listener = (event: ToggleEvent) => {
+      handleBeforeToggle(event);
+    };
+    element.addEventListener('beforetoggle', listener);
+    return () => {
+      element.removeEventListener('beforetoggle', listener);
+    };
+  }, [popoverRef]);
+
   const openByKeyboard = () => {
     openedByKeyboardRef.current = true;
     popover.show();
@@ -111,7 +158,7 @@ const SubMenuInner: FC<
     if (
       event.key === 'Enter' ||
       event.key === ' ' ||
-      event.key === 'ArrowRight'
+      event.key === openKeyOf(event.currentTarget)
     ) {
       event.preventDefault();
       openByKeyboard();
@@ -120,20 +167,40 @@ const SubMenuInner: FC<
 
   const navContentProps = nav.getContentProps();
   const handlePanelKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'ArrowLeft') {
+    if (event.key === closeKeyOf(event.currentTarget)) {
       event.preventDefault();
       event.stopPropagation();
       popover.hide();
       return;
     }
     navContentProps.onKeyDown(event);
-    // 同じキーで親メニューのリストナビゲーションまで動かさない。
-    if (NAVIGATION_KEYS.has(event.key)) {
+    // サブメニューで受けたキー（移動と typeahead）で、親メニューのリスト
+    // ナビゲーションまで動かさない。
+    if (event.isDefaultPrevented()) {
       event.stopPropagation();
     }
   };
 
   const updateSafeTriangle = useSafeTriangle(panelRef, canHover);
+
+  // mouseenter で開くと、キーで送ったメニューが止まったポインタの下を流れた
+  // だけで開いてしまう。項目と同じく、ポインタを動かしたときだけ開く
+  const handleTriggerPointerMove = (event: PointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType === 'mouse') {
+      intent.hoverStart();
+    }
+    updateSafeTriangle(event);
+  };
+
+  // 指して開いたまま矢印キーで隣の項目へ移ると、開いたトリガーと移った先が
+  // 両方強調される。サブメニューの中へ移ったとき以外は閉じる
+  const handleTriggerBlur = (event: FocusEvent<HTMLButtonElement>) => {
+    const next = event.relatedTarget;
+    if (next === null || (panelRef.current?.contains(next) ?? false)) {
+      return;
+    }
+    popover.hide();
+  };
 
   const parentItemProps = parentMenu.getItemProps(id);
 
@@ -147,13 +214,13 @@ const SubMenuInner: FC<
           canHover && styles.safeTriangle,
         )}
         data-submenu-trigger=""
+        onBlur={handleTriggerBlur}
         onKeyDown={handleTriggerKeyDown}
-        onMouseEnter={intent.hoverStart}
         onMouseLeave={intent.hoverEnd}
-        onPointerMove={updateSafeTriangle}
+        onPointerMove={handleTriggerPointerMove}
         popoverTarget={popoverIdOf(popover.rootId)}
         // hover で開いた直後のクリックで閉じてしまわないよう、クリックは開く専用。
-        // 閉じる操作は light dismiss / Escape / ArrowLeft が担う。
+        // 閉じる操作は light dismiss / Escape / 閉じる側の矢印キーが担う。
         popoverTargetAction="show"
         role="menuitem"
         type="button"
@@ -161,10 +228,13 @@ const SubMenuInner: FC<
         ref={mergeRefs(triggerRef, popover.setTriggerRef, parentItemProps.ref)}
       >
         <span>{label}</span>
-        <ChevronRightIcon size="sm" />
+        <span className={styles.chevron}>
+          <ChevronRightIcon size="sm" />
+        </span>
       </button>
       <MenuContextProvider value={{ ...nav, closeRoot: parentMenu.closeRoot }}>
         <PopoverBase.Content
+          anchoredClassName={anchoredClass}
           renderItem={(props) => (
             <div
               {...props}
@@ -172,6 +242,7 @@ const SubMenuInner: FC<
               onKeyDown={handlePanelKeyDown}
               onMouseEnter={intent.hoverStart}
               onMouseLeave={intent.hoverEnd}
+              onPointerMove={navContentProps.onPointerMove}
               ref={panelRef}
               role="menu"
               tabIndex={-1}

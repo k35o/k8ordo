@@ -2,10 +2,17 @@
 
 import { clsx } from 'clsx';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import type { ChangeEvent, FC, InputHTMLAttributes, Ref } from 'react';
+import type {
+  ChangeEvent,
+  FC,
+  InputHTMLAttributes,
+  MouseEvent,
+  PointerEvent,
+  Ref,
+} from 'react';
 import { useFormStatus } from 'react-dom';
 
-import { getMessages } from '../../../i18n/current';
+import { getLocale, getMessages } from '../../../i18n/current';
 import { isComposing } from '../../_internal/composing';
 import { ChevronDownIcon } from '../../icons/chevron-down';
 import { ChevronUpIcon } from '../../icons/chevron-up';
@@ -89,6 +96,7 @@ export const NumberField: FC<Props> = ({
   ...rest
 }) => {
   const messages = getMessages();
+  const locale = getLocale();
   const inputRef = useRef<HTMLInputElement>(null);
   // 参照が変わるたびに React が ref の解除と再設定を行うため、
   // 利用者が副作用付きのコールバック ref を渡しても毎レンダー走らないようにする
@@ -99,7 +107,7 @@ export const NumberField: FC<Props> = ({
     precisionProp ?? (step === 'any' ? undefined : decimalsOf(step));
   const initialValue =
     typeof defaultValue === 'string'
-      ? cast(defaultValue, precision)
+      ? cast(defaultValue, precision, locale)
       : (defaultValue ?? null);
   const [currentValue, setCurrentValue] = useControllableState<number | null>({
     value,
@@ -162,7 +170,7 @@ export const NumberField: FC<Props> = ({
   };
 
   const commitTyped = (input: HTMLInputElement) => {
-    const parsed = cast(input.value, precision);
+    const parsed = cast(input.value, precision, locale);
     commit(input, parsed === null ? null : clamp(parsed, min, max));
   };
 
@@ -170,7 +178,7 @@ export const NumberField: FC<Props> = ({
     if (readOnlyResolved) {
       return;
     }
-    const current = cast(input.value, precision);
+    const current = cast(input.value, precision, locale);
     commit(
       input,
       current === null
@@ -179,12 +187,27 @@ export const NumberField: FC<Props> = ({
     );
   };
 
+  // ボタンがフォーカスを取ると、続けて打つ文字と矢印キーが入力欄に届かない。
+  // タッチで入力欄へフォーカスを移すと画面のキーボードが開くので、移すのは
+  // マウスで押したときだけにする
+  const keepFocusInInput = {
+    onMouseDown: (event: MouseEvent<HTMLButtonElement>) => {
+      event.preventDefault();
+    },
+    onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
+      if (event.pointerType === 'mouse') {
+        inputRef.current?.focus();
+      }
+    },
+  };
+
   return (
     <div className={clsx(styles.root, focusRing.ringWithin)}>
       <input
         autoComplete="off"
         autoCorrect="off"
-        inputMode="decimal"
+        // iOS の decimal のキーパッドには負号のキーが無い
+        inputMode={min < 0 ? 'text' : 'decimal'}
         {...rest}
         {...(isControlled
           ? {
@@ -213,14 +236,15 @@ export const NumberField: FC<Props> = ({
           commitTyped(e.currentTarget);
         })}
         onKeyDown={chain(onKeyDown, (e) => {
-          if (e.key === 'Enter' && !isComposing(e)) {
+          if (isComposing(e)) {
+            return;
+          }
+          if (e.key === 'Enter') {
             commitTyped(e.currentTarget);
           }
-          if (e.key === 'ArrowUp') {
-            stepBy(e.currentTarget, stepSize);
-          }
-          if (e.key === 'ArrowDown') {
-            stepBy(e.currentTarget, -stepSize);
+          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            stepBy(e.currentTarget, e.key === 'ArrowUp' ? stepSize : -stepSize);
           }
         })}
         ref={mergedRef}
@@ -231,6 +255,7 @@ export const NumberField: FC<Props> = ({
         <button
           className={styles.step}
           disabled={disabled || readOnlyResolved}
+          {...keepFocusInInput}
           onClick={() => {
             if (inputRef.current) {
               stepBy(inputRef.current, stepSize);
@@ -245,6 +270,7 @@ export const NumberField: FC<Props> = ({
         <button
           className={styles.step}
           disabled={disabled || readOnlyResolved}
+          {...keepFocusInInput}
           onClick={() => {
             if (inputRef.current) {
               stepBy(inputRef.current, -stepSize);

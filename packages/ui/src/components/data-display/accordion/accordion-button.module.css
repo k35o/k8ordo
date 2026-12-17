@@ -32,9 +32,11 @@
 
 /* 下向きの矢印。縦書きでは左（次の項目の向き）を向かせる */
 .chevron {
-  transition-property: transform, translate, scale, rotate;
-  transition-duration: var(--duration-fast);
-  transition-timing-function: var(--easing-in-out);
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: transform, translate, scale, rotate;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--easing-in-out);
+  }
 
   @container style(--writing: vertical) {
     rotate: 90deg;

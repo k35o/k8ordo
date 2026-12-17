@@ -5495,7 +5495,7 @@
         {
           "name": "openDelay",
           "types": ["number"],
-          "defaultValue": "0",
+          "defaultValue": "500",
           "required": false
         },
         {
@@ -5776,6 +5776,14 @@
     {
       "key": "fileFieldDrop",
       "usedBy": ["FileField.Dropzone", "FileField (generative UI)"]
+    },
+    {
+      "key": "fileRefusedType",
+      "usedBy": ["FileField.Root", "FileField (generative UI)", "PromptInput"]
+    },
+    {
+      "key": "fileRefusedLimit",
+      "usedBy": ["FileField.Root", "FileField (generative UI)", "PromptInput"]
     },
     {
       "key": "numberFieldIncrement",

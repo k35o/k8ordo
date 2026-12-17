@@ -88,12 +88,13 @@ describe.each(browserTypes)('the built application in $name', ({ type }) => {
     browser = await type.launch();
     // Playwright は Firefox をウィンドウ無しで起動し、立ち上げの残りと、最初に
     // 開く Web ページとこのアプリのスクリプトの読み込みは、最初のページが払う。
-    // それがどれかのテストの持ち時間に入らないよう、ここで開いて hydrate してから閉じる
+    // それがどれかのテストの持ち時間に入らないよう、ここで開いて hydrate してから閉じる。
+    // CI の Firefox ではここまでで既定の 10 秒を超えることがあるので、上限を 30 秒にする
     const page = await browser.newPage();
     await page.goto(server.url);
     await hydrated(page);
     await page.close();
-  });
+  }, 30_000);
 
   afterAll(async () => {
     await browser.close();

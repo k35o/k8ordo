@@ -12,22 +12,26 @@ import type { Placement } from '../../../types/variables';
  * 縦書き / RTL のインライン軸補正にエンジン差（既知の interop バグ）がある。
  */
 
-// 物理 Placement を position-area へ写像する。
+// Placement を position-area へ写像する。
 // `span-*` は anchor 中央から該当方向へ伸びる領域を指し、その先頭辺に揃うため、
-// `-start` は開始辺揃え（span を反対側へ）、`-end` は終了辺揃えになる。
+// `-start` は開始辺揃え（span を終わり側へ）、`-end` は終了辺揃えになる。
+// 出す側（top など）は物理のまま、揃える辺は popover 自身の書字方向で決める
+// （self-）。右から左の文書では `-start` が右端に揃う。self- の付かない x-start
+// などは包含ブロック（画面）の向きで決まり、ページの一部だけを右から左にした
+// ときに効かない
 const POSITION_AREA: Record<Placement, string> = {
   top: 'top',
-  'top-start': 'top span-right',
-  'top-end': 'top span-left',
+  'top-start': 'top span-self-x-end',
+  'top-end': 'top span-self-x-start',
   bottom: 'bottom',
-  'bottom-start': 'bottom span-right',
-  'bottom-end': 'bottom span-left',
+  'bottom-start': 'bottom span-self-x-end',
+  'bottom-end': 'bottom span-self-x-start',
   left: 'left',
-  'left-start': 'left span-bottom',
-  'left-end': 'left span-top',
+  'left-start': 'left span-self-y-end',
+  'left-end': 'left span-self-y-start',
   right: 'right',
-  'right-start': 'right span-bottom',
-  'right-end': 'right span-top',
+  'right-start': 'right span-self-y-end',
+  'right-end': 'right span-self-y-start',
 };
 
 // offset(8) 相当。anchor と対向する辺にだけ余白を付けて 8px の隙間を作る。

@@ -58,8 +58,21 @@ export const Root: FC<RootProps> = ({
   </PopoverBase.Root>
 );
 
+// left / top に clientX / clientY をそのまま置かない。Chromium は右から左の iframe で
+// ルートのスクロールバーの溝を左に置き、fixed の包含ブロックの原点だけを溝の幅だけ
+// 右へずらすので、画面の座標と包含ブロックの座標が食い違う
+const toAnchorPoint = (anchor: HTMLElement, client: Point): Point => {
+  const placed = anchor.getBoundingClientRect();
+  const { left, top } = getComputedStyle(anchor);
+  return {
+    x: client.x - (placed.left - Number.parseFloat(left)),
+    y: client.y - (placed.top - Number.parseFloat(top)),
+  };
+};
+
 const MenuRoot: FC<PropsWithChildren> = ({ children }) => {
-  const { show, hide, popoverRef, setTriggerRef } = usePopoverContext();
+  const { show, hide, popoverRef, triggerRef, setTriggerRef } =
+    usePopoverContext();
   const [point, setPoint] = useState<Point>({ x: 0, y: 0 });
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -91,12 +104,13 @@ const MenuRoot: FC<PropsWithChildren> = ({ children }) => {
   useClickAway(popoverRef, hide);
 
   const openAt = useCallback(
-    (next: Point, returnFocusTo: HTMLElement | null) => {
+    (client: Point, returnFocusTo: HTMLElement | null) => {
       returnFocusRef.current = returnFocusTo;
-      setPoint(next);
+      const anchor = triggerRef.current;
+      setPoint(anchor === null ? client : toAnchorPoint(anchor, client));
       show();
     },
-    [show],
+    [show, triggerRef],
   );
   const contextValue = useMemo(() => ({ openAt }), [openAt]);
 

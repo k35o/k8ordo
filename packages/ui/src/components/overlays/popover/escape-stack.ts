@@ -1,12 +1,12 @@
 'use client';
 
 /**
- * 開いている manual のポップオーバーのレイヤースタック。
+ * 開いている manual のポップオーバー（ContextMenu）のレイヤースタック。
  *
- * auto のポップオーバーはブラウザの close watcher が Escape で最も内側の 1 枚を
- * 閉じるが、manual（Tooltip と ContextMenu）には close watcher が無い。APG に
- * 合わせて最も内側（最後に開いた）1 枚だけを閉じるため、リスナはモジュール全体で
- * 1 つだけ持ち、スタック最上位へディスパッチする。
+ * auto と hint のポップオーバーはブラウザの close watcher が Escape で最も内側の
+ * 1 枚を閉じるが、manual には close watcher が無い。APG に合わせて最も内側（最後に
+ * 開いた）1 枚だけを閉じるため、リスナはモジュール全体で 1 つだけ持ち、スタック
+ * 最上位へディスパッチする。
  */
 type Layer = {
   element: HTMLElement;

@@ -118,3 +118,44 @@ export const Nested = meta.story({
     await expect(button).toBeVisible();
   },
 });
+
+// 回る・動く変化だけを数える。色の移り変わりは動きを減らす設定でも残す
+const motionsIn = (element: Element): Animation[] =>
+  element
+    .getAnimations({ subtree: true })
+    .filter(
+      (animation) =>
+        animation instanceof CSSTransition &&
+        ['rotate', 'scale', 'transform', 'translate'].includes(
+          animation.transitionProperty,
+        ),
+    );
+
+/**
+ * 動きを減らす設定では、段の矢印は回らずに向きだけを変える。テストは
+ * `prefers-reduced-motion: reduce` で走る。
+ */
+export const ReducedMotion = meta.story({
+  render: () => (
+    <div className={styles.sidebar}>
+      <SideNav.Root label="UI">
+        <SideNav.Group title="コンポーネント">
+          <SideNav.Sub title="ボタン">
+            <SideNav.Link href="/button">Button</SideNav.Link>
+          </SideNav.Sub>
+        </SideNav.Group>
+      </SideNav.Root>
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const summary = canvas.getByText('ボタン');
+    const chevron = summary.querySelector('svg')?.parentElement;
+    if (chevron === undefined || chevron === null) {
+      throw new Error('矢印が見つからない');
+    }
+
+    await userEvent.click(summary);
+    await expect(motionsIn(summary)).toHaveLength(0);
+    await expect(getComputedStyle(chevron).rotate).toBe('90deg');
+  },
+});

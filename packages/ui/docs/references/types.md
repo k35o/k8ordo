@@ -40,7 +40,10 @@ type Placement =
 
 Placement relative to an anchor element, for Popover, Tooltip, and
 DropdownMenu (the `placement` prop), and for IconButton's tooltip
-(`tooltipPlacement`).
+(`tooltipPlacement`). The side (`top`, `bottom`, `left`, `right`) is physical.
+`-start` and `-end` name the edge it lines up with, read in the popover's own
+writing direction: in a right-to-left document `bottom-start` lines up with
+the anchor's right edge, as it does on a vertical (`vertical-rl`) popover.
 
 ## DialogSide
 

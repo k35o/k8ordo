@@ -77,12 +77,12 @@ export const useSafeTriangle = (
           return;
         }
 
-        style.setProperty('--safe-top', `${panelRect.top - triggerRect.top}px`);
+        style.setProperty('--safe-top', `${panelRect.top}px`);
         style.setProperty('--safe-height', `${panelRect.height}px`);
         style.setProperty('--safe-width', `${width}px`);
         style.setProperty(
           '--safe-left',
-          `${(opensRight ? pointer.x : panelRect.right) - triggerRect.left}px`,
+          `${opensRight ? pointer.x : panelRect.right}px`,
         );
         // 頂点=ポインタ位置（要素内 y 座標）、底辺=サブメニューの手前側の辺。
         style.setProperty('--safe-y', `${pointer.y - panelRect.top}px`);

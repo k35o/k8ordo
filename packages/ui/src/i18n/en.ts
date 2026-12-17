@@ -26,6 +26,8 @@ export const en: Messages = {
   fileFieldRemove: 'Remove file',
   fileFieldTrigger: 'Select files',
   fileFieldDrop: 'Drop files here',
+  fileRefusedType: 'Not added because the file type is not accepted',
+  fileRefusedLimit: 'Not added because the file limit was reached',
 
   numberFieldIncrement: 'Increase',
   numberFieldDecrement: 'Decrease',
