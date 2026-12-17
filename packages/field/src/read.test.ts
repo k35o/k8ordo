@@ -148,6 +148,14 @@ describe('a boolean, an enum and a time', () => {
     ]);
     expect(flags(read(field.date(), '2024-02-29'))).toStrictEqual([]);
   });
+
+  it('compares a local date and time with and without seconds', () => {
+    const lunch = field.datetime({ max: '2026-01-01T12:00' });
+    expect(flags(read(lunch, '2026-01-01T12:00:00'))).toStrictEqual([]);
+    expect(flags(read(lunch, '2026-01-01T12:00:00.001'))).toStrictEqual([
+      '(root):rangeOverflow',
+    ]);
+  });
 });
 
 describe('a list', () => {
