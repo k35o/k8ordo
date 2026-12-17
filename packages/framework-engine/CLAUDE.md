@@ -707,10 +707,12 @@ pnpm check         # check:write to auto-fix
   right after `<html>` or, with no `<html>` either, ahead of the first
   element, where the parser still reads it as the document's: placed nowhere,
   the script would be dropped unseen. The
-  browser entry takes the marked nodes out before hydrating
+  browser entry takes the marked scripts and the marks out before hydrating
   (`removeMarkedHead`): React hydrates `<head>` by claiming the first
   `<script>` it meets for each of the layout's, so one left ahead of them
-  would be claimed in its place. The script changes `<html>`, so under
+  would be claimed in its place. What a script appended to `<head>` as it
+  ran — the theme-color `<meta>` — sits between the marks, since the parser
+  has not read the closing one yet, and stays. The script changes `<html>`, so under
   `rewritesHtml` `renderMatch` and `renderNotFound` call the outermost
   route file (`withRewrittenHtml`, a client reference aside) and give the
   `<html>` it renders `suppressHydrationWarning`, looked for through
@@ -722,7 +724,8 @@ pnpm check         # check:write to auto-fix
   `runtime/head-scripts.test.ts`, `runtime/document-head.browser.test.tsx`
   and `runtime/render.test.ts` hold the parts; `runtime/color-scheme.test.ts`
   hydrates, in every engine, a page pinned dark by its definition whose
-  root layout imports CSS with nothing reported, from a build and under `vite dev`;
+  root layout imports CSS with nothing reported and its theme-color
+  `<meta>` kept, from a build and under `vite dev`;
   `examples/static-basic` and `examples/server-basic` the placed script
   under each mode.
 - **A static page's HTML says which client modules its payload named, and

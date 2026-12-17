@@ -29,6 +29,20 @@ describe('removeMarkedHead', () => {
     );
   });
 
+  it('leaves what the scripts it put in <head> wrote there while the parser was still between the marks', () => {
+    const element = head();
+    made.push(element);
+    element.innerHTML = markedHead(
+      '<script>window.scheme = 1</script><meta name="theme-color" content="#000000">',
+    );
+
+    removeMarkedHead(element);
+
+    expect(element.innerHTML).toBe(
+      '<meta name="theme-color" content="#000000">',
+    );
+  });
+
   it('leaves a <head> the framework put nothing in as it is', () => {
     const element = head();
     made.push(element);
