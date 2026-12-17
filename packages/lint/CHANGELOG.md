@@ -1,0 +1,23 @@
+# @k8ordo/lint
+
+## 5.0.0
+
+### Minor Changes
+
+- `@k8ordo/lint`を追加しました。k8ordoのパッケージを使うアプリで、型では止められない書き方をoxlintのルールで止めます。
+
+  ```ts
+  // vite.config.ts
+  import { i18n, router } from '@k8ordo/lint';
+  import { defineConfig } from 'vite-plus';
+
+  export default defineConfig({
+    lint: {
+      extends: [router, i18n],
+    },
+  });
+  ```
+
+  - `k8ordo/no-literal-path`は、同じオリジンのパスを文字列で書いた所を止めます。見るのは`href`、`action`、`formAction`の属性（`<a>`に限らず、`Anchor`のような部品も）と、`navigation.navigate()`と、`@k8ordo/framework/server`の`redirect()`です。Reactは`href`を`string`と型付けするので、文字列のパスはURLとページの対応表と照合されません。表のURLは`href()`で作り、表の外のパスは`withBase()`で包みます。相対パスも止め、`https:`などのスキームの付いたURL、`//`で始まるURL、`#`と`?`で始まる参照は通します。
+  - `k8ordo/no-module-level-text`は、`@k8ordo/i18n`の`text()`をモジュールの最上位で呼んだ所を止めます。そこで呼ぶと、モジュールを読み込んだ時点のロケールの文言のままになります。
+  - プリセットはパッケージごとに分けています。`router`は`@k8ordo/router`のルール、`i18n`は`@k8ordo/i18n`のルールです。Next.jsのアプリのように`@k8ordo/i18n`だけを使うアプリは、`i18n`だけを並べます。

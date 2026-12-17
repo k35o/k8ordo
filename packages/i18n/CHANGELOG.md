@@ -1,5 +1,155 @@
 # @k8ordo/i18n
 
+## 5.0.0
+
+### Major Changes
+
+- `@k8ordo/field`を必須のpeerにしました。`@k8ordo/field`はこの版で加わったパッケージで、`@k8ordo/*`が受け取る値の宣言（値の種類、制約、既定値、フォームが出す文言）を書く語彙です。`field`で1回書いた宣言を、受け取るどのパッケージも同じ規則で読みます。`field`のimport元は、どのパッケージと使うときも`@k8ordo/field`の1つです。
+
+  - `@k8ordo/color-scheme`は、訪問者の選択を保存する値を`field`で宣言します。zodはpeerから外れました。
+  - `@k8ordo/i18n`の`locales.params`は、`field`の宣言です。
+  - `@k8ordo/router`の`Register`の`params`は、`@k8ordo/framework`が`field`の宣言から読んだparamの型です。
+
+  `@k8ordo/state`、`@k8ordo/form`、`@k8ordo/framework`も、同じ版で`@k8ordo/field`を必須のpeerにしています。
+
+  移行: `@k8ordo/field`をインストールします。`@k8ordo/color-scheme`、`@k8ordo/i18n`、`@k8ordo/router`だけを使うアプリも入れてください。
+
+- `defineLocales`は、ロケールの一覧と既定のロケールを1つのオブジェクトで受け取るようにしました。ほかのパッケージの`defineX({ … })`と同じ形です。あわせて、ロケールの設定から`dir`を消しました。文字の向きはタグから`Intl.Locale#getTextInfo`で決まり、これまでどおり`locales.definitions[locale].dir`で読めます。`getTextInfo`がFirefox 153で4つのブラウザにそろい、Baseline newly availableになったので、宣言させる理由がなくなりました。
+
+  - 1つのロケールの設定の型は、`LocaleDefinition`から`LocaleSettings`に名前を変えました。`LocaleSettings`は`{ timeZone }`だけで、`definitions`の型は`LocaleSettings & { dir }`です。
+  - 型の`LocalesOptions`は、`defineLocales`が受け取るオブジェクト全体（`{ locales, default }`）の型になりました。
+  - 前の形で呼ぶと、`defineLocales: no locales — list them as { locales: { ja: { timeZone }, … } }`のTypeErrorになります。
+  - 設定に`dir`が残っていると型エラーになり、実行時は`defineLocales: the settings of "ja" have dir, which a locale does not take — it takes timeZone`のTypeErrorになります。
+
+  移行: ロケールの一覧を`locales`の下に移し、既定のロケールを同じオブジェクトの`default`に書きます。各ロケールの`dir`は消します。
+
+  ```ts
+  // 前
+  export const locales = defineLocales(
+    {
+      ja: { timeZone: 'Asia/Tokyo', dir: 'ltr' },
+      en: { timeZone: 'UTC', dir: 'ltr' },
+    },
+    { default: 'en' },
+  );
+
+  // 後
+  export const locales = defineLocales({
+    locales: {
+      ja: { timeZone: 'Asia/Tokyo' },
+      en: { timeZone: 'UTC' },
+    },
+    default: 'en',
+  });
+  ```
+
+- エラー文を、拒んだAPIの名前で始めるようにしました。
+
+  - `locales.localize`に`/`で始まらない値を渡したときの文は、`localize:`ではなく`locales.localize:`で始まります。
+  - `AsyncLocalStorage`の無いサーバーで`[locale]`のロケールを受け付けたときの文は、`locales.paramsSchema:`ではなく`locales.params:`で始まります。
+
+- Next.jsのApp Routerのための入口`@k8ordo/i18n/next`を足しました。最上位のレイアウトを`app/[locale]/layout.tsx`に置くと、Server ComponentとClient Componentの文言が、URLの`[locale]`で描かれます。`@k8ordo/ui`と`@k8ordo/form`の組み込みの文言も同じです。ロケールは、Next.js 16.3以降の`next/root-params`から読みます。
+
+  ```tsx
+  // app/[locale]/layout.tsx
+  <html dir={locales.definitions[locale].dir} lang={locale}>
+    <body>
+      <LocaleProvider>{children}</LocaleProvider>
+    </body>
+  </html>
+
+  // app/[locale]/news/page.tsx
+  export default async function NewsPage() {
+    await accept();
+    const news = await loadNews();
+    return <h1>{text({ ja: 'お知らせ', en: 'News' })}</h1>;
+  }
+  ```
+
+  - `LocaleProvider`は、`<body>`の中に1つだけ置きます。その下のClient Componentにロケールを渡します。
+  - asyncでないServer ComponentとClient Componentは、何も書きません。ページは静的なままです。
+  - asyncのServer Componentと`generateMetadata`は、最初に`await accept()`を書きます。書き忘れて`await`の後で文言を読むと、`text: read after an await — …`のエラーになります。
+  - Server ActionとRoute Handlerには、Next.jsがroot paramsを渡しません。ページが`bind`でロケールを渡し、アクションは`locales.run`の中で文言を呼びます。ここで`accept()`を呼ぶと、`accept: not inside a Server Component render — …`のエラーになります。
+  - 集合に無い`[locale]`は`notFound()`になります。
+  - ブラウザの文言は、URLではなく`LocaleProvider`が最後に描いたロケールを読みます。`next/link`で別のロケールへ移っても、文言はすべて新しいロケールで描かれます。
+
+  `react`を必須のpeerにしました。`next`は、`@k8ordo/i18n/next`を使うときだけ要る任意のpeerです。
+
+- `locales.paramsSchema`を`locales.params`に名前を変え、Standard Schemaのスキーマから`@k8ordo/field`の宣言（`field.object({ locale: field.enum(…) })`のデータ）にしました。宣言はもうスキーマではないので、名前から外しました。型の`LocaleParamsSchema`はなくなりました。
+
+  宣言は、集合に無いロケールの値を拒むだけです。受け付けたロケールをサーバーの今のロケールにするのは、宣言を読む`@k8ordo/framework`です。
+
+  移行: `locales.paramsSchema`を読んでいたところは、`locales.params`を読みます。`@k8ordo/framework`のアプリは、`[locale]`のレイアウトの`export const { paramsSchema } = locales;`を、書き換えずに消します。フレームワークが`src/i18n.ts`の`locales`から読みます。
+
+- `currentLocale()`と`parseAcceptLanguage()`を公開から外しました。どちらも、同じことをする別の書き方があったためです。
+
+  移行:
+
+  - `currentLocale()`は、アプリの集合の`locales.getLocale()`で読みます。集合の型が付き、`null`になりません。集合を定義していない環境で`null`を返す読み方は、`@k8ordo/ui`と`@k8ordo/form`が内部で使うだけになりました。
+  - `parseAcceptLanguage(request.headers.get('accept-language'))`を`negotiate`に渡していたところは、`locales.negotiateRequest(request)`で選びます。ヘッダーの読み方は同じで、訪問者が前に選んだロケールは`chosen`で先に試せます。
+
+- `message()`と`Message`型、`Variants`型を消し、文言を`text()`で書くようにしました。文言を使う部品の中で、文言1つにつき1回`text({ ja, en })`を呼びます。`text()`は、呼んだ時点のロケールの文をその場で返します。文言を置くモジュールや、文言の名前は要りません。
+
+  ```tsx
+  export function CartNotice({ name }: { name: string }) {
+    return (
+      <p>
+        {text({
+          ja: `${name}をカートに入れました`,
+          en: `Added ${name} to your cart`,
+        })}
+      </p>
+    );
+  }
+  ```
+
+  - 訳には、文字列かReactの要素1つを書きます。リンクを含む文言は、どのロケールも要素で書きます。部品の文言をまとめたオブジェクトや関数は、型エラーになります。
+  - 登録したロケールの欠けと、登録に無いロケールは、これまでどおり型エラーになります。
+  - 値は、部品の変数をテンプレートリテラルに書き込みます。日付や数値、複数形は、これまでどおり`locales.dateTimeFormat()`などで書きます。
+  - `text()`が返すのは文字列か要素なので、Server ComponentからClient Componentへpropsとしてそのまま渡せます。
+  - `text()`は関数の中で呼びます。モジュールの先頭で呼ぶと、読み込んだ時点のロケールの文で固まります。実行時にはエラーになりません。`@k8ordo/lint`の`i18n`プリセットにある`k8ordo/no-module-level-text`が、そう書いた所を止めます。
+  - 集合を定義していないところで呼ぶと、ブラウザでは`text: no locale set is defined in this browser — …`、サーバーでは`text: no locale set is defined on this server — …`のエラーになります。ブラウザの文は、集合を定義するモジュールをimportする場所として、最上位のレイアウトが描くClient Component（Next.jsではクライアントのProvider）、テストの`setupFiles`、`.storybook/preview.tsx`を挙げます。サーバーの文は、最上位のレイアウトとテストの`setupFiles`を挙げます。今のロケールの訳が無いときは`text: no text for "fr" in ["ja","en"]`のエラーになります。
+
+  移行:
+
+  - `message({ ja, en })`で宣言していた文言は、それを使う部品の中の`text({ ja, en })`に移します。2つ以上の部品で使う文言だけを、`text()`を呼ぶ関数にして共有します。
+  - 値を受け取る文言（`ja: (name) => …`）は、部品の変数を書き込んだテンプレートリテラルにします。
+  - `Message`型のpropsは`string`型にします。リンクを含む文言も受け取るなら`ReactNode`型です。`label()`のような呼び出しは外します。
+  - モジュールの先頭に置くデータや、`@k8ordo/form`の規則に渡していた文言は、`() => text({ … })`にします。`@k8ordo/field`の宣言の`messages`にも、同じ形で書きます。
+
+### Minor Changes
+
+- ロケールの型を`Register`に登録していないとき、`RegisteredLocale`を理由を書いた型にしました。これまでは`string`に戻り、`message`がどのロケールの組み合わせでも通っていました。`@k8ordo/framework`で`.k8ordo/`を生成し忘れたときや、tsconfigの`include`から漏れたときも、ロケールの欠けが型エラーにならないまま型検査が通っていました。
+
+  いまは、すべての`text()`の呼び出しが次の型エラーになります。`RegisteredLocale`も同じ型になるので、ロケールと比べたところも型エラーになります。
+
+  ```
+  Object literal may only specify known properties, and 'ja' does not exist in type 'Readonly<Record<"@k8ordo/i18n: no locale set is registered; declare Register.locale, or under @k8ordo/framework generate .k8ordo/ and include it in tsconfig", …>>'.
+  ```
+
+  `locale: string`のように、リテラルの和集合でない型を登録したときも、`Register.locale is not a literal union`の型エラーになります。検査を外して広い型で使う方法はありません。
+
+  移行: `Register`を拡張していなかったアプリは、ロケールの集合を定義するモジュールで登録します。
+
+  ```ts
+  declare module '@k8ordo/i18n' {
+    interface Register {
+      locale: LocaleOf<typeof locales>;
+    }
+  }
+  ```
+
+  `@k8ordo/framework`のアプリは、`k8ordo generate`か`vite dev`、ビルドで`.k8ordo/`を生成し、tsconfigの`include`に`.k8ordo/**/*.ts`を書きます。未登録のまま文言を書いていたテストは、テストが使うロケールの和集合を登録します。
+
+- テスト用の入口`@k8ordo/i18n/testing`を足しました。`resetLocales()`は、`defineLocales`が`globalThis`に登録したロケールの一覧と、サーバーで現在のロケールを持つストレージを消します。続くコードは一覧を定義していないアプリと同じになり、`text()`はエラーになって、`@k8ordo/ui`と`@k8ordo/form`は日本語で表示します。ルートのparamsで入ったロケールもストレージごと消えます。
+
+### Patch Changes
+
+- 同梱のドキュメント（`node_modules/@k8ordo/<name>/docs/`）を、この版のAPIに合わせて書き直しました。どのパッケージも、`docs/GUIDE.md`から`docs/references/*.md`のリファレンスへたどれます。リファレンスはexportごとに、シグネチャ、引数、戻り値、振る舞い、投げるエラーの文、例を書きます。`docs/llms.txt`はその索引です。これまでリファレンスが無かった`@k8ordo/color-scheme`、`@k8ordo/form`、`@k8ordo/i18n`、`@k8ordo/router`、`@k8ordo/state`にも足しました。
+
+- Updated dependencies:
+  - @k8ordo/field@5.0.0
+
 ## 4.0.0
 
 ### Major Changes

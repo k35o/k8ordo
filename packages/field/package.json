@@ -1,6 +1,6 @@
 {
   "name": "@k8ordo/field",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "description": "A value declared once — its kind, its constraints, its default, and the words a form shows — as plain data that @k8ordo/state, @k8ordo/form and @k8ordo/framework each read for their own place.",
   "keywords": [
     "declaration",

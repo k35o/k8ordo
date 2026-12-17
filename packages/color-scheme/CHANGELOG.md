@@ -1,5 +1,101 @@
 # @k8ordo/color-scheme
 
+## 5.0.0
+
+### Major Changes
+
+- 配色の設定を、`defineColorScheme`の定義1つから導く形にしました。
+
+  ```ts
+  // src/color-scheme.ts
+  import { defineColorScheme } from '@k8ordo/color-scheme';
+
+  export const colorScheme = defineColorScheme({
+    defaultPreference: 'system',
+    themeColor: { light: '#ffffff', dark: '#0b1020' },
+  });
+  ```
+
+  ```tsx
+  <ColorSchemeScript scheme={colorScheme} />
+  <ColorSchemeProvider scheme={colorScheme}>{children}</ColorSchemeProvider>
+  await colorSchemeScriptHash(colorScheme);
+  ```
+
+  これまでは`defaultPreference`を`ColorSchemeScript`と`ColorSchemeProvider`の両方に、`themeColor`を`ColorSchemeScript`と`colorSchemeScriptHash`の両方に渡していました。食い違うと、描く前のスクリプトと描いた後のProviderが違う配色を選びます。定義は関数を持たないデータなので、Server Componentのroot layoutからClient ComponentのScriptとProviderへpropsで渡せます。
+
+  移行:
+
+  - `defaultPreference`と`themeColor`を`defineColorScheme`に移し、その定義を`ColorSchemeScript`と`ColorSchemeProvider`には`scheme`のpropで、`colorSchemeScriptHash`には引数で渡します。どれも定義を省けません。
+  - 型の`ColorSchemeScriptOptions`は`ColorSchemeDefinition`になりました。
+  - Storybookのように既定の配色をストーリーごとに変えるときは、その場で`defineColorScheme({ defaultPreference: theme })`を作って`ColorSchemeProvider`に渡します。
+
+- `ColorSchemeProvider`の外で`useColorScheme`を呼んだときのエラー文を、`useColorScheme: no <ColorSchemeProvider> above it — put one in the root layout, inside <body>`にしました。開発者に向けたエラー文を、拒んだAPIの名前で始める形にそろえています。エラー文を文字列で照らし合わせているテストは、新しい文に合わせてください。
+
+- `<html>`の`dark`クラスをやめ、配色を固定したときだけ`data-color-scheme="light"`か`"dark"`を書くようにしました。固定するのは、訪問者が選んだとき、または`defaultPreference`が`'light'`か`'dark'`のときです。`'system'`のあいだは何も書かず、配色はスタイルシートが`prefers-color-scheme`で決めます。これまではOSの設定に従うときもスクリプトとプロバイダーが`matchMedia`を読んでクラスを付け外ししていたので、JavaScriptが動かない訪問者は常にライトでした。
+
+  - インラインスクリプトは`matchMedia`を読まなくなりました。
+  - `ColorSchemeProvider`は、OSの設定が変わっても`<html>`を書き換えません。`useColorScheme()`の`scheme`は、これまでどおり画面の配色（`'system'`ならOSの答え）を返します。
+
+  移行: スタイルシートの`.dark`を`[data-color-scheme='dark']`に置き換え、固定していないときのために`prefers-color-scheme`も読みます。`@k8ordo/ui`の`styles.css`、`tokens.css`、`tailwind.css`は同じ版で対応しています。
+
+  ```css
+  :root {
+    color-scheme: light dark;
+  }
+  [data-color-scheme='light'] {
+    color-scheme: light;
+  }
+  [data-color-scheme='dark'] {
+    color-scheme: dark;
+  }
+  ```
+
+  テストで`document.documentElement.classList.contains('dark')`を見ていたところは、`document.documentElement.getAttribute('data-color-scheme')`を見ます。OSの設定に従っているあいだは`null`です。
+
+- `useColorScheme()`が`[{ scheme, preference }, update]`を返すようにしました。配色を切り替える部品は、このフック1つで画面の配色と訪問者の選択を読み、選択を変えます。
+
+  ```tsx
+  const [{ scheme, preference }, update] = useColorScheme();
+  update({ preference: scheme === 'dark' ? 'light' : 'dark' });
+  update({ preference: undefined }); // 何も選んでいない状態（system）に戻す
+  ```
+
+  - `scheme`は画面の配色（`'light'`か`'dark'`）、`preference`は訪問者が選んだ値（`'light'`か`'dark'`、何も選んでいないときは`undefined`）です。
+  - `update`は、選択を保存する`@k8ordo/state`のローカル状態の`update`そのものです。今の値からパッチを作る関数も受け取り、`{ committed, finished }`を返します。
+  - `colorSchemeState`は公開から外しました。読み書きは`useColorScheme()`だけで行います。
+  - localStorageのキー（`k8ordo-state:color-scheme`）と保存する値の形は変わらないので、訪問者の選択はそのまま残ります。
+
+  移行:
+
+  - `const { scheme, preference, setPreference } = useColorScheme()`は、`const [{ scheme, preference }, update] = useColorScheme()`にします。
+  - `setPreference('dark')`は`update({ preference: 'dark' })`、`setPreference('system')`は`update({ preference: undefined })`です。
+  - 何も選んでいないときの`preference`は、`'system'`ではなく`undefined`になりました。以前の値は`preference ?? 'system'`です。
+  - `colorSchemeState.storageKey`で保存した値を消していたテストやStorybookは、`@k8ordo/color-scheme/testing`の`resetColorScheme()`を呼びます。
+  - 型の`UseColorScheme`は、`ColorSchemeValues`（`{ scheme, preference }`）と`ColorSchemeUpdate`になりました。
+
+- `@k8ordo/field`を必須のpeerにしました。`@k8ordo/field`はこの版で加わったパッケージで、`@k8ordo/*`が受け取る値の宣言（値の種類、制約、既定値、フォームが出す文言）を書く語彙です。`field`で1回書いた宣言を、受け取るどのパッケージも同じ規則で読みます。`field`のimport元は、どのパッケージと使うときも`@k8ordo/field`の1つです。
+
+  - `@k8ordo/color-scheme`は、訪問者の選択を保存する値を`field`で宣言します。zodはpeerから外れました。
+  - `@k8ordo/i18n`の`locales.params`は、`field`の宣言です。
+  - `@k8ordo/router`の`Register`の`params`は、`@k8ordo/framework`が`field`の宣言から読んだparamの型です。
+
+  `@k8ordo/state`、`@k8ordo/form`、`@k8ordo/framework`も、同じ版で`@k8ordo/field`を必須のpeerにしています。
+
+  移行: `@k8ordo/field`をインストールします。`@k8ordo/color-scheme`、`@k8ordo/i18n`、`@k8ordo/router`だけを使うアプリも入れてください。
+
+### Minor Changes
+
+- テスト用の入口`@k8ordo/color-scheme/testing`を足しました。`resetColorScheme()`は、テストの間で文書を初めて訪れたときの状態に戻します。保存した選択と`<html>`の`data-color-scheme`、インラインスクリプトが書いたtheme-colorの`<meta>`を消し、好みのストアがある`@k8ordo/state`のレジストリを空にします（ほかのstateのストアも消えます）。これまでテストで書いていた`localStorage`の後始末、`<html>`の`dark`クラスの取り外し、`@k8ordo/state/testing`の`resetStateRegistry()`の3つは、これ1つで済みます。
+
+### Patch Changes
+
+- 同梱のドキュメント（`node_modules/@k8ordo/<name>/docs/`）を、この版のAPIに合わせて書き直しました。どのパッケージも、`docs/GUIDE.md`から`docs/references/*.md`のリファレンスへたどれます。リファレンスはexportごとに、シグネチャ、引数、戻り値、振る舞い、投げるエラーの文、例を書きます。`docs/llms.txt`はその索引です。これまでリファレンスが無かった`@k8ordo/color-scheme`、`@k8ordo/form`、`@k8ordo/i18n`、`@k8ordo/router`、`@k8ordo/state`にも足しました。
+
+- Updated dependencies:
+  - @k8ordo/field@5.0.0
+  - @k8ordo/state@5.0.0
+
 ## 4.0.0
 
 ### Patch Changes

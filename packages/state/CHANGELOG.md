@@ -1,5 +1,114 @@
 # @k8ordo/state
 
+## 5.0.0
+
+### Major Changes
+
+- 値の宣言を、zodのスキーマから`@k8ordo/field`の`field`に替えました。zodはpeerから外れ、代わりに`@k8ordo/field`が必須のpeerになります。`@k8ordo/state`は`field`も`@k8ordo/field`の型もexportしません。
+
+  ```ts
+  import { field } from '@k8ordo/field';
+  import { definePageState, defineLocalState } from '@k8ordo/state';
+
+  export const listState = definePageState('product-list', {
+    url: {
+      q: field.string(),
+      page: field.integer({ min: 1, default: 1 }),
+      tags: field.list(field.enum(['sale', 'new'])),
+    },
+    entry: { expanded: field.list(field.string()) },
+  });
+
+  export const prefsState = defineLocalState('prefs', {
+    fields: { view: field.enum(['grid', 'table'], { default: 'grid' }) },
+    version: 2,
+    migrate: (old) => ({ view: old.layout }),
+  });
+  ```
+
+  宣言から値の型を作り、URLやストレージから読むときの検証と、URLへの書き戻しはstateの中で行います。ブラウザに届く量は、`zod/mini`で書いた4項目のURLの定義で、gzipの10,636バイトから5,616バイトになりました（reactを除く）。
+
+  - 値の種類は`string`、`email`、`url`、`tel`、`number`、`integer`、`boolean`、`enum`、`date`、`time`、`datetime`、`list`、`object`です。制約の名前はHTMLの属性と同じ`min`、`max`、`step`、`minLength`、`maxLength`、`pattern`です。
+  - `field.password()`と`field.file()`、`required`は受け付けません。`messages`は`url`だけで受け付け、urlの宣言を欄にしたGETフォームがその文言を出します。どれも、そう書いた宣言は型エラーになり、型を通らずに渡すと定義を作った時点で置き場所と欄の名前を挙げて投げます。
+  - 値が無いときは`default`を、無ければ種類の空の値を読みます。文字は`''`、真偽は`false`、listは`[]`、それ以外は`undefined`です。`.default()`や`.optional()`を付け忘れて定義がエラーになることはなくなりました。
+  - 真偽はURLに`true`と`false`だけで書きます。`z.stringbool({ truthy: ['yes'] })`のような独自の綴りはありません。
+  - 日付は`Date`ではなく`'YYYY-MM-DD'`の文字です。`time`は`HH:MM`、`datetime`は`YYYY-MM-DDTHH:MM`です。
+  - 数は、HTMLの数の入力欄が送る綴りだけを読みます。`0x10`や` 2`、`Infinity`は既定値に戻ります。
+  - listは、読めない要素だけを落とします。zodでは配列全体が既定値に戻っていました。
+  - `refine`、`transform`、union、nullableに当たるものはありません。項目をまたぐ組み合わせは、読んだあとでアプリが直してください。
+  - エラー文は、拒んだAPIの名前で始まります（`definePageState: url field "tags" is a list with a default — …`、`update: "list" has no field "x"`）。
+
+  移行:
+
+  - `z.object({ … })`を、置き場所のキーの下に`field`で書いた項目の並びに替えます。`url`、`entry`、`hash`はそのまま、localとsessionとCookieは`{ fields }`の中に書きます。
+  - `defineLocalState(key, schema, { version, migrate })`と`defineCookieState(key, schema, { version, migrate })`は、`defineLocalState(key, { fields, version, migrate })`にします。`defineSessionState(key, schema)`は`defineSessionState(key, { fields })`、`defineMemoryState(key, initial)`は`defineMemoryState(key, { initial })`です。
+  - 定義の`schema`は`fields`になりました。値の型は`OutputOf<typeof listState.url>`の代わりに、`@k8ordo/field`の`ValuesOf<typeof listState.url>`で書きます。型の`OutputOf`と`StateSchema`はなくなり、置き場所が受け取る宣言の型は`UrlFields`、`StoredFields`、`HashField`になりました。
+  - URLのlistに既定値は付けられません。空のlistと、パラメータが無いことは、同じURLだからです。
+
+- ブラウザで`migrate`が投げたとき、そのエラーをそのまま`reportError`に渡すのをやめ、`useAppState: the migrate of "prefs" threw on the localStorage row k8ordo-state:prefs, which reads as nothing stored and is left as it is`のように、APIの名前とキーと保存した場所を書いたエラーに包むようにしました。`migrate`が投げたものは`cause`に入ります。読めない行を上書きしない`update()`のハンドルも、`update: the migrate of …`のエラーでrejectします。エラー監視で、どの定義のどの値が読めなかったかが分かります。
+
+- `@k8ordo/router`がpushとreplaceで次のページを読み込んでいるあいだ、ページのstateはURLに何も書かなくなりました。URLはまだ画面のページのもので、書くとその切り替えを取り消してしまうためです。
+
+  - そのあいだの`update()`は、値を変えず、URLにも書かずに、すぐ解けます。ページを離れるときの`update()`と同じ扱いです。
+  - 切り替えが読み込みを始めたときにまだ書いていなかった更新は、`AbortError`でrejectします。
+  - 切り替えが取り消されたときは、URLを読み直します。
+
+- `urlReader`を消しました。`@k8ordo/framework`はページが`search`にexportした定義の`parseUrl`でクエリを読むようになり、使う場所がなくなりました。
+
+  移行: `urlReader(listState.url)`を呼んでいたコードは、定義の`listState.parseUrl`を使います。
+
+- `@k8ordo/state/testing`の`resetStateRegistry()`を`resetState()`に改名しました。ほかのパッケージの`/testing`（`resetLocales()`、`resetMessages()`、`resetColorScheme()`）と同じく、何を後始末するかを名前にしています。
+
+  移行: `import { resetStateRegistry } from '@k8ordo/state/testing'`を`import { resetState } from '@k8ordo/state/testing'`に替えます。
+
+- サーバーで読んだ値を`useAppState`に中継する`initialUrl`と`initialCookie`をなくし、リクエストそのものを`StateSeed`で渡すようにしました。`StateSeed`の下のどの状態も、最初の描画（サーバーの描画と、それを引き継ぐハイドレーション）から、リクエストのsearchとCookieの値を表示します。
+
+  ```tsx
+  // app/layout.tsx（Next.js）
+  <StateSeed cookies={await cookies()}>{children}</StateSeed>
+
+  // app/products/page.tsx
+  const search = await searchParams;
+  return (
+    <StateSeed search={search}>
+      <Filters />
+    </StateSeed>
+  );
+
+  // Filters の中
+  const [{ q }] = useAppState(listState);
+  ```
+
+  - `StateSeed`はServer Componentで描きます。ブラウザに渡るのは、searchの文字と、Cookieの状態が書いた`k8ordo-state.`で始まるCookieだけです。セッションのCookieなど、ほかのCookieはページに書かれません。
+  - ページの`StateSeed search`は、レイアウトの`StateSeed cookies`に重なります。
+  - `@k8ordo/framework`のserverモードでは、frameworkがすべてのページに同じものを渡すので、アプリは`StateSeed`を書きません。`search`をexportしていないページの状態も、サーバーの描画からURLの値を表示します。staticモードはリクエストが無いので、これまでどおり既定値で描きます。
+
+  移行: `useAppState(def, { initialUrl })`と`useAppState(def, { initialCookie })`の2つ目の引数を消し、値を渡していたpropsも消します。frameworkのserverモードでは、それだけで済みます。Next.jsなどでは、`initialUrl`に渡していたページの`searchParams`を`<StateSeed search>`に、`parseCookies`に渡していた`cookies()`を`<StateSeed cookies>`に渡します。
+
+### Minor Changes
+
+- `UpdateFn`と`StateOf`の型をexportしました。`useAppState`が返す`update`や値を受け取る関数を、自分で型を組み立てずに書けます。`StateOf`は定義が持つ値の型で、`parseCookies`が返す値もこの型です。
+
+  ```ts
+  import type { StateOf, UpdateFn } from '@k8ordo/state';
+
+  type Props = {
+    update: UpdateFn<typeof listState>;
+    prefs: StateOf<typeof prefsState>;
+  };
+  ```
+
+### Patch Changes
+
+- 同梱のドキュメント（`node_modules/@k8ordo/<name>/docs/`）を、この版のAPIに合わせて書き直しました。どのパッケージも、`docs/GUIDE.md`から`docs/references/*.md`のリファレンスへたどれます。リファレンスはexportごとに、シグネチャ、引数、戻り値、振る舞い、投げるエラーの文、例を書きます。`docs/llms.txt`はその索引です。これまでリファレンスが無かった`@k8ordo/color-scheme`、`@k8ordo/form`、`@k8ordo/i18n`、`@k8ordo/router`、`@k8ordo/state`にも足しました。
+
+- - `@k8ordo/state/testing`の`mountPageUrl`は、`@k8ordo/router`と同じ条件でナビゲーションを横取りします。再読み込み、JavaScriptなしのフォーム送信、ダウンロードはブラウザに任せます。これまではページ内のfragmentへの移動だけを任せていました。
+  - `@k8ordo/router`の`notFound()`が投げる値の目印を`Symbol.for('@k8ordo/router/not-found')`に変えました。ほかの`@k8ordo/*`の名前と綴りを揃えたためです。`isNotFound()`は同じ版の`@k8ordo/router`が投げた値を見分けます。
+
+- Updated dependencies:
+  - @k8ordo/field@5.0.0
+  - @k8ordo/router@5.0.0
+
 ## 4.0.0
 
 ### Major Changes
