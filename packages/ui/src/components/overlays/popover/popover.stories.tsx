@@ -442,6 +442,21 @@ export const Right = meta.story(placementStory('right'));
 export const RightStart = meta.story(placementStory('right-start'));
 export const RightEnd = meta.story(placementStory('right-end'));
 
+const bottomStart = placementStory('bottom-start');
+
+export const LeftToRightInRightToLeftDocument = meta.story({
+  beforeEach: () => {
+    const root = document.documentElement;
+    const previous = root.dir;
+    root.dir = 'rtl';
+    return () => {
+      root.dir = previous;
+    };
+  },
+  render: () => <div dir="ltr">{bottomStart.render()}</div>,
+  play: bottomStart.play,
+});
+
 const SwitchableWritingModePopover: FC = () => {
   const [isVertical, setIsVertical] = useState(false);
   return (

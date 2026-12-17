@@ -7,9 +7,6 @@ import type { Placement } from '../../../types/variables';
  *
  * placement を position-area / position-try-fallbacks / 対向辺マージン（offset 相当）へ
  * 変換する。
- *
- * 注意: CSS Anchor Positioning は Baseline newly available（2026-01）で、
- * 縦書き / RTL のインライン軸補正にエンジン差（既知の interop バグ）がある。
  */
 
 // Placement を position-area へ写像する。
@@ -32,6 +29,24 @@ const POSITION_AREA: Record<Placement, string> = {
   right: 'right',
   'right-start': 'right span-self-y-end',
   'right-end': 'right span-self-y-start',
+};
+
+export type Flow = Pick<CSSProperties, 'direction' | 'writingMode'>;
+
+const WRITING_MODES = [
+  'horizontal-tb',
+  'vertical-rl',
+  'vertical-lr',
+  'sideways-rl',
+  'sideways-lr',
+] as const;
+
+export const flowOf = (element: Element): Flow => {
+  const { direction, writingMode } = getComputedStyle(element);
+  return {
+    direction: direction === 'rtl' ? 'rtl' : 'ltr',
+    writingMode: WRITING_MODES.find((mode) => mode === writingMode),
+  };
 };
 
 // offset(8) 相当。anchor と対向する辺にだけ余白を付けて 8px の隙間を作る。

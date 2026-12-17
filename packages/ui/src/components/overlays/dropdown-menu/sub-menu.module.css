@@ -5,7 +5,7 @@
   gap: calc(var(--spacing) * 2);
 
   /* サブメニューのパネルはトリガーのすぐ後ろに描く */
-  &:has(+ :popover-open) {
+  &:has(+ * > :popover-open) {
     background-color: var(--color-bg-subtle);
   }
 }
@@ -36,6 +36,6 @@
   z-index: var(--z-index-raised);
 }
 
-.trigger:has(+ :popover-open) > .safeTriangle {
+.trigger:has(+ * > :popover-open) > .safeTriangle {
   display: block;
 }

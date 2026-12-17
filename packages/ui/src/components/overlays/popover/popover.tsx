@@ -22,7 +22,8 @@ import { readWritingMode } from '../../../hooks';
 import type { WritingMode } from '../../../hooks';
 import { usePopoverFocus } from '../../../internal/popover-focus';
 import type { Placement } from '../../../types/variables';
-import { getContentAnchorStyle } from './anchor-positioning';
+import { flowOf, getContentAnchorStyle } from './anchor-positioning';
+import type { Flow } from './anchor-positioning';
 import { pushEscapeLayer } from './escape-stack';
 import {
   PopoverProvider,
@@ -140,6 +141,15 @@ export const Content: FC<{
   const [writingMode, setWritingMode] = useState<WritingMode>('horizontal');
   const writingClass = writingMode === 'vertical' ? 'writing-v' : undefined;
 
+  // Firefox は position-area とその揃えを、包含ブロック（画面）ではなく DOM の
+  // 親の書字方向で解く（https://bugzilla.mozilla.org/show_bug.cgi?id=2019601）。
+  // ページの一部だけを縦書きや右から左にした中では、物理のキーワードでも左右に
+  // ずれる。popover を画面と同じ向き（body の向き）の箱で包み、popover 自身には
+  // トリガーの向きを戻す
+  const [flows, setFlows] = useState<{ page: Flow; trigger: Flow } | null>(
+    null,
+  );
+
   // 開け閉めの途中（beforetoggle から toggle まで）は、ブラウザが向かっている
   // 状態。beforetoggle で知らせた onChange で isOpen を変えると、その描画が
   // beforetoggle の中で走り、開け閉めの途中の popover をもう一度開け閉めしようと
@@ -190,6 +200,10 @@ export const Content: FC<{
       const trigger = triggerRef.current;
       if (trigger) {
         setWritingMode(readWritingMode(trigger));
+        setFlows({
+          page: flowOf(trigger.ownerDocument.body),
+          trigger: flowOf(trigger),
+        });
       }
       if (popover === 'manual') {
         popEscapeLayer();
@@ -278,20 +292,25 @@ export const Content: FC<{
   };
 
   return (
-    <div
-      className={clsx(
-        styles.root,
-        animation === 'fade' ? styles.fade : styles.scale,
-        writingClass,
-        anchoredClassName,
-      )}
-      id={popoverIdOf(rootId)}
-      onBlur={moveFocus ? handleFocusOut : undefined}
-      popover={popover}
-      ref={popoverRef}
-      style={getContentAnchorStyle(placement, flipDisabled)}
-    >
-      {renderItem(itemProps)}
+    <div className={styles.flow} style={flows?.page}>
+      <div
+        className={clsx(
+          styles.root,
+          animation === 'fade' ? styles.fade : styles.scale,
+          writingClass,
+          anchoredClassName,
+        )}
+        id={popoverIdOf(rootId)}
+        onBlur={moveFocus ? handleFocusOut : undefined}
+        popover={popover}
+        ref={popoverRef}
+        style={{
+          ...getContentAnchorStyle(placement, flipDisabled),
+          ...flows?.trigger,
+        }}
+      >
+        {renderItem(itemProps)}
+      </div>
     </div>
   );
 };
