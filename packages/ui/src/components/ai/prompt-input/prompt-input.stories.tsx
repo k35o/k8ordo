@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import type { ComponentProps } from 'react';
-import { expect, fireEvent, fn, spyOn, waitFor } from 'storybook/test';
+import { expect, fireEvent, fn, waitFor } from 'storybook/test';
 
 import { PromptInput } from '.';
+import { asFolders } from '../../../../.storybook/as-folders';
 import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { targetSize } from '../../../../.storybook/target-size';
@@ -369,26 +370,6 @@ export const DropFiles = meta.story({
     await expect(list.children).toHaveLength(1);
   },
 });
-
-// 合成の DataTransfer にはフォルダーを載せられないので、名前で選んだ項目を
-// フォルダーの項目に見せる。項目のオブジェクトは読むたびに作り直されるので、
-// プロトタイプの側で差し替え、終わったら戻す
-const asFolders = async (names: string[], run: () => Promise<void>) => {
-  const entry = spyOn(
-    DataTransferItem.prototype,
-    'webkitGetAsEntry',
-  ).mockImplementation(function webkitGetAsEntry(this: DataTransferItem) {
-    const file = this.getAsFile();
-    return file !== null && names.includes(file.name)
-      ? ({ isDirectory: true } as FileSystemEntry)
-      : null;
-  });
-  try {
-    await run();
-  } finally {
-    entry.mockRestore();
-  }
-};
 
 // testing-library の fireEvent.drag* は渡した DataTransfer を空の複製に
 // 差し替えるので、ブラウザが渡すのと同じ DragEvent を組み立てて送る。
