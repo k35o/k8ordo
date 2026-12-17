@@ -2914,10 +2914,12 @@ Shift+F10) on an area, shown at the pointer. The inside is `DropdownMenu`'s —
 and `ContextMenu.SubMenu` behave exactly like theirs — and only how it opens and
 where differ. When it closes from inside (an item, Escape), focus returns to
 the element that had it before it opened; closing by clicking elsewhere leaves
-focus where the click put it. It is a `manual` popover that handles the click
-outside and Escape itself: on macOS and Linux the context menu opens as the
-right button goes down, and Firefox and WebKit would close an `auto` one as it
-comes up.
+focus where the click put it. It is a `manual` popover, since on macOS and
+Linux the context menu opens as the right button goes down and Firefox and
+WebKit would close an `auto` one as it comes up. So it handles the click
+outside itself and keeps a close watcher of its own: Escape, or a device's back
+button, closes the innermost layer first — a submenu, then the menu — and not a
+dialog or popover around it.
 
 `ContextMenu.Trigger` fills a slot: `renderItem` receives `onContextMenu` to
 put on the area. To open it from the keyboard, the area (or something in it)
