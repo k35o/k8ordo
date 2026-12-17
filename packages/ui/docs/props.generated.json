@@ -1516,9 +1516,7 @@
       "props": [
         {
           "name": "renderItem",
-          "types": [
-            "(props: { onContextMenu: MouseEventHandler<HTMLElement>; }) => ReactElement"
-          ],
+          "types": ["(props: ContextMenuTriggerProps) => ReactElement"],
           "defaultValue": null,
           "required": true
         }

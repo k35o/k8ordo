@@ -9,13 +9,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import type {
-  ChangeEvent,
-  CSSProperties,
-  FC,
-  HTMLAttributes,
-  Ref,
-} from 'react';
+import type { ChangeEvent, FC, HTMLAttributes, Ref } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { getMessages } from '../../../i18n/current';
@@ -185,12 +179,6 @@ export const RangeSlider: FC<Props> = ({
       className={clsx(styles.root, disabledResolved && styles.disabled)}
       ref={ref}
       role="group"
-      style={
-        {
-          '--range-start': `${String(ratioOf(start, min, max) * 100)}%`,
-          '--range-end': `${String(ratioOf(end, min, max) * 100)}%`,
-        } as CSSProperties
-      }
     >
       {ariaLabel !== undefined && ariaLabelledBy === undefined ? (
         <span hidden id={groupNameId}>
@@ -208,6 +196,8 @@ export const RangeSlider: FC<Props> = ({
         <span
           aria-hidden
           className={clsx(styles.fill, invalid && styles.fillInvalid)}
+          data-end={ratioOf(end, min, max)}
+          data-start={ratioOf(start, min, max)}
         />
       </span>
       <input
@@ -218,6 +208,7 @@ export const RangeSlider: FC<Props> = ({
         aria-labelledby={thumbName(startNameId)}
         aria-valuemax={end}
         className={thumbClass(startOnTop)}
+        data-at={ratioOf(start, min, max)}
         disabled={disabled}
         max={max}
         min={min}
@@ -226,7 +217,6 @@ export const RangeSlider: FC<Props> = ({
         onKeyDown={pending ? ignoreStepKeys : undefined}
         ref={startRef}
         step={step}
-        style={{ '--thumb-at': ratioOf(start, min, max) } as CSSProperties}
         type="range"
       />
       <input
@@ -237,6 +227,7 @@ export const RangeSlider: FC<Props> = ({
         aria-labelledby={thumbName(endNameId)}
         aria-valuemin={start}
         className={thumbClass(!startOnTop)}
+        data-at={ratioOf(end, min, max)}
         disabled={disabled}
         max={max}
         min={min}
@@ -245,7 +236,6 @@ export const RangeSlider: FC<Props> = ({
         onKeyDown={pending ? ignoreStepKeys : undefined}
         ref={endRef}
         step={step}
-        style={{ '--thumb-at': ratioOf(end, min, max) } as CSSProperties}
         type="range"
       />
     </div>

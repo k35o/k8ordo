@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import type { CSSProperties, FC, HTMLAttributes } from 'react';
+import type { FC, HTMLAttributes } from 'react';
 
 import { getMessages } from '../../../i18n/current';
 import { toPrecision } from './../../../internal/to-precision';
@@ -45,15 +45,7 @@ export const Progress: FC<Props> = ({
 
   const percentage = toPrecision(((value - min) / (max - min)) * 100);
   return (
-    <div
-      {...rest}
-      className={clsx(styles.track, highContrast.edge)}
-      style={
-        {
-          '--progress-fill': `${percentage.toString()}%`,
-        } as CSSProperties
-      }
-    >
+    <div {...rest} className={clsx(styles.track, highContrast.edge)}>
       <div
         aria-label={label ?? `${percentage.toString()}%`}
         aria-valuemax={max}

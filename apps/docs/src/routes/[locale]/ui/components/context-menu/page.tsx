@@ -42,8 +42,8 @@ export default function ContextMenuPage() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '中身は`DropdownMenu`と同じ`Content`と`Item`、`SubMenu`です。`DropdownMenu`と異なり、右クリックした位置に開きます。キーボードでは、フォーカスのある領域で`Shift+F10`かコンテキストメニューキーで開きます。項目を選ぶか`Escape`で閉じると、開く前にフォーカスのあった要素に戻ります。',
-              en: 'The inside is `DropdownMenu`’s: `Content`, `Item` and `SubMenu`. Only how it opens and where it appears differ. From the keyboard, press `Shift+F10` or the context-menu key on the focused area. When it closes from inside, with an item or `Escape`, focus returns to the element that had it before.',
+              ja: '中身は`DropdownMenu`と同じ`Content`と`Item`、`SubMenu`です。`DropdownMenu`と異なり、右クリックした位置に開きます。タッチやペンでは、0.5秒長押しした位置に開きます。キーボードでは、フォーカスのある領域で`Shift+F10`かコンテキストメニューキーで開きます。項目を選ぶか`Escape`で閉じると、開く前にフォーカスのあった要素に戻ります。メニューがあることは画面に出ないので、同じ操作をボタンから開く`DropdownMenu`などにも置いてください。',
+              en: 'The inside is `DropdownMenu`’s: `Content`, `Item` and `SubMenu`. Only how it opens and where it appears differ. With a finger or a pen, press and hold for half a second. From the keyboard, press `Shift+F10` or the context-menu key on the focused area. When it closes from inside, with an item or `Escape`, focus returns to the element that had it before. Nothing on screen shows that the menu is there, so put the same actions somewhere visible too, such as a `DropdownMenu` behind a button.',
             })}
           </Rich>
         </p>

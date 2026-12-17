@@ -3,7 +3,6 @@
 import { clsx } from 'clsx';
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import type {
-  CSSProperties,
   Dispatch,
   FC,
   HTMLAttributes,
@@ -145,8 +144,8 @@ export const Root: FC<RootProps> = ({
           styles.root,
           orientation === 'horizontal' ? styles.horizontal : styles.vertical,
         )}
+        data-size={clamped}
         ref={mergedRef}
-        style={{ '--panels-size': `${String(clamped)}%` } as CSSProperties}
       >
         {children}
       </div>

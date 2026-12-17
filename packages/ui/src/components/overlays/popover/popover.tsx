@@ -22,9 +22,8 @@ import { readWritingMode } from '../../../hooks';
 import type { WritingMode } from '../../../hooks';
 import { usePopoverFocus } from '../../../internal/popover-focus';
 import type { Placement } from '../../../types/variables';
-import { flowOf, getContentAnchorStyle } from './anchor-positioning';
+import { contentAnchorClass, flowOf } from './anchor-positioning';
 import type { Flow } from './anchor-positioning';
-import { pushEscapeLayer } from './escape-stack';
 import {
   PopoverProvider,
   popoverIdOf,
@@ -180,12 +179,12 @@ export const Content: FC<{
     [popoverRef, show, hide],
   );
 
-  // manual の popover には close watcher が無いので、Escape は自分で受ける。
-  // 開いた直後の Escape にも間に合うよう、toggle ではなく beforetoggle で積む
-  const popEscapeLayerRef = useRef<(() => void) | null>(null);
-  const popEscapeLayer = useCallback(() => {
-    popEscapeLayerRef.current?.();
-    popEscapeLayerRef.current = null;
+  // manual の popover には close watcher が無いので、自分で 1 つ持つ。
+  // 開いた直後の Escape にも間に合うよう、toggle ではなく beforetoggle で作る
+  const closeWatcherRef = useRef<CloseWatcher | null>(null);
+  const destroyCloseWatcher = useCallback(() => {
+    closeWatcherRef.current?.destroy();
+    closeWatcherRef.current = null;
   }, []);
 
   // 閉じたことは beforetoggle のその場で知らせる。後のタスクで届く toggle を
@@ -206,11 +205,13 @@ export const Content: FC<{
         });
       }
       if (popover === 'manual') {
-        popEscapeLayer();
-        popEscapeLayerRef.current = pushEscapeLayer(element, hide);
+        destroyCloseWatcher();
+        const watcher = new CloseWatcher();
+        watcher.addEventListener('close', hide);
+        closeWatcherRef.current = watcher;
       }
     } else if (popover === 'manual') {
-      popEscapeLayer();
+      destroyCloseWatcher();
       // manual の popover は、中で開いた auto の popover（サブメニュー）を
       // 道連れに閉じない
       for (const nested of element.querySelectorAll<HTMLElement>(
@@ -259,13 +260,13 @@ export const Content: FC<{
       element.removeEventListener('beforetoggle', beforeToggle);
       element.removeEventListener('toggle', toggle);
       headingRef.current = null;
-      popEscapeLayer();
+      destroyCloseWatcher();
       reopenRef.current = element.matches(':popover-open');
       if (reopenRef.current) {
         element.hidePopover();
       }
     };
-  }, [popoverRef, popEscapeLayer]);
+  }, [popoverRef, destroyCloseWatcher]);
 
   useEffect(() => {
     if (isOpen !== undefined) {
@@ -292,22 +293,24 @@ export const Content: FC<{
   };
 
   return (
-    <div className={styles.flow} style={flows?.page}>
+    <div
+      className={clsx(styles.flow, flows?.page.writingModeClass)}
+      dir={flows?.page.direction}
+    >
       <div
         className={clsx(
           styles.root,
           animation === 'fade' ? styles.fade : styles.scale,
+          contentAnchorClass(placement, flipDisabled),
           writingClass,
+          flows?.trigger.writingModeClass,
           anchoredClassName,
         )}
+        dir={flows?.trigger.direction}
         id={popoverIdOf(rootId)}
         onBlur={moveFocus ? handleFocusOut : undefined}
         popover={popover}
         ref={popoverRef}
-        style={{
-          ...getContentAnchorStyle(placement, flipDisabled),
-          ...flows?.trigger,
-        }}
       >
         {renderItem(itemProps)}
       </div>

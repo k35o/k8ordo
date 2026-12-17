@@ -27,10 +27,12 @@
 .fill {
   position: absolute;
   inset-block-end: 0;
-  /* better-css-modules-disable-next-line tokens/spacing -- the fill starts where the lower thumb is, a percentage the component computes from the value */
-  inset-inline-start: var(--range-start);
+  inset-inline-start: calc(attr(data-start type(<number>), 0) * 100%);
   block-size: 100%;
-  inline-size: calc(var(--range-end) - var(--range-start));
+  inline-size: calc(
+    (attr(data-end type(<number>), 1) - attr(data-start type(<number>), 0)) *
+      100%
+  );
   border-radius: var(--radius-full);
   background-color: var(--color-primary-bg);
 }
@@ -53,6 +55,8 @@
  * 8px 内側の間を、値の割合（--thumb-at）で動く
  */
 .thumb {
+  --thumb-at: attr(data-at type(<number>), 0);
+
   pointer-events: none;
 }
 

@@ -164,8 +164,8 @@ export const pages = {
     path: '/:locale/ui/components/context-menu',
     description: () =>
       text({
-        ja: '右クリックした位置に開くメニューです。ファイルの行のように、要素ごとの操作を出すときに使います。',
-        en: 'A menu that opens where the user right-clicks. Use it for actions on one item, such as a file row.',
+        ja: '右クリックや長押しをした位置に開くメニューです。ファイルの行のように、要素ごとの操作を出すときに使います。',
+        en: 'A menu that opens where the user right-clicks or long-presses. Use it for actions on one item, such as a file row.',
       }),
   },
   CopyButton: {

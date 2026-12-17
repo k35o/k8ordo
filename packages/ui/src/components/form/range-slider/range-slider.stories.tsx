@@ -36,6 +36,16 @@ const slide = (thumb: HTMLElement, value: number) => {
   fireEvent.input(thumb, { target: { value: String(value) } });
 };
 
+const fillStartShare = (startThumb: HTMLElement) => {
+  const track = startThumb.previousElementSibling;
+  const fill = track?.firstElementChild ?? null;
+  if (track === null || fill === null) {
+    throw new Error('no track before the thumbs');
+  }
+  const trackBox = track.getBoundingClientRect();
+  return (fill.getBoundingClientRect().left - trackBox.left) / trackBox.width;
+};
+
 export const Default = meta.story({
   args: {
     'aria-label': '価格',
@@ -289,10 +299,6 @@ export const WithForm = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: 'リセット' }));
     await expect(await canvas.findByText('変更なし')).toBeVisible();
     await expect(start).toHaveValue('20');
-    await waitFor(() =>
-      expect(
-        canvas.getByRole('group').style.getPropertyValue('--range-start'),
-      ).toBe('20%'),
-    );
+    await waitFor(() => expect(fillStartShare(start)).toBeCloseTo(0.2));
   },
 });

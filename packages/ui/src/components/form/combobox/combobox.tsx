@@ -1,14 +1,8 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useId, useMemo, useRef, useState, useTransition } from 'react';
-import type {
-  CSSProperties,
-  FC,
-  InputHTMLAttributes,
-  KeyboardEvent,
-  Ref,
-} from 'react';
+import { useMemo, useRef, useState, useTransition } from 'react';
+import type { FC, InputHTMLAttributes, KeyboardEvent, Ref } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { mergeRefs } from '../../../helpers/merge-refs';
@@ -181,7 +175,6 @@ export const Combobox: FC<Props> = ({
   const messages = getMessages();
   const locale = getLocale();
   const options = optionsProp ?? NO_OPTIONS;
-  const baseId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMemo(() => mergeRefs(inputRef, ref), [ref]);
   const isControlled = own.value !== undefined;
@@ -221,21 +214,9 @@ export const Combobox: FC<Props> = ({
   const shownText =
     text ?? (multiple || values[0] === undefined ? '' : labelOf(values[0]));
 
-  // 一覧は CSS Anchor Positioning で欄に追従させ、幅は欄の inline 寸法に合わせる。
   // 縦書きでは inline 軸が物理の高さになるので、anchor-size の物理キーワードを切り替える
   const [anchor, setAnchor] = useState<HTMLDivElement | null>(null);
   const writingMode = useWritingMode(anchor);
-  const anchorName = `--ao-combobox-${baseId.replaceAll(/[^a-zA-Z0-9_-]/gu, '')}`;
-  const listStyle: CSSProperties = {
-    position: 'fixed',
-    inset: 'auto',
-    margin: 0,
-    marginTop: '4px',
-    positionAnchor: anchorName,
-    positionArea: 'bottom span-right',
-    positionTryFallbacks: 'flip-block, flip-inline, flip-block flip-inline',
-    inlineSize: `anchor-size(${writingMode === 'vertical' ? 'height' : 'width'})`,
-  };
 
   const runSearch = (query: string) => {
     if (search === undefined) {
@@ -434,7 +415,6 @@ export const Combobox: FC<Props> = ({
         readOnly && styles.readOnly,
       )}
       ref={setAnchor}
-      style={{ anchorName }}
     >
       <FormValue
         defaultValues={isControlled ? undefined : own.defaultValue}
@@ -519,13 +499,18 @@ export const Combobox: FC<Props> = ({
         {expanded ? status : null}
       </span>
       <div
-        className={clsx(styles.popup, !expanded && styles.collapsed)}
+        className={clsx(
+          styles.popup,
+          writingMode === 'vertical'
+            ? styles.popupVertical
+            : styles.popupHorizontal,
+          !expanded && styles.collapsed,
+        )}
         // 候補を押しても欄からフォーカスを移さない。離れた扱いになると選ぶ前に閉じる
         onMouseDown={(event) => {
           event.preventDefault();
         }}
         role="presentation"
-        style={listStyle}
       >
         {status === null ? null : <p className={styles.status}>{status}</p>}
         <ul

@@ -3,6 +3,8 @@ import type { ShikiTransformer } from 'shiki';
 
 type LineMark = 'highlight' | 'add' | 'remove';
 
+type Element = Parameters<NonNullable<ShikiTransformer['pre']>>[0];
+
 type Options = {
   lang: string;
   marks?: Readonly<Record<number, LineMark>> | undefined;
@@ -14,6 +16,21 @@ type Options = {
 const resolveLang = (lang: string): string =>
   Object.hasOwn(bundledLanguages, lang) ? lang : 'text';
 
+// shiki は色を style 属性に書くが、style-src を書いたページの CSP はそれを
+// 無視する。色は data-color に移して CSS の attr() で読み、地の色とテーマの
+// 変数は捨てる（地は CodeBlock の面の色を通す）
+const moveColor = (node: Element) => {
+  const { style } = node.properties;
+  delete node.properties.style;
+  if (typeof style !== 'string') return;
+  const color = style
+    .split(';')
+    .find((declaration) => declaration.startsWith('color:'));
+  if (color !== undefined) {
+    node.properties['data-color'] = color.slice('color:'.length);
+  }
+};
+
 const annotate = (
   code: string,
   marks: Options['marks'],
@@ -21,11 +38,7 @@ const annotate = (
 ): ShikiTransformer => ({
   name: 'k8ordo-ui:annotate',
   pre(node) {
-    // テーマの地は使わず、CodeBlock の面の色を通す
-    const { style } = node.properties;
-    if (typeof style === 'string') {
-      node.properties.style = style.replace(/background-color:[^;]*;?/u, '');
-    }
+    moveColor(node);
     // 印と注記の指す行は頭に帯を引くので、どちらかがあれば全行に帯の幅を取る
     const annotated = [marks, callouts].some(
       (entries) => entries !== undefined && Object.keys(entries).length > 0,
@@ -33,6 +46,9 @@ const annotate = (
     if (annotated) {
       node.properties['data-marked'] = '';
     }
+  },
+  span(node) {
+    moveColor(node);
   },
   line(node, line) {
     const mark = marks?.[line];
@@ -64,7 +80,7 @@ const annotate = (
             tagName: 'span',
             properties: {
               'data-callout': '',
-              style: `--callout-indent:${String(indent)}ch`,
+              'data-indent': indent,
             },
             children: [{ type: 'text' as const, value: text }],
           },

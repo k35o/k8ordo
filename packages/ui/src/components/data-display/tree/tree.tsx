@@ -257,9 +257,6 @@ export const Tree: FC<Props> = ({
               elements.current.set(item.id, element);
             }}
             role="treeitem"
-            style={{
-              paddingInlineStart: `${String((level - 1) * 0.75 + 0.25)}rem`,
-            }}
             tabIndex={item.id === tabbableId ? 0 : -1}
           >
             <span

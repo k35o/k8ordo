@@ -13,6 +13,7 @@ Every page carries a Content-Security-Policy the framework writes. The applicati
 - Under a server the policy is a header on every document, with a fresh nonce per answer: 128 random bits. `vite dev` sends it as a header in either mode, with `'unsafe-eval'` added for React's development build.
 - Under static mode the policy is a `<meta http-equiv>` placed first in `<head>`, right after `<meta charSet>`, naming by hash every inline script the framework wrote. A file never carries a nonce.
 - Styles are not restricted. Where the application restricts style elements (`style-src-elem`, `style-src` or `default-src`), the framework's one empty `<style>` is allowed by nonce, or by hash under static mode.
+- `@k8ordo/ui`'s components write no `style` attribute into the HTML, so a policy that restricts styles needs neither `'unsafe-inline'` nor `style-src-attr` for them. `Response` (`@k8ordo/ui/ai`) is the exception: streamdown, which renders it, writes `style` attributes that such a policy ignores.
 - Inline classic scripts the root layout writes in `<head>` are moved ahead of the first stylesheet, so they run before the page paints.
 
 ## `csp`
