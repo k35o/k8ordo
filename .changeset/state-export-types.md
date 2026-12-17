@@ -12,5 +12,3 @@ type Props = {
   prefs: StateOf<typeof prefsState>;
 };
 ```
-
-あわせて、`UpdateOptions`の`history: 'push'`が効く条件の説明を直しました。urlの値だけでなく、hashの値が変わるときにも新しい履歴エントリを追加します。

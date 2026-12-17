@@ -2,7 +2,7 @@
 '@k8ordo/form': major
 ---
 
-フォームの宣言を、zodのスキーマから`@k8ordo/field`の`field`と`@k8ordo/form`の`defineForm`に替えました。zodはpeerから外れ、代わりに`@k8ordo/field`が必須のpeerになります。`@k8ordo/form`は`field`も宣言の型もexportしません。
+フォームの宣言を、zodのスキーマから`@k8ordo/field`の`field`と`@k8ordo/form`の`defineForm`に替えました。zodはpeerから外れ、代わりに`@k8ordo/field`が必須のpeerになります。`@k8ordo/form`は`field`も`@k8ordo/field`の型もexportしません。フォームが受け取る宣言の型は`FormFieldsDeclaration`です。
 
 ```ts
 import { field } from '@k8ordo/field';
@@ -49,4 +49,4 @@ parseForm(talkForm, formData);
 - `z.string().min(1)`は`field.string({ required: true })`、`z.coerce.number().int()`は`field.integer({ required: true })`、`z.array(z.object({ … }))`は`field.list(field.object({ … }))`です。`.optional()`の付いた数や選択肢は、`required`を外します。
 - zodの`{ error: … }`で書いていた文言は、その欄の`messages`に、拒む理由（`valueMissing`、`tooLong`など）ごとに書きます。
 - 項目をまたぐ`refine`は、`sameAs`か`requiredWhen`で書けるものはルールに、書けないものはServer Actionの中で確かめてください。
-- 英語で表示するアプリは、`@k8ordo/i18n`を入れて`en`だけの集合を定義します（`defineLocales({ locales: { en: { timeZone: 'UTC', dir: 'ltr' } } })`）。
+- 英語で表示するアプリは、`@k8ordo/i18n`を入れて`en`だけの集合を定義します（`defineLocales({ locales: { en: { timeZone: 'UTC' } } })`）。

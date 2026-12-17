@@ -2,7 +2,7 @@
 '@k8ordo/color-scheme': major
 ---
 
-配色の設定を、`defineColorScheme`の定義1つから導く形にしました。zodはpeerから外れます。
+配色の設定を、`defineColorScheme`の定義1つから導く形にしました。
 
 ```ts
 // src/color-scheme.ts
@@ -24,6 +24,6 @@ await colorSchemeScriptHash(colorScheme);
 
 移行:
 
-- `defaultPreference`と`themeColor`を`defineColorScheme`に移し、`ColorSchemeScript`、`ColorSchemeProvider`、`colorSchemeScriptHash`には、その定義を`scheme`として渡します。
+- `defaultPreference`と`themeColor`を`defineColorScheme`に移し、その定義を`ColorSchemeScript`と`ColorSchemeProvider`には`scheme`のpropで、`colorSchemeScriptHash`には引数で渡します。どれも定義を省けません。
 - 型の`ColorSchemeScriptOptions`は`ColorSchemeDefinition`になりました。
 - Storybookのように既定の配色をストーリーごとに変えるときは、その場で`defineColorScheme({ defaultPreference: theme })`を作って`ColorSchemeProvider`に渡します。

@@ -1,5 +1,5 @@
 ---
-'@k8ordo/ui': minor
+'@k8ordo/ui': major
 ---
 
 `Accordion`を`<details>`と`<summary>`で描くようにしました。項目の開け閉めをブラウザ自身が行うので、サーバーで描いたページは、JavaScriptが読み込まれる前にも、JavaScriptが動かない環境でも開きます。ページ内検索で見つかった語が閉じた項目の中にあれば、ブラウザがその項目を開きます。

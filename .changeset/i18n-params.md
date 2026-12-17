@@ -6,4 +6,4 @@
 
 宣言は、集合に無いロケールの値を拒むだけです。受け付けたロケールをサーバーの今のロケールにするのは、宣言を読む`@k8ordo/framework`です。
 
-移行: `locales.paramsSchema`を読んでいたところは、`locales.params`を読みます。`@k8ordo/framework`の`[locale]`のレイアウトは、この宣言をexportしなくなりました。
+移行: `locales.paramsSchema`を読んでいたところは、`locales.params`を読みます。`@k8ordo/framework`のアプリは、`[locale]`のレイアウトの`export const { paramsSchema } = locales;`を、書き換えずに消します。フレームワークが`src/i18n.ts`の`locales`から読みます。
