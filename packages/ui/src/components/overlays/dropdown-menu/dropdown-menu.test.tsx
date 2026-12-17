@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
 
@@ -128,76 +128,121 @@ const centerOf = (element: Element): Point => {
 
 // Playwright の mouse.move の steps と同じく、途中の点を 1 つずつ踏んで動かす。
 // 1 回の hover は 1 点へ跳ぶので、間にある項目にはポインタが届かない。
-// 三角形が上に重なる項目を指すので、当たり判定の確かめ（force）は外す
+// 三角形が上に重なる項目を指すので、当たり判定の確かめ（force）は外す。
+// position はルート要素の角から測る。文書ごと縦書きにすると、ルート要素は
+// 画面の右に寄るので、画面の座標から引く
 const moveMouse = async (from: Point, to: Point, steps: number) => {
+  const root = document.documentElement.getBoundingClientRect();
   for (let step = 1; step <= steps; step += 1) {
     await userEvent.hover(page.elementLocator(document.documentElement), {
       force: true,
       position: {
-        x: from.x + ((to.x - from.x) * step) / steps,
-        y: from.y + ((to.y - from.y) * step) / steps,
+        x: from.x + ((to.x - from.x) * step) / steps - root.left,
+        y: from.y + ((to.y - from.y) * step) / steps - root.top,
       },
     });
   }
 };
 
-// サブメニューのトリガーの左寄りに止まったところから動かす。三角形は
-// トリガーの上でポインタが動いたときに描かれるので、止まる前に少し動かす
-const restOnShareTrigger = async (): Promise<Point> => {
-  await openByKeyboard();
-  const trigger = item('共有').element();
-  await userEvent.hover(trigger);
-  await expect.element(item('リンクをコピー')).toBeVisible();
-  const { left, top, height } = trigger.getBoundingClientRect();
-  const rest = { x: left + 12, y: top + height / 2 };
-  await moveMouse(centerOf(trigger), rest, 4);
-  return rest;
-};
+const contains = (rect: DOMRect, point: Point) =>
+  point.x > rect.left &&
+  point.x < rect.right &&
+  point.y > rect.top &&
+  point.y < rect.bottom;
 
-describe('サブメニューへ向かう斜めの移動（safe triangle）', () => {
-  it('開いたサブメニューへ斜めに動かすと、途中で横切った項目は指されず、サブメニューは開いたまま', async () => {
-    await render(<Menu />);
-    const rest = await restOnShareTrigger();
-    const passed = item('削除').element();
-    const focused: string[] = [];
-    passed.addEventListener('focus', () => {
-      focused.push('削除');
+const FLOWS = [
+  {
+    name: '横書き',
+    dir: 'ltr',
+    vertical: false,
+    startOf: ({ left, top, height }: DOMRect): Point => ({
+      x: left + 12,
+      y: top + height / 2,
+    }),
+  },
+  {
+    name: '右から左',
+    dir: 'rtl',
+    vertical: false,
+    startOf: ({ right, top, height }: DOMRect): Point => ({
+      x: right - 12,
+      y: top + height / 2,
+    }),
+  },
+  {
+    name: '縦書き',
+    dir: 'ltr',
+    vertical: true,
+    startOf: ({ left, width, top }: DOMRect): Point => ({
+      x: left + width / 2,
+      y: top + 12,
+    }),
+  },
+] as const;
+
+describe.each(FLOWS)(
+  'サブメニューへ向かう斜めの移動（safe triangle）: $name',
+  ({ dir, vertical, startOf }) => {
+    // Firefox は、文書の一部だけを右から左や縦書きにすると、アンカーの位置を
+    // ずらす。文書ごと切り替える
+    beforeEach(() => {
+      const root = document.documentElement;
+      const previous = root.dir;
+      root.dir = dir;
+      root.classList.toggle('writing-v', vertical);
+      return () => {
+        root.dir = previous;
+        root.classList.remove('writing-v');
+      };
     });
-    const mail = item('メールで送る').element();
-    const target = {
-      x: mail.getBoundingClientRect().left + 12,
-      y: centerOf(mail).y,
+
+    const startPointOf = (name: string) =>
+      startOf(item(name).element().getBoundingClientRect());
+
+    // 三角形はトリガーの上でポインタが動いたときに描かれるので、止まる前に
+    // 少し動かす
+    const restOnShareTrigger = async (): Promise<Point> => {
+      await openByKeyboard();
+      const trigger = item('共有').element();
+      await userEvent.hover(trigger);
+      await expect.element(item('リンクをコピー')).toBeVisible();
+      const rest = startPointOf('共有');
+      await moveMouse(centerOf(trigger), rest, 4);
+      return rest;
     };
-    const passedRect = passed.getBoundingClientRect();
-    const crossing = {
-      x: rest.x + (target.x - rest.x) * 0.75,
-      y: rest.y + (target.y - rest.y) * 0.75,
-    };
-    expect(crossing.x).toBeGreaterThan(passedRect.left);
-    expect(crossing.x).toBeLessThan(passedRect.right);
-    expect(crossing.y).toBeGreaterThan(passedRect.top);
-    expect(crossing.y).toBeLessThan(passedRect.bottom);
 
-    await moveMouse(rest, target, 12);
+    it('開いたサブメニューへ斜めに動かすと、途中で横切った項目は指されず、サブメニューは開いたまま', async () => {
+      await render(<Menu />);
+      const rest = await restOnShareTrigger();
+      const passed = item('削除').element();
+      const focused: string[] = [];
+      passed.addEventListener('focus', () => {
+        focused.push('削除');
+      });
+      const target = startPointOf('メールで送る');
+      const crossing = {
+        x: rest.x + (target.x - rest.x) * 0.75,
+        y: rest.y + (target.y - rest.y) * 0.75,
+      };
+      expect(contains(passed.getBoundingClientRect(), crossing)).toBe(true);
 
-    await expect.element(item('メールで送る')).toHaveFocus();
-    expect(focused).toStrictEqual([]);
-  });
+      await moveMouse(rest, target, 12);
 
-  it('トリガーから真下の項目へ動かすと、その項目が指されてサブメニューは閉じる', async () => {
-    await render(<Menu />);
-    const rest = await restOnShareTrigger();
+      await expect.element(item('メールで送る')).toHaveFocus();
+      expect(focused).toStrictEqual([]);
+    });
 
-    await moveMouse(
-      rest,
-      { x: rest.x, y: centerOf(item('削除').element()).y },
-      6,
-    );
+    it('トリガーから隣の項目へまっすぐ動かすと、その項目が指されてサブメニューは閉じる', async () => {
+      await render(<Menu />);
+      const rest = await restOnShareTrigger();
 
-    await expect.element(item('削除')).toHaveFocus();
-    await expect.element(item('メールで送る')).not.toBeInTheDocument();
-  });
-});
+      await moveMouse(rest, startPointOf('削除'), 6);
+
+      await expect.element(item('削除')).toHaveFocus();
+      await expect.element(item('メールで送る')).not.toBeInTheDocument();
+    });
+  },
+);
 
 const LONG_LABELS = Array.from(
   { length: 40 },

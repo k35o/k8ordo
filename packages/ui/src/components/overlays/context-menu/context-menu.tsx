@@ -11,11 +11,11 @@ import type {
 import { createSafeContext } from '../../../helpers/create-safe-context';
 import { useClickAway } from '../../../hooks/click-away';
 import { useListNavigation } from '../_internal';
+import { fixedOriginOf } from '../_internal/fixed-origin';
+import type { Point } from '../_internal/fixed-origin';
 import { MenuContextProvider } from '../dropdown-menu/hooks';
 import { PopoverBase } from '../popover';
 import { usePopoverContext, usePopoverToggle } from '../popover/hooks';
-
-type Point = { x: number; y: number };
 
 const [ContextMenuProvider, useContextMenu] = createSafeContext<{
   openAt: (point: Point, returnFocusTo: HTMLElement | null) => void;
@@ -58,16 +58,9 @@ export const Root: FC<RootProps> = ({
   </PopoverBase.Root>
 );
 
-// left / top に clientX / clientY をそのまま置かない。Chromium は右から左の iframe で
-// ルートのスクロールバーの溝を左に置き、fixed の包含ブロックの原点だけを溝の幅だけ
-// 右へずらすので、画面の座標と包含ブロックの座標が食い違う
 const toAnchorPoint = (anchor: HTMLElement, client: Point): Point => {
-  const placed = anchor.getBoundingClientRect();
-  const { left, top } = getComputedStyle(anchor);
-  return {
-    x: client.x - (placed.left - Number.parseFloat(left)),
-    y: client.y - (placed.top - Number.parseFloat(top)),
-  };
+  const origin = fixedOriginOf(anchor);
+  return { x: client.x - origin.x, y: client.y - origin.y };
 };
 
 const MenuRoot: FC<PropsWithChildren> = ({ children }) => {

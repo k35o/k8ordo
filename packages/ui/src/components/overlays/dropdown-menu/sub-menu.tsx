@@ -83,6 +83,7 @@ const SubMenuInner: FC<
   const canHover = useCanHover('(hover: hover) and (pointer: fine)');
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const safeTriangleRef = useRef<HTMLSpanElement | null>(null);
 
   const intent = useHoverIntent({
     onOpen: popover.show,
@@ -181,7 +182,7 @@ const SubMenuInner: FC<
     }
   };
 
-  const updateSafeTriangle = useSafeTriangle(panelRef, canHover);
+  const updateSafeTriangle = useSafeTriangle(panelRef, safeTriangleRef);
 
   // mouseenter で開くと、キーで送ったメニューが止まったポインタの下を流れた
   // だけで開いてしまう。項目と同じく、ポインタを動かしたときだけ開く
@@ -208,12 +209,7 @@ const SubMenuInner: FC<
     <>
       <button
         aria-haspopup="menu"
-        className={clsx(
-          itemClass,
-          styles.trigger,
-          canHover && styles.safeTriangle,
-        )}
-        data-submenu-trigger=""
+        className={clsx(itemClass, styles.trigger)}
         onBlur={handleTriggerBlur}
         onKeyDown={handleTriggerKeyDown}
         onMouseLeave={intent.hoverEnd}
@@ -231,6 +227,13 @@ const SubMenuInner: FC<
         <span className={styles.chevron}>
           <ChevronRightIcon size="sm" />
         </span>
+        {canHover && (
+          <span
+            className={styles.safeTriangle}
+            data-safe-triangle=""
+            ref={safeTriangleRef}
+          />
+        )}
       </button>
       <MenuContextProvider value={{ ...nav, closeRoot: parentMenu.closeRoot }}>
         <PopoverBase.Content
