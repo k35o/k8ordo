@@ -183,8 +183,6 @@ const FLOWS = [
 describe.each(FLOWS)(
   'サブメニューへ向かう斜めの移動（safe triangle）: $name',
   ({ dir, vertical, startOf }) => {
-    // Firefox は、文書の一部だけを右から左や縦書きにすると、アンカーの位置を
-    // ずらす。文書ごと切り替える
     beforeEach(() => {
       const root = document.documentElement;
       const previous = root.dir;

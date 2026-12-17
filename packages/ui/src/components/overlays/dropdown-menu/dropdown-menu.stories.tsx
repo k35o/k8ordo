@@ -867,8 +867,6 @@ export const SubMenuSafeTriangleDebug = meta.story({
  * 三角形はポインタからサブメニューの上の辺へ広がる。
  */
 export const SubMenuSafeTriangleDebugVertical = meta.story({
-  // Firefox は、横書きの文書の一部だけを縦書きにすると、アンカーの位置を
-  // ずらす。文書ごと縦書きにして見る
   beforeEach: () => {
     const root = document.documentElement;
     root.classList.add('writing-v');
