@@ -1,6 +1,6 @@
 {
   "name": "@k8ordo/effects",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "description": "An application's synchronization with the systems outside React, owned: the browser's state, window and document events, other tabs, the clock, a server to poll, and reads that load in the browser — so the application writes no useEffect.",
   "keywords": [
     "broadcast-channel",
