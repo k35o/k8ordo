@@ -85,5 +85,24 @@ describe.each([
       }).toStrictEqual({ reported: [], pinned: 'dark' });
       await page.close();
     }, 30_000);
+
+    it('keeps the theme-color <meta> the script wrote, through hydration', async () => {
+      const page = await browser.newPage();
+      await page.goto(origin());
+      await page.getByText('hydrated').waitFor();
+
+      expect(
+        await page.$$eval('meta[name="theme-color"]', (metas) =>
+          metas.map((meta) => ({
+            content: meta.getAttribute('content'),
+            media: meta.getAttribute('media'),
+          })),
+        ),
+      ).toStrictEqual([
+        { content: '#ffffff', media: 'not all' },
+        { content: '#000000', media: 'all' },
+      ]);
+      await page.close();
+    }, 30_000);
   });
 });
