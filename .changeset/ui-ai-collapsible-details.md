@@ -1,5 +1,5 @@
 ---
-'@k8ordo/ui': minor
+'@k8ordo/ui': major
 ---
 
 `Reasoning`と`ToolInvocation`の折りたたみを`<details>`と`<summary>`で描くようにしました。サーバーで描いたページは、JavaScriptが動く前にも見出しを押すと開きます。`ToolInvocation`の承認の問いは、これまでどおり折りたたみの外にあり、閉じたままでも見えます。

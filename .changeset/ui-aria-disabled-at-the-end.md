@@ -1,5 +1,5 @@
 ---
-"@k8ordo/ui": patch
+"@k8ordo/ui": major
 ---
 
 `Carousel`の送りボタン、`Pagination`の最初と最後のページの送りボタン、`PromptInput.Submit`の空のときの送信、`Calendar`の`min`・`max`の外へ出る月送りを、ネイティブの`disabled`ではなく`aria-disabled`で無効にしました。押せないボタンもタブ順に残り、押されても何もしません。

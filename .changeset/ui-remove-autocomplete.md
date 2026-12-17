@@ -8,11 +8,11 @@
 
 生成UIのカタログの`Autocomplete`は`MultiCombobox`になり、`multiple`を付けた`Combobox`で描きます。propsと値はこれまでと同じです。
 
-移行:
+移行: `Autocomplete`は`multiple`を付けた`Combobox`に書き換えます。値が変わったときの`onChange`は、ほかの選ぶ欄と同じく`changeAction`になります。カタログのspecは、`Autocomplete`を`MultiCombobox`に書き換えます。
 
 ```tsx
 // これまで
-<Autocomplete id="tags" options={tags} value={value} changeAction={setValue} />
+<Autocomplete id="tags" options={tags} value={value} onChange={setValue} />
 
 // これから
 <Combobox id="tags" multiple options={tags} value={value} changeAction={setValue} />

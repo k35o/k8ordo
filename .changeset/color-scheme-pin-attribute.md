@@ -6,7 +6,6 @@
 
 - インラインスクリプトは`matchMedia`を読まなくなりました。
 - `ColorSchemeProvider`は、OSの設定が変わっても`<html>`を書き換えません。`useColorScheme()`の`scheme`は、これまでどおり画面の配色（`'system'`ならOSの答え）を返します。
-- `@k8ordo/color-scheme/testing`の`resetColorScheme()`は、`dark`クラスではなく`data-color-scheme`を消します。
 
 移行: スタイルシートの`.dark`を`[data-color-scheme='dark']`に置き換え、固定していないときのために`prefers-color-scheme`も読みます。`@k8ordo/ui`の`styles.css`、`tokens.css`、`tailwind.css`は同じ版で対応しています。
 

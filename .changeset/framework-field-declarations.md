@@ -25,8 +25,7 @@ export default function ProductPage({
 - パターンのparamは空にならないので、宣言したparamの型から`undefined`が外れます。
 - `[...path]`は`field.list(field.integer())`のように、区間の並びとして読みます。1つでも読めない区間があれば、そのパターンは答えません。
 - paramは区間の文字なので、`field.password()`と`field.file()`、`messages`を受け付けません。生成した表で型エラーになり、読む時に`params: param "id" …`で投げます。
-- routerの型`StandardSchemaLike`と`SchemaOutput`はなくなり、`ParamsSchemaFor`は`ParamsDeclarationFor`になりました。宣言が読む値の型は`@k8ordo/field`の`ValueOf`で表します。`ParsedParams`と`ParsedParamsMap`の型引数の名前も`Declarations`に変えています。
-- 生成する`.k8ordo/routes.gen.ts`の`paramSchemas`、`ParamSchemas`、`catchAllSchemas`、`PathsSchemas`、`SchemaChecks`は、`paramDeclarations`、`ParamDeclarations`、`catchAllDeclarations`、`PathsDeclarations`、`ParamsChecks`になりました。
+- `@k8ordo/router`の型`StandardSchemaLike`、`SchemaOutput`、`ParamsSchemaFor`はなくなりました。宣言が読む値の型は`@k8ordo/field`の`ValueOf`で表します。
 - 静的ビルドのエラー文の`a params schema`は、`a params declaration`になりました。
 
 zodでできた次のことは、宣言ではできません。

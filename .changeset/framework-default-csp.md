@@ -14,7 +14,7 @@ script-src 'self' 'sha256-…'; object-src 'none'; base-uri 'none'
 
 - `csp`は両モードで使えます。ディレクティブごとにソースの配列を渡すと、フレームワークのポリシーにディレクティブごとに重ねます。フレームワークのソースは外せません。
 - staticモードで`<head>`を書かないレイアウトのページには、フレームワークが`<html>`の直後に`<head>`を開いてポリシーを書きます。これまでは`csp`を渡すとビルドがエラーにしていました。
-- スタイルは絞りません。部品の`style`属性はそのまま効きます。`csp`で`style-src`などを足したときは、フレームワークの`<style>`をnonceかハッシュで許します。
+- スタイルは絞りません。`style`属性はそのまま効きます。`csp`で`style-src`などを足したときは、フレームワークの`<style>`をnonceかハッシュで許します。
 - `vite dev`では`'unsafe-eval'`も許し、アプリがスタイルを絞っていれば`'unsafe-inline'`も足します。staticモードの`vite dev`も、ヘッダーでnonceのポリシーを送ります。
 - serverモードで`responseHeaders()`に`Content-Security-Policy`を書くと、`framework({ csp })`を案内するエラーになります。
 - ソースでない値やディレクティブ名でない名前は、設定を読んだ時点で`framework() cannot add the "csp" it was given to the page's Content-Security-Policy:`のエラーになります。staticモードでは、`<meta>`に書けない`frame-ancestors`などと`'strict-dynamic'`もこれまでどおり拒みます。

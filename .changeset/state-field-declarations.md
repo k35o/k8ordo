@@ -2,7 +2,7 @@
 '@k8ordo/state': major
 ---
 
-値の宣言を、zodのスキーマから`@k8ordo/field`の`field`に替えました。zodはpeerから外れ、代わりに`@k8ordo/field`が必須のpeerになります。`@k8ordo/state`は`field`も宣言の型もexportしません。
+値の宣言を、zodのスキーマから`@k8ordo/field`の`field`に替えました。zodはpeerから外れ、代わりに`@k8ordo/field`が必須のpeerになります。`@k8ordo/state`は`field`も`@k8ordo/field`の型もexportしません。
 
 ```ts
 import { field } from '@k8ordo/field';
@@ -40,5 +40,5 @@ export const prefsState = defineLocalState('prefs', {
 
 - `z.object({ … })`を、置き場所のキーの下に`field`で書いた項目の並びに替えます。`url`、`entry`、`hash`はそのまま、localとsessionとCookieは`{ fields }`の中に書きます。
 - `defineLocalState(key, schema, { version, migrate })`と`defineCookieState(key, schema, { version, migrate })`は、`defineLocalState(key, { fields, version, migrate })`にします。`defineSessionState(key, schema)`は`defineSessionState(key, { fields })`、`defineMemoryState(key, initial)`は`defineMemoryState(key, { initial })`です。
-- 定義の`schema`は`fields`になりました。値の型は`OutputOf<typeof listState.url>`の代わりに、`@k8ordo/field`の`ValuesOf<typeof listState.url>`で書きます。型の`OutputOf`と`StateSchema`はなくなりました。
+- 定義の`schema`は`fields`になりました。値の型は`OutputOf<typeof listState.url>`の代わりに、`@k8ordo/field`の`ValuesOf<typeof listState.url>`で書きます。型の`OutputOf`と`StateSchema`はなくなり、置き場所が受け取る宣言の型は`UrlFields`、`StoredFields`、`HashField`になりました。
 - URLのlistに既定値は付けられません。空のlistと、パラメータが無いことは、同じURLだからです。
