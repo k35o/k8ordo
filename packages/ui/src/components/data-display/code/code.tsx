@@ -42,8 +42,8 @@ export const Code: FC<Props> = ({
         <span
           aria-label={`${messages.color}: ${colorInfo.color}`}
           className={styles.swatch}
+          data-color={colorInfo.color}
           role="img"
-          style={{ backgroundColor: colorInfo.color }}
         />
         {children.slice(colorInfo.start, colorInfo.end)}
       </Fragment>,
