@@ -25,6 +25,7 @@ import { getMessages } from '../../../i18n/current';
 import { carriesFiles } from '../../../internal/carries-files';
 import { droppedFiles } from '../../../internal/dropped-files';
 import { noRefusedFiles, sortFiles } from '../../../internal/sort-files';
+import type { Offered } from '../../../internal/sort-files';
 import { RefusedFiles } from '../../_internal/refused-files';
 import { useRequiredName } from '../../_internal/required-name';
 import { Button } from '../../buttons/button';
@@ -49,7 +50,7 @@ type FileFieldContext = {
   setTrigger: (node: HTMLElement | null) => void;
   acceptedFiles: AcceptedFile[];
   onFileDelete: (id: string) => void;
-  onFilesDrop: (files: File[]) => void;
+  onFilesDrop: (offered: Offered) => void;
   openFilePicker: () => void;
 };
 
@@ -187,10 +188,10 @@ export const Root = ({
   const onFilesChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
       const input = event.currentTarget;
-      const sorted = sortFiles(Array.from(input.files ?? []), {
-        accept: undefined,
-        room,
-      });
+      const sorted = sortFiles(
+        { files: Array.from(input.files ?? []), folders: [] },
+        { accept: undefined, room },
+      );
       setRefused(sorted.refused);
       const updatedFiles = withAdded(sorted.taken);
       setAcceptedFiles(updatedFiles);
@@ -223,8 +224,11 @@ export const Root = ({
   // ブラウザが accept を当てるのは選択ダイアログだけなので、ドロップで届いた
   // ファイルはここで選り分ける
   const onFilesDrop = useCallback(
-    (files: File[]) => {
-      const { taken, refused: refusedNow } = sortFiles(files, { accept, room });
+    (offered: Offered) => {
+      const { taken, refused: refusedNow } = sortFiles(offered, {
+        accept,
+        room,
+      });
       setRefused(refusedNow);
       if (taken.length > 0) {
         commitFiles(withAdded(taken));
@@ -382,7 +386,7 @@ export const Dropzone: FC<{ children?: ReactNode }> = ({ children }) => {
         event.preventDefault();
         setDepth(0);
         if (!disabled) {
-          onFilesDrop(droppedFiles(event.dataTransfer));
+          onFilesDrop(droppedFiles(event.dataTransfer.items));
         }
       }}
     >

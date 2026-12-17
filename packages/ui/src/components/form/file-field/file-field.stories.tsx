@@ -7,6 +7,7 @@ import { expect, fireEvent, fn, mocked, waitFor } from 'storybook/test';
 
 import { FileField } from '.';
 import { ActionForm } from '../../../../.storybook/action-form';
+import { asFolders } from '../../../../.storybook/as-folders';
 import { inEnglish } from '../../../../.storybook/locales';
 import preview from '../../../../.storybook/preview';
 import { Button } from '../../buttons/button';
@@ -680,6 +681,28 @@ export const TellsWhichFilesWereNotAddedWithoutMultiple = meta.story({
   },
 });
 
+export const TellsWhichDroppedFoldersWereNotAdded = meta.story({
+  args: { multiple: true },
+  render: DropzoneRender,
+  play: async ({ canvas, canvasElement }) => {
+    await asFolders(['photos'], () => {
+      drag(dropzoneOf(canvasElement), [
+        new File([], 'photos'),
+        textFile('notes.txt'),
+      ]).drop();
+    });
+    await canvas.findByText('notes.txt');
+
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'ファイルではないため追加しなかったフォルダー: photos',
+    );
+    await expect(canvas.getByRole('list')).not.toHaveTextContent('photos');
+    await expect(submittedNames(fileInputOf(canvasElement))).toEqual([
+      'notes.txt',
+    ]);
+  },
+});
+
 export const NotAddedMessageClearsOnTheNextPick = meta.story({
   args: { accept: 'image/*', multiple: true },
   render: DropzoneRender,
@@ -725,16 +748,20 @@ export const NotAddedMessageInEnglish = meta.story({
   beforeEach: inEnglish,
   render: DropzoneRender,
   play: async ({ canvas, canvasElement }) => {
-    drag(dropzoneOf(canvasElement), [
-      new File(['png'], 'photo.png', { type: 'image/png' }),
-      new File(['png'], 'map.png', { type: 'image/png' }),
-      new File(['pdf'], 'report.pdf', { type: 'application/pdf' }),
-      new File(['txt'], 'notes.txt', { type: 'text/plain' }),
-    ]).drop();
+    await asFolders(['drafts'], () => {
+      drag(dropzoneOf(canvasElement), [
+        new File(['png'], 'photo.png', { type: 'image/png' }),
+        new File(['png'], 'map.png', { type: 'image/png' }),
+        new File(['pdf'], 'report.pdf', { type: 'application/pdf' }),
+        new File(['txt'], 'notes.txt', { type: 'text/plain' }),
+        new File([], 'drafts'),
+      ]).drop();
+    });
     await canvas.findByText('photo.png');
 
     await expect(canvas.getByRole('status')).toHaveTextContent(
-      'Not added because the file type is not accepted: report.pdf and notes.txt' +
+      'Not added because folders are not supported: drafts' +
+        'Not added because the file type is not accepted: report.pdf and notes.txt' +
         'Not added because the file limit was reached: map.png',
     );
   },

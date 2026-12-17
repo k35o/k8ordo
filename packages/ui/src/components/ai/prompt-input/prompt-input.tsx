@@ -24,6 +24,7 @@ import { getMessages } from '../../../i18n/current';
 import { carriesFiles } from '../../../internal/carries-files';
 import { droppedFiles } from '../../../internal/dropped-files';
 import { noRefusedFiles, sortFiles } from '../../../internal/sort-files';
+import type { Offered } from '../../../internal/sort-files';
 import { isComposing } from '../../_internal/composing';
 import { RefusedFiles } from '../../_internal/refused-files';
 import { PaperclipIcon } from '../../icons/paperclip';
@@ -53,7 +54,7 @@ const [PromptInputProvider, usePromptInputContext] = createSafeContext<{
   maxFiles: number | undefined;
   files: AttachedFile[];
   /** accept に当たるファイルがあれば true（maxFiles で捨てたものも数える） */
-  addFiles: (files: Iterable<File>) => boolean;
+  addFiles: (offered: Offered) => boolean;
   removeFile: (id: string) => void;
 }>('PromptInput: no <PromptInput.Root> above it');
 
@@ -106,9 +107,11 @@ export const Root: FC<RootProps> = ({
   const isDragging = dragDepth > 0 && accept !== undefined;
 
   const addFiles = useCallback(
-    (incoming: Iterable<File>) => {
-      const offered = Array.from(incoming);
-      if (accept === undefined || offered.length === 0) {
+    (offered: Offered) => {
+      if (
+        accept === undefined ||
+        (offered.files.length === 0 && offered.folders.length === 0)
+      ) {
         return false;
       }
       const { taken, refused: refusedNow } = sortFiles(offered, {
@@ -198,7 +201,7 @@ export const Root: FC<RootProps> = ({
           }
           event.preventDefault();
           setDragDepth(0);
-          addFiles(droppedFiles(event.dataTransfer));
+          addFiles(droppedFiles(event.dataTransfer.items));
         }}
         onSubmit={(event) => {
           event.preventDefault();
@@ -295,7 +298,12 @@ export const Textarea: FC<TextareaProps> = ({
         }
         // ファイルと一緒に届く文字列はファイル名や <img> の HTML で、
         // 本文として貼りたいものではない。上限で捨てたファイルでも同じ
-        if (addFiles(event.clipboardData.files)) {
+        if (
+          addFiles({
+            files: Array.from(event.clipboardData.files),
+            folders: [],
+          })
+        ) {
           event.preventDefault();
         }
       }}
@@ -385,7 +393,10 @@ export const Attach: FC<AttachProps> = ({ label }) => {
         multiple={maxFiles !== 1}
         onChange={(event) => {
           if (event.currentTarget.files !== null) {
-            addFiles(event.currentTarget.files);
+            addFiles({
+              files: Array.from(event.currentTarget.files),
+              folders: [],
+            });
           }
           // 同じファイルを選び直しても change が飛ぶよう、選択を空に戻す
           event.currentTarget.value = '';

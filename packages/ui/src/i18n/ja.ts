@@ -28,6 +28,7 @@ export const ja: Messages = {
   fileFieldDrop: 'ここにファイルをドロップ',
   fileRefusedType: '種類が合わないため追加しなかったファイル',
   fileRefusedLimit: '上限を超えるため追加しなかったファイル',
+  fileRefusedFolder: 'ファイルではないため追加しなかったフォルダー',
 
   numberFieldIncrement: '増やす',
   numberFieldDecrement: '減らす',

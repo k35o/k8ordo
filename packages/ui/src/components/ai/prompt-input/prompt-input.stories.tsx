@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import type { ComponentProps } from 'react';
-import { expect, fireEvent, fn, spyOn, waitFor } from 'storybook/test';
+import { expect, fireEvent, fn, waitFor } from 'storybook/test';
 
 import { PromptInput } from '.';
+import { asFolders } from '../../../../.storybook/as-folders';
 import preview from '../../../../.storybook/preview';
 import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { targetSize } from '../../../../.storybook/target-size';
@@ -370,26 +371,6 @@ export const DropFiles = meta.story({
   },
 });
 
-// 合成の DataTransfer にはフォルダーを載せられないので、名前で選んだ項目を
-// フォルダーの項目に見せる。項目のオブジェクトは読むたびに作り直されるので、
-// プロトタイプの側で差し替え、終わったら戻す
-const asFolders = async (names: string[], run: () => Promise<void>) => {
-  const entry = spyOn(
-    DataTransferItem.prototype,
-    'webkitGetAsEntry',
-  ).mockImplementation(function webkitGetAsEntry(this: DataTransferItem) {
-    const file = this.getAsFile();
-    return file !== null && names.includes(file.name)
-      ? ({ isDirectory: true } as FileSystemEntry)
-      : null;
-  });
-  try {
-    await run();
-  } finally {
-    entry.mockRestore();
-  }
-};
-
 // testing-library の fireEvent.drag* は渡した DataTransfer を空の複製に
 // 差し替えるので、ブラウザが渡すのと同じ DragEvent を組み立てて送る。
 // fireEvent に包むのは、React が描き終えてから見るため
@@ -421,6 +402,28 @@ export const DropSkipsFolders = meta.story({
     await expect(list.children).toHaveLength(1);
     await expect(list).toHaveTextContent('note.txt');
     await expect(list).not.toHaveTextContent('photos');
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'ファイルではないため追加しなかったフォルダー: photos',
+    );
+  },
+});
+
+export const TellsWhenOnlyFoldersAreDropped = meta.story({
+  args: { accept: 'image/*', onSubmit: onSubmitWithFiles },
+  render: withAttachments,
+  play: async ({ canvas }) => {
+    await asFolders(['photos', 'drafts'], async () => {
+      await sendDrag(
+        canvas.getByRole('textbox'),
+        'drop',
+        transferOf([new File([], 'photos'), new File([], 'drafts')]),
+      );
+    });
+
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'ファイルではないため追加しなかったフォルダー: photos、drafts',
+    );
+    await expect(canvas.queryByRole('list')).not.toBeInTheDocument();
   },
 });
 

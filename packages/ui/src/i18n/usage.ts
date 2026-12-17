@@ -50,6 +50,11 @@ export const messageUsage: Readonly<Record<keyof Messages, readonly string[]>> =
       'FileField (generative UI)',
       'PromptInput',
     ],
+    fileRefusedFolder: [
+      'FileField.Root',
+      'FileField (generative UI)',
+      'PromptInput',
+    ],
 
     numberFieldIncrement: ['NumberField'],
     numberFieldDecrement: ['NumberField'],
