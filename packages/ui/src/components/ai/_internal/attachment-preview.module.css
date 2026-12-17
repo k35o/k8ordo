@@ -73,11 +73,11 @@
    * 押せる範囲だけを上に出す
    */
   @scope (&) {
-    & > * {
+    & > button {
       position: relative;
     }
 
-    & > *::before {
+    & > button::before {
       position: absolute;
       inset: calc(50% - var(--spacing) * 3);
       z-index: var(--z-index-raised);
