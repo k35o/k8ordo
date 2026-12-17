@@ -29,7 +29,7 @@
   inset-inline-start: 0;
   inset-block-end: 0;
   block-size: 100%;
-  inline-size: var(--slider-progress);
+  inline-size: calc(attr(data-progress type(<number>), 0) * 100%);
   border-radius: var(--radius-full);
   background-color: var(--color-primary-bg);
 }

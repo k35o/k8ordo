@@ -10,6 +10,10 @@
   gap: calc(var(--spacing) * 1.5);
   border-radius: var(--radius-md);
   padding-block: calc(var(--spacing) * 1.5);
+  padding-inline-start: calc(
+    (attr(aria-level type(<integer>), 1) - 1) * var(--spacing) * 3 +
+      var(--spacing)
+  );
   padding-inline-end: calc(var(--spacing) * 3);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);

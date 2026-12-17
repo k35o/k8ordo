@@ -8,7 +8,7 @@ import {
   useMemo,
   useRef,
 } from 'react';
-import type { CSSProperties, FC, InputHTMLAttributes, Ref } from 'react';
+import type { FC, InputHTMLAttributes, Ref } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { chain } from '../../../helpers/chain';
@@ -129,18 +129,15 @@ export const Slider: FC<Props> = ({
   // Math.max(max - min, 1) だとスパンが 1 未満（例: 0〜0.4）のとき
   // range が 1 に丸められ、塗りの幅だけがネイティブのつまみ位置とズレる。
   const range = max > min ? max - min : 1;
-  const progress = ((currentValue - min) / range) * 100;
-  const clampedProgress = `${Math.min(Math.max(progress, 0), 100)}%`;
+  const progress = Math.min(Math.max((currentValue - min) / range, 0), 1);
 
   return (
-    <div
-      className={clsx(styles.root, disabledResolved && styles.disabled)}
-      style={{ '--slider-progress': clampedProgress } as CSSProperties}
-    >
+    <div className={clsx(styles.root, disabledResolved && styles.disabled)}>
       <span aria-hidden className={clsx(styles.track, highContrast.edge)}>
         <span
           aria-hidden
           className={clsx(styles.fill, invalid && styles.fillInvalid)}
+          data-progress={progress}
         />
       </span>
       <input

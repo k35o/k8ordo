@@ -18,7 +18,17 @@
   border-radius: var(--radius-full);
   background-color: var(--color-primary-bg);
   block-size: 100%;
-  inline-size: var(--progress-fill);
+  inline-size: calc(
+    (
+        attr(aria-valuenow type(<number>), 0) -
+          attr(aria-valuemin type(<number>), 0)
+      ) /
+      (
+        attr(aria-valuemax type(<number>), 100) -
+          attr(aria-valuemin type(<number>), 0)
+      ) *
+      100%
+  );
   transition-property: inline-size;
   transition-duration: var(--duration-fast);
   transition-timing-function: var(--easing-in-out);
