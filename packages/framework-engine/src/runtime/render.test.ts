@@ -17,13 +17,8 @@ type Rendered = ReactElement<{
 const nothing: FC = () => null;
 const components = new Map<string, FC>();
 // 同一性で stack を検証するので、ファイルごとに別のラッパーを作る
-const component = (file: string): FC => {
-  const existing = components.get(file);
-  if (existing !== undefined) return existing;
-  const made: FC = nothing.bind(null);
-  components.set(file, made);
-  return made;
-};
+const component = (file: string): FC =>
+  components.getOrInsertComputed(file, () => nothing.bind(null));
 
 const { tree } = parseRouteTree(['layout.tsx', 'products/[id]/page.tsx']);
 const routes = defineRoutes(buildTable(tree, component));

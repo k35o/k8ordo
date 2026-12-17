@@ -164,5 +164,5 @@ export const colorSchemeScriptHash = async (
     'SHA-256',
     new TextEncoder().encode(scriptFor(scheme)),
   );
-  return `'sha256-${btoa(String.fromCodePoint(...new Uint8Array(digest)))}'`;
+  return `'sha256-${new Uint8Array(digest).toBase64()}'`;
 };

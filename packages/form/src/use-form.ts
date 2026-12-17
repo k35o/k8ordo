@@ -418,11 +418,10 @@ export const useForm = <Definition extends FormDefinition>(
   const runCheck = useCallback(
     (control: HTMLInputElement | HTMLTextAreaElement, check: FieldCheck) => {
       const { name, value } = control;
-      let ticket = tickets.current.get(name);
-      if (ticket === undefined) {
-        ticket = { latest: 0, answered: null };
-        tickets.current.set(name, ticket);
-      }
+      const ticket = tickets.current.getOrInsertComputed(name, () => ({
+        latest: 0,
+        answered: null,
+      }));
       if (value === ticket.answered) {
         return;
       }
