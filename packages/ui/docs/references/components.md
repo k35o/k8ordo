@@ -2908,8 +2908,9 @@ Props (DropdownMenu.Trigger):
 
 ### ContextMenu
 
-A menu opened by right-clicking (or by the keyboard's context-menu key or
-Shift+F10) on an area, shown at the pointer. The inside is `DropdownMenu`'s —
+A menu opened by right-clicking an area (or by the keyboard's context-menu key
+or Shift+F10, or by pressing and holding it with a finger or a pen), shown at
+the pointer. The inside is `DropdownMenu`'s —
 `ContextMenu.Content`, `ContextMenu.Item` (`label` with `onAction` or `href`),
 and `ContextMenu.SubMenu` behave exactly like theirs — and only how it opens and
 where differ. When it closes from inside (an item, Escape), focus returns to
@@ -2919,9 +2920,25 @@ outside and Escape itself: on macOS and Linux the context menu opens as the
 right button goes down, and Firefox and WebKit would close an `auto` one as it
 comes up.
 
-`ContextMenu.Trigger` fills a slot: `renderItem` receives `onContextMenu` to
-put on the area. To open it from the keyboard, the area (or something in it)
-has to be able to take focus.
+A finger or a pen held still on the area for 500 ms opens it at the point
+pressed. Safari on iOS fires no `contextmenu` for a long press, so the menu
+times the press itself; where the browser does fire one (Chrome and Firefox
+on Android), whichever comes first opens the menu, once. The press is given up
+when it moves more than 10 px, lifts, is cancelled by the browser (a scroll
+begins), or a second finger touches. While it is held the area takes
+`user-select: none`, put back when the finger lifts, so the long press does
+not select the word under the finger. On a link or an image inside the area,
+iOS shows its own menu for it instead, and the menu does not open.
+
+`ContextMenu.Trigger` fills a slot: `renderItem` receives
+`ContextMenuTriggerProps` — `onContextMenu`, `onPointerDown`,
+`onPointerMove`, `onPointerUp` and `onPointerCancel` — to spread on the area.
+To open it from the keyboard, the area (or something in it) has to be able to
+take focus.
+
+Nothing on screen shows that the menu is there, so put the same actions
+somewhere visible as well, such as a `DropdownMenu` behind a button on the
+row.
 
 ```tsx
 import { ContextMenu } from '@k8ordo/ui';
@@ -2969,7 +2986,7 @@ Props (ContextMenu.SubMenu):
 
 Props (ContextMenu.Trigger):
 
-- `renderItem`: `(props: { onContextMenu: MouseEventHandler<HTMLElement>; }) => ReactElement` (required)
+- `renderItem`: `(props: ContextMenuTriggerProps) => ReactElement` (required)
 
 ## Layout
 
