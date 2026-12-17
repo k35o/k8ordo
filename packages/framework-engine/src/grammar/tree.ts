@@ -130,12 +130,7 @@ const build = (files: readonly string[]): RawDir => {
     if (segments.some((segment) => isHidden(segment))) continue;
     let current = root;
     for (const segment of segments) {
-      let next = current.dirs.get(segment);
-      if (next === undefined) {
-        next = emptyDir();
-        current.dirs.set(segment, next);
-      }
-      current = next;
+      current = current.dirs.getOrInsertComputed(segment, emptyDir);
     }
     current.files.set(basename, file);
   }

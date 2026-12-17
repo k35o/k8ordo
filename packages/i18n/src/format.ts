@@ -48,11 +48,7 @@ const cached = <L extends string, O extends object, T>(
   return (options) => {
     const locale = current();
     const key = `${locale}\u0000${JSON.stringify(options ?? {})}`;
-    const existing = made.get(key);
-    if (existing !== undefined) return existing;
-    const created = create(locale, options);
-    made.set(key, created);
-    return created;
+    return made.getOrInsertComputed(key, () => create(locale, options));
   };
 };
 

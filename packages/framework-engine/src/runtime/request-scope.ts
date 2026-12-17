@@ -45,7 +45,7 @@ const storage = new AsyncLocalStorage<Scope>();
 
 // CSP は nonce に 128 ビット以上の乱数を求める
 const freshNonce = (): string =>
-  btoa(String.fromCodePoint(...crypto.getRandomValues(new Uint8Array(16))));
+  crypto.getRandomValues(new Uint8Array(16)).toBase64();
 
 const POLICY = 'content-security-policy';
 

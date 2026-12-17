@@ -83,13 +83,12 @@ const patterns = new WeakMap<TextData, RegExp>();
 
 /** The `pattern` as the attribute applies it: the whole value, with the `v` flag. */
 export const patternOf = (field: TextData): RegExp | undefined => {
-  if (field.pattern === undefined) return undefined;
-  let compiled = patterns.get(field);
-  if (compiled === undefined) {
-    compiled = new RegExp(`^(?:${field.pattern})$`, 'v');
-    patterns.set(field, compiled);
-  }
-  return compiled;
+  const { pattern } = field;
+  if (pattern === undefined) return undefined;
+  return patterns.getOrInsertComputed(
+    field,
+    () => new RegExp(`^(?:${pattern})$`, 'v'),
+  );
 };
 
 /** Structural equality over what a reading produces. */

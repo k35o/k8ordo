@@ -1957,6 +1957,17 @@ A data table, as a compound component. `Table.EmptyState` is the row to put in
 digits at one width (`font-variant-numeric: tabular-nums`), so the numbers of a
 column line up.
 
+The header row stays in view, with no prop: once the scroll that holds the
+table — the page, a dialog's body, a chat pane — is scrolled past the top of
+the `Table.Head` row, the row is held at the top of that scroll, and it still
+moves sideways with the columns when the table scrolls horizontally. Under a
+fixed site header, give the scrolling element (`html` for the page) a
+`scroll-padding-block-start` of that header's height, and the row is held
+below it. At the end of the table the last rows do not push the row up: it is
+cut off from below as the table's bottom edge passes, and it slides under a
+`Table.Caption`. In vertical writing (`--writing: vertical`) the header row
+scrolls away with the table.
+
 ```tsx
 import { Table } from '@k8ordo/ui';
 
@@ -2081,6 +2092,8 @@ const [hiddenColumnIds, setHiddenColumnIds] = useState<string[]>([]);
   state when some are selected (`Checkbox`'s `indeterminate`). The first column
   is the row header (`th scope="row"`), and each row's checkbox is named after
   it ("Select row Aoki").
+- The header row, with its sort buttons and the header checkbox, stays in view
+  as `Table`'s does. The "Columns" menu above the table scrolls away with it.
 - `emptyState` is drawn in a row spanning the columns when `rows` is empty —
   pass an `EmptyState`.
 - Selected rows use `Table.Row`'s `selected`. For bulk actions, render your own

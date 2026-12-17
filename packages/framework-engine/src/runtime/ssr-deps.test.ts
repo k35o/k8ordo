@@ -307,17 +307,11 @@ const usingBuild = (
   };
   return {
     answer,
-    twice: (pathname) => {
-      let both = rendered.get(pathname);
-      if (both === undefined) {
-        both = (async (): Promise<Twice> => [
-          await renderedIn(await answer(pathname)),
-          await renderedIn(await answer(pathname)),
-        ])();
-        rendered.set(pathname, both);
-      }
-      return both;
-    },
+    twice: (pathname) =>
+      rendered.getOrInsertComputed(pathname, async (): Promise<Twice> => [
+        await renderedIn(await answer(pathname)),
+        await renderedIn(await answer(pathname)),
+      ]),
     manifest: () => {
       if (manifest === undefined) throw new Error('the fixture was not built');
       return manifest;

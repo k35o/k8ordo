@@ -297,13 +297,11 @@ const createPageStore = (def: PageState, page: PageInternals): Store => {
     const held = tree === null || tree === at ? undefined : left.get(tree);
     if (held === undefined) return core.getSnapshot(sig, keys);
     if (keys === null) return held.values;
-    let pick = held.picks.get(sig);
-    if (pick === undefined) {
-      pick = {};
+    return held.picks.getOrInsertComputed(sig, () => {
+      const pick: StateValues = {};
       for (const key of keys) pick[key] = held.values[key];
-      held.picks.set(sig, pick);
-    }
-    return pick;
+      return pick;
+    });
   };
 
   return {

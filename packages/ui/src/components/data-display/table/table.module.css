@@ -1,9 +1,17 @@
+/*
+ * 横スクロールの箱は縦にもスクロールコンテナになるので、見出しに
+ * position: sticky を付けてもこの箱に張り付くだけで、表を囲むスクロールには
+ * 張り付かない。代わりに、箱が外のスクロールの上端を越えた分だけ見出しの行を
+ * 下へずらす。その量を測るのがこの箱の view-timeline。
+ */
 .root {
+  isolation: isolate;
   width: 100%;
   overflow-x: auto;
   border: 1px solid var(--color-border-mute);
   border-radius: var(--radius-lg);
   background-color: var(--color-bg-base);
+  view-timeline: --table-root block;
 
   /* 縦書きでは表を横倒しにして、行を右から左へ並べる */
   @container style(--writing: vertical) {
@@ -11,6 +19,12 @@
     width: fit-content;
     height: fit-content;
   }
+}
+
+/* ずらした見出しが表の下へはみ出すと、横スクロールの箱が縦にもスクロール
+   してしまうので、縦のはみ出しだけを切る */
+.clip {
+  overflow-y: clip;
 }
 
 .table {
@@ -21,8 +35,51 @@
   line-height: var(--line-height-sm);
 }
 
-.head {
+/*
+ * ずらしても thead の背景と tr の区切り線は元の位置に残るので、背景は行に、
+ * 区切り線は見出しのセルの ::after に描く。WebKit は thead の z-index を
+ * 見ないので、本文の行の上に描くための z-index も行に付ける。
+ *
+ * スクロールに 1:1 で付いてくる位置であって動きではないので、
+ * prefers-reduced-motion でも止めない。
+ */
+.head > .row {
+  position: relative;
+  z-index: var(--z-index-raised);
+  border-block-end-width: 0;
   background-color: var(--color-bg-subtle);
+  animation: stick-to-scrollport linear both;
+  /* better-css-modules-disable-next-line pure/important -- a duration of 0 throws the header to the end of its move, out of the table, whatever the scroll; a page or a VRT tool that cuts every animation does it with an unlayered !important, which only a layered !important beats */
+  animation-duration: auto !important;
+  animation-timeline: --table-root;
+  /* 箱の枠線 1px の内側から、keyframes で動かす量と同じ長さだけ進めて、
+     スクロールと 1:1 にする */
+  animation-range: exit-crossing 1px exit-crossing 1000001px;
+
+  /* Chromium は横倒しの表の view-timeline を誤り、WebKit はずらした見出しを
+     別の位置に描くので、縦書きでは張り付けない */
+  @container style(--writing: vertical) {
+    animation-name: none;
+  }
+}
+
+@keyframes stick-to-scrollport {
+  to {
+    /* どの表の高さよりも長ければよい */
+    translate: 0 1000000px;
+  }
+}
+
+.head > .row > .headerCell {
+  position: relative;
+
+  &::after {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    border-block-end: 1px solid var(--color-border-mute);
+    content: '';
+  }
 }
 
 /* 行の区切りはブロックの終わりに引くので、横倒しの縦書きでは左に来る。最後の
@@ -92,6 +149,9 @@
 }
 
 .caption {
+  position: relative;
+  z-index: calc(var(--z-index-raised) * 2);
+  background-color: var(--color-bg-base);
   caption-side: bottom;
   padding-inline: calc(var(--spacing) * 4);
   padding-block: calc(var(--spacing) * 3);

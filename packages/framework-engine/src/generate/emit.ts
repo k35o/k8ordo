@@ -256,16 +256,14 @@ const createNamer = (): {
   const used = new Set<string>();
   return {
     names,
-    take: (file) => {
-      const existing = names.get(file);
-      if (existing !== undefined) return existing;
-      const base = sanitize(file);
-      let name = base;
-      for (let n = 2; used.has(name); n += 1) name = `${base}_${n}`;
-      used.add(name);
-      names.set(file, name);
-      return name;
-    },
+    take: (file) =>
+      names.getOrInsertComputed(file, () => {
+        const base = sanitize(file);
+        let name = base;
+        for (let n = 2; used.has(name); n += 1) name = `${base}_${n}`;
+        used.add(name);
+        return name;
+      }),
   };
 };
 
