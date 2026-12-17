@@ -1,8 +1,13 @@
+import { clsx } from 'clsx';
+import type { FC } from 'react';
 import { expect } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
+import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { Badge } from '../badge';
 import { Table } from './table';
+
+import styles from './table.stories.module.css';
 
 const meta = preview.meta({
   title: 'components/data-display/table',
@@ -163,5 +168,168 @@ export const SelectedRow = meta.story({
     await expect(
       getComputedStyle(selected as Element).backgroundColor,
     ).not.toBe(getComputedStyle(other as Element).backgroundColor);
+  },
+});
+
+const ITEMS = Array.from({ length: 30 }, (_, index) => ({
+  name: `品目 ${String(index + 1)}`,
+  amount: ((index + 1) * 120).toLocaleString('ja-JP'),
+}));
+
+const LongTable: FC<{ caption?: string }> = ({ caption }) => (
+  <Table.Root aria-label={caption === undefined ? '品目と金額' : undefined}>
+    {caption === undefined ? null : <Table.Caption>{caption}</Table.Caption>}
+    <Table.Head>
+      <Table.Row>
+        <Table.HeaderCell>品目</Table.HeaderCell>
+        <Table.HeaderCell align="end">金額</Table.HeaderCell>
+      </Table.Row>
+    </Table.Head>
+    <Table.Body>
+      {ITEMS.map((item) => (
+        <Table.Row key={item.name}>
+          <Table.Cell>{item.name}</Table.Cell>
+          <Table.Cell align="end">{item.amount}</Table.Cell>
+        </Table.Row>
+      ))}
+    </Table.Body>
+  </Table.Root>
+);
+
+const belowScrollportTop = (element: Element, scroller: Element): number =>
+  element.getBoundingClientRect().top -
+  (scroller.getBoundingClientRect().top + scroller.clientTop);
+
+/**
+ * 表を囲むスクロール（ふつうはページ）を下げても、見出しの行は見える範囲の
+ * 上端に残る。
+ */
+export const StickyHeader = meta.story({
+  render: () => (
+    <section
+      aria-label="表を囲むスクロール"
+      className={styles.scroller}
+      // oxlint-disable-next-line eslint-plugin-jsx-a11y/no-noninteractive-tabindex -- キーボードでもスクロールできるようにする
+      tabIndex={0}
+    >
+      <p className={styles.lead}>表の前の文</p>
+      <LongTable />
+    </section>
+  ),
+  play: async ({ canvas }) => {
+    const scroller = canvas.getByRole('region', { name: '表を囲むスクロール' });
+
+    scroller.scrollTop = 400;
+    await afterRenderingUpdate();
+
+    await expect(
+      belowScrollportTop(
+        canvas.getByRole('columnheader', { name: '品目' }),
+        scroller,
+      ),
+    ).toBeCloseTo(0, 0);
+  },
+});
+
+/**
+ * サイトの固定ヘッダーの下に付けるには、スクロールする要素（ページなら
+ * `html`）の `scroll-padding-block-start` にヘッダーの高さを書く。
+ */
+export const StickyHeaderBelowSiteHeader = meta.story({
+  render: () => (
+    <section
+      aria-label="表を囲むスクロール"
+      className={clsx(styles.scroller, styles.withSiteHeader)}
+      // oxlint-disable-next-line eslint-plugin-jsx-a11y/no-noninteractive-tabindex -- キーボードでもスクロールできるようにする
+      tabIndex={0}
+    >
+      <div className={styles.siteHeader}>サイトのヘッダー</div>
+      <LongTable />
+    </section>
+  ),
+  play: async ({ canvas }) => {
+    const scroller = canvas.getByRole('region', { name: '表を囲むスクロール' });
+
+    scroller.scrollTop = 400;
+    await afterRenderingUpdate();
+
+    await expect(
+      belowScrollportTop(
+        canvas.getByRole('columnheader', { name: '品目' }),
+        scroller,
+      ),
+    ).toBeCloseTo(40, 0);
+  },
+});
+
+/**
+ * 表の最後では、見出しは最後の行に押し上げられず、表の下端で下から切れて
+ * 消える。キャプションがあれば、見出しはその下に潜る。見出しが表の外へ
+ * はみ出しても、表の箱は縦にスクロールしない。
+ */
+export const HeaderSlidesUnderCaption = meta.story({
+  render: () => (
+    <section
+      aria-label="表を囲むスクロール"
+      className={styles.scroller}
+      // oxlint-disable-next-line eslint-plugin-jsx-a11y/no-noninteractive-tabindex -- キーボードでもスクロールできるようにする
+      tabIndex={0}
+    >
+      <LongTable caption="品目ごとの金額" />
+      <p className={styles.after}>表の後の文</p>
+    </section>
+  ),
+  play: async ({ canvas }) => {
+    const scroller = canvas.getByRole('region', { name: '表を囲むスクロール' });
+    const caption = canvas.getByText('品目ごとの金額');
+
+    scroller.scrollTop += belowScrollportTop(caption, scroller);
+    await afterRenderingUpdate();
+
+    const { left, top, width, height } = caption.getBoundingClientRect();
+    await expect(
+      document.elementFromPoint(left + width / 2, top + height / 2),
+    ).toBe(caption);
+
+    scroller.scrollTop = scroller.scrollHeight;
+    await afterRenderingUpdate();
+
+    const table = canvas.getByRole('table');
+    const box = [...scroller.children].find((child) => child.contains(table));
+    await expect(box?.scrollHeight).toBe(box?.clientHeight);
+  },
+});
+
+/**
+ * 縦書きでは見出しを張り付けず、表と一緒に流す。
+ */
+export const VerticalHeaderScrollsAway = meta.story({
+  parameters: {
+    writingMode: 'vertical',
+  },
+  render: () => (
+    <section
+      aria-label="表を囲むスクロール"
+      className={styles.scroller}
+      // oxlint-disable-next-line eslint-plugin-jsx-a11y/no-noninteractive-tabindex -- キーボードでもスクロールできるようにする
+      tabIndex={0}
+    >
+      <p className={styles.lead}>表の前の文</p>
+      <LongTable />
+    </section>
+  ),
+  play: async ({ canvas }) => {
+    const scroller = canvas.getByRole('region', { name: '表を囲むスクロール' });
+    const header = canvas.getByRole('columnheader', { name: '品目' });
+    // WebKit は横倒しの表のセルの位置を表の外に返すので、位置そのものではなく
+    // スクロールの前後の差を見る
+    const before = header.getBoundingClientRect();
+
+    scroller.scrollLeft = -400;
+    await afterRenderingUpdate();
+
+    const after = header.getBoundingClientRect();
+    await expect(after.right - before.right).toBeCloseTo(400, 0);
+    await expect(after.top - before.top).toBeCloseTo(0, 0);
   },
 });

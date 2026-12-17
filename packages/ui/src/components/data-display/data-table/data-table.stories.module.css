@@ -1,0 +1,4 @@
+.scroller {
+  block-size: calc(var(--spacing) * 60);
+  overflow: auto;
+}

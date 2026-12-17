@@ -8,9 +8,12 @@ import {
   finishChange,
 } from '../../../../.storybook/pending-change';
 import preview from '../../../../.storybook/preview';
+import { afterRenderingUpdate } from '../../../../.storybook/rendering';
 import { tokenColor } from '../../../../.storybook/tokens';
 import { EmptyState } from '../../feedback/empty-state';
 import { Badge } from '../badge';
+
+import styles from './data-table.stories.module.css';
 
 const meta = preview.meta({
   title: 'components/data-display/data-table',
@@ -317,5 +320,90 @@ export const Plain = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole('checkbox')).not.toBeInTheDocument();
     await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
+  },
+});
+
+const MANY_MEMBERS: Member[] = Array.from({ length: 30 }, (_, index) => ({
+  id: `n${String(index + 1)}`,
+  name: `メンバー ${String(index + 1)}`,
+  role: index % 3 === 0 ? 'デザイナー' : 'エンジニア',
+  projects: (index * 7) % 11,
+}));
+
+const ManyMembers = () => {
+  const [sort, setSort] = useState<DataTableSort | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [hiddenColumnIds, setHiddenColumnIds] = useState<string[]>([]);
+  return (
+    <DataTable
+      columns={COLUMNS}
+      getRowId={(member) => member.id}
+      hiddenColumnIds={hiddenColumnIds}
+      label="メンバー"
+      onHiddenColumnIdsChange={setHiddenColumnIds}
+      selectedIdsChangeAction={setSelectedIds}
+      sortChangeAction={setSort}
+      rows={sortMembers(MANY_MEMBERS, sort)}
+      selectedIds={selectedIds}
+      sort={sort}
+    />
+  );
+};
+
+/**
+ * 見出しの行は表を囲むスクロールの上端に残り、その下を流れる行のチェック
+ * ボックスより手前に描かれ、張り付いたまま並べ替えを受け付ける。表の上の
+ * 「表示する列」のボタンは残らない。
+ */
+export const StickyHeader = meta.story({
+  render: () => (
+    <section
+      aria-label="表を囲むスクロール"
+      className={styles.scroller}
+      // oxlint-disable-next-line eslint-plugin-jsx-a11y/no-noninteractive-tabindex -- キーボードでもスクロールできるようにする
+      tabIndex={0}
+    >
+      <ManyMembers />
+    </section>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const scroller = canvas.getByRole('region', { name: '表を囲むスクロール' });
+    const scrollportTop =
+      scroller.getBoundingClientRect().top + scroller.clientTop;
+    const header = canvas
+      .getByRole('checkbox', { name: 'すべての行を選択' })
+      .closest('th');
+    const rowBox = canvas
+      .getByRole('checkbox', { name: '行を選択 メンバー 10' })
+      .closest('label');
+    if (header === null || rowBox === null) {
+      throw new Error('チェックボックスの見出しか行の箱が見つからない');
+    }
+    const headerHeight = header.getBoundingClientRect().height;
+    const rowBoxRect = rowBox.getBoundingClientRect();
+
+    // 決まった量を送るだけでは、行の箱が見出しの真下に来ず重なりを確かめられない
+    scroller.scrollTop =
+      rowBoxRect.top + rowBoxRect.height / 2 - scrollportTop - headerHeight / 2;
+    await afterRenderingUpdate();
+
+    await expect(
+      header.getBoundingClientRect().top - scrollportTop,
+    ).toBeCloseTo(0, 0);
+    const { left, top, width, height } = rowBox.getBoundingClientRect();
+    await expect(
+      header.contains(
+        document.elementFromPoint(left + width / 2, top + height / 2),
+      ),
+    ).toBe(true);
+    await expect(
+      canvas.getByRole('button', { name: '表示する列' }).getBoundingClientRect()
+        .bottom,
+    ).toBeLessThan(scrollportTop);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'プロジェクト' }));
+    await expect(
+      canvas.getByRole('columnheader', { name: 'プロジェクト' }),
+    ).toHaveAttribute('aria-sort', 'ascending');
   },
 });

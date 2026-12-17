@@ -68,9 +68,11 @@ const COLOR = { base: styles.base, mute: styles.mute } as const;
 
 const Root: FC<RootProps> = ({ children, ...rest }) => (
   <div className={styles.root}>
-    <table {...rest} className={styles.table}>
-      {children}
-    </table>
+    <div className={styles.clip}>
+      <table {...rest} className={styles.table}>
+        {children}
+      </table>
+    </div>
   </div>
 );
 
