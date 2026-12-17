@@ -6,6 +6,7 @@ import type {
   ScalarData,
   TextData,
   TimeData,
+  TimeKind,
 } from './kinds';
 
 export type Issue = {
@@ -51,12 +52,9 @@ const isDate = (text: string): boolean => {
     number,
     number,
   ];
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return (
-    date.getUTCFullYear() === year &&
-    date.getUTCMonth() === month - 1 &&
-    date.getUTCDate() === day
-  );
+  // Temporal は HTML が認めない 0 年を受け付け、0 月と 0 日では投げるので先に除く
+  if (year < 1 || month < 1 || month > 12 || day < 1) return false;
+  return day <= Temporal.PlainYearMonth.from({ year, month }).daysInMonth;
 };
 
 export const isTimeText = (field: TimeData, text: string): boolean => {
@@ -66,18 +64,20 @@ export const isTimeText = (field: TimeData, text: string): boolean => {
   return rest.length === 0 && isDate(date) && TIME.test(time);
 };
 
-// '09:00' と '09:00:00' を文字のまま比べると短いほうが小さくなるので、秒と
-// その端数を埋めてから比べる
-const comparable = (text: string): string =>
-  text.replace(
-    /(\d{2}:\d{2})(:\d{2})?(\.\d{1,3})?$/u,
-    (
-      _: string,
-      minutes: string,
-      seconds: string | undefined,
-      fraction: string | undefined,
-    ) => `${minutes}${seconds ?? ':00'}${(fraction ?? '.').padEnd(4, '0')}`,
-  );
+const compareTimes = (kind: TimeKind, a: string, b: string): number => {
+  switch (kind) {
+    case 'date':
+      return Temporal.PlainDate.compare(a, b);
+    case 'time':
+      return Temporal.PlainTime.compare(a, b);
+    case 'datetime':
+      return Temporal.PlainDateTime.compare(a, b);
+    default: {
+      const unexpected: never = kind;
+      throw new TypeError(`read: unknown kind ${JSON.stringify(unexpected)}`);
+    }
+  }
+};
 
 const patterns = new WeakMap<TextData, RegExp>();
 
@@ -214,11 +214,11 @@ const parseScalar = (
       if (typeof input !== 'string' || !isTimeText(field, input)) {
         return 'badInput';
       }
-      const text = comparable(input);
-      if (field.min !== undefined && text < comparable(field.min)) {
+      const kind = field['~kind'];
+      if (field.min !== undefined && compareTimes(kind, input, field.min) < 0) {
         return 'rangeUnderflow';
       }
-      if (field.max !== undefined && text > comparable(field.max)) {
+      if (field.max !== undefined && compareTimes(kind, input, field.max) > 0) {
         return 'rangeOverflow';
       }
       return { value: input };
