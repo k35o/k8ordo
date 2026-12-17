@@ -20,7 +20,6 @@ import {
   addMonths,
   clampDate,
   endOfMonth,
-  formatDate,
   isIsoDate,
   isSameMonth,
   isWithin,
@@ -29,6 +28,7 @@ import {
   startOfMonth,
   startOfWeek,
   subscribeToDateChange,
+  toPlainDate,
 } from '../../../internal/iso-date';
 import { useChangeAction } from '../../_internal/change-action';
 import { IconButton } from '../../buttons/icon-button';
@@ -77,8 +77,6 @@ export const Calendar: FC<Props> = (props) => (
 const orUndefined = (value: string | undefined): string | undefined =>
   value !== undefined && isIsoDate(value) ? value : undefined;
 
-const readToday = () => localToday(new Date());
-
 const CalendarBody: FC<Props> = ({
   value,
   defaultValue,
@@ -104,25 +102,19 @@ const CalendarBody: FC<Props> = ({
     dayNumber,
   } = useMemo(
     () => ({
-      // getWeekInfo の firstDay は ISO の表し方（1 = 月 … 7 = 日）。iso-date.ts の
-      // 表し方（Date#getUTCDay と同じ 0 = 日 … 6 = 土）に合わせる
-      firstDay: new Intl.Locale(locale).getWeekInfo().firstDay % 7,
+      firstDay: new Intl.Locale(locale).getWeekInfo().firstDay,
       monthFormat: new Intl.DateTimeFormat(locale, {
         year: 'numeric',
         month: 'long',
-        timeZone: 'UTC',
       }),
       dayFormat: new Intl.DateTimeFormat(locale, {
         dateStyle: 'full',
-        timeZone: 'UTC',
       }),
       weekdayShort: new Intl.DateTimeFormat(locale, {
         weekday: 'short',
-        timeZone: 'UTC',
       }),
       weekdayLong: new Intl.DateTimeFormat(locale, {
         weekday: 'long',
-        timeZone: 'UTC',
       }),
       dayNumber: new Intl.NumberFormat(locale, { useGrouping: false }),
     }),
@@ -132,7 +124,7 @@ const CalendarBody: FC<Props> = ({
   const min = orUndefined(minProp);
   const max = orUndefined(maxProp);
   // 今日は時計という外部の値なので、描画の中で読み捨てずに購読し、日付が変わったら描き直す
-  const today = useSyncExternalStore(subscribeToDateChange, readToday);
+  const today = useSyncExternalStore(subscribeToDateChange, localToday);
   const shown = useChangeAction({
     value,
     defaultValue: defaultValue ?? '',
@@ -172,7 +164,7 @@ const CalendarBody: FC<Props> = ({
 
   const weeks = monthWeeks(focused, firstDay);
   const weekdays = Array.from({ length: 7 }, (_, index) =>
-    formatDate(addDays(startOfWeek(today, firstDay), index)),
+    toPlainDate(addDays(startOfWeek(today, firstDay), index)),
   );
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTableElement>) => {
@@ -212,7 +204,7 @@ const CalendarBody: FC<Props> = ({
           <ChevronLeftIcon size="sm" />
         </IconButton>
         <p aria-live="polite" className={styles.month} id={labelId}>
-          {monthFormat.format(formatDate(focused))}
+          {monthFormat.format(toPlainDate(focused))}
         </p>
         <IconButton
           aria-disabled={!canGoNext}
@@ -240,7 +232,7 @@ const CalendarBody: FC<Props> = ({
               <th
                 abbr={weekdayLong.format(weekday)}
                 className={styles.weekday}
-                key={weekday.getTime()}
+                key={weekday.toString()}
                 scope="col"
               >
                 {weekdayShort.format(weekday)}
@@ -273,7 +265,7 @@ const CalendarBody: FC<Props> = ({
                       aria-disabled={
                         selectable && !shown.busy ? undefined : true
                       }
-                      aria-label={dayFormat.format(formatDate(date))}
+                      aria-label={dayFormat.format(toPlainDate(date))}
                       className={clsx(
                         styles.day,
                         focusRing.ringNoBorder,
