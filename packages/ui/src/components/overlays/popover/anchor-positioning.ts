@@ -24,3 +24,24 @@ export const contentAnchorClass = (
   flipDisabled: boolean,
 ): string =>
   clsx(styles.anchored, PLACEMENT[placement], !flipDisabled && styles.flip);
+
+const WRITING_MODE = new Map([
+  ['horizontal-tb', styles.horizontalTb],
+  ['vertical-rl', styles.verticalRl],
+  ['vertical-lr', styles.verticalLr],
+  ['sideways-rl', styles.sidewaysRl],
+  ['sideways-lr', styles.sidewaysLr],
+]);
+
+export type Flow = {
+  direction: 'ltr' | 'rtl';
+  writingModeClass: string | undefined;
+};
+
+export const flowOf = (element: Element): Flow => {
+  const { direction, writingMode } = getComputedStyle(element);
+  return {
+    direction: direction === 'rtl' ? 'rtl' : 'ltr',
+    writingModeClass: WRITING_MODE.get(writingMode),
+  };
+};

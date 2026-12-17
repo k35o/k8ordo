@@ -11,6 +11,12 @@
   }
 }
 
+/* 流れの外に置き、置いた場所の並びに隙間を作らない。display: contents に
+   しないのは、Firefox がそれを popover の親として扱わないため */
+.flow {
+  position: absolute;
+}
+
 .surface {
   border-radius: var(--radius-lg);
   background-color: var(--color-bg-raised);

@@ -86,17 +86,13 @@ export const OpensAtThePointer = meta.story({
   },
 });
 
-// 右から左の文書では、メニューは指した点から左へ広がる。Firefox は、左から右の
-// 文書の一部だけを右から左にするとアンカーの位置をずらすので、文書ごと切り替える
+// ページの一部を右から左にすると、その中のメニューは指した点から左へ広がる
 export const OpensAtThePointerRightToLeft = meta.story({
-  beforeEach: () => {
-    const root = document.documentElement;
-    const previous = root.dir;
-    root.dir = 'rtl';
-    return () => {
-      root.dir = previous;
-    };
-  },
+  render: () => (
+    <div dir="rtl">
+      <FileArea />
+    </div>
+  ),
   play: async ({ canvas }) => {
     const area = areaOf(canvas);
     const rect = area.getBoundingClientRect();

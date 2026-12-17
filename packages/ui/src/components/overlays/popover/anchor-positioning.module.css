@@ -104,3 +104,23 @@
 .rightEnd {
   position-area: right span-self-y-start;
 }
+
+.horizontalTb {
+  writing-mode: horizontal-tb;
+}
+
+.verticalRl {
+  writing-mode: vertical-rl;
+}
+
+.verticalLr {
+  writing-mode: vertical-lr;
+}
+
+.sidewaysRl {
+  writing-mode: sideways-rl;
+}
+
+.sidewaysLr {
+  writing-mode: sideways-lr;
+}

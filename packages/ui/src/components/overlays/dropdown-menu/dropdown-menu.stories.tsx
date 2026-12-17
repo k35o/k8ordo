@@ -549,24 +549,16 @@ const textSideOf = (item: HTMLElement): 'left' | 'right' => {
 };
 
 /**
- * 右から左の文書では、メニューはトリガーの右端（始まりの端）に揃い、項目の
- * 文字は右に寄る。サブメニューは左に開き、ArrowLeft で開いて ArrowRight で
- * 閉じる。矢印の印も左を向く。
+ * ページの一部を右から左にすると、その中のメニューはトリガーの右端（始まりの
+ * 端）に揃い、項目の文字は右に寄る。サブメニューは左に開き、ArrowLeft で開いて
+ * ArrowRight で閉じる。矢印の印も左を向く。
  */
 export const RightToLeft = meta.story({
-  // Firefox は、左から右の文書の一部だけを右から左にすると、アンカーの位置を
-  // ずらす（物理の span-right でも）。文書ごと右から左にして確かめる
-  beforeEach: () => {
-    const root = document.documentElement;
-    const previous = root.dir;
-    root.dir = 'rtl';
-    return () => {
-      root.dir = previous;
-    };
-  },
   // 右端に置くと、はみ出して反転しただけでも右端に揃うので、右に余白を空ける
   render: () => (
-    <div style={{ paddingInlineStart: '240px' }}>{menuWithSubMenu}</div>
+    <div dir="rtl" style={{ paddingInlineStart: '240px' }}>
+      {menuWithSubMenu}
+    </div>
   ),
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole('button', { name: '操作' });
@@ -631,6 +623,10 @@ export const VerticalWriting = meta.story({
     await waitFor(() => {
       expect(edit).toHaveFocus();
     });
+    expect(menuOf(edit).getBoundingClientRect().right).toBeCloseTo(
+      trigger.getBoundingClientRect().right,
+      0,
+    );
 
     await userEvent.keyboard('{ArrowLeft}');
     const subTrigger = screen.getByRole('menuitem', { name: '共有' });
@@ -650,6 +646,10 @@ export const VerticalWriting = meta.story({
     });
     expect(menuOf(copy).getBoundingClientRect().top).toBeGreaterThanOrEqual(
       menuOf(edit).getBoundingClientRect().bottom,
+    );
+    expect(menuOf(copy).getBoundingClientRect().right).toBeCloseTo(
+      subTrigger.getBoundingClientRect().right,
+      0,
     );
 
     await userEvent.keyboard('{ArrowLeft}');
@@ -867,8 +867,6 @@ export const SubMenuSafeTriangleDebug = meta.story({
  * 三角形はポインタからサブメニューの上の辺へ広がる。
  */
 export const SubMenuSafeTriangleDebugVertical = meta.story({
-  // Firefox は、横書きの文書の一部だけを縦書きにすると、アンカーの位置を
-  // ずらす。文書ごと縦書きにして見る
   beforeEach: () => {
     const root = document.documentElement;
     root.classList.add('writing-v');
