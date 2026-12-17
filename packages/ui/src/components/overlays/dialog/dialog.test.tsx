@@ -66,6 +66,36 @@ describe('Dialog を開いたページ', () => {
   });
 });
 
+const inlineEdges = (element: Element) => {
+  const { left, right } = element.getBoundingClientRect();
+  return { left, right };
+};
+
+describe('下から出す Dialog', () => {
+  // ページの幅はウィンドウからルートのスクロールバーの溝を引いた幅なので、
+  // ウィンドウではなく body の端と比べる。溝が幅を持つのは CI の Linux の Chromium
+  it.each(['ltr', 'rtl'] as const)(
+    '%s の文書で、ページの幅に収まる',
+    async (dir) => {
+      document.documentElement.dir = dir;
+      onTestFinished(() => {
+        document.documentElement.removeAttribute('dir');
+      });
+      await render(
+        <Dialog defaultOpen label="設定" side="bottom">
+          <p>本文の段落</p>
+        </Dialog>,
+      );
+      const dialog = page.getByRole('dialog', { name: '設定' });
+      await expect.element(dialog).toBeVisible();
+
+      expect(inlineEdges(dialog.element())).toStrictEqual(
+        inlineEdges(document.body),
+      );
+    },
+  );
+});
+
 // 押してから離すまでの間に要素をまたぐ操作は、ストーリーの合成のポインタでは
 // 起きない（click の届き先をブラウザが決めない）ので、本物の入力で確かめる。
 describe('Dialog の背景を押して閉じる', () => {

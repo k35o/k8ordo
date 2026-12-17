@@ -58,10 +58,14 @@
   }
 }
 
+/*
+ * 端に寄せる面の幅を 100vw で書かないのは、ルートの scrollbar-gutter が残す
+ * 溝を 100vw に含めるエンジン（Firefox）があり、面が溝の幅だけはみ出すため
+ */
 .bottom {
   margin-top: auto;
-  width: 100vw;
-  max-width: 100vw;
+  width: 100%;
+  max-width: none;
   border-top-left-radius: var(--radius-lg);
   border-top-right-radius: var(--radius-lg);
   translate: 0 100%;
@@ -71,7 +75,7 @@
   margin-left: auto;
   height: 100svh;
   max-height: none;
-  width: 100vw;
+  width: 100%;
   max-width: 24rem;
   border-top-left-radius: var(--radius-lg);
   border-bottom-left-radius: var(--radius-lg);
@@ -83,7 +87,7 @@
   margin-right: auto;
   height: 100svh;
   max-height: none;
-  width: 100vw;
+  width: 100%;
   max-width: 24rem;
   border-top-right-radius: var(--radius-lg);
   border-bottom-right-radius: var(--radius-lg);
