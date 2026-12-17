@@ -4,13 +4,12 @@
   inline-size: 100%;
 }
 
-/* 1 枚目の割合は、描画のたびに JS が --panels-size に書く */
 .horizontal {
-  grid-template-columns: var(--panels-size) auto minmax(0, 1fr);
+  grid-template-columns: attr(data-size %, 50%) auto minmax(0, 1fr);
 }
 
 .vertical {
-  grid-template-rows: var(--panels-size) auto minmax(0, 1fr);
+  grid-template-rows: attr(data-size %, 50%) auto minmax(0, 1fr);
 }
 
 .panel {

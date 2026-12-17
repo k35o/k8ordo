@@ -1,0 +1,6 @@
+/* 点は画面の座標（clientX / clientY）なので、物理の left / top に置く */
+.point {
+  position: fixed;
+  left: attr(data-x px, 0);
+  top: attr(data-y px, 0);
+}

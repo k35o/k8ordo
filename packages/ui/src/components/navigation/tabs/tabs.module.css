@@ -6,9 +6,11 @@
   padding: calc(var(--spacing) * 0.5);
 }
 
-/* 罫は block 軸の終わり（横書きは下、縦書きは左）に引く */
+/* 罫は block 軸の終わり（横書きは下、縦書きは左）に引く。anchor の名前は
+   どの Tabs でも同じなので、解決をこの tablist の中に閉じる */
 .list {
   position: relative;
+  anchor-scope: --selected-tab;
   display: flex;
   overflow-x: auto;
   overflow-y: hidden;
@@ -31,6 +33,7 @@
  */
 .indicator {
   position: absolute;
+  position-anchor: --selected-tab;
   inset-inline-start: anchor(self-start);
   inset-inline-end: anchor(self-end);
   inset-block-start: calc(anchor(self-end) - var(--spacing) * 0.5);
@@ -60,6 +63,10 @@
     fill, stroke;
   transition-duration: var(--duration-fast);
   transition-timing-function: var(--easing-out);
+
+  &[aria-selected='true'] {
+    anchor-name: --selected-tab;
+  }
 }
 
 @media (hover: hover) {

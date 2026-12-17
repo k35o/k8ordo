@@ -5,11 +5,10 @@ import { highlight } from './highlight';
 const linesOf = (html: string): string[] =>
   [...html.matchAll(/<span class="line"[^>]*>/gu)].map((match) => match[0]);
 
-// 文字色（背景色ではない）の light-dark() の組
 const textColorsOf = (html: string): Array<{ light: string; dark: string }> =>
   [
     ...html.matchAll(
-      /(?<!background-)color:light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)/giu,
+      /data-color="light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)"/giu,
     ),
   ].map(([, light = '', dark = '']) => ({ light, dark }));
 
@@ -29,6 +28,15 @@ describe('highlight', () => {
 
     expect(html).not.toContain('background-color');
     expect(html).toContain('<pre class="shiki shiki-themes one-light plastic"');
+  });
+
+  it('style-src を書いたページでも色が付くよう、style 属性を書かない', async () => {
+    const html = await highlight('if (a) {\n    run();\n}', {
+      lang: 'ts',
+      callouts: { 2: '注記' },
+    });
+
+    expect(html).not.toContain('style=');
   });
 
   it('トークンの色は k8o のブログと同じ one-light と plastic のまま使う', async () => {
@@ -126,7 +134,7 @@ describe('highlight', () => {
       callouts: { 2: '字下げに揃う' },
     });
 
-    expect(html).toContain('style="--callout-indent:4ch"');
+    expect(html).toContain('data-indent="4"');
   });
 
   it('同じ行に印と注記を両方付けられる', async () => {

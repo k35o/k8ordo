@@ -38,6 +38,7 @@
   border-radius: var(--radius-lg);
   border-width: 1px;
   border-color: var(--color-border-base);
+  background-color: attr(data-color type(<color>), transparent);
   forced-color-adjust: none;
 
   @media (forced-colors: active) {
@@ -90,6 +91,10 @@
 }
 
 .channels {
+  --hue: attr(data-hue type(<number>), 0);
+  --saturation: attr(data-saturation %, 0%);
+  --lightness: attr(data-lightness %, 50%);
+
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
@@ -114,7 +119,6 @@
   opacity: 0.5;
 }
 
-/* 溝のグラデーションは style 属性で描き、向きだけを書字の向きから引く */
 .track {
   --track-direction: to right;
 
@@ -126,6 +130,39 @@
 
 .track:where(:dir(rtl), [dir='rtl'], [dir='rtl'] *) {
   --track-direction: to left;
+}
+
+.hueTrack {
+  /* better-css-modules-disable-next-line tokens/color -- the track draws the hue circle itself, which is no token */
+  background-image: linear-gradient(
+    var(--track-direction),
+    hsl(0 100% 50%),
+    hsl(60 100% 50%),
+    hsl(120 100% 50%),
+    hsl(180 100% 50%),
+    hsl(240 100% 50%),
+    hsl(300 100% 50%),
+    hsl(360 100% 50%)
+  );
+}
+
+.saturationTrack {
+  /* better-css-modules-disable-next-line tokens/color -- the track draws the saturation of the chosen hue and lightness, which is no token */
+  background-image: linear-gradient(
+    var(--track-direction),
+    hsl(var(--hue) 0% var(--lightness)),
+    hsl(var(--hue) 100% var(--lightness))
+  );
+}
+
+.lightnessTrack {
+  /* better-css-modules-disable-next-line tokens/color -- the track draws the lightness of the chosen hue and saturation, which is no token */
+  background-image: linear-gradient(
+    var(--track-direction),
+    hsl(var(--hue) var(--saturation) 0%),
+    hsl(var(--hue) var(--saturation) 50%),
+    hsl(var(--hue) var(--saturation) 100%)
+  );
 }
 
 .swatches {
@@ -140,6 +177,7 @@
   border-radius: var(--radius-md);
   border-width: 1px;
   border-color: var(--color-border-base);
+  background-color: attr(data-color type(<color>), transparent);
   forced-color-adjust: none;
 
   @media (forced-colors: active) {

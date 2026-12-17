@@ -69,19 +69,21 @@ type Props = BaseProps & (ControlledProps | UncontrolledProps);
 // 色が無いあいだのつまみの位置。灰色なので、彩度を上げると色相が見える
 const EMPTY: Hsl = { h: 0, s: 0, l: 50 };
 
-const HUE_STOPS = [0, 60, 120, 180, 240, 300, 360]
-  .map((hue) => `hsl(${String(hue)} 100% 50%)`)
-  .join(', ');
+const TRACK = {
+  hue: styles.hueTrack,
+  saturation: styles.saturationTrack,
+  lightness: styles.lightnessTrack,
+} as const;
 
 const Channel: FC<{
   label: string;
   value: number;
   max: number;
   unit: string;
-  stops: string;
+  track: keyof typeof TRACK;
   disabled: boolean;
   onChange: (value: number) => void;
-}> = ({ label, value, max, unit, stops, disabled, onChange }) => {
+}> = ({ label, value, max, unit, track, disabled, onChange }) => {
   const id = useId();
   return (
     <>
@@ -91,10 +93,7 @@ const Channel: FC<{
       <div className={clsx(styles.channel, disabled && styles.channelDisabled)}>
         <span
           aria-hidden
-          className={clsx(styles.track, highContrast.edge)}
-          style={{
-            backgroundImage: `linear-gradient(var(--track-direction), ${stops})`,
-          }}
+          className={clsx(styles.track, TRACK[track], highContrast.edge)}
         />
         {/* 色は文字の欄が持ち、その欄は再読み込みで戻らない。つまみだけ戻ると別の色を指す */}
         <input
@@ -265,7 +264,7 @@ export const ColorPicker: FC<Props> = ({
               styles.preview,
               shown === null && styles.previewEmpty,
             )}
-            style={shown === null ? undefined : { backgroundColor: shown }}
+            data-color={shown ?? undefined}
           />
         </span>
         <input
@@ -296,7 +295,12 @@ export const ColorPicker: FC<Props> = ({
           type="text"
         />
       </div>
-      <div className={styles.channels}>
+      <div
+        className={styles.channels}
+        data-hue={hsl.h}
+        data-lightness={hsl.l}
+        data-saturation={hsl.s}
+      >
         <Channel
           disabled={locked}
           label={messages.colorPickerHue}
@@ -304,7 +308,7 @@ export const ColorPicker: FC<Props> = ({
           onChange={(h) => {
             apply({ ...hsl, h });
           }}
-          stops={HUE_STOPS}
+          track="hue"
           unit="°"
           value={hsl.h}
         />
@@ -315,7 +319,7 @@ export const ColorPicker: FC<Props> = ({
           onChange={(s) => {
             apply({ ...hsl, s });
           }}
-          stops={`hsl(${String(hsl.h)} 0% ${String(hsl.l)}%), hsl(${String(hsl.h)} 100% ${String(hsl.l)}%)`}
+          track="saturation"
           unit="%"
           value={hsl.s}
         />
@@ -326,7 +330,7 @@ export const ColorPicker: FC<Props> = ({
           onChange={(l) => {
             apply({ ...hsl, l });
           }}
-          stops={`hsl(${String(hsl.h)} ${String(hsl.s)}% 0%), hsl(${String(hsl.h)} ${String(hsl.s)}% 50%), hsl(${String(hsl.h)} ${String(hsl.s)}% 100%)`}
+          track="lightness"
           unit="%"
           value={hsl.l}
         />
@@ -344,13 +348,12 @@ export const ColorPicker: FC<Props> = ({
                 aria-label={swatch.label}
                 aria-pressed={hex === shown}
                 className={clsx(styles.swatch, focusRing.ringNoBorder)}
-
+                data-color={hex}
                 disabled={locked}
                 key={swatch.value}
                 onClick={() => {
                   apply(hexToHsl(hex, hsl.h), hex);
                 }}
-                style={{ backgroundColor: hex }}
                 type="button"
               />
             );

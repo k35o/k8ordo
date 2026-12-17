@@ -37,8 +37,8 @@
 }
 
 /*
- * shiki が組んだ HTML。行の印（data-mark）と注記（data-callout）は、
- * CodeBlock の変換器が付ける。
+ * shiki が組んだ HTML。トークンの色（data-color）、行の印（data-mark）、
+ * 注記（data-callout）は、CodeBlock の変換器が付ける。
  */
 .code {
   min-width: 0;
@@ -51,6 +51,10 @@
       font-size: var(--font-size-sm);
       line-height: var(--line-height-loose);
       tab-size: 2;
+    }
+
+    [data-color] {
+      color: attr(data-color type(<color>), currentcolor);
     }
 
     /* 強制カラーでは box-shadow が消えるので、フォーカスは outline で描く */
@@ -147,9 +151,8 @@
       position: relative;
       display: inline-block;
       margin-block: calc(var(--spacing-em) * 2.4) calc(var(--spacing-em) * 1.2);
-      /* better-css-modules-disable-next-line tokens/spacing -- --callout-indent is the indent of the annotated line, which the highlighter writes in ch for each callout */
       margin-inline-start: calc(
-        (calc(var(--spacing-em) * 4.8) + var(--callout-indent)) / 0.9
+        (calc(var(--spacing-em) * 4.8) + attr(data-indent ch, 0ch)) / 0.9
       );
       padding: calc(var(--spacing-em) * 2) calc(var(--spacing-em) * 4);
       /* 強制カラーでは地が消えるので、透明な枠をシステムの色で残す */

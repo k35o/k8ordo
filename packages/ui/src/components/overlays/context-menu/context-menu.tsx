@@ -19,6 +19,8 @@ import { MenuContextProvider } from '../dropdown-menu/hooks';
 import { PopoverBase } from '../popover';
 import { usePopoverContext, usePopoverToggle } from '../popover/hooks';
 
+import styles from './context-menu.module.css';
+
 const [ContextMenuProvider, useContextMenu] = createSafeContext<{
   openAt: (point: Point, returnFocusTo: HTMLElement | null) => void;
 }>('ContextMenu: no <ContextMenu.Root> above it');
@@ -118,8 +120,10 @@ const MenuRoot: FC<PropsWithChildren> = ({ children }) => {
         {/* メニューを出す点。Popover はここを anchor にし、画面からはみ出せば反転する */}
         <span
           aria-hidden
+          className={styles.point}
+          data-x={point.x}
+          data-y={point.y}
           ref={setTriggerRef}
-          style={{ position: 'fixed', left: point.x, top: point.y }}
         />
         {children}
       </MenuContextProvider>

@@ -99,6 +99,17 @@ export const Invalid = meta.story({
   },
 });
 
+const filledShare = (slider: HTMLElement) => {
+  const track = slider.previousElementSibling;
+  const filled = track?.firstElementChild ?? null;
+  if (track === null || filled === null) {
+    throw new Error('no track before the slider');
+  }
+  return (
+    filled.getBoundingClientRect().width / track.getBoundingClientRect().width
+  );
+};
+
 // スパンが 1 未満（例: OKLCH の C は 0〜0.4）でも、塗りの進捗が
 // ネイティブのつまみ位置と一致することを保証する回帰テスト。
 // 0.2 / 0.4 = 50% になる（旧実装では range が 1 に丸められ 20% にズレていた）。
@@ -110,11 +121,7 @@ export const FractionalRange = meta.story({
     defaultValue: 0.2,
   },
   play: async ({ canvas }) => {
-    const slider = canvas.getByRole('slider');
-    const wrapper = slider.parentElement;
-    await expect(wrapper?.style.getPropertyValue('--slider-progress')).toBe(
-      '50%',
-    );
+    await expect(filledShare(canvas.getByRole('slider'))).toBeCloseTo(0.5);
   },
 });
 
@@ -161,11 +168,7 @@ export const FollowsReset = meta.story({
     slider.form?.reset();
 
     await expect(slider).toHaveValue('50');
-    await waitFor(() =>
-      expect(
-        slider.parentElement?.style.getPropertyValue('--slider-progress'),
-      ).toBe('50%'),
-    );
+    await waitFor(() => expect(filledShare(slider)).toBeCloseTo(0.5));
   },
 });
 
