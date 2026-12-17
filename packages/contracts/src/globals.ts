@@ -1,4 +1,5 @@
 import type { LocaleSource, LocaleStorage, RegisteredSet } from './locale';
+import type { PageChange } from './page-change';
 
 /**
  * A value kept on `globalThis` under a registry symbol. Every copy of every
@@ -55,6 +56,14 @@ export const localeSourcesSlot: Slot<Map<unknown, LocaleSource>> = slot(
  */
 export const hydratingPathnameSlot: Slot<string> = slot(
   '@k8ordo/i18n/hydrating-pathname',
+);
+
+/**
+ * The page change `@k8ordo/router` is loading with its URL not committed,
+ * which `@k8ordo/state` reads. One per document, as the navigation is.
+ */
+export const pageChangeSlot: Slot<PageChange> = slot(
+  '@k8ordo/router/page-change',
 );
 
 /** `@k8ordo/ui`'s registered dictionaries, by locale. */

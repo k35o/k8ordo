@@ -43,8 +43,13 @@ pnpm check         # check:write to auto-fix
   framework and `browserPathname`; the router re-exports `withBase` for a
   path outside its table), which navigations the router intercepts
   (`routerIntercepts`: the router, and state's `mountPageUrl`, which stands
-  in for it in a test), the brand on `notFound()` (two copies of the
-  router), and how the current locale is set and read: `acceptLocale` takes
+  in for it in a test; a navigation carrying `DOCUMENT_HAND_OVER` as its
+  `info` is one the router handed to the browser), whether a page change
+  is loading before its URL commits (`startPageChange`, which the router
+  calls, and `pageChangeLoading` and `subscribePageChange`, which state
+  reads, so a page state writes nothing to the URL meanwhile), the brands
+  on `notFound()` and on what a host's `load` answers instead of a page
+  (`DETOUR_BRAND`; two copies of the router), and how the current locale is set and read: `acceptLocale` takes
   the `locale` a route's params declaration read as the current one on a
   server, if the registered set has it (`enterWith`, in whatever async
   context the caller runs — the framework's `parseParams` calls it in each
@@ -88,8 +93,10 @@ src/
   request-seed.ts   RequestSeed, STATE_COOKIE_PREFIX, stateCookies
   request-seed-context.ts  RequestSeedContext, the seed a tree renders first with ('use client')
   pathname.ts       normalizePathname, withBase, withoutBase
-  navigation.ts     routerIntercepts, NavigationFacts
+  navigation.ts     routerIntercepts, NavigationFacts, DOCUMENT_HAND_OVER
+  page-change.ts    startPageChange, pageChangeLoading, subscribePageChange: a page change loading before its URL commits
   not-found.ts      NOT_FOUND_BRAND
+  detour.ts         DETOUR_BRAND, the brand on redirectTo() and loadDocument()
   targets.ts        newlyAvailableTargets, Targets: the browsers Baseline has newly available, as Vite's targets
   color-scheme.ts   COLOR_SCHEME_ATTRIBUTE, the attribute that pins the colour scheme
   index.ts
