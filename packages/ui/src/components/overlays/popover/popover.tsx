@@ -22,7 +22,7 @@ import { readWritingMode } from '../../../hooks';
 import type { WritingMode } from '../../../hooks';
 import { usePopoverFocus } from '../../../internal/popover-focus';
 import type { Placement } from '../../../types/variables';
-import { getContentAnchorStyle } from './anchor-positioning';
+import { contentAnchorClass } from './anchor-positioning';
 import { pushEscapeLayer } from './escape-stack';
 import {
   PopoverProvider,
@@ -282,6 +282,7 @@ export const Content: FC<{
       className={clsx(
         styles.root,
         animation === 'fade' ? styles.fade : styles.scale,
+        contentAnchorClass(placement, flipDisabled),
         writingClass,
         anchoredClassName,
       )}
@@ -289,7 +290,6 @@ export const Content: FC<{
       onBlur={moveFocus ? handleFocusOut : undefined}
       popover={popover}
       ref={popoverRef}
-      style={getContentAnchorStyle(placement, flipDisabled)}
     >
       {renderItem(itemProps)}
     </div>

@@ -1,0 +1,106 @@
+/*
+ * UA の [popover] は inset:0 / margin:auto で中央寄せするので、position-area で
+ * 置けるよう打ち消す。UA の overflow:auto は内側の影と角丸を切るので visible に
+ * 戻し、地（OS の配色に従う Canvas で、アプリの data-color-scheme と食い違う）・
+ * 枠・余白も打ち消す。見た目は内側の renderItem が持つ。
+ * position-anchor は初期値（normal）に頼らず auto と書く。初期値を none として
+ * 扱う Chromium（144〜150）は、暗黙のアンカーを使わずに置くため。
+ */
+.anchored {
+  position: fixed;
+  position-anchor: auto;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.flip {
+  position-try-fallbacks:
+    flip-block,
+    flip-inline,
+    flip-block flip-inline;
+}
+
+/*
+ * `span-*` は anchor 中央から該当方向へ伸びる領域を指し、その先頭辺に揃うため、
+ * `-start` は開始辺揃え（span を終わり側へ）、`-end` は終了辺揃えになる。
+ * 出す側（top など）は物理のまま、揃える辺は popover 自身の書字方向で決める
+ * （self-）。右から左の文書では `-start` が右端に揃う。self- の付かない x-start
+ * などは包含ブロック（画面）の向きで決まり、ページの一部だけを右から左にした
+ * ときに効かない。
+ * offset(8) 相当の隙間は、anchor と向き合う辺の margin で作る。
+ */
+.top,
+.topStart,
+.topEnd {
+  margin-bottom: calc(var(--spacing) * 2);
+}
+
+.bottom,
+.bottomStart,
+.bottomEnd {
+  margin-top: calc(var(--spacing) * 2);
+}
+
+.left,
+.leftStart,
+.leftEnd {
+  margin-right: calc(var(--spacing) * 2);
+}
+
+.right,
+.rightStart,
+.rightEnd {
+  margin-left: calc(var(--spacing) * 2);
+}
+
+.top {
+  position-area: top;
+}
+
+.topStart {
+  position-area: top span-self-x-end;
+}
+
+.topEnd {
+  position-area: top span-self-x-start;
+}
+
+.bottom {
+  position-area: bottom;
+}
+
+.bottomStart {
+  position-area: bottom span-self-x-end;
+}
+
+.bottomEnd {
+  position-area: bottom span-self-x-start;
+}
+
+.left {
+  position-area: left;
+}
+
+.leftStart {
+  position-area: left span-self-y-end;
+}
+
+.leftEnd {
+  position-area: left span-self-y-start;
+}
+
+.right {
+  position-area: right;
+}
+
+.rightStart {
+  position-area: right span-self-y-end;
+}
+
+.rightEnd {
+  position-area: right span-self-y-start;
+}
