@@ -11,13 +11,7 @@ import {
   useSyncExternalStore,
   ViewTransition,
 } from 'react';
-import type {
-  CSSProperties,
-  FC,
-  KeyboardEvent,
-  PropsWithChildren,
-  RefObject,
-} from 'react';
+import type { FC, KeyboardEvent, PropsWithChildren, RefObject } from 'react';
 
 import { useChangeAction } from '../../_internal/change-action';
 import { createSafeContext } from './../../../helpers/create-safe-context';
@@ -74,10 +68,6 @@ const useFlow = (element: Element | null): Flow => {
     () => 'right',
   );
 };
-
-// useId() の戻り値は CSS の dashed-ident として無効な文字を含むので無害化する
-const toAnchorName = (rootId: string): string =>
-  `--ao-tab-${rootId.replaceAll(/[^a-zA-Z0-9_-]/gu, '')}`;
 
 const [TabsProvider, useTabsState] = createSafeContext<TabsContext>(
   'Tabs: no <Tabs.Root> above it',
@@ -170,22 +160,9 @@ export const List: FC<
       id={`${rootId}-tablist`}
       ref={setTablist}
       role="tablist"
-      style={
-        // useId は React ルートを跨ぐと衝突しうるので、anchor 名の解決を
-        // この tablist のサブツリーに限定する
-        { anchorScope: toAnchorName(rootId) } satisfies CSSProperties
-      }
     >
       <TabsListProvider value={listContextValue}>{children}</TabsListProvider>
-      <div
-        aria-hidden="true"
-        className={styles.indicator}
-        style={
-          {
-            positionAnchor: toAnchorName(rootId),
-          } satisfies CSSProperties
-        }
-      />
+      <div aria-hidden="true" className={styles.indicator} />
     </div>
   );
 };
@@ -273,12 +250,6 @@ export const Tab: FC<PropsWithChildren<{ id: string }>> = ({
         tabsRef.current.set(id, element);
       }}
       role="tab"
-      style={
-        // 選択中のタブをインジケータのアンカーにする
-        (selectedId === id
-          ? { anchorName: toAnchorName(rootId) }
-          : undefined) satisfies CSSProperties | undefined
-      }
       tabIndex={selectedId === id ? 0 : -1}
     >
       {children}

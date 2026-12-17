@@ -573,10 +573,11 @@ export const VerticalWritingMode = meta.story({
   ],
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(canvas.getByRole('combobox'), '京');
-    const listbox = canvas.getByRole('listbox');
+    const popup = canvas.getByRole('listbox').parentElement;
+    const anchor = popup?.parentElement;
     await waitFor(() => {
-      expect(listbox.parentElement?.style.inlineSize).toBe(
-        'anchor-size(height)',
+      expect(popup?.getBoundingClientRect().height).toBeCloseTo(
+        anchor?.getBoundingClientRect().height ?? 0,
       );
     });
   },
