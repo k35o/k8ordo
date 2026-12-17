@@ -1,5 +1,9 @@
 'use client';
 
+/* oxlint-disable k8ordo/no-limited-availability --
+   iPhone の Safari には requestFullscreen と exitFullscreen が無い。そこでは
+   値が false のままで、setFullscreen(true) が reject する */
+
 import { useSyncExternalStore } from 'react';
 
 const subscribe = (onChange: () => void): (() => void) => {

@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 
 import { fmt, react, tailwind, test } from '@k8o/oxc-config';
-import { i18n, router } from '@k8ordo/lint';
+import { baseline, i18n, router } from '@k8ordo/lint';
 import { defineConfig } from 'vite-plus';
 
 // oxlint-tailwindcss v1 resolves `entryPoint` relative to oxlint's working
@@ -21,7 +21,7 @@ export default defineConfig({
     ],
   },
   lint: {
-    extends: [react, tailwind, i18n],
+    extends: [react, tailwind, i18n, baseline],
     ignorePatterns: [
       'CHANGELOG.md',
       '.claude/**',

@@ -165,6 +165,9 @@ export const FormValue: FC<Props> = ({
       required={required}
       // A list box rather than a drop-down: a drop-down always selects its
       // first option, so an empty single value would need a placeholder.
+      /* oxlint-disable-next-line k8ordo/no-limited-availability --
+         iOS の Safari は size を表示に使わないが、選択は size に従う。
+         この select は見えない */
       size={2}
       tabIndex={-1}
     >

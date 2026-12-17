@@ -255,6 +255,9 @@ export const ColorPicker: FC<Props> = ({
                 apply(hexToHsl(hex, hsl.h), hex);
               }
             }}
+            /* oxlint-disable-next-line k8ordo/no-limited-availability --
+               Android の Firefox は決まった色からしか選ばせないが、
+               横の文字の欄とつまみで任意の色を選べる */
             type="color"
             value={shown ?? hslToHex(hsl)}
           />
