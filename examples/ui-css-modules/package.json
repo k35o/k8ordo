@@ -7,13 +7,15 @@
     "build": "vp build",
     "test": "vp test",
     "typecheck": "tsc -b",
-    "check": "vp check",
+    "check": "vp check && better-css-modules check",
     "check:write": "vp check --fix"
   },
   "dependencies": {
     "@k8ordo/ui": "workspace:^"
   },
   "devDependencies": {
+    "@better-css-modules/cli": "catalog:",
+    "@better-css-modules/core": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
@@ -21,6 +23,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "vite": "catalog:",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "web-features": "catalog:"
   }
 }
