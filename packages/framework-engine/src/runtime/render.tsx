@@ -92,13 +92,13 @@ const withRewrittenHtml = <Props extends object>(
   Component: ComponentType<Props>,
 ): ComponentType<Props> => {
   if (isClientReference(Component)) return Component;
-  const known = rewritten.get(Component);
-  if (known !== undefined) return known;
   const render = Component as (props: object) => ReactNode | Promise<ReactNode>;
-  const Rewritten = async (props: object): Promise<ReactNode> =>
-    withSuppressedHtml(await render(props));
-  rewritten.set(Component, Rewritten);
-  return Rewritten;
+  return rewritten.getOrInsertComputed(
+    Component,
+    () =>
+      async (props: object): Promise<ReactNode> =>
+        withSuppressedHtml(await render(props)),
+  );
 };
 
 /**

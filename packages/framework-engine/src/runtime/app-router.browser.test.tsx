@@ -1310,16 +1310,17 @@ function LeavesOnceShown({ to }: { to: string }): ReactNode {
 const stillToCome = new WeakMap<AbortSignal, Promise<never>>();
 function StillToCome({ on }: { on: AbortSignal | undefined }): ReactNode {
   if (on === undefined) throw new Error('the request was not made');
-  let rest = stillToCome.get(on);
-  if (rest === undefined) {
-    rest = new Promise<never>((_resolve, reject) => {
-      on.addEventListener('abort', () => {
-        reject(on.reason as Error);
-      });
-    });
-    stillToCome.set(on, rest);
-  }
-  return use(rest);
+  return use(
+    stillToCome.getOrInsertComputed(
+      on,
+      () =>
+        new Promise<never>((_resolve, reject) => {
+          on.addEventListener('abort', () => {
+            reject(on.reason as Error);
+          });
+        }),
+    ),
+  );
 }
 
 // どのページのペイロードにも、頭だけを届けて残りは届く途中のままにする。

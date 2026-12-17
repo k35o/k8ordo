@@ -67,8 +67,7 @@ export const useScrollDirection = ({
   }
   const subscribe = useCallback(
     (onChange: () => void): (() => void) => {
-      const tracker = trackers.get(threshold) ?? track(threshold);
-      trackers.set(threshold, tracker);
+      const tracker = trackers.getOrInsertComputed(threshold, track);
       tracker.listeners.add(onChange);
       return () => {
         tracker.listeners.delete(onChange);

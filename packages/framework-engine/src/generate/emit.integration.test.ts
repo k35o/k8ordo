@@ -13,14 +13,9 @@ import { buildTable } from './emit';
  */
 const nothing: FC = () => null;
 const stubs = new Map<string, FC>();
-const stub = (file: string): FC => {
-  const existing = stubs.get(file);
-  if (existing !== undefined) return existing;
-  // 同一性で stack を検証するので、ファイルごとに別のラッパーを作る
-  const component: FC = nothing.bind(null);
-  stubs.set(file, component);
-  return component;
-};
+// 同一性で stack を検証するので、ファイルごとに別のラッパーを作る
+const stub = (file: string): FC =>
+  stubs.getOrInsertComputed(file, () => nothing.bind(null));
 
 const tableFor = (files: readonly string[]) => {
   const { tree, problems } = parseRouteTree(files);

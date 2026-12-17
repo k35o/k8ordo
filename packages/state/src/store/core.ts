@@ -171,14 +171,11 @@ export const createStoreCore = (
     },
     getSnapshot: (sig, pickKeys) => {
       if (pickKeys === null) return snapshot;
-      let pick = picks.get(sig);
-      if (pick === undefined) {
+      return picks.getOrInsertComputed(sig, () => {
         const value: StateValues = {};
         for (const key of pickKeys) value[key] = snapshot[key];
-        pick = { keys: pickKeys, value };
-        picks.set(sig, pick);
-      }
-      return pick.value;
+        return { keys: pickKeys, value };
+      }).value;
     },
     clear: () => {
       listeners.clear();

@@ -75,8 +75,7 @@ export const defineResource = <K extends ResourceKey, T>({
     [cacheOf]: {
       read: (key, id) => promises.get(id) ?? start(key, id),
       listen: (id, rendered, onRefresh) => {
-        const own = listeners.get(id) ?? new Set();
-        listeners.set(id, own);
+        const own = listeners.getOrInsertComputed(id, () => new Set());
         own.add(onRefresh);
         // 描いてから購読するまでの間に refresh されていたら、その分を描き直す
         if (promises.get(id) !== rendered) onRefresh();
