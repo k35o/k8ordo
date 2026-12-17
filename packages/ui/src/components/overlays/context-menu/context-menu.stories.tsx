@@ -206,7 +206,8 @@ export const OpensOnceWithTheBrowsersContextMenu = meta.story({
     fireEvent.contextMenu(area, { clientX: first.x, clientY: first.y });
     await canvas.findByRole('menu');
     fireEvent.pointerUp(area, touch(first));
-    await userEvent.keyboard('{Escape}');
+    // 合成の Escape は CloseWatcher に届かないので、項目を押して閉じる
+    await userEvent.click(canvas.getByRole('menuitem', { name: 'コピー' }));
     await waitFor(async () => {
       await expect(canvas.queryByRole('menu')).not.toBeInTheDocument();
     });
@@ -220,7 +221,7 @@ export const OpensOnceWithTheBrowsersContextMenu = meta.story({
     await expect(Math.round(menuRect.left)).toBe(Math.round(second.x));
     await expect(changed.mock.calls).toStrictEqual([[true], [false], [true]]);
 
-    await userEvent.keyboard('{Escape}');
+    await userEvent.click(canvas.getByRole('menuitem', { name: 'コピー' }));
     await waitFor(async () => {
       await expect(canvas.queryByRole('menu')).not.toBeInTheDocument();
     });
