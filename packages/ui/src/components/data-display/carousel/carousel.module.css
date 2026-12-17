@@ -9,6 +9,7 @@
   gap: calc(var(--spacing) * 4);
   overflow-x: auto;
   overflow-y: hidden;
+  /* better-css-modules-disable-next-line baseline -- Safari keeps the scroll inside only while the box overflows; one that does not passes it on to the page, as without this line */
   overscroll-behavior-x: contain;
   border-radius: var(--radius-lg);
   padding: calc(var(--spacing) * 1);
@@ -23,6 +24,7 @@
   @container style(--writing: vertical) {
     overflow-x: hidden;
     overflow-y: auto;
+    /* better-css-modules-disable-next-line baseline -- Safari keeps the scroll inside only while the box overflows; one that does not passes it on to the page, as without this line */
     overscroll-behavior-y: contain;
   }
 }

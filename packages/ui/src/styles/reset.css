@@ -166,6 +166,7 @@
   }
 
   textarea {
+    /* better-css-modules-disable-next-line baseline -- phones show no resize handle, so a textarea keeps its size there */
     resize: vertical;
   }
 

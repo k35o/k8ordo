@@ -27,6 +27,7 @@
   min-height: calc(var(--spacing) * 10);
   min-width: 0;
   flex: 1;
+  /* better-css-modules-disable-next-line baseline -- phones show no resize handle, so there is none to take away there */
   resize: none;
   field-sizing: content;
   background-color: transparent;

@@ -1,4 +1,5 @@
 .root {
+  /* better-css-modules-disable-next-line baseline -- phones show no resize handle, so there is none to take away there */
   resize: none;
   border-radius: var(--radius-xl);
   border-width: 1px;

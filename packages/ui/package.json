@@ -141,6 +141,7 @@
     "vite-plus": "catalog:",
     "vitest": "catalog:",
     "vitest-browser-react": "catalog:",
+    "web-features": "catalog:",
     "zod": "catalog:"
   },
   "peerDependencies": {

@@ -39,6 +39,7 @@
   border-width: 1px;
   border-color: var(--color-border-base);
   background-color: attr(data-color type(<color>), transparent);
+  /* better-css-modules-disable-next-line baseline -- keeps the swatch's own color in forced colors mode, which Safari does not have */
   forced-color-adjust: none;
 
   @media (forced-colors: active) {
@@ -125,6 +126,7 @@
   block-size: calc(var(--spacing) * 3);
   inline-size: 100%;
   border-radius: var(--radius-full);
+  /* better-css-modules-disable-next-line baseline -- keeps the track's gradient in forced colors mode, which Safari does not have */
   forced-color-adjust: none;
 }
 
@@ -178,6 +180,7 @@
   border-width: 1px;
   border-color: var(--color-border-base);
   background-color: attr(data-color type(<color>), transparent);
+  /* better-css-modules-disable-next-line baseline -- keeps the swatch's own color in forced colors mode, which Safari does not have */
   forced-color-adjust: none;
 
   @media (forced-colors: active) {

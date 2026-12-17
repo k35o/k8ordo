@@ -273,6 +273,13 @@ wrapped into `@layer components` by its plugin, in Vite and in `vp pack` alike.
   tokens. A disable comment needs a reason
   (`/* better-css-modules-disable-next-line tokens/spacing -- … */`) and is for
   values that are not a step of any scale.
+- **Only CSS at Baseline newly available.** `check` reports a property, value,
+  selector or at-rule that `web-features` does not count as newly available
+  (`baseline`). A use kept on purpose, because a browser without it only loses
+  a nicety (`forced-color-adjust`, `resize`), takes
+  `/* better-css-modules-disable-next-line baseline -- … */` with its reason.
+  A feature the browsers have just shipped waits for the `web-features`
+  version that counts it, never a disable comment.
 - **Selectors style the component's own classes.** Markup the component does
   not write (Markdown, shiki, streamdown) is styled inside
   `.root { @scope (&) { … } }`, where its own class names are `:global(...)`.
