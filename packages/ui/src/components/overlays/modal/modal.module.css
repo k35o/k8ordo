@@ -19,6 +19,8 @@
   }
 
   &::backdrop {
+    /* better-css-modules-disable-next-line tokens/spacing -- the root's scrollbar gutter lies outside inset: 0, and a viewport's width reaches past any gutter, which is not a step of the scale */
+    inset: 0 -100vw;
     background-color: var(--color-back-drop);
     opacity: 0;
     transition-property: opacity;
