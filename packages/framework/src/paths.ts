@@ -671,7 +671,9 @@ export const routeFileRefusals = (
     if (answer.kind === 'route') continue;
     const by = `${named(answer.file)} is written there`;
     written.set(fileAt(pathname, 'index.html'), by);
-    if (answer.kind === 'page') written.set(fileAt(pathname, 'index.rsc'), by);
+    if (answer.kind === 'page' || answer.kind === 'redirect') {
+      written.set(fileAt(pathname, 'index.rsc'), by);
+    }
   }
   const notFound = declaredPatterns(tree).find(
     (each) => each.kind === 'notFound',

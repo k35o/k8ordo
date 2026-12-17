@@ -1,4 +1,8 @@
-import { normalizePathname, TreePathname } from '@k8ordo/contracts';
+import {
+  DOCUMENT_HAND_OVER,
+  normalizePathname,
+  TreePathname,
+} from '@k8ordo/contracts';
 import { notFound, usePageView, usePathname } from '@k8ordo/router';
 import { Component, Suspense, use, useLayoutEffect } from 'react';
 import type { ReactNode } from 'react';
@@ -166,13 +170,29 @@ const settledYet = (promise: Promise<unknown>): Promise<boolean> =>
     }),
   ]);
 
-// 訪問者が戻る。戻る遷移が確定した時点で、取りかけの遷移は中断されている。
-// finished を待たないのは、WebKit が取りかけの遷移を中断させた側の finished
-// まで AbortError で reject するため（戻る遷移そのものは確定している）
-const moveBack = async (): Promise<void> => {
-  const back = navigation.back();
-  back.finished?.catch(() => undefined);
-  await back.committed;
+// ルーターがブラウザに渡した遷移の行き先。文書を読み込むと試験の iframe ごと
+// 消えるので、止めて記録する
+let handedOver: string[] = [];
+const catchHandOver = (event: NavigateEvent): void => {
+  if (event.info !== DOCUMENT_HAND_OVER) return;
+  handedOver.push(new URL(event.destination.url).pathname);
+  event.preventDefault();
+};
+
+// 終わりを待たない遷移。中断されたりブラウザに渡されたりすると、URL を確定させる
+// 前なら committed も AbortError で reject するので、未処理の失敗にしない
+const currentIndex = (): number => navigation.currentEntry?.index ?? -1;
+
+const unawaited = (result: NavigationResult): NavigationResult => {
+  result.committed?.catch(() => undefined);
+  result.finished?.catch(() => undefined);
+  return result;
+};
+
+// 訪問者が取りかけの遷移をやめ、画面のページに留まる。URL はまだ画面のページ
+// なので、同じ URL への置き換えが取りかけの遷移を中断させる
+const stayPut = async (): Promise<void> => {
+  await navigation.navigate(location.href, { history: 'replace' }).finished;
 };
 
 const serverCallback = (): ServerCallback => {
@@ -186,6 +206,8 @@ let home = '';
 
 beforeEach(() => {
   home = location.href;
+  handedOver = [];
+  navigation.addEventListener('navigate', catchHandOver);
   rsc.imports = Promise.resolve();
   rsc.decoding = 0;
   rsc.payloads.clear();
@@ -195,6 +217,7 @@ afterEach(async () => {
   // AppRouter は同一オリジンの URL をすべて引き受けるので、外してから戻る
   await cleanup();
   vi.unstubAllGlobals();
+  navigation.removeEventListener('navigate', catchHandOver);
   navigation.addEventListener('navigate', interceptEverything);
   try {
     await navigation.navigate(home, { history: 'replace' }).finished;
@@ -213,7 +236,7 @@ describe('a client navigation', () => {
     await navigation.navigate('/next').finished;
 
     await expect.element(screen.getByText('next page')).toBeInTheDocument();
-    expect(reloadDocument).not.toHaveBeenCalled();
+    expect(handedOver).toStrictEqual([]);
   });
 
   it('loads the URL as a document instead when its payload was rendered for a client deployed since', async () => {
@@ -222,13 +245,11 @@ describe('a client navigation', () => {
       <AppRouter arrived={documentPayload('first page')} />,
     );
 
-    // 文書が置き換わるので、このナビゲーションは終わらない。戻るときに
-    // 中断されるのを、未処理の失敗にしない
-    navigation.navigate('/next').finished?.catch(() => undefined);
+    await expect(
+      unawaited(navigation.navigate('/next')).finished,
+    ).rejects.toMatchObject({ name: 'AbortError' });
 
-    await vi.waitFor(() => {
-      expect(reloadDocument).toHaveBeenCalledTimes(1);
-    });
+    expect(handedOver).toStrictEqual(['/next']);
     // 古いスクリプトには描けない木なので、描こうとしない
     expect(screen.container.textContent).toBe('first page');
   });
@@ -242,20 +263,20 @@ describe('a client navigation', () => {
     const screen = await render(
       <AppRouter arrived={documentPayload('first page')} />,
     );
-    navigation.navigate('/next').finished?.catch(() => undefined);
+    unawaited(navigation.navigate('/next'));
     await vi.waitFor(() => {
       expect(rsc.decoding).toBe(1);
     });
 
-    // 本文は届き終え、読み解きが import を待っているうちに戻る
-    await moveBack();
+    // 本文は届き終え、読み解きが import を待っているうちにやめる
+    await stayPut();
     imported();
 
     // 読み解きの続きはマイクロタスクで走りきる。その後のタスクで読む
     await new Promise((resolve) => {
       setTimeout(resolve, 0);
     });
-    expect(reloadDocument).not.toHaveBeenCalled();
+    expect(handedOver).toStrictEqual([]);
     expect(screen.container.textContent).toBe('first page');
   });
 
@@ -273,7 +294,7 @@ describe('a client navigation', () => {
     await expect
       .element(screen.getByText('not found page'))
       .toBeInTheDocument();
-    expect(reloadDocument).not.toHaveBeenCalled();
+    expect(handedOver).toStrictEqual([]);
   });
 });
 
@@ -289,14 +310,13 @@ describe('a client navigation the answer cannot complete in place', () => {
         <AppRouter arrived={documentPayload('first page')} />,
       );
 
-      // 文書が置き換わるので、このナビゲーションは終わらない
-      navigation.navigate('/next').finished?.catch(() => undefined);
+      await expect(
+        unawaited(navigation.navigate('/next')).finished,
+      ).rejects.toMatchObject({ name: 'AbortError' });
 
-      await vi.waitFor(() => {
-        expect(reloadDocument).toHaveBeenCalledTimes(1);
-      });
-      // 割り込みの時点で URL は移っている。読み込み直されるのは行き先
-      expect(location.pathname).toBe('/next');
+      // URL は画面のページのまま、行き先をブラウザが文書として読み込む
+      expect(handedOver).toStrictEqual(['/next']);
+      expect(location.href).toBe(home);
       expect(screen.container.textContent).toBe('first page');
     },
   );
@@ -309,12 +329,12 @@ describe('a client navigation the answer cannot complete in place', () => {
       <AppRouter arrived={documentPayload('first page')} />,
     );
 
-    navigation.navigate('/next').finished?.catch(() => undefined);
+    await expect(
+      unawaited(navigation.navigate('/next')).finished,
+    ).rejects.toMatchObject({ name: 'AbortError' });
 
-    await vi.waitFor(() => {
-      expect(reloadDocument).toHaveBeenCalledTimes(1);
-    });
-    expect(location.pathname).toBe('/next');
+    expect(handedOver).toStrictEqual(['/next']);
+    expect(location.href).toBe(home);
     expect(screen.container.textContent).toBe('first page');
   });
 
@@ -336,12 +356,12 @@ describe('a client navigation the answer cannot complete in place', () => {
       <AppRouter arrived={documentPayload('first page')} />,
     );
 
-    navigation.navigate('/next').finished?.catch(() => undefined);
+    await expect(
+      unawaited(navigation.navigate('/next')).finished,
+    ).rejects.toMatchObject({ name: 'AbortError' });
 
-    await vi.waitFor(() => {
-      expect(reloadDocument).toHaveBeenCalledTimes(1);
-    });
-    expect(location.pathname).toBe('/next');
+    expect(handedOver).toStrictEqual(['/next']);
+    expect(location.href).toBe(home);
     expect(screen.container.textContent).toBe('first page');
   });
 
@@ -359,19 +379,50 @@ describe('a client navigation the answer cannot complete in place', () => {
     const screen = await render(
       <AppRouter arrived={documentPayload('first page')} />,
     );
-    navigation.navigate('/next').finished?.catch(() => undefined);
+    unawaited(navigation.navigate('/next'));
     await vi.waitFor(() => {
       expect(requested).toBe(1);
     });
 
-    await moveBack();
+    await stayPut();
 
     // 中断で reject した fetch はマイクロタスクで片付く。その後のタスクで読む
     await new Promise((resolve) => {
       setTimeout(resolve, 0);
     });
-    expect(reloadDocument).not.toHaveBeenCalled();
+    expect(handedOver).toStrictEqual([]);
     expect(screen.container.textContent).toBe('first page');
+  });
+});
+
+describe("a redirect answering a page's payload", () => {
+  it('is followed before the URL commits, in the one history entry the navigation adds', async () => {
+    answerByPathname({
+      '/old/index.rsc': () =>
+        Promise.resolve(
+          jsonResponse({
+            tree: null,
+            pathname: '/old',
+            client: RUNNING,
+            redirect: '/new',
+          }),
+        ),
+      '/new/index.rsc': () =>
+        Promise.resolve(
+          jsonResponse({ tree: 'new page', pathname: '/new', client: RUNNING }),
+        ),
+    });
+    const screen = await render(
+      <AppRouter arrived={documentPayload('first page')} />,
+    );
+    const at = currentIndex();
+
+    await navigation.navigate('/old').finished;
+
+    await expect.element(screen.getByText('new page')).toBeInTheDocument();
+    expect(location.pathname).toBe('/new');
+    expect(navigation.currentEntry?.index).toBe(at + 1);
+    expect(handedOver).toStrictEqual([]);
   });
 });
 
@@ -648,7 +699,7 @@ describe('prefetching the page a link leads to', () => {
 
     await expect.element(screen.getByText('next page')).toBeInTheDocument();
     expect(requested()).toBe(2);
-    expect(reloadDocument).not.toHaveBeenCalled();
+    expect(handedOver).toStrictEqual([]);
   });
 
   it('cancels the prefetch a navigation took once that navigation is overtaken, and reloads nothing', async () => {
@@ -663,9 +714,9 @@ describe('prefetching the page a link leads to', () => {
       <AppRouter
         arrived={documentPayload(
           // 動かしていない本物のポインタは (0, 0) にあり、左上に描いたリンクに
-          // 重なる。戻ったあとで Chromium がホバーを計算し直すと本物の
-          // pointerover が届き、先読みを正しくやり直す。数えたいのは遷移と
-          // 戻りが頼んだものだけなので、本物のポインタはリンクに当てない
+          // 重なる。遷移のあとで Chromium がホバーを計算し直すと本物の
+          // pointerover が届き、先読みを正しくやり直す。数えたいのは遷移が
+          // 頼んだものだけなので、本物のポインタはリンクに当てない
           <a href="/next" style={{ pointerEvents: 'none' }}>
             next
           </a>,
@@ -673,14 +724,14 @@ describe('prefetching the page a link leads to', () => {
       />,
     );
     pointerOnto(screen.getByRole('link').element());
-    navigation.navigate('/next').finished?.catch(() => undefined);
+    unawaited(navigation.navigate('/next'));
 
-    await moveBack();
+    await stayPut();
     await nextTask();
 
     expect(requested()).toBe(1);
     expect(cancelled).toBe(true);
-    expect(reloadDocument).not.toHaveBeenCalled();
+    expect(handedOver).toStrictEqual([]);
     expect(screen.container.textContent).toBe('next');
   });
 
@@ -953,7 +1004,7 @@ describe('a shell', () => {
       expect(screen.container.textContent).toBe('nothing here');
     });
     expect(location.pathname).toBe('/posts/999');
-    expect(reloadDocument).not.toHaveBeenCalled();
+    expect(handedOver).toStrictEqual([]);
     expect(errors).not.toHaveBeenCalled();
   });
 
@@ -972,7 +1023,7 @@ describe('a shell', () => {
     await vi.waitFor(() => {
       expect(screen.container.textContent).toBe('error.tsx');
     });
-    expect(reloadDocument).not.toHaveBeenCalled();
+    expect(handedOver).toStrictEqual([]);
   });
 
   it('hands a notFound() on to error.tsx when the payload carries no not-found', async () => {
@@ -992,7 +1043,7 @@ describe('a shell', () => {
     });
   });
 
-  it('renders the next value of the same shell once its navigation applies, after a notFound() said on the way', async () => {
+  it('renders the next value of the same shell once its navigation applies, keeping the value on screen meanwhile', async () => {
     const next = held();
     answerByPathname({
       '/posts/3/index.rsc': () => Promise.resolve(jsonResponse(SHELL)),
@@ -1003,12 +1054,21 @@ describe('a shell', () => {
     await vi.waitFor(() => {
       expect(screen.container.textContent).toBe('post 3');
     });
-
-    // URL は先に移る。画面の殻は 4 を読み、まだデータに無いので notFound()
-    const arrived = navigation.navigate('/posts/4').finished;
-    await vi.waitFor(() => {
-      expect(screen.container.textContent).toBe('');
+    const inserted: string[] = [];
+    const observer = new MutationObserver(() => {
+      inserted.push(screen.container.textContent);
     });
+    observer.observe(screen.container, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+
+    // URL は読み終えるまで 3 のまま。画面の殻は 3 を読み続け、notFound() と言わない
+    const arrived = navigation.navigate('/posts/4').finished;
+    await nextTask();
+    expect(location.pathname).toBe('/posts/3');
+    expect(screen.container.textContent).toBe('post 3');
     posts.add('4');
     next.release(jsonResponse(SHELL));
     await arrived;
@@ -1016,6 +1076,8 @@ describe('a shell', () => {
     await vi.waitFor(() => {
       expect(screen.container.textContent).toBe('post 4');
     });
+    observer.disconnect();
+    expect(inserted).not.toContain('nothing here');
   });
 
   it('shows no not-found while a navigation to another page is under way', async () => {
@@ -1040,9 +1102,9 @@ describe('a shell', () => {
     });
 
     const arrived = navigation.navigate('/about').finished;
-    await vi.waitFor(() => {
-      expect(screen.container.textContent).toBe('');
-    });
+    await nextTask();
+    expect(location.pathname).toBe('/posts/3');
+    expect(screen.container.textContent).toBe('post 3');
     about.release(
       jsonResponse({ tree: 'about page', pathname: '/about', client: RUNNING }),
     );
@@ -1137,13 +1199,10 @@ describe('the pathname a tree is applied for', () => {
     });
 
     const going = navigation.navigate('/next');
+    next.release(jsonResponse({ $payload: 'next' }));
     await going.committed;
     expect(location.pathname).toBe('/next');
     expect(textOf('first')).toBe(first());
-    next.release(jsonResponse({ $payload: 'next' }));
-    await vi.waitFor(() => {
-      expect(rsc.decoding).toBe(1);
-    });
     await nextTask();
     expect(textOf('first')).toBe(first());
 
@@ -1273,7 +1332,7 @@ describe('a page still streaming in', () => {
     }));
     const screen = await renderRouter();
 
-    navigation.navigate('/a').finished?.catch(() => undefined);
+    unawaited(navigation.navigate('/a'));
 
     await vi.waitFor(() => {
       expect(screen.container.textContent).toBe('page b');
@@ -1285,7 +1344,7 @@ describe('a page still streaming in', () => {
       expect(signalOf('/a/index.rsc')?.aborted).toBe(true);
     });
     expect(signalOf('/b/index.rsc')?.aborted).toBe(false);
-    expect(reloadDocument).not.toHaveBeenCalled();
+    expect(handedOver).toStrictEqual([]);
   });
 });
 
@@ -1296,7 +1355,7 @@ describe('a page still streaming in', () => {
 // 来たときの順番
 function LeavesOnceShown({ to }: { to: string }): ReactNode {
   useLayoutEffect(() => {
-    navigation.navigate(to).finished?.catch(() => undefined);
+    unawaited(navigation.navigate(to));
     const start = performance.now();
     while (performance.now() - start < 20) {
       // コミットを長引かせる

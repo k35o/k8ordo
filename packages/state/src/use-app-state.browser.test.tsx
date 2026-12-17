@@ -1,4 +1,8 @@
-import { normalizePathname, TreePathname } from '@k8ordo/contracts';
+import {
+  normalizePathname,
+  startPageChange,
+  TreePathname,
+} from '@k8ordo/contracts';
 import { field } from '@k8ordo/field';
 import type { FC, ReactElement, ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useState } from 'react';
@@ -370,6 +374,46 @@ it('an update still waiting when the page is left is not written onto the next p
   });
   expect(location.pathname).toBe(next.pathname);
   expect(pageInUrl()).toBeNull();
+});
+
+// router がページの切り替えを読み込む間、URL と画面の木はまだ離れるページのもの
+it('writes nothing while a page change is loading, since the write would call the change off', async () => {
+  const screen = await render(<Dial />);
+  const before = navigations;
+  const end = startPageChange();
+
+  try {
+    const refused = await turnTo(2);
+    await refused.finished;
+
+    expect(navigations).toBe(before);
+    expect(pageInUrl()).toBeNull();
+    expect(screen.getByTestId('page').element().textContent).toBe('1');
+  } finally {
+    end();
+  }
+});
+
+it('drops an update still waiting when a page change starts loading, and shows the URL again when the change is called off', async () => {
+  const screen = await render(<Dial />);
+  await turnTo(2);
+  const waiting = await turnTo(3);
+
+  const end = startPageChange();
+  try {
+    await expect(waiting.committed).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+  } finally {
+    end();
+  }
+
+  await expect.element(screen.getByTestId('page')).toHaveTextContent('2');
+  // 待たせていた書き込みが、間隔を過ぎても来ないこと
+  await new Promise((resolve) => {
+    setTimeout(resolve, 200);
+  });
+  expect(pageInUrl()).toBe('2');
 });
 
 const deckState = definePageState('deck', {

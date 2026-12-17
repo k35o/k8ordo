@@ -207,11 +207,11 @@ describe('the static build', () => {
     expect(read('old', 'index.html')).toContain('url=/products');
   });
 
-  it('writes a redirect.ts as a page that sends the visitor on', () => {
+  it('writes a redirect.ts as a page that sends the visitor on, and a payload a navigation follows', () => {
     const html = read('old', 'index.html');
     expect(html).toContain('http-equiv="refresh"');
     expect(html).toContain('url=/products');
-    expect(existsSync(path.join(client, 'old', 'index.rsc'))).toBe(false);
+    expect(read('old', 'index.rsc')).toContain('"redirect":"/products"');
   });
 
   it('writes a sitemap of the pages it rendered, when told the origin', () => {
@@ -253,13 +253,13 @@ describe('the static build', () => {
     expect(existsSync(path.join(client, 'en', 'posts', '3'))).toBe(false);
   });
 
-  it('writes a redirect.ts beside the shell as a page with no payload', () => {
+  it('writes a redirect.ts beside the shell as a page and a payload of its own', () => {
     expect(read('en', 'posts', 'first', 'index.html')).toContain(
       'url=/en/posts/1',
     );
-    expect(
-      existsSync(path.join(client, 'en', 'posts', 'first', 'index.rsc')),
-    ).toBe(false);
+    expect(read('en', 'posts', 'first', 'index.rsc')).toContain(
+      '"redirect":"/en/posts/1"',
+    );
   });
 
   it('writes _redirects: the built URLs a shell rule would catch, then the shells', () => {
@@ -448,13 +448,13 @@ const REDIRECTS = [
   '/en/posts/2 /en/posts/2 200',
   '/en/posts/2/index.rsc /en/posts/2/index.rsc 200',
   '/en/posts/first /en/posts/first 200',
-  '/en/posts/first/index.rsc /en/posts/!fallback/ 200',
+  '/en/posts/first/index.rsc /en/posts/first/index.rsc 200',
   '/ja/posts/1 /ja/posts/1 200',
   '/ja/posts/1/index.rsc /ja/posts/1/index.rsc 200',
   '/ja/posts/2 /ja/posts/2 200',
   '/ja/posts/2/index.rsc /ja/posts/2/index.rsc 200',
   '/ja/posts/first /ja/posts/first 200',
-  '/ja/posts/first/index.rsc /ja/posts/!fallback/ 200',
+  '/ja/posts/first/index.rsc /ja/posts/first/index.rsc 200',
   "# @k8ordo/framework: values the build did not write, answered by their fallback.tsx's shell",
   '/en/posts/:p1 /en/posts/!fallback/ 200',
   '/ja/posts/:p1 /ja/posts/!fallback/ 200',
@@ -1138,38 +1138,65 @@ describe.each(browserTypes)('a written page in $name', ({ type }) => {
     await page.close();
   });
 
-  // ルーターは URL を先に確定させ、次のページが届くまで前のページを画面に
-  // 残す。そのあいだの一覧は、離れる前の URL の値で描く
-  const holdProduct = async (page: Page): Promise<() => void> => {
+  // ルーターは次のページが届くまで URL を確定させず、前のページを画面に
+  // 残す。そのあいだの一覧は、まだ URL にある絞り込みで描く
+  const holdProduct = async (
+    page: Page,
+  ): Promise<{ asked: Promise<undefined>; release: () => void }> => {
+    const asked = Promise.withResolvers<undefined>();
     const { promise, resolve } = Promise.withResolvers<undefined>();
     await page.route('**/products/2/index.rsc*', async (route) => {
+      asked.resolve(undefined);
       await promise;
       await route.continue();
     });
-    return () => {
-      resolve(undefined);
+    return {
+      asked: asked.promise,
+      release: () => {
+        resolve(undefined);
+      },
     };
+  };
+  // Playwright の WebKit は、URL が確定していない遷移があると、ロケーターの
+  // 操作をその確定まで待つ。読み込みを始めるクリックはその確定を待たずに返し、
+  // 読み込み中に割り込むクリックは、リンクの位置をページの中で測ってマウスで押す
+  const clickNow = async (page: Page, name: string): Promise<void> => {
+    const { x, y } = await page.evaluate((text) => {
+      const link = [...document.querySelectorAll('a')].find(
+        (a) => a.textContent === text,
+      );
+      if (link === undefined) throw new Error(`no link named ${text}`);
+      const box = link.getBoundingClientRect();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    }, name);
+    await page.mouse.click(x, y);
   };
   const itemsOf = (page: Page): Promise<string[]> =>
     page.getByTestId('list').getByRole('listitem').allTextContents();
 
   it('keeps the filtered list on screen while the next page loads, and comes back to it filtered', async () => {
     const page = await browser.newPage();
-    const release = await holdProduct(page);
+    const { asked, release } = await holdProduct(page);
     await page.goto(`${origin}/products?q=second`);
     await expect
       .poll(() => itemsOf(page), { timeout: 10_000 })
       .toStrictEqual(['second product']);
 
-    await page.getByRole('link', { name: 'second product' }).click();
-    await page.waitForURL(`${origin}/products/2`);
+    await clickNow(page, 'second product');
+    await asked;
     expect({
+      url: page.url(),
       items: await itemsOf(page),
       filter: await page.getByLabel('filter').inputValue(),
-    }).toStrictEqual({ items: ['second product'], filter: 'second' });
+    }).toStrictEqual({
+      url: `${origin}/products?q=second`,
+      items: ['second product'],
+      filter: 'second',
+    });
 
     release();
     await page.getByTestId('product-id').waitFor();
+    expect(page.url()).toBe(`${origin}/products/2`);
     // 戻るときは、一覧が DOM に入った最初の時点から絞ってある。DOM が
     // 替わるたびに一覧の件数を数え、全件（2 件）が一度も現れないことを見る
     await page.evaluate(() => {
@@ -1191,16 +1218,16 @@ describe.each(browserTypes)('a written page in $name', ({ type }) => {
 
   it('shows the whole list again when a link to it is followed while the next page loads', async () => {
     const page = await browser.newPage();
-    const release = await holdProduct(page);
+    const { asked, release } = await holdProduct(page);
     await page.goto(`${origin}/products?q=second`);
     await expect
       .poll(() => itemsOf(page), { timeout: 10_000 })
       .toStrictEqual(['second product']);
-    await page.getByRole('link', { name: 'second product' }).click();
-    await page.waitForURL(`${origin}/products/2`);
+    await clickNow(page, 'second product');
+    await asked;
 
     // 一覧の上に残っているナビの products は、q の無い同じ一覧へのリンク
-    await page.getByRole('link', { name: 'products', exact: true }).click();
+    await clickNow(page, 'products');
 
     await page.waitForURL(`${origin}/products`);
     await expect

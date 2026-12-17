@@ -7,7 +7,7 @@
 ```ts
 function useInterceptedNavigation<T>(handler: {
   claim: (url: URL) => boolean;
-  load: (url: URL, signal: AbortSignal) => T | Promise<T>;
+  load: (url: URL, signal: AbortSignal) => T | Detour | Promise<T | Detour>;
   apply: (value: T) => void;
   refresh?: (url: URL) => boolean;
 }): {
@@ -20,12 +20,12 @@ Intercepts the navigations `handler` claims, loads each one, and applies it, wit
 
 ### Parameters
 
-| Name              | Type                                                 | Description                                                                                                |
-| ----------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `handler.claim`   | `(url: URL) => boolean`                              | Whether to handle a navigation. Synchronous: it is the only moment interception is possible.               |
-| `handler.load`    | `(url: URL, signal: AbortSignal) => T \| Promise<T>` | Loads what the page needs. `signal` aborts when a later navigation overtakes this one.                     |
-| `handler.apply`   | `(value: T) => void`                                 | Stores what `load` returned. An ordinary state update, never inside a transition.                          |
-| `handler.refresh` | `(url: URL) => boolean`                              | Optional. For a navigation that keeps the pathname, whether the page reads what moved and must load again. |
+| Name              | Type                                                                     | Description                                                                                                                                |
+| ----------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `handler.claim`   | `(url: URL) => boolean`                                                  | Whether to handle a navigation. Synchronous: it is the only moment interception is possible.                                               |
+| `handler.load`    | `(url: URL, signal: AbortSignal) => T \| Detour \| Promise<T \| Detour>` | Loads what the page needs, or answers with `redirectTo()` or `loadDocument()`. `signal` aborts when a later navigation overtakes this one. |
+| `handler.apply`   | `(value: T) => void`                                                     | Stores what `load` returned. An ordinary state update, never inside a transition.                                                          |
+| `handler.refresh` | `(url: URL) => boolean`                                                  | Optional. For a navigation that keeps the pathname, whether the page reads what moved and must load again.                                 |
 
 ### Returns
 
@@ -39,7 +39,45 @@ What `HostProvider` takes as `navigation`, passed on as it is.
 ### Behavior
 
 - `handler` is read when the event fires. A new object each render needs no memoizing.
+- A push or replace that changes the page calls `load` before its URL commits, and a rejection leaves the URL and the page where they were. Back, forward and a load in place call it after. See [When the URL commits](navigation.md#when-the-url-commits).
 - Render what `apply` stored through `useDeferredValue`, in the same component, inside `HostProvider`.
+
+## `redirectTo`
+
+```ts
+function redirectTo(url: string | URL): Detour;
+```
+
+What `load` returns when the page it was asked for sends the visitor elsewhere.
+
+### Behavior
+
+- `url` is resolved against the URL `load` was called with.
+- On a push or replace, the router follows it before the URL commits: it calls `claim` and then `load` again for the new URL, and the navigation's one history entry ends up there. Past 20 redirects in a row, or for another origin or a URL `claim` refuses, it hands the new URL to the browser as a document load.
+- On back, forward or a load in place, whose URL has already committed, the document is loaded again.
+
+### Example
+
+```ts
+load: async (url, signal) => {
+  const answer = await fetchPage(url, signal);
+  return answer.redirect === undefined ? answer : redirectTo(answer.redirect);
+},
+```
+
+## `loadDocument`
+
+```ts
+function loadDocument(): Detour;
+```
+
+What `load` returns when only a document load can show the page: the answer was not one the host can render, the network failed, or a newer deployment answered.
+
+### Behavior
+
+- On a push or replace, the router hands the same navigation to the browser — from the URL on screen, as the same push or replace, with the same state — and the browser loads the document. The URL changes when the new document arrives.
+- On back, forward or a load in place, the document is loaded again.
+- The navigation handed over is not intercepted again: it carries `info` the router recognizes.
 
 ## `HostProvider`
 
@@ -105,7 +143,7 @@ Which navigation put the tree on screen: the `generation` that `HostProvider` wa
 
 ### Behavior
 
-- It changes exactly when a new page is put on screen, not when the URL moves. The URL commits before the page arrives, so a boundary of the host's own clears its failure on this rather than on the pathname, as a branch `error` boundary does.
+- It changes exactly when a new page is put on screen, not when the URL moves. Going back or forward commits the URL before the page arrives, so a boundary of the host's own clears its failure on this rather than on the pathname, as a branch `error` boundary does.
 - `-1` with no `HostProvider` above it.
 
 ## `BrowserPathname`

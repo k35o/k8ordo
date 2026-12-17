@@ -18,8 +18,15 @@ Anything else is a document load. A `/*` entry matches every pathname under the 
 ## Page change and state change
 
 - **A different pathname** is a page change. The next page loads in the background, then replaces the current one.
-- **The same pathname** is a state change, such as a new search written by `@k8ordo/state`. Nothing loads or remounts, and focus and scroll stay. "The same" means the page on screen, not the address bar, which commits before the next page arrives.
+- **The same pathname** is a state change, such as a new search written by `@k8ordo/state`. Nothing loads or remounts, and focus and scroll stay. "The same" means the page on screen, not the address bar, which going back or forward commits before the next page arrives.
 - **Back or forward within one page** renders what the page shows for that entry, then restores its position.
+
+## When the URL commits
+
+- **A push or replace** that changes the page commits its URL once the next page has loaded. Until then the address bar, `location` and `navigation.currentEntry` still name the page on screen, and `committed` has not resolved. A load that fails or is overtaken leaves them there, with no history entry added.
+- **Back and forward**, and a page that loads again for the same pathname, commit first; the page follows. Going back cannot wait: inside an iframe, or when the visitor has not interacted with the page, the browser does not let it be delayed.
+- While a push or replace loads, `@k8ordo/state` writes nothing to the URL, since the write would call the page change off.
+- A redirect the load answers with (`redirectTo` in [Host](host.md)) is followed before the URL commits, in the same history entry, up to 20 in a row. A redirect to another origin, past 20, or to a URL the table does not match is handed to the browser as a document load, as is a page the load says only a document can show (`loadDocument`): from the URL on screen, as the same push or replace with the same state.
 
 ## `finished`
 
@@ -39,7 +46,8 @@ function save() {
 
 - The first commit of the next page counts: a lazy page that suspends into a new `<Suspense>` resolves `finished` when the fallback commits.
 - A page change never joins an async action. Awaiting `finished` inside `startTransition` resolves with the page on screen, and an unrelated pending action does not hold a page change back.
-- A navigation overtaken by a later one rejects its `finished` with an `AbortError`, and its page is never shown. `load` receives the navigation's `AbortSignal`.
+- A navigation overtaken by a later one rejects its `finished` with an `AbortError`, and its page is never shown. `load` receives the navigation's `AbortSignal`. A push or replace overtaken before its URL commits rejects `committed` too.
+- A navigation handed to the browser rejects its `finished` with an `AbortError`; the document load that follows replaces the page.
 - A state change's `finished` resolves as soon as it commits.
 
 ## Scroll
@@ -57,7 +65,9 @@ function save() {
 
 ## Calling a change off
 
-Going back while a page change is loading, to the entry whose page is still on screen, calls the change off. Nothing loads, and the position stays. Once the next page is on screen, going back loads that entry again.
+Going back or forward commits its URL before its page loads. Returning, while that page loads, to the entry whose page is still on screen calls the change off: nothing loads, and the position stays. Once the next page is on screen, going back loads that entry again.
+
+A push or replace leaves the URL on the page on screen while it loads. Going back then leaves that page for the entry before it, and the push or replace never commits.
 
 ## Transition types
 

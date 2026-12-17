@@ -658,18 +658,19 @@ describe('a route.ts at a file the build writes itself', () => {
       );
     });
 
-    it('names a route.ts at a page’s HTML or payload, or at a redirect’s HTML, with the page or the redirect', async () => {
+    it('names a route.ts at a page’s or a redirect’s HTML or payload with the page or the redirect', async () => {
       await routeFiles([
         'index.html/route.ts',
         'about/page.tsx',
         'about/index.rsc/route.ts',
         'old/redirect.ts',
         'old/index.html/route.ts',
+        'old/index.rsc/route.ts',
       ]);
       await handlerAnswering(home());
 
       await expect(hooks().build()).rejects.toThrow(
-        `${TAKEN}\n  about/index.rsc: src/routes/about/index.rsc/route.ts, and src/routes/about/page.tsx is written there\n  index.html: src/routes/index.html/route.ts, and src/routes/page.tsx is written there\n  old/index.html: src/routes/old/index.html/route.ts, and src/routes/old/redirect.ts is written there`,
+        `${TAKEN}\n  about/index.rsc: src/routes/about/index.rsc/route.ts, and src/routes/about/page.tsx is written there\n  index.html: src/routes/index.html/route.ts, and src/routes/page.tsx is written there\n  old/index.html: src/routes/old/index.html/route.ts, and src/routes/old/redirect.ts is written there\n  old/index.rsc: src/routes/old/index.rsc/route.ts, and src/routes/old/redirect.ts is written there`,
       );
     });
 
@@ -707,6 +708,25 @@ describe('a route.ts at a file the build writes itself', () => {
       expect(await clientFile('sitemap.xml')).toContain(
         '<url><loc>https://example.org/</loc></url>',
       );
+    });
+
+    it('writes a redirect.ts’s payload beside its HTML, and leaves it out of the sitemap', async () => {
+      await routeFiles(['old/redirect.ts']);
+      await handlerAnswering(
+        home({
+          '/old': { status: 308, headers: { location: '/' } },
+          '/old/index.rsc': { body: 'redirect payload' },
+        }),
+      );
+      const { build } = hooks({ site: 'https://example.com' });
+
+      await build();
+
+      expect(await clientFile('old/index.rsc')).toBe('redirect payload');
+      expect(await clientFile('old/index.html')).toContain(
+        'http-equiv="refresh"',
+      );
+      expect(await clientFile('sitemap.xml')).not.toContain('/old');
     });
 
     it('writes its sitemap beside a route.ts that writes another file', async () => {
@@ -1031,6 +1051,7 @@ describe('a build deployed to Vercel', () => {
     await handlerAnswering(
       site({
         '/posts/old': { status: 308, headers: { location: '/posts/1' } },
+        '/posts/old/index.rsc': { body: 'redirect payload' },
         '/posts/a%3Ab': { body: '<p>a:b</p>' },
         '/posts/a%3Ab/index.rsc': { body: 'a:b payload' },
       }),
@@ -1042,11 +1063,6 @@ describe('a build deployed to Vercel', () => {
 
     expect((await vercelConfig()).routes).toStrictEqual([
       { handle: 'filesystem' },
-      {
-        src: '^\\/posts\\/old\\/index\\.rsc$',
-        dest: '/posts/!fallback/index.html',
-        caseSensitive: true,
-      },
       {
         src: '^\\/posts\\/[^/]+/?$',
         dest: '/posts/!fallback/index.html',

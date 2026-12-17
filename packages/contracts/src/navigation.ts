@@ -6,16 +6,26 @@
  */
 export type NavigationFacts = Pick<
   NavigateEvent,
-  'canIntercept' | 'hashChange' | 'downloadRequest' | 'navigationType'
+  'canIntercept' | 'hashChange' | 'downloadRequest' | 'navigationType' | 'info'
 > & {
   readonly formData: FormData | null;
   readonly destination: Pick<NavigationDestination, 'sameDocument'>;
 };
 
 /**
+ * The `info` of a navigation `@k8ordo/router` hands to the browser: a page
+ * its host can only show as a document. Taking that navigation again would
+ * load the same answer again, so `routerIntercepts` leaves it alone.
+ */
+export const DOCUMENT_HAND_OVER: unique symbol = Symbol.for(
+  '@k8ordo/router/document-hand-over',
+);
+
+/**
  * Whether `@k8ordo/router` intercepts a navigation: one it can, other than a
- * download, a reload, a form posted without JavaScript, or a move to a
- * fragment within the document, which the browser handles.
+ * download, a reload, a form posted without JavaScript, a move to a fragment
+ * within the document, which the browser handles, or one the router handed
+ * to the browser itself.
  *
  * A reload is a request for a fresh document, and a POST submission carries a
  * body only the server can act on: intercepting either means silently doing
@@ -31,7 +41,8 @@ export const routerIntercepts = (event: NavigationFacts): boolean =>
   !(event.hashChange && event.destination.sameDocument) &&
   event.downloadRequest === null &&
   event.navigationType !== 'reload' &&
-  event.formData === null;
+  event.formData === null &&
+  event.info !== DOCUMENT_HAND_OVER;
 
 /**
  * Calls `onChange` whenever the document's URL may have changed — a

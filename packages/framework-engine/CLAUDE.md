@@ -295,9 +295,18 @@ pnpm check         # check:write to auto-fix
   as written.
 - **The browser holds no route table.** `runtime/app-router.tsx` claims every
   same-origin URL and learns from the answer; anything that is not a payload
-  (`runtime/is-payload.ts`) becomes a document load, which is also the
+  (`runtime/is-payload.ts`) becomes a document load (`loadDocument()`, which
+  the router hands to the browser before the URL commits), which is also the
   recovery path when a render fails. The client router's "unmatched pathnames
   are not intercepted" does not apply here.
+- **A redirect answers a payload request as a payload.** `fetch` follows a
+  `3xx` to an answer that is not a payload, and the navigation would become a
+  document load after the URL had moved. So `redirect.ts` and a guard's
+  `redirect()` answer a payload request with `200` and a payload carrying
+  only `redirect` (the field a Server Action's answer already has), the
+  cookies and headers beside it kept, and `load` answers
+  `redirectTo(payload.redirect)`, which the router follows before the URL
+  commits. A static build writes that payload beside the redirect's page.
 - **A server edit under `vite dev` reloads the payload, not the document.**
   The RSC plugin tells the browser `rsc:update` and leaves the rest to the
   framework: `app-router.tsx` loads the current URL's payload again, drops
@@ -1146,8 +1155,8 @@ pnpm check         # check:write to auto-fix
   open, since one that does would render `!fallback` as the value. A client `notFound()` under `FallbackBoundary` calls the
   `ShowNotFound` that `AppRouter` provides, which puts that tree on screen
   in the shell's place, URL and history untouched — not while a navigation
-  is loading (the URL commits before the next tree, and the shell reads the
-  URL it is being left for; `AppRouter` counts its loads, since
+  is loading (a traversal commits the URL before the next tree, and the
+  shell reads the URL it is being left for; `AppRouter` counts its loads, since
   `usePendingPathname` clears after the boundary's `componentDidCatch`), and
   never over a tree applied since. The boundary clears on a new
   `useNavigationGeneration()`, as the router's does, so the same shell for the

@@ -1,6 +1,12 @@
 'use client';
 
-import { normalizePathname, routerIntercepts } from '@k8ordo/contracts';
+import {
+  DETOUR_BRAND,
+  DOCUMENT_HAND_OVER,
+  normalizePathname,
+  routerIntercepts,
+  startPageChange,
+} from '@k8ordo/contracts';
 import {
   addTransitionType,
   createContext,
@@ -14,6 +20,8 @@ import {
   useSyncExternalStore,
 } from 'react';
 
+import { isDetour } from './detour';
+import type { Detour } from './detour';
 import { leftAt, rememberLeftAt, restoreLeftAt } from './left-at';
 import type { Position } from './left-at';
 import { appPathname } from './location';
@@ -29,8 +37,14 @@ type NavigationHandler<T> = {
    * the server.
    */
   claim: (url: URL) => boolean;
-  /** Produces whatever the application renders for this URL. */
-  load: (url: URL, signal: AbortSignal) => T | Promise<T>;
+  /**
+   * Produces whatever the application renders for this URL, or the
+   * `redirectTo()` or `loadDocument()` its answer calls for. A push or
+   * replace is loaded before its URL commits: the URL and the tree on screen
+   * stay the page being left until this settles, and a rejection leaves them
+   * there. A traversal and a load in place commit their URL first.
+   */
+  load: (url: URL, signal: AbortSignal) => T | Detour | Promise<T | Detour>;
   /**
    * Applies it, as an ordinary update and not inside a transition. Render
    * what it sets through `useDeferredValue`: the new page then renders in the
@@ -53,6 +67,16 @@ type NavigationHandler<T> = {
 export type InterceptedNavigation = {
   readonly generation: number;
   readonly shown: Shown;
+};
+
+// fetch が追うリダイレクトの上限と同じ
+const MAX_REDIRECTS = 20;
+
+// ブラウザに渡した遷移の行き着く先は文書の読み込みで、この文書には返らない。
+// 返るのは別の遷移に取って代わられたときの reject だけで、それは普通の成り行き
+const unobserved = (result: NavigationResult): void => {
+  result.committed?.catch(() => undefined);
+  result.finished?.catch(() => undefined);
 };
 
 type ScrollPlan =
@@ -206,11 +230,12 @@ const subscribePending = (onChange: () => void): (() => void) => {
 
 /**
  * Where a page change in progress is going, as a pathname in the table's
- * terms, or `null` when none is. The URL commits before the new page
- * arrives — `usePathname` already names the destination — and the previous
- * page stays on screen while the next one loads; this is what tells the two
- * apart, for a link that marks itself as loading or a bar across the top. It
- * clears when the new page is on screen, and when the navigation is given up.
+ * terms, or `null` when none is. The previous page stays on screen while
+ * the next one loads, and a push or replace leaves the URL on it until then
+ * — `usePathname` does not name the destination yet — so this is what a
+ * link that marks itself as loading or a bar across the top reads. It
+ * follows each redirect the load answers with, and clears when the new page
+ * is on screen, and when the navigation is given up or handed to the browser.
  * A state change (the search, the entry) is not a page change and sets
  * nothing. A server render has no navigation in progress: `null`.
  */
@@ -228,9 +253,9 @@ export const NavigationGeneration = createContext(-1);
  * Which navigation put the tree on screen — a number that changes exactly
  * when a new tree is applied, and not when only the URL moved. It is what an
  * error boundary clears its failure on: leaving the page that failed is what
- * should clear it, and the URL commits before the tree arrives, so the
- * pathname would clear it one render too early and let the old tree fail
- * again. `-1` with no `HostProvider` above it.
+ * should clear it, and going back or forward commits the URL before the tree
+ * arrives, so the pathname would clear it one render too early and let the
+ * old tree fail again. `-1` with no `HostProvider` above it.
  */
 export function useNavigationGeneration(): number {
   return use(NavigationGeneration);
@@ -300,18 +325,19 @@ export function useInterceptedNavigation<T>(
   const [pageShown, setPageShown] = useState<Shown>(DOCUMENT_LOAD);
   const pageShownOnScreen = useDeferredValue(pageShown);
 
-  // The pathname whose tree is on screen — not `location.pathname`. Under
-  // interception the URL commits before the tree arrives, so while a page is
-  // loading the two differ, and a state update aimed at the new URL is still
-  // a navigation to a page that is not showing yet. Taking the shortcut then
-  // would abort the load and leave the old page under the new URL.
+  // The pathname whose tree is on screen — not `location.pathname`. Going
+  // back or forward commits the URL before the tree arrives, so while that
+  // page is loading the two differ, and a state update aimed at the new URL
+  // is still a navigation to a page that is not showing yet. Taking the
+  // shortcut then would abort the load and leave the old page under the new
+  // URL.
   const shown = useRef<string | null>(null);
   // The navigation `usePendingPathname` names: the last one to start.
   const latest = useRef(-1);
   // 木を当てて、その木がまだ画面に出ていない遷移。中止されても、当てた木は画面に出る
   const applying = useRef<number | null>(null);
-  // The entry whose page is on screen while a page change loads — the URL's
-  // entry otherwise. Going back to it is calling the change off, not going
+  // The entry whose page is on screen while a page change whose URL has
+  // committed loads — the URL's entry otherwise. Going back to it is calling the change off, not going
   // back to a place the visitor left; and it is the entry a navigation in the
   // meantime leaves, at the position the visitor has it scrolled to. An empty
   // key names the entry a keyless traversal arrived at: WebKit leaves
@@ -394,12 +420,11 @@ export function useInterceptedNavigation<T>(
         return;
       }
       const url = new URL(event.destination.url);
-      const pathname = normalizePathname(url.pathname);
-      const inPlace = pathname === shown.current;
-      const plan =
+      const inPlace = normalizePathname(url.pathname) === shown.current;
+      const planFor = (at: URL): ScrollPlan | null =>
         keyless || (inPlace && !traverse)
           ? null
-          : scrollPlanFor(event.navigationType, url.hash, leftAt(key));
+          : scrollPlanFor(event.navigationType, at.hash, leftAt(key));
       // handler が解けるのは、木を画面に出して位置を置いた commit。ブラウザの
       // after-transition も同じときに置くので、二重に置かないよう manual にする
       const scroll = keyless ? 'after-transition' : 'manual';
@@ -413,7 +438,7 @@ export function useInterceptedNavigation<T>(
         // より前なので、ページが同じタスクで出す更新と同じ描画にまとまり、遅らせた
         // 描画の lane も 1 本を分け合う。handler の走る時機はエンジンで違う
         const id = count.current++;
-        const arrived = track(id, { scroll: plan }, event.signal);
+        const arrived = track(id, { scroll: planFor(url) }, event.signal);
         setTraversed(id);
         event.intercept({
           scroll,
@@ -423,63 +448,146 @@ export function useInterceptedNavigation<T>(
         return;
       }
       if (!claim(url)) return;
-      onScreenEntry.current ??= navigation.currentEntry?.key ?? null;
 
       const id = count.current++;
       latest.current = id;
       setPendingPathname(appPathname(url.pathname));
+      // 失敗も中止も、名指していた遷移が終わったということ。新しい遷移が
+      // 始まっていれば、それがもう自分の行き先を名指している
       const settled = (): void => {
         if (latest.current === id) setPendingPathname(null);
       };
+      event.signal.addEventListener('abort', settled, { once: true });
+      const show = async (value: T, at: URL): Promise<void> => {
+        // A load that ignores the signal can come back after a second
+        // navigation has already taken over. Applying it then would put the
+        // page the visitor left back on screen, and the listener `track`
+        // adds would never fire — an abort that already happened does not
+        // fire again.
+        if (event.signal.aborted) throw event.signal.reason as Error;
+        const committed = track(
+          id,
+          {
+            scroll: planFor(at),
+            change: {
+              // 同じページの読み直しはページの切り替えではない。
+              // ViewTransition が切り替えとして動かさないよう、型を付けない
+              types: inPlace ? [] : transitionTypesFor(event.navigationType),
+              keyless,
+            },
+          },
+          event.signal,
+        );
+        // Recorded at apply rather than at commit: a navigation that
+        // arrives in between must see this page as the one showing.
+        shown.current = normalizePathname(at.pathname);
+        applying.current = id;
+        apply(value);
+        // Batched with the caller's own update, so its deferred copy
+        // moves in the same background commit as the host's — and names
+        // which navigation that commit belongs to.
+        setApplied(id);
+        if (!inPlace) {
+          setPageShown({
+            id,
+            page: { url: at.href, navigationType: event.navigationType },
+          });
+        }
+        await committed;
+      };
+
+      // 戻る・進むは、iframe の中や操作のない戻るボタンでは取り消せず、
+      // precommitHandler を渡すと intercept ごと断られる。同じページの読み直しは
+      // URL を先に確定させないと、state の書き込みが続くたびに読み込みが取り消される
+      if (traverse || inPlace) {
+        onScreenEntry.current ??= navigation.currentEntry?.key ?? null;
+        event.intercept({
+          ...(inPlace ? { focusReset: 'manual' as const } : {}),
+          scroll,
+          handler: async () => {
+            let answer: T | Detour;
+            try {
+              answer = await load(url, event.signal);
+            } catch (error) {
+              settled();
+              throw error;
+            }
+            if (!isDetour(answer)) {
+              await show(answer, url);
+              return;
+            }
+            if (event.signal.aborted) throw event.signal.reason as Error;
+            unobserved(navigation.reload({ info: DOCUMENT_HAND_OVER }));
+            throw new DOMException(
+              'The document is loaded again',
+              'AbortError',
+            );
+          },
+        });
+        return;
+      }
+
+      // 渡した遷移を誰かが取り消しても、この遷移は止める。URL は画面のページのまま残る
+      const handOver = (to: URL): never => {
+        const state: unknown = event.destination.getState();
+        unobserved(
+          navigation.navigate(to.href, {
+            history: event.navigationType === 'replace' ? 'replace' : 'push',
+            state,
+            info: DOCUMENT_HAND_OVER,
+          }),
+        );
+        throw new DOMException(
+          'The page is loaded as a document',
+          'AbortError',
+        );
+      };
+      const follow = async (
+        controller: NavigationPrecommitController,
+      ): Promise<{ value: T; at: URL }> => {
+        let at = url;
+        for (let followed = 0; ; followed += 1) {
+          const answer = await load(at, event.signal);
+          if (event.signal.aborted) throw event.signal.reason as Error;
+          if (!isDetour(answer)) return { value: answer, at };
+          if (answer[DETOUR_BRAND] === 'document') handOver(at);
+          else {
+            const next = new URL(answer.url, at);
+            if (
+              followed === MAX_REDIRECTS ||
+              next.origin !== location.origin ||
+              !claim(next)
+            ) {
+              handOver(next);
+            }
+            controller.redirect(next.href);
+            at = next;
+            if (latest.current === id) {
+              setPendingPathname(appPathname(next.pathname));
+            }
+          }
+        }
+      };
+      const from = navigation.currentEntry?.key ?? null;
+      const endPageChange = startPageChange();
+      event.signal.addEventListener('abort', endPageChange, { once: true });
+      const loaded = Promise.withResolvers<{ value: T; at: URL }>();
       event.intercept({
-        ...(inPlace ? { focusReset: 'manual' as const } : {}),
         scroll,
-        handler: async () => {
-          // 失敗も中止も、名指していた遷移が終わったということ。新しい遷移が
-          // 始まっていれば、それがもう自分の行き先を名指している
-          event.signal.addEventListener('abort', settled, { once: true });
-          let value: T;
+        precommitHandler: async (controller) => {
           try {
-            value = await load(url, event.signal);
+            loaded.resolve(await follow(controller));
           } catch (error) {
             settled();
+            endPageChange();
             throw error;
           }
-          // A load that ignores the signal can come back after a second
-          // navigation has already taken over. Applying it then would put the
-          // page the visitor left back on screen, and the listener `track`
-          // adds would never fire — an abort that already happened does not
-          // fire again.
-          if (event.signal.aborted) throw event.signal.reason as Error;
-          const committed = track(
-            id,
-            {
-              scroll: plan,
-              change: {
-                // 同じページの読み直しはページの切り替えではない。
-                // ViewTransition が切り替えとして動かさないよう、型を付けない
-                types: inPlace ? [] : transitionTypesFor(event.navigationType),
-                keyless,
-              },
-            },
-            event.signal,
-          );
-          // Recorded at apply rather than at commit: a navigation that
-          // arrives in between must see this page as the one showing.
-          shown.current = pathname;
-          applying.current = id;
-          apply(value);
-          // Batched with the caller's own update, so its deferred copy
-          // moves in the same background commit as the host's — and names
-          // which navigation that commit belongs to.
-          setApplied(id);
-          if (!inPlace) {
-            setPageShown({
-              id,
-              page: { url: url.href, navigationType: event.navigationType },
-            });
-          }
-          await committed;
+        },
+        handler: async () => {
+          endPageChange();
+          onScreenEntry.current ??= from;
+          const { value, at } = await loaded.promise;
+          await show(value, at);
         },
       });
     };

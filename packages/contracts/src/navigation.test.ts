@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { routerIntercepts } from './navigation';
+import { DOCUMENT_HAND_OVER, routerIntercepts } from './navigation';
 import type { NavigationFacts } from './navigation';
 
 const facts = (overrides: Partial<NavigationFacts> = {}): NavigationFacts => ({
@@ -9,6 +9,7 @@ const facts = (overrides: Partial<NavigationFacts> = {}): NavigationFacts => ({
   downloadRequest: null,
   navigationType: 'push',
   formData: null,
+  info: undefined,
   destination: { sameDocument: false },
   ...overrides,
 });
@@ -49,5 +50,12 @@ describe('routerIntercepts', () => {
         facts({ hashChange: true, destination: { sameDocument: false } }),
       ),
     ).toBe(true);
+  });
+
+  it('leaves a navigation the router handed to the browser, so it loads the document', () => {
+    expect(routerIntercepts(facts({ info: DOCUMENT_HAND_OVER }))).toBe(false);
+    expect(routerIntercepts(facts({ info: 'from the application' }))).toBe(
+      true,
+    );
   });
 });

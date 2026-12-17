@@ -160,8 +160,8 @@ const firstMatchOf = (
 };
 
 /**
- * The payload URL of each built URL that is not a page — a `redirect.ts`, a
- * `route.ts`'s file — that a shell's payload rule would catch, as a browser
+ * The payload URL of each built URL that has none — a `route.ts`'s file —
+ * that a shell's payload rule would catch, as a browser
  * sends it and canonically, answered with that shell's HTML: a client
  * navigation to it then becomes a document load instead of rendering the
  * shell.

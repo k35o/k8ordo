@@ -787,10 +787,16 @@ export const staticMode = (
           );
         }
         await writeClientFiles(clientDir, rendered);
-        const notPages = rendered.flatMap((each) =>
-          each.kind === 'route' || each.kind === 'redirect'
-            ? [each.pathname]
-            : [],
+        const notPages = new Set(
+          rendered.flatMap((each) =>
+            each.kind === 'route' || each.kind === 'redirect'
+              ? [each.pathname]
+              : [],
+          ),
+        );
+        // リダイレクトはペイロードを書く。ペイロードの無いのは route.ts のファイルだけ
+        const payloadless = rendered.flatMap((each) =>
+          each.kind === 'route' ? [each.pathname] : [],
         );
         // アプリが route.ts で書いた sitemap.xml は、そのサイトの一覧。上書きしない
         const listed = answers.get(SITEMAP_PATHNAME)?.kind !== 'route';
@@ -799,7 +805,7 @@ export const staticMode = (
             clientDir,
             origin,
             plan.paths
-              .filter((pathname) => !notPages.includes(pathname))
+              .filter((pathname) => !notPages.has(pathname))
               .map((pathname) => withBase(pathname, base)),
           );
         }
@@ -821,7 +827,7 @@ export const staticMode = (
           const misread = await writeRedirects({
             clientDir,
             shells: plan.shells,
-            notPages,
+            notPages: payloadless,
             publicDir:
               client.build.copyPublicDir && builder.config.publicDir !== ''
                 ? builder.config.publicDir
@@ -837,7 +843,7 @@ export const staticMode = (
           await writeStaticVercelOutput(
             { root, client: clientDir, base },
             {
-              rewrites: rewritesAfterFiles(plan.shells, notPages, base),
+              rewrites: rewritesAfterFiles(plan.shells, payloadless, base),
               notFound: notFoundAt !== null,
               types: typesOf(rendered),
             },
@@ -1072,9 +1078,17 @@ const renderPage = async (
   if (status === 500) return failed('render', pathname);
   if (status === 404)
     return failed(notFound ? 'disowned' : 'refused', pathname);
-  // リダイレクトにペイロードは無い。クライアントの遷移は index.rsc に何も
-  // 見つけず、URL をブラウザに渡し、上の HTML がリダイレクトする
-  if (status === 307 || status === 308) return { kind: 'redirect', pathname };
+  // クライアントの遷移は、行き先を名指すペイロードを読んで URL を確定させる前に追う
+  if (status === 307 || status === 308) {
+    const answered = await writeBody(
+      path.join(dir, 'index.rsc'),
+      render.handler,
+      render.urlFor(payloadPathFor(pathname)),
+    );
+    return answered.status === 200
+      ? { kind: 'redirect', pathname }
+      : failed('render', pathname);
+  }
   // 200 の文書は、描いたペイロードを必ず持つ。持たないなら約束が破れているので、
   // index.rsc の無いページを黙って書かない
   if (payload === null) return failed('render', pathname);

@@ -424,21 +424,23 @@ describe.each(browserTypes)(
       await heading('short');
     }, 30_000);
 
-    // 次のページの読み込みの途中に戻っても、WebKit は navigate を出さないので、読み込みは
-    // 止まらずに前の URL の下へ着く。currentEntry は読み込み中の entry に残る
-    it('shows the page the URL names when the visitor goes back, before the next page has loaded, to the page they came back to from another site', async () => {
+    // 次のページの読み込みの途中に戻っても、WebKit は navigate を出さない。読み込み
+    // の途中なので URL は画面のページのまま、戻る先はその前の entry
+    it('shows the page the URL names when the visitor goes back, while the next page loads, to the page they came back to from another site', async () => {
       await open('/host.html?q=few');
       await expect.poll(listCount).toBe('30');
       await cameBackFrom(outsideSite);
       await expect.poll(listCount).toBe('30');
+      await navigate('/about');
+      await heading('about');
       await hold();
       // 移る先の読み込みが終わるか、文書が去ると返る
       const left = page
         .evaluate(async () => {
-          await navigation.navigate('/about').finished?.catch(() => undefined);
+          await navigation.navigate('/p1').finished?.catch(() => undefined);
         })
         .catch(() => undefined);
-      await page.waitForURL(`${origin}/about`, { waitUntil: 'commit' });
+      await expect.poll(loads).toContain('/p1');
 
       await page.evaluate(() => {
         history.back();
@@ -723,17 +725,19 @@ describe.each(browserTypes)(
       await expect.poll(listCount).toBe('90');
     }, 30_000);
 
-    // リンクを押すと URL は先に進み、前のページは読み込みが終わるまで残る。
-    // そこで読んでいた位置から戻るのは移るのを取り消すことで、押したときの
-    // 位置に引き戻さない。search を読むページでも、読み直さない
+    // 進むと URL は先に動き、前のページは読み込みが終わるまで残る。そこで
+    // 読んでいた entry へ戻るのは進むのを取り消すことで、進んだときの位置に
+    // 引き戻さない。search を読むページでも、読み直さない
     it.each(['/host.html', '/host.html?reload'])(
-      'loads nothing and keeps the position the visitor scrolled %s to when they go back to it while the next page loads',
+      'loads nothing and keeps the position the visitor scrolled %s to when they go back to it while the page they went forward to loads',
       async (pathname) => {
         await open(pathname);
+        await navigate('/elsewhere');
+        await traverse('back');
         await expect.poll(listCount).toBe('90');
         await scrollTo(1500);
         await hold();
-        await commit('/elsewhere');
+        await commit('forward');
         const kept = await scrollTo(500);
 
         await commit('back');
@@ -748,7 +752,11 @@ describe.each(browserTypes)(
 
         expect(page.url()).toBe(`${origin}${pathname}`);
         expect(await scrollY()).toBe(kept);
-        expect(await loads()).toStrictEqual(['/elsewhere']);
+        expect(await loads()).toStrictEqual([
+          '/elsewhere',
+          pathname,
+          '/elsewhere',
+        ]);
       },
       30_000,
     );
@@ -840,9 +848,12 @@ describe.each(browserTypes)(
 
     it('starts a page the visitor called off while it loaded at the top when they go forward to it', async () => {
       await open('/host.html');
+      await navigate('/elsewhere');
+      await traverse('back');
+      await heading('host.html');
       await scrollTo(1500);
       await hold();
-      await commit('/elsewhere');
+      await commit('forward');
       await commit('back');
       await release();
 
@@ -911,8 +922,10 @@ describe.each(browserTypes)(
       await scrollTo(700);
       await hold();
       await commit('back');
-      await commit('/p3');
+      // 読み込みを放すまで URL は確定しない
+      const following = navigate('/p3');
       await release();
+      await following;
       await heading('p3');
 
       await traverse('back');
