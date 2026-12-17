@@ -125,7 +125,7 @@ The same shape as what `navigation.navigate()` returns. Both promises already ha
 
 - `committed` settles when the value is in its place: the URL, the entry, the storage or the cookie.
 - `finished` settles when the work after it is done. Under `@k8ordo/router`, a navigation that keeps the pathname finishes when it commits.
-- For a page state, an update still waiting when the visitor leaves the page rejects with an `AbortError`. An update from a page being left, while the next one renders, writes nothing and settles at once.
+- For a page state, an update still waiting when the visitor leaves the page, or when a page change starts loading, rejects with an `AbortError`. An update while `@k8ordo/router` loads a page change, or from a page being left while the next one renders, writes nothing and settles at once: the URL is not this page's to write then, and a write would call the page change off.
 - For a memory state, both have settled already.
 
 ## Types

@@ -1,4 +1,9 @@
-import { normalizePathname, subscribeUrl } from '@k8ordo/contracts';
+import {
+  normalizePathname,
+  pageChangeLoading,
+  subscribePageChange,
+  subscribeUrl,
+} from '@k8ordo/contracts';
 
 import type { PageInternals, PageState } from '../page-state';
 import { isRecord, sameValue } from '../values';
@@ -79,22 +84,20 @@ const createPageStore = (def: PageState, page: PageInternals): Store => {
     handle = null;
   };
 
+  const dropBatch = (message: string): void => {
+    if (handle === null) return;
+    const dropped = handle;
+    takeBatch();
+    dropped.fail(new DOMException(message, 'AbortError'));
+  };
+
   const sync = (): void => {
     const pathname = livePathname();
     let returned = false;
     if (pathname !== at) {
       // まだ書いていないバッチは離れたページのもので、書けば次のページの URL に
       // 載り、そのページをもう一度読み込ませる
-      if (handle !== null) {
-        const dropped = handle;
-        takeBatch();
-        dropped.fail(
-          new DOMException(
-            'update: the page was left before the update was written',
-            'AbortError',
-          ),
-        );
-      }
+      dropBatch('update: the page was left before the update was written');
       if ((bound.get(at) ?? 0) > 0) left.set(at, core.freeze());
       returned = left.delete(pathname);
       at = pathname;
@@ -114,6 +117,17 @@ const createPageStore = (def: PageState, page: PageInternals): Store => {
     if (returned) core.touch();
   };
   const unsubscribeUrl = subscribeUrl(sync);
+  // 読み込み中に書けば、その遷移が読み込み中のページの切り替えを取り消す。
+  // 切り替えが取り消されたら、見せていた値を URL のものに戻す
+  const unsubscribePageChange = subscribePageChange(() => {
+    if (pageChangeLoading()) {
+      dropBatch(
+        'update: a page change started loading before the update was written',
+      );
+    } else {
+      sync();
+    }
+  });
 
   /**
    * The whole navigation state travels with every write we make: the entry
@@ -239,8 +253,11 @@ const createPageStore = (def: PageState, page: PageInternals): Store => {
   ): UpdateHandle => {
     // A tree being left shows the values it was left with, not the URL's:
     // written, they would land on the next page's URL, which never showed
-    // them, and load it again.
-    if (tree !== null && tree !== at) return settledHandle();
+    // them, and load it again. While the next page loads, the URL is still
+    // this one's, and the write would be a navigation calling the change off.
+    if ((tree !== null && tree !== at) || pageChangeLoading()) {
+      return settledHandle();
+    }
     const resolved = resolvePatch(
       'update',
       patch,
@@ -310,6 +327,7 @@ const createPageStore = (def: PageState, page: PageInternals): Store => {
     update,
     dispose: () => {
       unsubscribeUrl();
+      unsubscribePageChange();
       takeBatch();
       lastUrlWrite = Number.NEGATIVE_INFINITY;
       left.clear();
