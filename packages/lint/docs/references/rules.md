@@ -2,6 +2,58 @@
 
 What each rule reports, what it leaves, and how to fix what it reports.
 
+## `k8ordo/no-limited-availability`
+
+Reports JavaScript, HTML and SVG that `web-features` does not count as Baseline newly available. In the `baseline` preset.
+
+### Reports
+
+- A global that is not, such as `EyeDropper` or `documentPictureInPicture`, also reached as `window.`, `self.` or `globalThis.`, unless a binding in the file of that name hides it. It is reported once, not again for each member after it.
+- A static member of a global, such as `Error.isError` or `Symbol.dispose`, and a member of a global that holds the one instance of an interface, such as `navigator.userAgentData` or `document.fullscreenElement`.
+- An HTML element, attribute or attribute value written in JSX, such as `<fencedframe>`, `<dialog closedby>` or `<div popover="hint">`. A prop React renames is read as the attribute it writes: `htmlFor` as `for`, `className` as `class`.
+- An SVG element or attribute inside `<svg>`, with a camel-cased prop read as its attribute (`transformOrigin` as `transform-origin`). The children of `<foreignObject>` are HTML again.
+- `using` and `await using`.
+
+A use behind a check that the feature exists, such as `'EyeDropper' in window`, is reported too: the family carries no fallback.
+
+### Leaves
+
+- What `web-features` does not know, such as `process.env` or a custom element.
+- A name in a type position, such as `Temporal.PlainDate` in an annotation.
+- The props of a component, such as `<Dialog closedby="any">`.
+- A module that imports `server-only`, which never reaches the browser.
+- What a JS plugin cannot see: a member of an instance (`element.moveBefore()`, `element.popover = 'hint'`), HTML written as a string (`document.createElement('…')`, `setAttribute(…)`), `.html` files and CSS.
+
+### Fix
+
+Write what every core browser ships. Where a page uses a feature some of them lack, knowing what those browsers do without it, disable the rule on that line and give the reason:
+
+```ts
+/* oxlint-disable-next-line k8ordo/no-limited-availability --
+   No Fullscreen API on iPhone: the button is not shown. */
+await document.exitFullscreen();
+```
+
+When every core browser ships a feature already and `web-features` does not count it yet, update `web-features`. It publishes new data each week.
+
+### Message
+
+```text
+`EyeDropper` is not Baseline newly available: web-features counts it as `api.EyeDropper` of `eyedropper`, which not every core browser ships. Write what they all ship, or, if they all ship this already, update `web-features`.
+```
+
+### Errors
+
+The rule reads `web-features` as it first runs, and throws there when it cannot:
+
+```text
+Error: k8ordo/no-limited-availability: install `web-features` beside `@k8ordo/lint`. The rule reads Baseline from it.
+```
+
+```text
+TypeError: k8ordo/no-limited-availability: `web-features` holds no Baseline status by compat key. Install `web-features` 3.50.0 or a later 3.x.
+```
+
 ## `k8ordo/no-literal-path`
 
 Reports a path on this origin written as a string where a URL goes. In the `router` preset.

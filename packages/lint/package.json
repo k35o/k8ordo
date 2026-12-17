@@ -1,8 +1,9 @@
 {
   "name": "@k8ordo/lint",
   "version": "5.0.0",
-  "description": "Oxlint rules for what an application writes with the @k8ordo/* packages and no type can refuse: a path written as a string instead of href(), and text() called at module scope.",
+  "description": "Oxlint rules for what an application writes with the @k8ordo/* packages and no type can refuse: a feature outside Baseline newly available, a path written as a string instead of href(), and text() called at module scope.",
   "keywords": [
+    "baseline",
     "i18n",
     "lint",
     "oxlint",
@@ -50,14 +51,19 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "web-features": "catalog:"
   },
   "peerDependencies": {
     "typescript": ">=7.0.0",
-    "vite-plus": ">=1.9.0"
+    "vite-plus": ">=1.9.0",
+    "web-features": ">=3.50.0"
   },
   "peerDependenciesMeta": {
     "typescript": {
+      "optional": true
+    },
+    "web-features": {
       "optional": true
     }
   }

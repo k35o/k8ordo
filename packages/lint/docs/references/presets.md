@@ -56,13 +56,40 @@ export default defineConfig({
 });
 ```
 
+## `baseline`
+
+```ts
+const baseline: Preset;
+```
+
+The bar the whole family builds to, that what a page uses is Baseline newly available: [`k8ordo/no-limited-availability`](rules.md#k8ordono-limited-availability), as an error.
+
+### Behavior
+
+- It loads the plugin the way `router` does.
+- It belongs to every application, whichever `@k8ordo/*` packages it uses: `@k8ordo/framework` builds for the browsers that ship Baseline newly available, and every member is written to the same bar.
+- It reads Baseline from `web-features`, which the application installs beside `@k8ordo/lint`. Without it, the rule refuses to run (see [the errors](rules.md#errors)).
+
+### Example
+
+```ts title="vite.config.ts"
+import { baseline, i18n } from '@k8ordo/lint';
+import { defineConfig } from 'vite-plus';
+
+export default defineConfig({
+  lint: {
+    extends: [baseline, i18n],
+  },
+});
+```
+
 ## The plugin
 
 ```ts
 export default plugin;
 ```
 
-The module oxlint loads from `jsPlugins`. Its name is `k8ordo`, so its rules are `k8ordo/no-literal-path` and `k8ordo/no-module-level-text`.
+The module oxlint loads from `jsPlugins`. Its name is `k8ordo`, so its rules are `k8ordo/no-limited-availability`, `k8ordo/no-literal-path` and `k8ordo/no-module-level-text`.
 
 ### Behavior
 

@@ -71,6 +71,7 @@ catalog:
   vitefu: 1.1.4
   vitest: 5.1.2
   vitest-browser-react: 2.3.0
+  web-features: 3.50.0
   zod: 4.6.7
 
 minimumReleaseAge: 10080
@@ -102,6 +103,9 @@ minimumReleaseAgeExclude:
   - 'storybook-addon-determinism'
   - 'storybook-addon-vrt'
   - 'vite-plus-inspector'
+  # 入れても何も実行されないデータだけのパッケージ。待つと baseline プリセットが
+  # ブラウザの出した機能を 1 週遅れて拒み続ける
+  - 'web-features'
 
 # 全体設定で trustPolicy: no-downgrade を有効にしていると、trust の格下げとして拒まれるもの
 trustPolicyExclude:
