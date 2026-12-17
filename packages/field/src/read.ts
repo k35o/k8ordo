@@ -51,12 +51,9 @@ const isDate = (text: string): boolean => {
     number,
     number,
   ];
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return (
-    date.getUTCFullYear() === year &&
-    date.getUTCMonth() === month - 1 &&
-    date.getUTCDate() === day
-  );
+  // Temporal は HTML が認めない 0 年を受け付け、0 月と 0 日では投げるので先に除く
+  if (year < 1 || month < 1 || month > 12 || day < 1) return false;
+  return day <= Temporal.PlainYearMonth.from({ year, month }).daysInMonth;
 };
 
 export const isTimeText = (field: TimeData, text: string): boolean => {

@@ -131,6 +131,23 @@ describe('a boolean, an enum and a time', () => {
       '(root):badInput',
     ]);
   });
+
+  it('reads a date in the years 0 to 99 as the input submits it', () => {
+    expect(read(field.date(), '0050-06-01').value).toBe('0050-06-01');
+    expect(read(field.datetime(), '0050-06-01T09:30').value).toBe(
+      '0050-06-01T09:30',
+    );
+    expect(
+      flags(read(field.date({ min: '0050-01-01' }), '0049-12-31')),
+    ).toStrictEqual(['(root):rangeUnderflow']);
+    expect(flags(read(field.date(), '0000-01-01'))).toStrictEqual([
+      '(root):badInput',
+    ]);
+    expect(flags(read(field.date(), '2026-00-01'))).toStrictEqual([
+      '(root):badInput',
+    ]);
+    expect(flags(read(field.date(), '2024-02-29'))).toStrictEqual([]);
+  });
 });
 
 describe('a list', () => {
