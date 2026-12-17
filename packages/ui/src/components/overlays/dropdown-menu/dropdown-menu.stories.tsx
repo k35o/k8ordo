@@ -850,7 +850,7 @@ export const TypeaheadInSubMenu = meta.story({
 export const SubMenuSafeTriangleDebug = meta.story({
   render: () => (
     <>
-      <style>{`[data-submenu-trigger]::after {
+      <style>{`[data-safe-triangle] {
         background: color-mix(in oklch, var(--color-primary-bg) 30%, transparent);
       }`}</style>
       {menuWithSubMenu}
