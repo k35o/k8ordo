@@ -26,6 +26,10 @@ const TEXT_REPORTED = `export const save = text({ ja: '保存', en: 'Save' });`;
 
 const TEXT_FIXED = `export const save = () => text({ ja: '保存', en: 'Save' });`;
 
+const BASELINE_REPORTED = `const platform = navigator.userAgentData.platform;
+
+export const swatch = <input type="color" />;`;
+
 export default function LintPage() {
   const reported = text({ ja: 'エラーになる書き方', en: 'Reported' });
   const fixed = text({ ja: '直した書き方', en: 'Fixed' });
@@ -36,6 +40,10 @@ export default function LintPage() {
   const moduleScope = text({
     ja: 'モジュールのトップレベルの文言',
     en: 'Text at module scope',
+  });
+  const outsideBaseline = text({
+    ja: 'Baselineの外の機能',
+    en: 'Features outside Baseline',
   });
   return (
     <PackageLanding
@@ -103,6 +111,15 @@ export default function LintPage() {
             },
           ]}
         />
+      </LandingSection>
+      <LandingSection
+        body={text({
+          ja: '主要なブラウザのどれかがまだ出していない機能は、`web-features`のデータで見つけます。',
+          en: 'A feature some core browser has not shipped yet is found with the data of `web-features`.',
+        })}
+        title={outsideBaseline}
+      >
+        <CodeCard code={BASELINE_REPORTED} lang="tsx" />
       </LandingSection>
     </PackageLanding>
   );

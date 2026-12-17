@@ -3,17 +3,18 @@ import { text } from '@k8ordo/i18n';
 import { CodeCard } from '../../../../components/code-card';
 import {
   getStartedIntroduction,
+  InstallCommand,
   PackageInstall,
 } from '../../../../components/install';
 import { LearnPage, LearnSection } from '../../../../components/learn-page';
 import { Rich } from '../../../../components/rich';
 
-const CONFIG = `import { i18n, router } from '@k8ordo/lint';
+const CONFIG = `import { baseline, i18n, router } from '@k8ordo/lint';
 import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
   lint: {
-    extends: [router, i18n],
+    extends: [baseline, router, i18n],
   },
 });`;
 
@@ -70,16 +71,25 @@ export default function LintGetStartedPage() {
         <p>
           <Rich>
             {text({
-              ja: 'プリセットは、ルールを持つパッケージごとに分かれています。`router`は`@k8ordo/router`のルール、`i18n`は`@k8ordo/i18n`のルールです。',
-              en: 'There is one preset per package whose rules it holds: `router` for `@k8ordo/router`, `i18n` for `@k8ordo/i18n`.',
+              ja: '`router`は`@k8ordo/router`のルール、`i18n`は`@k8ordo/i18n`のルールです。アプリが使うパッケージのプリセットを並べます。',
+              en: '`router` holds the rules of `@k8ordo/router` and `i18n` those of `@k8ordo/i18n`. List the presets of the packages the application uses.',
             })}
           </Rich>
         </p>
         <p>
           <Rich>
             {text({
-              ja: 'アプリが使うパッケージのプリセットだけを並べます。ルールにオプションはありません。',
-              en: 'List the presets of the packages the application uses. The rules take no options.',
+              ja: '`baseline`は、主要なブラウザのどれかがまだ出していない機能を見つけるルールです。k8ordoのどのパッケージもこの範囲で書かれているので、どのアプリでも並べます。Baselineの判定は`web-features`から読むので、一緒に入れます。',
+              en: '`baseline` holds the rule that finds features some core browser has not shipped yet. Every k8ordo package is written within that bar, so every application lists it. It reads Baseline from `web-features`, so install that too.',
+            })}
+          </Rich>
+        </p>
+        <InstallCommand dev packages="web-features" />
+        <p>
+          <Rich>
+            {text({
+              ja: 'ルールにオプションはありません。',
+              en: 'The rules take no options.',
             })}
           </Rich>
         </p>
