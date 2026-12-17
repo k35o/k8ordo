@@ -30,7 +30,7 @@
     "@k8ordo/lint": "workspace:*",
     "@types/node": "catalog:",
     "cf": "catalog:",
-    "oxlint-tailwindcss": "1.17.2",
+    "oxlint-tailwindcss": "1.17.3",
     "playwright": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:",
