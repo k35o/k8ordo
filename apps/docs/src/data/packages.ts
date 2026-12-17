@@ -579,6 +579,14 @@ export const PACKAGES: PackageEntry[] = [
                 en: 'Text at module scope',
               }),
           },
+          {
+            path: '/:locale/lint/baseline',
+            label: () =>
+              text({
+                ja: 'Baselineの外の機能',
+                en: 'Features outside Baseline',
+              }),
+          },
         ],
       },
     ],
