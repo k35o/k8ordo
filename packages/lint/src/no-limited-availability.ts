@@ -205,6 +205,7 @@ export const noLimitedAvailability = (load: () => unknown) => {
               windows.has(name) &&
               parent.type === 'MemberExpression' &&
               parent.object === identifier &&
+              !parent.computed &&
               parent.property.type === 'Identifier'
             ) {
               name = parent.property.name;
@@ -225,6 +226,7 @@ export const noLimitedAvailability = (load: () => unknown) => {
             if (
               member.type !== 'MemberExpression' ||
               member.object !== node ||
+              member.computed ||
               member.property.type !== 'Identifier'
             ) {
               continue;

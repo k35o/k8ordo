@@ -101,6 +101,15 @@ tester.run(
         `,
       },
       {
+        name: 'leaves a member reached with brackets, whose name is a value, not the identifier inside',
+        code: `
+          const userAgentData = 'platform';
+          const CloseWatcher = 'Navigator';
+          navigator[userAgentData];
+          window[CloseWatcher];
+        `,
+      },
+      {
         name: 'leaves a global in a type position',
         code: `
           let day: Temporal.PlainDate;

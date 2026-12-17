@@ -20,6 +20,7 @@ A use behind a check that the feature exists, such as `'EyeDropper' in window`, 
 
 - What `web-features` does not know, such as `process.env` or a custom element.
 - A name in a type position, such as `Temporal.PlainDate` in an annotation.
+- A member reached with brackets, such as `navigator[key]`, whose name is a value the rule does not read.
 - The props of a component, such as `<Dialog closedby="any">`.
 - A module that imports `server-only`, which never reaches the browser.
 - What a JS plugin cannot see: a member of an instance (`element.moveBefore()`, `element.popover = 'hint'`), HTML written as a string (`document.createElement('…')`, `setAttribute(…)`), `.html` files and CSS.
