@@ -40,17 +40,16 @@ export const targetsOf = (
  * The browsers that ship every feature Baseline has newly available: the
  * ones the family is written for.
  */
-export const newlyAvailableTargets = (): Targets => {
-  // 今 newly available なものは、30 か月後に widely available になる。
-  // browserslist の `baseline newly available` も同じデータをこう引く
-  const date = new Date();
-  date.setMonth(date.getMonth() + 30);
-  return targetsOf(
+export const newlyAvailableTargets = (): Targets =>
+  targetsOf(
     getCompatibleVersions({
-      widelyAvailableOnDate: date.getTime(),
+      // 今 newly available なものは、30 か月後に widely available になる。
+      // browserslist の `baseline newly available` も同じデータをこう引く
+      widelyAvailableOnDate: Temporal.Now.plainDateISO()
+        .add({ months: 30 })
+        .toString(),
       // データが古いという警告は、アプリには直せない。読まれるのは
       // フレームワークが依存に持つ版で、アプリが入れた版ではない
       suppressWarnings: true,
     }),
   );
-};
