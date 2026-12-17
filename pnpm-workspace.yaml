@@ -71,7 +71,7 @@ catalog:
   vitefu: 1.1.4
   vitest: 5.1.2
   vitest-browser-react: 2.3.0
-  web-features: 3.50.0
+  web-features: 3.51.0
   zod: 4.6.7
 
 minimumReleaseAge: 10080
