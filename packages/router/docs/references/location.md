@@ -14,7 +14,7 @@ The current pathname, with Vite's base removed and trailing slashes dropped.
 
 - It reads the platform, not a table, so it works under `<Router>` and under `@k8ordo/framework`.
 - It never includes the search or the fragment, and does not re-render when only they change.
-- It changes when the URL commits, which is before the next page is on screen. `usePendingPathname` tells the two apart.
+- It changes when the URL commits. A push or replace commits once the next page has loaded, just before it is on screen; going back or forward commits first, and the page follows. `usePendingPathname` names a page change before its URL commits.
 - A document outside its base gives the raw pathname.
 - In a server render and in hydration, it returns the pathname the render is for, which `<Router>` or the framework provides.
 
@@ -70,7 +70,7 @@ function useMatch<P extends MatchablePattern>(
 
 ### Behavior
 
-- It answers for the page on screen, not the URL. The URL commits before the next page is on screen, and a page being left still gets its own params, never `null` for the URL it is leaving for.
+- It answers for the page on screen, not the URL. The URL commits before the next page is on screen, and going back or forward commits it before the page has loaded; a page being left still gets its own params, never `null` for the URL it is leaving for.
 - It changes in the commit that puts the next page on screen. `usePathname` changes when the URL commits.
 - It never changes for the search.
 - In a server render and in hydration, it reads the pathname the render is for, as `usePathname` does.
@@ -108,7 +108,7 @@ The pathname a page change in progress is going to, without the base, or `null`.
 
 ### Behavior
 
-- It is set when a page change is intercepted. It returns to `null` in the commit that puts that page on screen, or when the change is aborted or its load fails.
+- It is set when a page change is intercepted, while the URL still names the page on screen. It moves to the destination of each redirect the load follows, and returns to `null` in the commit that puts that page on screen, or when the change is aborted, its load fails, or it is handed to the browser.
 - Only the latest navigation clears it.
 - A navigation that keeps the pathname sets nothing, unless the host loads the page again for it.
 - It needs no provider. Every component in the document reads the same value.

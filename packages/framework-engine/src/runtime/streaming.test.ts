@@ -187,6 +187,21 @@ const watch = (
 const stayed = (page: Page): Promise<boolean> =>
   page.evaluate(() => 'stayed' in window);
 
+// Playwright の WebKit は、URL が確定していない遷移があると、ロケーターの
+// 操作（クリックも位置の読み取りも）をその確定まで待つ。読み込み中に割り込む
+// クリックは、リンクの位置をページの中で測り、マウスで押す
+const clickNow = async (page: Page, name: string): Promise<void> => {
+  const { x, y } = await page.evaluate((text) => {
+    const link = [...document.querySelectorAll('a')].find(
+      (a) => a.textContent === text,
+    );
+    if (link === undefined) throw new Error(`no link named ${text}`);
+    const box = link.getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  }, name);
+  await page.mouse.click(x, y);
+};
+
 // 遅いページのペイロードは、ページの木の外側が先に届き、ページの本体を待って
 // 流れ続ける。start がそれを頼んでから、その途中まで待つ。クリックはリンクに
 // 乗った時点で先読みを始めるので、待ち受けは先に置く
@@ -218,10 +233,8 @@ describe.each(browserTypes)(
       const page = await openHydrated('/');
       const seen = watch(page);
 
-      await startLoading(page, '/slow/index.rsc', () =>
-        page.getByRole('link', { name: 'slow' }).click(),
-      );
-      await page.getByRole('link', { name: 'waits' }).click();
+      await startLoading(page, '/slow/index.rsc', () => clickNow(page, 'slow'));
+      await clickNow(page, 'waits');
 
       await page.getByRole('heading', { name: 'waits' }).waitFor();
       expect(new URL(page.url()).pathname).toBe('/waits');
@@ -236,13 +249,14 @@ describe.each(browserTypes)(
       await page.close();
     }, 30_000);
 
-    it('is left in place when the visitor goes back while it loads', async () => {
+    // 読み込みのあいだ URL は画面のページのままなので、戻る先はその前の entry
+    it('is never shown, and nothing reloads, when the visitor goes back while it loads', async () => {
       const page = await openHydrated('/');
+      await page.getByRole('link', { name: 'waits' }).click();
+      await page.getByRole('heading', { name: 'waits' }).waitFor();
       const seen = watch(page);
 
-      await startLoading(page, '/slow/index.rsc', () =>
-        page.getByRole('link', { name: 'slow' }).click(),
-      );
+      await startLoading(page, '/slow/index.rsc', () => clickNow(page, 'slow'));
       await page.evaluate(() => {
         void navigation.back().finished?.catch(() => undefined);
       });

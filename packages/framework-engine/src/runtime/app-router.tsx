@@ -6,7 +6,11 @@ import {
   withoutBase,
 } from '@k8ordo/contracts';
 import { usePendingPathname } from '@k8ordo/router';
-import { HostProvider, useInterceptedNavigation } from '@k8ordo/router/host';
+import {
+  HostProvider,
+  loadDocument,
+  useInterceptedNavigation,
+} from '@k8ordo/router/host';
 import {
   createContext,
   startTransition,
@@ -326,9 +330,10 @@ export function AppRouter({
   const searchApplied = useRef(arrived.search);
   // The trees applied whose requests may still be streaming.
   const streaming = useRef<Streaming[]>([]);
-  // Navigations whose page has not arrived. The URL commits before the next
-  // tree does, so a shell still on screen reads the URL it is being left for
-  // and may find nothing there: its not-found is not shown meanwhile.
+  // Navigations whose page has not arrived. The page that arrives replaces
+  // the shell, and a traversal commits the URL before it does, so a shell
+  // still on screen may read the URL it is being left for and find nothing
+  // there: its not-found is not shown meanwhile.
   // Counted here rather than read from `usePendingPathname`, which clears in
   // a layout effect of this component — after the boundary's
   // `componentDidCatch` in the same commit, which would refuse the swap the
@@ -519,20 +524,13 @@ export function AppRouter({
           if (signal.aborted) throw error;
           // The network, or a server that could not answer: the same rule
           // as a URL that is not a page — the document load shows the truth.
-          return await reloadInstead<Loaded>();
+          return loadDocument();
         }
-        // A second navigation may have taken over while this was in flight —
-        // the body read, the client components it names imported — and
-        // reloading then would fetch the URL that already lost.
-        signal.throwIfAborted();
-        // Not a page of this application. Interception already committed
-        // the URL, so reloading asks the server for exactly what the browser
-        // would have asked for had this never been claimed — its real status
-        // included.
-        if (payload === null) return await reloadInstead<Loaded>();
-        if (!canRender(payload, arrived.client)) {
-          return await reloadInstead<Loaded>();
-        }
+        // Not a page of this application. A document load asks the server
+        // for exactly what the browser would have asked for had this never
+        // been claimed — its real status included.
+        if (payload === null) return loadDocument();
+        if (!canRender(payload, arrived.client)) return loadDocument();
         await whenHydrated();
         return { payload, pathname: normalizePathname(url.pathname) };
       } finally {

@@ -295,7 +295,8 @@ pnpm check         # check:write to auto-fix
   as written.
 - **The browser holds no route table.** `runtime/app-router.tsx` claims every
   same-origin URL and learns from the answer; anything that is not a payload
-  (`runtime/is-payload.ts`) becomes a document load, which is also the
+  (`runtime/is-payload.ts`) becomes a document load (`loadDocument()`, which
+  the router hands to the browser before the URL commits), which is also the
   recovery path when a render fails. The client router's "unmatched pathnames
   are not intercepted" does not apply here.
 - **A server edit under `vite dev` reloads the payload, not the document.**
@@ -1146,8 +1147,8 @@ pnpm check         # check:write to auto-fix
   open, since one that does would render `!fallback` as the value. A client `notFound()` under `FallbackBoundary` calls the
   `ShowNotFound` that `AppRouter` provides, which puts that tree on screen
   in the shell's place, URL and history untouched — not while a navigation
-  is loading (the URL commits before the next tree, and the shell reads the
-  URL it is being left for; `AppRouter` counts its loads, since
+  is loading (a traversal commits the URL before the next tree, and the
+  shell reads the URL it is being left for; `AppRouter` counts its loads, since
   `usePendingPathname` clears after the boundary's `componentDidCatch`), and
   never over a tree applied since. The boundary clears on a new
   `useNavigationGeneration()`, as the router's does, so the same shell for the

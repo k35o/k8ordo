@@ -1138,38 +1138,65 @@ describe.each(browserTypes)('a written page in $name', ({ type }) => {
     await page.close();
   });
 
-  // ルーターは URL を先に確定させ、次のページが届くまで前のページを画面に
-  // 残す。そのあいだの一覧は、離れる前の URL の値で描く
-  const holdProduct = async (page: Page): Promise<() => void> => {
+  // ルーターは次のページが届くまで URL を確定させず、前のページを画面に
+  // 残す。そのあいだの一覧は、まだ URL にある絞り込みで描く
+  const holdProduct = async (
+    page: Page,
+  ): Promise<{ asked: Promise<undefined>; release: () => void }> => {
+    const asked = Promise.withResolvers<undefined>();
     const { promise, resolve } = Promise.withResolvers<undefined>();
     await page.route('**/products/2/index.rsc*', async (route) => {
+      asked.resolve(undefined);
       await promise;
       await route.continue();
     });
-    return () => {
-      resolve(undefined);
+    return {
+      asked: asked.promise,
+      release: () => {
+        resolve(undefined);
+      },
     };
+  };
+  // Playwright の WebKit は、URL が確定していない遷移があると、ロケーターの
+  // 操作をその確定まで待つ。読み込みを始めるクリックはその確定を待たずに返し、
+  // 読み込み中に割り込むクリックは、リンクの位置をページの中で測ってマウスで押す
+  const clickNow = async (page: Page, name: string): Promise<void> => {
+    const { x, y } = await page.evaluate((text) => {
+      const link = [...document.querySelectorAll('a')].find(
+        (a) => a.textContent === text,
+      );
+      if (link === undefined) throw new Error(`no link named ${text}`);
+      const box = link.getBoundingClientRect();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    }, name);
+    await page.mouse.click(x, y);
   };
   const itemsOf = (page: Page): Promise<string[]> =>
     page.getByTestId('list').getByRole('listitem').allTextContents();
 
   it('keeps the filtered list on screen while the next page loads, and comes back to it filtered', async () => {
     const page = await browser.newPage();
-    const release = await holdProduct(page);
+    const { asked, release } = await holdProduct(page);
     await page.goto(`${origin}/products?q=second`);
     await expect
       .poll(() => itemsOf(page), { timeout: 10_000 })
       .toStrictEqual(['second product']);
 
-    await page.getByRole('link', { name: 'second product' }).click();
-    await page.waitForURL(`${origin}/products/2`);
+    await clickNow(page, 'second product');
+    await asked;
     expect({
+      url: page.url(),
       items: await itemsOf(page),
       filter: await page.getByLabel('filter').inputValue(),
-    }).toStrictEqual({ items: ['second product'], filter: 'second' });
+    }).toStrictEqual({
+      url: `${origin}/products?q=second`,
+      items: ['second product'],
+      filter: 'second',
+    });
 
     release();
     await page.getByTestId('product-id').waitFor();
+    expect(page.url()).toBe(`${origin}/products/2`);
     // 戻るときは、一覧が DOM に入った最初の時点から絞ってある。DOM が
     // 替わるたびに一覧の件数を数え、全件（2 件）が一度も現れないことを見る
     await page.evaluate(() => {
@@ -1191,16 +1218,16 @@ describe.each(browserTypes)('a written page in $name', ({ type }) => {
 
   it('shows the whole list again when a link to it is followed while the next page loads', async () => {
     const page = await browser.newPage();
-    const release = await holdProduct(page);
+    const { asked, release } = await holdProduct(page);
     await page.goto(`${origin}/products?q=second`);
     await expect
       .poll(() => itemsOf(page), { timeout: 10_000 })
       .toStrictEqual(['second product']);
-    await page.getByRole('link', { name: 'second product' }).click();
-    await page.waitForURL(`${origin}/products/2`);
+    await clickNow(page, 'second product');
+    await asked;
 
     // 一覧の上に残っているナビの products は、q の無い同じ一覧へのリンク
-    await page.getByRole('link', { name: 'products', exact: true }).click();
+    await clickNow(page, 'products');
 
     await page.waitForURL(`${origin}/products`);
     await expect

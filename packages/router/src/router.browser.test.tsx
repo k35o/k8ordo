@@ -330,10 +330,13 @@ it('shows the navigation that won, not the one it overtook', async () => {
   const screen = await render(<Router routes={routes} />);
   await navigation.navigate(href('/'), { history: 'replace' }).finished;
 
-  // 追い越された側は abort される。その木が後から画面に出てはいけない。
+  // 追い越された側は abort される。その URL は確定せず、その木が後から画面に
+  // 出てはいけない。
   const overtaken = navigation.navigate(href('/products'));
+  const committed = overtaken.committed?.catch((error: unknown) => error);
   const winner = navigation.navigate(href('/products/:id', { id: 'shoes' }));
   await expect(overtaken.finished).rejects.toThrow(/abort/iu);
+  expect(await committed).toMatchObject({ name: 'AbortError' });
   await winner.finished;
 
   expect(location.pathname).toBe('/products/shoes');
@@ -429,51 +432,6 @@ it('answers which section is showing without a table in hand', async () => {
 
   await navigation.navigate(href('/products/:id', { id: '1' })).finished;
   await expect.element(screen.getByTestId('section')).toHaveTextContent('in');
-});
-
-// フレームワークの下ではペイロードの fetch が入るので、load は非同期になる。
-// その待ちの間を再現するための、表を持たない最小のホスト
-const DeferredHost: FC<{ gate: Promise<void> }> = ({ gate }) => {
-  const [latest, setLatest] = useState('start');
-  useInterceptedNavigation<string>({
-    claim: () => true,
-    load: async (url) => {
-      await gate;
-      return url.pathname;
-    },
-    apply: setLatest,
-  });
-  const page = useDeferredValue(latest);
-  return <p data-testid="page">{page}</p>;
-};
-
-it('still loads the page when a state update lands on its URL mid-load', async () => {
-  let release!: () => void;
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  const screen = await render(<DeferredHost gate={gate} />);
-
-  // URL は先に確定し、木はまだ前のページのまま
-  const page = navigation.navigate('/products');
-  await page.committed;
-  expect(location.pathname).toBe('/products');
-  expect(document.querySelector('[data-testid="page"]')?.textContent).toBe(
-    'start',
-  );
-
-  // その URL への state 更新(search だけ動く)。「同じ場所」と見なして
-  // 読み込みを飛ばすと、追い越された読み込みは捨てられて前のページが残る
-  const state = navigation.navigate('/products?q=1', { history: 'replace' });
-  release();
-  await state.finished;
-
-  await expect
-    .element(screen.getByTestId('page'))
-    .toHaveTextContent('/products');
-  expect(location.search).toBe('?q=1');
-  await expect(page.finished).rejects.toThrow(/abort/iu);
-  await screen.unmount();
 });
 
 // error 境界: 表の branch が error を持つと、その layout の内側で下を受け止める
