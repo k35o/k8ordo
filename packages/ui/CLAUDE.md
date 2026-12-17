@@ -250,6 +250,21 @@ wrapped into `@layer components` by its plugin, in Vite and in `vp pack` alike.
   copies only `className` from a `renderAnchor` bag must get the whole look.
   States the component already exposes as ARIA or native attributes are styled
   from those (`&[aria-pressed='true']`, `&:disabled`, `&:checked`).
+- **A value is an attribute, never a `style`.** A page whose CSP restricts
+  styles ignores every `style` attribute in the server's HTML, and hydration
+  does not write them again, so nothing a component renders carries one. A
+  value the CSS needs — a share of a track, a color, an indent, a point — is
+  not a variant: it goes in a `data-*` attribute, or the ARIA one that
+  already holds it (`aria-valuenow`, `aria-level`), and the module reads it
+  with typed `attr()` (`attr(data-progress type(<number>), 0)`,
+  `attr(data-color type(<color>), transparent)`, `attr(data-x px, 0)`).
+  An `anchor-name` is a fixed dashed ident that `anchor-scope` on the
+  component's own element keeps to that instance, never one minted from
+  `useId`. Markup a library writes is moved the same way (`CodeBlock`'s
+  transformer turns shiki's colors into `data-color`).
+  `src/components/strict-csp.no-js.test.tsx` hydrates each such component
+  under `style-src 'nonce-…'` and compares its look with a page that has no
+  policy.
 - **Map a prop to a class with an object** (`const SIZE = { … } as const`).
   `styles[prop]` hides which classes are used, and `check` reports it
   (`usage/unanalyzable`).
