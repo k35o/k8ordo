@@ -843,6 +843,12 @@ export const TypeaheadInSubMenu = meta.story({
   },
 });
 
+const safeTriangleDebugStyle = (
+  <style>{`[data-safe-triangle] {
+    background: color-mix(in oklch, var(--color-primary-bg) 30%, transparent);
+  }`}</style>
+);
+
 /**
  * safe triangle の可視化。サブメニューを hover で開いてトリガーの上で
  * ポインタを動かすと、サブメニューへの斜め移動を許す三角形が着色される。
@@ -850,9 +856,29 @@ export const TypeaheadInSubMenu = meta.story({
 export const SubMenuSafeTriangleDebug = meta.story({
   render: () => (
     <>
-      <style>{`[data-safe-triangle] {
-        background: color-mix(in oklch, var(--color-primary-bg) 30%, transparent);
-      }`}</style>
+      {safeTriangleDebugStyle}
+      {menuWithSubMenu}
+    </>
+  ),
+});
+
+/**
+ * 縦書きの safe triangle の可視化。サブメニューはトリガーの下に開くので、
+ * 三角形はポインタからサブメニューの上の辺へ広がる。
+ */
+export const SubMenuSafeTriangleDebugVertical = meta.story({
+  // Firefox は、横書きの文書の一部だけを縦書きにすると、アンカーの位置を
+  // ずらす。文書ごと縦書きにして見る
+  beforeEach: () => {
+    const root = document.documentElement;
+    root.classList.add('writing-v');
+    return () => {
+      root.classList.remove('writing-v');
+    };
+  },
+  render: () => (
+    <>
+      {safeTriangleDebugStyle}
       {menuWithSubMenu}
     </>
   ),
