@@ -4,8 +4,16 @@ import { href } from '@k8ordo/framework';
 import { serve } from '@k8ordo/framework/serve';
 import type { Server } from '@k8ordo/framework/serve';
 import { chromium, firefox, webkit } from 'playwright';
-import type { Browser, Page } from 'playwright';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vite-plus/test';
+import type { Browser, BrowserContextOptions, Page } from 'playwright';
+import {
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vite-plus/test';
 
 // CI はエンジンごとにジョブを分けて並べるので、TEST_BROWSER で 1 つに絞れる
 const browserTypes = [chromium, firefox, webkit]
@@ -29,6 +37,15 @@ beforeAll(async () => {
 afterAll(async () => {
   await server.close();
 });
+
+// 閉じるのはテストが終わってから。Firefox では Playwright がコンテキストを 10 回閉じる
+// たびにメモリの片付けを待ち、CI では数秒かかるので、テストの中で閉じると、その 10 回目に
+// 当たったテストの持ち時間が削られる
+const open = async (options?: BrowserContextOptions): Promise<Page> => {
+  const context = await browser.newContext(options);
+  onTestFinished(() => context.close());
+  return context.newPage();
+};
 
 // hydration 前の送信は JS なしの経路（303）を通って、主張をすり抜ける。
 // クライアントの state が動いたことで、JS が握ったのを確かめる
@@ -84,7 +101,7 @@ describe.each(browserTypes)('the built application in $name', ({ type }) => {
   });
 
   it('follows an action that redirected when JavaScript ran it', async () => {
-    const page = await browser.newPage();
+    const page = await open();
     await page.goto(server.url);
     await hydrated(page);
     // 文書の読み込みが起きれば window ごと入れ替わり、この印は消える
@@ -97,12 +114,10 @@ describe.each(browserTypes)('the built application in $name', ({ type }) => {
     await page.getByRole('heading', { name: 'products' }).waitFor();
     expect(new URL(page.url()).pathname).toBe('/products');
     expect(await page.evaluate(() => 'stayed' in window)).toBe(true);
-    await page.close();
   });
 
   it('keeps the cookie a Server Action set, so the guard lets a client navigation through', async () => {
-    const context = await browser.newContext();
-    const page = await context.newPage();
+    const page = await open();
     await page.goto(server.url);
     await hydrated(page);
     await page.evaluate(() => {
@@ -116,11 +131,10 @@ describe.each(browserTypes)('the built application in $name', ({ type }) => {
 
     await page.getByTestId('member').getByText('k8o').waitFor();
     expect(await page.evaluate(() => 'stayed' in window)).toBe(true);
-    await context.close();
   });
 
   it('hands a client navigation to a page that said notFound() back to the server, which answers 404', async () => {
-    const page = await browser.newPage();
+    const page = await open();
     await page.goto(server.url);
     await hydrated(page);
     const responses: Array<{ type: string; status: number }> = [];
@@ -145,11 +159,10 @@ describe.each(browserTypes)('the built application in $name', ({ type }) => {
         .filter((response) => response.type === 'document')
         .map((response) => response.status),
     ).toStrictEqual([404]);
-    await page.close();
   });
 
   it('fetches the next page while the pointer rests on its link, and the click asks for nothing more', async () => {
-    const page = await browser.newPage();
+    const page = await open();
     const payloads = payloadsRequestedBy(page);
     await page.goto(server.url);
     await hydrated(page);
@@ -162,11 +175,10 @@ describe.each(browserTypes)('the built application in $name', ({ type }) => {
 
     await page.getByRole('heading', { name: 'guide' }).waitFor();
     expect(payloads).toStrictEqual(['/guide/index.rsc']);
-    await page.close();
   });
 
   it('shows loading.tsx and the pending pathname while a navigation into it loads', async () => {
-    const page = await browser.newPage();
+    const page = await open();
     await page.goto(server.url);
     await hydrated(page);
     // 読み込み中の表示は一瞬なので、出たものを DOM の変化から拾っておく
@@ -197,12 +209,10 @@ describe.each(browserTypes)('the built application in $name', ({ type }) => {
     // 画面に出たあとは、読み込み中の表示はどちらも残らない
     expect(await page.getByTestId('loading').count()).toBe(0);
     expect(await page.getByTestId('pending').count()).toBe(0);
-    await page.close();
   });
 
   it('sends a page under loading.tsx in place, so a visitor without JavaScript reads it and filters it', async () => {
-    const context = await browser.newContext({ javaScriptEnabled: false });
-    const page = await context.newPage();
+    const page = await open({ javaScriptEnabled: false });
     await page.goto(`${server.url}/products`);
 
     await page.getByRole('heading', { name: 'products' }).waitFor();
@@ -212,11 +222,10 @@ describe.each(browserTypes)('the built application in $name', ({ type }) => {
 
     await page.waitForURL((url) => url.search === '?q=second');
     expect(await page.getByTestId('list').textContent()).toBe('second product');
-    await context.close();
   });
 
   it('loads a page that reads the search again when a GET form moves it, in place', async () => {
-    const page = await browser.newPage();
+    const page = await open();
     await page.goto(server.url);
     await hydrated(page);
     await page.evaluate(() => {
@@ -236,11 +245,10 @@ describe.each(browserTypes)('the built application in $name', ({ type }) => {
     expect(await page.getByTestId('list').textContent()).toBe('second product');
     // 文書の読み込みではなく、その場での取り直し
     expect(await page.evaluate(() => 'stayed' in window)).toBe(true);
-    await page.close();
   });
 
   it('runs under the policy its guard wrote: nothing refused, through hydration and a navigation', async () => {
-    const page = await browser.newPage();
+    const page = await open();
     const refused = await refusedBy(page);
     await page.goto(server.url);
     await hydrated(page);
@@ -249,11 +257,10 @@ describe.each(browserTypes)('the built application in $name', ({ type }) => {
     await page.getByTestId('list').getByText('first product').waitFor();
 
     expect(await refused()).toStrictEqual([]);
-    await page.close();
   });
 
   it('is in force: an inline handler, which nothing signed, is refused', async () => {
-    const page = await browser.newPage();
+    const page = await open();
     const refused = await refusedBy(page);
     await page.goto(server.url);
     await hydrated(page);
@@ -268,11 +275,10 @@ describe.each(browserTypes)('the built application in $name', ({ type }) => {
     await vi.waitFor(async () => {
       expect(await refused()).toStrictEqual(['script-src-attr inline']);
     });
-    await page.close();
   });
 
   it('runs an action a [locale] page called in the locale its URL names', async () => {
-    const page = await browser.newPage();
+    const page = await open();
     await page.goto(server.url);
     await hydrated(page);
     await page.evaluate(() => {
@@ -294,11 +300,10 @@ describe.each(browserTypes)('the built application in $name', ({ type }) => {
       .waitFor();
     // 文書の読み込みではなく、JavaScript が呼んだ action
     expect(await page.evaluate(() => 'stayed' in window)).toBe(true);
-    await page.close();
   });
 
   it('keeps the scheme the toggle stores, and the next load starts from it before any module runs', async () => {
-    const page = await browser.newPage();
+    const page = await open();
     await page.goto(server.url);
     await hydrated(page);
     await page.getByRole('button', { name: 'scheme: light' }).click();
@@ -312,13 +317,11 @@ describe.each(browserTypes)('the built application in $name', ({ type }) => {
     expect(
       await page.evaluate(() => document.documentElement.dataset.colorScheme),
     ).toBe('dark');
-    await page.close();
   });
 
   it('hydrates the page where it streamed in, leaving no hidden copy and one <title>', async () => {
     // ダークの訪問者: ColorSchemeProvider の値が hydrate の直後に変わる
-    const context = await browser.newContext({ colorScheme: 'dark' });
-    const page = await context.newPage();
+    const page = await open({ colorScheme: 'dark' });
     // 商品ページはデータを待つので、その境界はシェルより遅れて届く。
     // ストリームを読み終え、本文が見えてから数える
     await page.goto(`${server.url}/products/1`, { waitUntil: 'load' });
@@ -330,6 +333,5 @@ describe.each(browserTypes)('the built application in $name', ({ type }) => {
       titles: await page.locator('title').count(),
       headings: await page.getByTestId('title').count(),
     }).toStrictEqual({ hiddenSegments: 0, titles: 1, headings: 1 });
-    await context.close();
   });
 });
