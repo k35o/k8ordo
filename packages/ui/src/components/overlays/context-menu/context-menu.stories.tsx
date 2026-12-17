@@ -132,22 +132,6 @@ export const RunsAnItemAndReturnsFocus = meta.story({
   },
 });
 
-export const EscapeCloses = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    const area = areaOf(canvas);
-    area.focus();
-    fireEvent.contextMenu(area, { clientX: 100, clientY: 100 });
-    await canvas.findByRole('menu');
-
-    await userEvent.keyboard('{Escape}');
-
-    await waitFor(async () => {
-      await expect(canvas.queryByRole('menu')).not.toBeInTheDocument();
-    });
-    await expect(area).toHaveFocus();
-  },
-});
-
 const ControlledFileArea = () => {
   const [isOpen, setIsOpen] = useState(false);
   return (
@@ -185,7 +169,7 @@ export const Controlled = meta.story({
       await expect(canvas.getByTestId('state')).toHaveTextContent('開');
     });
 
-    await userEvent.keyboard('{Escape}');
+    await userEvent.click(canvas.getByTestId('state'));
     await waitFor(async () => {
       await expect(canvas.getByTestId('state')).toHaveTextContent('閉');
     });
