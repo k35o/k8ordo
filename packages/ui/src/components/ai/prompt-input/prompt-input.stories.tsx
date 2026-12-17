@@ -402,6 +402,28 @@ export const DropSkipsFolders = meta.story({
     await expect(list.children).toHaveLength(1);
     await expect(list).toHaveTextContent('note.txt');
     await expect(list).not.toHaveTextContent('photos');
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'ファイルではないため追加しなかったフォルダー: photos',
+    );
+  },
+});
+
+export const TellsWhenOnlyFoldersAreDropped = meta.story({
+  args: { accept: 'image/*', onSubmit: onSubmitWithFiles },
+  render: withAttachments,
+  play: async ({ canvas }) => {
+    await asFolders(['photos', 'drafts'], async () => {
+      await sendDrag(
+        canvas.getByRole('textbox'),
+        'drop',
+        transferOf([new File([], 'photos'), new File([], 'drafts')]),
+      );
+    });
+
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'ファイルではないため追加しなかったフォルダー: photos、drafts',
+    );
+    await expect(canvas.queryByRole('list')).not.toBeInTheDocument();
   },
 });
 

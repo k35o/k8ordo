@@ -1,16 +1,23 @@
 import { acceptsFile } from './accepts-file';
 
+export type Offered = {
+  files: readonly File[];
+  folders: readonly string[];
+};
+
 export type RefusedFiles = {
+  /** ドロップされたフォルダーの名前 */
+  folder: readonly string[];
   /** accept に当たらなかったファイル */
   type: readonly File[];
   /** 上限を超えたファイル */
   limit: readonly File[];
 };
 
-export const noRefusedFiles: RefusedFiles = { type: [], limit: [] };
+export const noRefusedFiles: RefusedFiles = { folder: [], type: [], limit: [] };
 
 export const sortFiles = (
-  files: readonly File[],
+  { files, folders }: Offered,
   { accept, room }: { accept: string | undefined; room: number },
 ): { taken: File[]; refused: RefusedFiles } => {
   const matching =
@@ -21,6 +28,7 @@ export const sortFiles = (
   return {
     taken: matching.slice(0, kept),
     refused: {
+      folder: folders,
       type: files.filter((file) => !matching.includes(file)),
       limit: matching.slice(kept),
     },
@@ -37,10 +45,10 @@ if (import.meta.vitest) {
 
   describe('sortFiles', () => {
     it('accept に当たらないファイルを種類で外す', () => {
-      const { taken, refused } = sortFiles([png, pdf, map], {
-        accept: 'image/*',
-        room: Number.POSITIVE_INFINITY,
-      });
+      const { taken, refused } = sortFiles(
+        { files: [png, pdf, map], folders: [] },
+        { accept: 'image/*', room: Number.POSITIVE_INFINITY },
+      );
 
       expect(names(taken)).toEqual(['photo.png', 'map.png']);
       expect(names(refused.type)).toEqual(['report.pdf']);
@@ -48,10 +56,10 @@ if (import.meta.vitest) {
     });
 
     it('当たったファイルを room 件まで取り、残りを上限で外す', () => {
-      const { taken, refused } = sortFiles([png, pdf, map], {
-        accept: 'image/*',
-        room: 1,
-      });
+      const { taken, refused } = sortFiles(
+        { files: [png, pdf, map], folders: [] },
+        { accept: 'image/*', room: 1 },
+      );
 
       expect(names(taken)).toEqual(['photo.png']);
       expect(names(refused.type)).toEqual(['report.pdf']);
@@ -59,23 +67,37 @@ if (import.meta.vitest) {
     });
 
     it('accept が無ければ種類では外さない', () => {
-      const { taken, refused } = sortFiles([png, pdf], {
-        accept: undefined,
-        room: Number.POSITIVE_INFINITY,
-      });
+      const { taken, refused } = sortFiles(
+        { files: [png, pdf], folders: [] },
+        { accept: undefined, room: Number.POSITIVE_INFINITY },
+      );
 
       expect(names(taken)).toEqual(['photo.png', 'report.pdf']);
-      expect(refused).toEqual({ type: [], limit: [] });
+      expect(refused).toEqual({ folder: [], type: [], limit: [] });
     });
 
     it('room が 0 以下なら、当たったファイルをすべて上限で外す', () => {
-      const { taken, refused } = sortFiles([png, map], {
-        accept: undefined,
-        room: -1,
-      });
+      const { taken, refused } = sortFiles(
+        { files: [png, map], folders: [] },
+        { accept: undefined, room: -1 },
+      );
 
       expect(taken).toEqual([]);
       expect(names(refused.limit)).toEqual(['photo.png', 'map.png']);
+    });
+
+    it('フォルダーは accept を問わずすべて外し、上限の枠を使わない', () => {
+      const { taken, refused } = sortFiles(
+        { files: [png], folders: ['photos', 'drafts'] },
+        { accept: undefined, room: 1 },
+      );
+
+      expect(names(taken)).toEqual(['photo.png']);
+      expect(refused).toEqual({
+        folder: ['photos', 'drafts'],
+        type: [],
+        limit: [],
+      });
     });
   });
 }

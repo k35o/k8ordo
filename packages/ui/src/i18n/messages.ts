@@ -44,6 +44,8 @@ export type Messages = {
   fileRefusedType: string;
   /** FileField と PromptInput が maxFiles（multiple でない FileField は 1）を超えて追加しなかったファイル。ファイル名の一覧と `: ` で連結される */
   fileRefusedLimit: string;
+  /** FileField と PromptInput がドロップで受け取り、中身を取り込まずに外したフォルダー。フォルダー名の一覧と `: ` で連結される */
+  fileRefusedFolder: string;
 
   numberFieldIncrement: string;
   numberFieldDecrement: string;

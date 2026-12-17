@@ -28,6 +28,7 @@ export const en: Messages = {
   fileFieldDrop: 'Drop files here',
   fileRefusedType: 'Not added because the file type is not accepted',
   fileRefusedLimit: 'Not added because the file limit was reached',
+  fileRefusedFolder: 'Not added because folders are not supported',
 
   numberFieldIncrement: 'Increase',
   numberFieldDecrement: 'Decrease',

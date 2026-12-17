@@ -1639,8 +1639,8 @@ trigger, so the field stays usable by keyboard; pass children to lay it out
 yourself (put a `FileField.Trigger` inside). Dropped files are added exactly like picked ones:
 they respect `multiple` and `maxFiles`, land in the input so they are
 submitted, and are announced with an `input` event so a form sees the change.
-A dropped folder is skipped (choose folders through the picker with
-`webkitDirectory`). The browser applies `accept` only to the picker, so the
+A dropped folder is not added, nor is anything inside it (choose folders
+through the picker with `webkitDirectory`). The browser applies `accept` only to the picker, so the
 field applies it to dropped files itself, by the same rules: a file it does not
 match is left out, and a drop with nothing it matches changes nothing — no
 `onChange`, no `input` event.
@@ -1660,9 +1660,10 @@ submitted:
   `event`.
 
 A file that is not added is named on screen, under the field's parts: the
-built-in `fileRefusedType` wording lists the dropped files `accept` does not
-match, and `fileRefusedLimit` the files past `maxFiles` (past the one file a
-field without `multiple` holds). The text sits in a `role="status"` region
+built-in `fileRefusedFolder` wording lists the dropped folders,
+`fileRefusedType` the dropped files `accept` does not match, and
+`fileRefusedLimit` the files past `maxFiles` (past the one file a field
+without `multiple` holds). The text sits in a `role="status"` region
 that is rendered empty from the start, so a screen reader announces it when it
 appears. The next pick or drop replaces it, and one that adds everything it
 brought, or a form reset, empties it.
@@ -3239,7 +3240,7 @@ are `string`.
 - Combobox: `comboboxToggle`, `comboboxEmpty`, `comboboxFailed`, `comboboxRemoveTag`, `comboboxClear`
 - FileField: `fileFieldRemove`
 - FileField.Dropzone / FileField (generative UI): `fileFieldTrigger`, `fileFieldDrop`
-- FileField.Root / FileField (generative UI) / PromptInput: `fileRefusedType`, `fileRefusedLimit`
+- FileField.Root / FileField (generative UI) / PromptInput: `fileRefusedType`, `fileRefusedLimit`, `fileRefusedFolder`
 - NumberField: `numberFieldIncrement`, `numberFieldDecrement`
 - RangeSlider: `rangeSliderStart`, `rangeSliderEnd`
 - Calendar / DatePicker: `calendarPreviousMonth`, `calendarNextMonth`

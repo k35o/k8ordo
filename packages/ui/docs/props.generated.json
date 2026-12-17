@@ -5786,6 +5786,10 @@
       "usedBy": ["FileField.Root", "FileField (generative UI)", "PromptInput"]
     },
     {
+      "key": "fileRefusedFolder",
+      "usedBy": ["FileField.Root", "FileField (generative UI)", "PromptInput"]
+    },
+    {
       "key": "numberFieldIncrement",
       "usedBy": ["NumberField"]
     },
