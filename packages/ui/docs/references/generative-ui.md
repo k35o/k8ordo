@@ -494,9 +494,9 @@ list below, and the package's tests keep it that way.
 
 These exports are left out on purpose, so a model cannot place them:
 
-- `ContextMenu` — it opens on a right-click, which nothing on screen invites,
-  so actions put in it would be hidden in a generated UI. It belongs on your
-  application's own content (a file, a row).
+- `ContextMenu` — it opens on a right-click or a long press, which nothing on
+  screen invites, so actions put in it would be hidden in a generated UI. It
+  belongs on your application's own content (a file, a row).
 - `Conversation`, `Message`, `PromptInput`, `Reasoning`, `Suggestion`,
   `ToolInvocation`, `Attachment`, and `Source` from `@k8ordo/ui/ai`, and
   `Response` from

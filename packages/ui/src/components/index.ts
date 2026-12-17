@@ -65,7 +65,10 @@ export {
   CommandPalette,
   type CommandPaletteItem,
 } from './overlays/command-palette';
-export { ContextMenu } from './overlays/context-menu';
+export {
+  ContextMenu,
+  type ContextMenuTriggerProps,
+} from './overlays/context-menu';
 export { Dialog, type DialogTriggerProps } from './overlays/dialog';
 export { Drawer, type DrawerTriggerProps } from './overlays/drawer';
 export { DropdownMenu } from './overlays/dropdown-menu';

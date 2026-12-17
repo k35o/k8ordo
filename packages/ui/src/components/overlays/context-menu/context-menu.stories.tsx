@@ -9,9 +9,10 @@ import styles from './context-menu.stories.module.css';
 const copy = fn();
 const remove = fn();
 const sortByName = fn();
+const changed = fn();
 
 const FileArea = () => (
-  <ContextMenu.Root>
+  <ContextMenu.Root onChange={changed}>
     <ContextMenu.Trigger
       renderItem={(props) => (
         // キーボードからも Shift+F10 で開けるよう、フォーカスを受けられる領域にする
@@ -109,6 +110,121 @@ export const OpensAtThePointerRightToLeft = meta.story({
     const menu = await canvas.findByRole('menu');
     const menuRect = await settledRect(menu);
     await expect(Math.round(menuRect.right)).toBe(Math.round(pointerX));
+  },
+});
+
+type Point = { x: number; y: number };
+
+const touch = (point: Point, init: { isPrimary?: boolean } = {}) => ({
+  pointerType: 'touch',
+  pointerId: init.isPrimary === false ? 2 : 1,
+  isPrimary: init.isPrimary ?? true,
+  clientX: point.x,
+  clientY: point.y,
+});
+
+export const OpensOnALongPress = meta.story({
+  play: async ({ canvas }) => {
+    const area = areaOf(canvas);
+    const rect = area.getBoundingClientRect();
+    const point = { x: rect.left + 40, y: rect.top + 30 };
+
+    fireEvent.pointerDown(area, touch(point));
+    await expect(canvas.queryByRole('menu')).not.toBeInTheDocument();
+    await expect(area.style.userSelect).toBe('none');
+    fireEvent.pointerMove(area, touch({ x: point.x + 6, y: point.y + 6 }));
+
+    const menu = await canvas.findByRole('menu');
+    await waitFor(async () => {
+      await expect(
+        canvas.getByRole('menuitem', { name: 'コピー' }),
+      ).toHaveFocus();
+    });
+    const menuRect = await settledRect(menu);
+    await expect(Math.round(menuRect.left)).toBe(Math.round(point.x));
+    await expect(area.style.userSelect).toBe('none');
+
+    fireEvent.pointerUp(area, touch(point));
+    await expect(area.style.userSelect).toBe('');
+    await expect(canvas.getByRole('menu')).toBeVisible();
+    await expect(changed.mock.calls).toStrictEqual([[true]]);
+  },
+});
+
+// 取り消した長押しが残っていれば、最後の長押しより先にその点で開くので、
+// 開いた位置で取り消せたかを確かめる
+export const CancelsALongPress = meta.story({
+  play: async ({ canvas }) => {
+    const area = areaOf(canvas);
+    const rect = area.getBoundingClientRect();
+    const at = (x: number, y: number) => ({
+      x: rect.left + x,
+      y: rect.top + y,
+    });
+
+    fireEvent.pointerDown(area, touch(at(20, 20)));
+    fireEvent.pointerMove(area, touch(at(28, 27)));
+    await expect(area.style.userSelect).toBe('');
+    fireEvent.pointerUp(area, touch(at(28, 27)));
+
+    fireEvent.pointerDown(area, touch(at(40, 20)));
+    fireEvent.pointerUp(area, touch(at(40, 20)));
+
+    fireEvent.pointerDown(area, touch(at(60, 20)));
+    fireEvent.pointerCancel(area, touch(at(60, 20)));
+    await expect(area.style.userSelect).toBe('');
+
+    fireEvent.pointerDown(area, touch(at(80, 20)));
+    fireEvent.pointerDown(area, touch(at(90, 60), { isPrimary: false }));
+    fireEvent.pointerUp(area, touch(at(90, 60), { isPrimary: false }));
+    fireEvent.pointerUp(area, touch(at(80, 20)));
+
+    fireEvent.pointerDown(area, {
+      ...touch(at(100, 20)),
+      pointerType: 'mouse',
+    });
+    await expect(area.style.userSelect).toBe('');
+
+    const point = at(140, 30);
+    fireEvent.pointerDown(area, touch(point));
+    const menu = await canvas.findByRole('menu');
+    const menuRect = await settledRect(menu);
+    await expect(Math.round(menuRect.left)).toBe(Math.round(point.x));
+    await expect(changed.mock.calls).toStrictEqual([[true]]);
+  },
+});
+
+export const OpensOnceWithTheBrowsersContextMenu = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const area = areaOf(canvas);
+    area.focus();
+    const rect = area.getBoundingClientRect();
+
+    // 止め損ねた長押しは、閉じたあとにこの点で開き直す
+    const first = { x: rect.left + 40, y: rect.top + 30 };
+    fireEvent.pointerDown(area, touch(first));
+    fireEvent.contextMenu(area, { clientX: first.x, clientY: first.y });
+    await canvas.findByRole('menu');
+    fireEvent.pointerUp(area, touch(first));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(async () => {
+      await expect(canvas.queryByRole('menu')).not.toBeInTheDocument();
+    });
+
+    const second = { x: rect.left + 120, y: rect.top + 30 };
+    fireEvent.pointerDown(area, touch(second));
+    const menu = await canvas.findByRole('menu');
+    fireEvent.contextMenu(area, { clientX: second.x + 40, clientY: second.y });
+    fireEvent.pointerUp(area, touch(second));
+    const menuRect = await settledRect(menu);
+    await expect(Math.round(menuRect.left)).toBe(Math.round(second.x));
+    await expect(changed.mock.calls).toStrictEqual([[true], [false], [true]]);
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(async () => {
+      await expect(canvas.queryByRole('menu')).not.toBeInTheDocument();
+    });
+    await expect(area).toHaveFocus();
   },
 });
 

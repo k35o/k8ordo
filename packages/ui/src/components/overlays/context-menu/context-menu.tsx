@@ -1,11 +1,13 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   FC,
   MouseEventHandler,
+  PointerEventHandler,
   PropsWithChildren,
   ReactElement,
+  RefObject,
 } from 'react';
 
 import { createSafeContext } from '../../../helpers/create-safe-context';
@@ -98,12 +100,15 @@ const MenuRoot: FC<PropsWithChildren> = ({ children }) => {
 
   const openAt = useCallback(
     (client: Point, returnFocusTo: HTMLElement | null) => {
+      // 長押しで開いたあとに、ブラウザの contextmenu が届くことがある（Android の
+      // Firefox、Windows のタッチ）。開いた点とフォーカスの戻り先はそのまま保つ
+      if (popoverRef.current?.matches(':popover-open') === true) return;
       returnFocusRef.current = returnFocusTo;
       const anchor = triggerRef.current;
       setPoint(anchor === null ? client : toAnchorPoint(anchor, client));
       show();
     },
-    [show, triggerRef],
+    [popoverRef, show, triggerRef],
   );
   const contextValue = useMemo(() => ({ openAt }), [openAt]);
 
@@ -122,20 +127,96 @@ const MenuRoot: FC<PropsWithChildren> = ({ children }) => {
   );
 };
 
-export const Trigger: FC<{
-  renderItem: (props: {
-    onContextMenu: MouseEventHandler<HTMLElement>;
-  }) => ReactElement;
-}> = ({ renderItem }) => {
+export type ContextMenuTriggerProps = {
+  onContextMenu: MouseEventHandler<HTMLElement>;
+  onPointerDown: PointerEventHandler<HTMLElement>;
+  onPointerMove: PointerEventHandler<HTMLElement>;
+  onPointerUp: PointerEventHandler<HTMLElement>;
+  onPointerCancel: PointerEventHandler<HTMLElement>;
+};
+
+const LONG_PRESS_MS = 500;
+// iOS の長押し（UILongPressGestureRecognizer）が既定で許す指の動き
+const LONG_PRESS_SLOP = 10;
+
+type Press = {
+  pointerId: number;
+  start: Point;
+  element: HTMLElement;
+  userSelect: string;
+  // 開いたあとも、指を離すまでは文字を選ばせないので、押下は残して待つのだけやめる
+  timer: ReturnType<typeof setTimeout> | null;
+};
+
+const focusedElement = (): HTMLElement | null => {
+  const active = document.activeElement;
+  return active instanceof HTMLElement ? active : null;
+};
+
+const stopWaiting = (press: Press | null) => {
+  if (press?.timer == null) return;
+  clearTimeout(press.timer);
+  press.timer = null;
+};
+
+const endPress = (pressRef: RefObject<Press | null>) => {
+  const press = pressRef.current;
+  if (press === null) return;
+  pressRef.current = null;
+  stopWaiting(press);
+  press.element.style.userSelect = press.userSelect;
+};
+
+const useTriggerProps = (): ContextMenuTriggerProps => {
   const { openAt } = useContextMenu();
-  return renderItem({
+  const pressRef = useRef<Press | null>(null);
+  useEffect(() => () => endPress(pressRef), []);
+
+  const endPressOf: PointerEventHandler<HTMLElement> = (event) => {
+    if (event.pointerId === pressRef.current?.pointerId) endPress(pressRef);
+  };
+
+  return {
     onContextMenu: (event) => {
       event.preventDefault();
-      const active = document.activeElement;
-      openAt(
-        { x: event.clientX, y: event.clientY },
-        active instanceof HTMLElement ? active : null,
-      );
+      stopWaiting(pressRef.current);
+      openAt({ x: event.clientX, y: event.clientY }, focusedElement());
     },
-  });
+    onPointerDown: (event) => {
+      if (event.pointerType === 'mouse') return;
+      endPress(pressRef);
+      if (!event.isPrimary) return;
+      const element = event.currentTarget;
+      const start = { x: event.clientX, y: event.clientY };
+      const press: Press = {
+        pointerId: event.pointerId,
+        start,
+        element,
+        userSelect: element.style.userSelect,
+        timer: null,
+      };
+      press.timer = setTimeout(() => {
+        press.timer = null;
+        openAt(start, focusedElement());
+      }, LONG_PRESS_MS);
+      pressRef.current = press;
+      // iOS と Android の Chrome は、長押しで指の下の単語を選ぶ
+      element.style.userSelect = 'none';
+    },
+    onPointerMove: (event) => {
+      const press = pressRef.current;
+      if (press?.timer == null || event.pointerId !== press.pointerId) return;
+      const moved = Math.hypot(
+        event.clientX - press.start.x,
+        event.clientY - press.start.y,
+      );
+      if (moved > LONG_PRESS_SLOP) endPress(pressRef);
+    },
+    onPointerUp: endPressOf,
+    onPointerCancel: endPressOf,
+  };
 };
+
+export const Trigger: FC<{
+  renderItem: (props: ContextMenuTriggerProps) => ReactElement;
+}> = ({ renderItem }) => renderItem(useTriggerProps());
