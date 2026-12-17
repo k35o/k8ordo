@@ -220,7 +220,7 @@ export const scriptHash = async (text: string): Promise<string> => {
     'SHA-256',
     new TextEncoder().encode(asParsed(text)),
   );
-  return `'sha256-${btoa(String.fromCodePoint(...new Uint8Array(digest)))}'`;
+  return `'sha256-${new Uint8Array(digest).toBase64()}'`;
 };
 
 /**
