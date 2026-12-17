@@ -207,11 +207,11 @@ describe('the static build', () => {
     expect(read('old', 'index.html')).toContain('url=/products');
   });
 
-  it('writes a redirect.ts as a page that sends the visitor on', () => {
+  it('writes a redirect.ts as a page that sends the visitor on, and a payload a navigation follows', () => {
     const html = read('old', 'index.html');
     expect(html).toContain('http-equiv="refresh"');
     expect(html).toContain('url=/products');
-    expect(existsSync(path.join(client, 'old', 'index.rsc'))).toBe(false);
+    expect(read('old', 'index.rsc')).toContain('"redirect":"/products"');
   });
 
   it('writes a sitemap of the pages it rendered, when told the origin', () => {
@@ -253,13 +253,13 @@ describe('the static build', () => {
     expect(existsSync(path.join(client, 'en', 'posts', '3'))).toBe(false);
   });
 
-  it('writes a redirect.ts beside the shell as a page with no payload', () => {
+  it('writes a redirect.ts beside the shell as a page and a payload of its own', () => {
     expect(read('en', 'posts', 'first', 'index.html')).toContain(
       'url=/en/posts/1',
     );
-    expect(
-      existsSync(path.join(client, 'en', 'posts', 'first', 'index.rsc')),
-    ).toBe(false);
+    expect(read('en', 'posts', 'first', 'index.rsc')).toContain(
+      '"redirect":"/en/posts/1"',
+    );
   });
 
   it('writes _redirects: the built URLs a shell rule would catch, then the shells', () => {
@@ -448,13 +448,13 @@ const REDIRECTS = [
   '/en/posts/2 /en/posts/2 200',
   '/en/posts/2/index.rsc /en/posts/2/index.rsc 200',
   '/en/posts/first /en/posts/first 200',
-  '/en/posts/first/index.rsc /en/posts/!fallback/ 200',
+  '/en/posts/first/index.rsc /en/posts/first/index.rsc 200',
   '/ja/posts/1 /ja/posts/1 200',
   '/ja/posts/1/index.rsc /ja/posts/1/index.rsc 200',
   '/ja/posts/2 /ja/posts/2 200',
   '/ja/posts/2/index.rsc /ja/posts/2/index.rsc 200',
   '/ja/posts/first /ja/posts/first 200',
-  '/ja/posts/first/index.rsc /ja/posts/!fallback/ 200',
+  '/ja/posts/first/index.rsc /ja/posts/first/index.rsc 200',
   "# @k8ordo/framework: values the build did not write, answered by their fallback.tsx's shell",
   '/en/posts/:p1 /en/posts/!fallback/ 200',
   '/ja/posts/:p1 /ja/posts/!fallback/ 200',

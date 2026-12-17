@@ -28,10 +28,15 @@ describe('a guard that ends the request, answered by the built handler', () => {
     expect(response.headers.get('set-cookie')).toMatch(/^next=%2Faccount;/u);
   });
 
-  it('answers a payload request for the page with the same redirect', async () => {
+  it('answers a payload request for the page with a payload naming the same redirect, the cookies it wrote on the answer', async () => {
     const response = await answer('/account/index.rsc');
-    expect(response.status).toBe(303);
-    expect(response.headers.get('location')).toBe('/login');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('location')).toBeNull();
+    expect(response.headers.get('content-type')).toBe(
+      'text/x-component;charset=utf-8',
+    );
+    expect(response.headers.get('set-cookie')).toMatch(/^next=%2Faccount;/u);
+    expect(await response.text()).toContain('"redirect":"/login"');
   });
 
   it('answers notFound() with the nearest not-found.tsx under 404, and never renders the page', async () => {

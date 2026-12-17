@@ -43,10 +43,16 @@ describe('a [slug]/redirect.ts beside a literal page', () => {
     expect(response.headers.get('location')).toBe('/about');
   });
 
+  it('answers a payload request for any other segment with a payload naming where it redirects', async () => {
+    const response = await answer('/elsewhere/index.rsc');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('location')).toBeNull();
+    expect(await response.text()).toContain('"redirect":"/"');
+  });
+
   it.each([
     ['a document', '/elsewhere', 'GET'],
     ['a document spelled with a trailing slash', '/elsewhere/', 'GET'],
-    ['a payload', '/elsewhere/index.rsc', 'GET'],
     ['a HEAD', '/elsewhere', 'HEAD'],
   ])(
     'sends %s for any other segment where it redirects',

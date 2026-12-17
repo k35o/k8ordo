@@ -181,6 +181,8 @@ const catchHandOver = (event: NavigateEvent): void => {
 
 // 終わりを待たない遷移。中断されたりブラウザに渡されたりすると、URL を確定させる
 // 前なら committed も AbortError で reject するので、未処理の失敗にしない
+const currentIndex = (): number => navigation.currentEntry?.index ?? -1;
+
 const unawaited = (result: NavigationResult): NavigationResult => {
   result.committed?.catch(() => undefined);
   result.finished?.catch(() => undefined);
@@ -390,6 +392,37 @@ describe('a client navigation the answer cannot complete in place', () => {
     });
     expect(handedOver).toStrictEqual([]);
     expect(screen.container.textContent).toBe('first page');
+  });
+});
+
+describe("a redirect answering a page's payload", () => {
+  it('is followed before the URL commits, in the one history entry the navigation adds', async () => {
+    answerByPathname({
+      '/old/index.rsc': () =>
+        Promise.resolve(
+          jsonResponse({
+            tree: null,
+            pathname: '/old',
+            client: RUNNING,
+            redirect: '/new',
+          }),
+        ),
+      '/new/index.rsc': () =>
+        Promise.resolve(
+          jsonResponse({ tree: 'new page', pathname: '/new', client: RUNNING }),
+        ),
+    });
+    const screen = await render(
+      <AppRouter arrived={documentPayload('first page')} />,
+    );
+    const at = currentIndex();
+
+    await navigation.navigate('/old').finished;
+
+    await expect.element(screen.getByText('new page')).toBeInTheDocument();
+    expect(location.pathname).toBe('/new');
+    expect(navigation.currentEntry?.index).toBe(at + 1);
+    expect(handedOver).toStrictEqual([]);
   });
 });
 

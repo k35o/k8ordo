@@ -77,8 +77,6 @@ describe('the application built for Vercel', () => {
       { handle: 'filesystem' },
       { dest: '/en/posts/!fallback/index.html' },
       { dest: '/ja/posts/!fallback/index.html' },
-      { dest: '/en/posts/!fallback/index.html' },
-      { dest: '/ja/posts/!fallback/index.html' },
       { dest: '/en/posts/!fallback/index.rsc' },
       { dest: '/ja/posts/!fallback/index.rsc' },
       { dest: '/404.html', status: 404 },

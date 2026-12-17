@@ -468,12 +468,14 @@ const respond = async (request: Request): Promise<Response> => {
 
   // A redirect.ts holds its place in the table, so it answers only the URLs
   // the walk reached it for — a literal page beside a [slug]/redirect.ts keeps
-  // its own — and before anything renders. A payload request for it is sent
-  // to the page, not the payload: the client runtime sees HTML come back,
-  // gives the navigation to the browser, and the browser follows the redirect
-  // as a document load — the URL bar ends up right.
+  // its own — and before anything renders.
   const declared = match === null ? null : redirectFor(match.pattern, pathname);
-  if (declared !== null) return answerRedirect(request, declared);
+  if (declared !== null) {
+    const redirected = answerRedirect(request, declared);
+    return wantsPayload
+      ? redirectInPayload(request, redirected, pathname)
+      : redirected;
+  }
 
   // A guard or a route.ts that said notFound() leaves the URL to the nearest
   // not-found.tsx, as if nothing had answered it.
@@ -486,7 +488,9 @@ const respond = async (request: Request): Promise<Response> => {
           wantsPayload ? pageRequestOf(request, url, pathname) : request,
           found,
         );
-  if (ended instanceof Response) return ended;
+  if (ended instanceof Response) {
+    return wantsPayload ? redirectInPayload(request, ended, pathname) : ended;
+  }
   const disowned = ended === SAID_NOT_FOUND;
 
   const isAction = request.method === 'POST' && !disowned;
@@ -691,6 +695,39 @@ const respond = async (request: Request): Promise<Response> => {
     carriesFormState: action.formState !== undefined,
     headers: { ...saidByPage, ...shellSaid },
   });
+};
+
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+
+/**
+ * A payload request answered with a redirect, answered instead with a
+ * payload naming where it goes. fetch would follow the redirect to an answer
+ * that is not a payload, and the client would load the document; told, it
+ * follows the redirect itself before the URL commits, in the same history
+ * entry. Any other answer, and the headers beside the redirect (a cookie a
+ * guard wrote), pass as they are.
+ */
+const redirectInPayload = async (
+  request: Request,
+  response: Response,
+  pathname: string,
+): Promise<Response> => {
+  const to = response.headers.get('location');
+  if (!REDIRECT_STATUSES.has(response.status) || to === null) return response;
+  const headers = new Headers(response.headers);
+  headers.delete('location');
+  headers.set('content-type', PAYLOAD_TYPE);
+  if (request.method === 'HEAD') return new Response(null, { headers });
+  const ssr = await import.meta.viteRsc.loadModule<typeof SsrEntry>(
+    'ssr',
+    'index',
+  );
+  const { stream } = renderPayload(
+    { tree: null, pathname, client: ssr.clientEntry, redirect: to },
+    (fn) => fn(),
+    undefined,
+  );
+  return new Response(stream, { headers });
 };
 
 /** A `redirect.ts`'s answer: it answers a read and nothing else. */

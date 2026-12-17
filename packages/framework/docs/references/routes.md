@@ -95,7 +95,8 @@ export default '/products' satisfies RedirectTarget;
 - The default export is a path of the table, or a URL on another origin, or `{ to, permanent }`. Write `satisfies RedirectTarget`; without it an object's `to` widens to `string` and the generated check fails.
 - A target may name the answering pattern's params: `/:locale/posts/:id`. They are filled as the URL spelled them. A table path gets the base in front.
 - Under a server, `GET` and `HEAD` get `307`, or `308` with `permanent`. Other methods get `405`.
-- Under static mode the build writes a page that refreshes to the target. `vite dev` answers `307` or `308` in either mode.
+- Under static mode the build writes a page that refreshes to the target, and a payload naming it beside the page. `vite dev` answers `307` or `308` in either mode.
+- A client navigation follows it before the URL commits, in the navigation's one history entry: a payload request is answered with a payload naming the target, under `200`. A target on another origin is loaded as a document.
 - A param the target names that the pattern does not have is a type error in the generated table: `redirect.ts: :locale has no value under /old`.
 
 ## `route.ts`

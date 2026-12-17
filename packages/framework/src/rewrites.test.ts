@@ -240,10 +240,10 @@ describe('builtRules', () => {
     expect(rules).toStrictEqual([]);
   });
 
-  it('answers the payload URL of a redirect.ts and of a route.ts file with the shell’s HTML', () => {
+  it('answers the payload URL of a route.ts file with the shell’s HTML', () => {
     const { rules } = builtRules(
-      ['posts/old/index.html', 'posts/feed.xml'],
-      ['/posts/old', '/posts/feed.xml'],
+      ['posts/feed.xml'],
+      ['/posts/feed.xml'],
       shells,
       [],
       '/',
@@ -251,8 +251,6 @@ describe('builtRules', () => {
     expect(rules).toStrictEqual([
       { from: '/posts/feed.xml', to: '/posts/feed.xml' },
       { from: '/posts/feed.xml/index.rsc', to: '/posts/!fallback/' },
-      { from: '/posts/old', to: '/posts/old' },
-      { from: '/posts/old/index.rsc', to: '/posts/!fallback/' },
     ]);
   });
 
@@ -313,16 +311,16 @@ describe('builtRules', () => {
 });
 
 describe('rewritesAfterFiles', () => {
-  it('answers the payload URL of a built URL that is not a page with the shell’s HTML, then the shells', () => {
+  it('answers the payload URL of a built URL that has none with the shell’s HTML, then the shells', () => {
     expect(
       rewritesAfterFiles(
         [shellAt('/posts/:id', '/posts/:id')],
-        ['/posts/old', '/posts/feed.xml', '/about/old'],
+        ['/posts/feed.xml', '/posts/rss.xml', '/about/feed.xml'],
         '/site/',
       ),
     ).toStrictEqual([
       { from: '/site/posts/feed.xml/index.rsc', to: '/site/posts/!fallback/' },
-      { from: '/site/posts/old/index.rsc', to: '/site/posts/!fallback/' },
+      { from: '/site/posts/rss.xml/index.rsc', to: '/site/posts/!fallback/' },
       { from: '/site/posts/:p1', to: '/site/posts/!fallback/' },
       {
         from: '/site/posts/:p1/index.rsc',

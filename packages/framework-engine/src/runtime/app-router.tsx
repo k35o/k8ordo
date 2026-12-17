@@ -9,6 +9,7 @@ import { usePendingPathname } from '@k8ordo/router';
 import {
   HostProvider,
   loadDocument,
+  redirectTo,
   useInterceptedNavigation,
 } from '@k8ordo/router/host';
 import {
@@ -530,6 +531,8 @@ export function AppRouter({
         // for exactly what the browser would have asked for had this never
         // been claimed — its real status included.
         if (payload === null) return loadDocument();
+        // A redirect.ts, or a guard's redirect(), answering the payload.
+        if (payload.redirect !== undefined) return redirectTo(payload.redirect);
         if (!canRender(payload, arrived.client)) return loadDocument();
         await whenHydrated();
         return { payload, pathname: normalizePathname(url.pathname) };

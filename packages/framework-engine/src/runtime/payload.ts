@@ -40,7 +40,10 @@ export type Payload = {
   client: string;
   /** What the action returned, when this response answers one. */
   returnValue?: unknown;
-  /** Where an action sent the visitor instead of returning. */
+  /**
+   * Where the visitor is sent instead: by an action, or, answering a page's
+   * payload, by its `redirect.ts` or a guard's `redirect()`.
+   */
   redirect?: string;
   /**
    * `useActionState`'s state, for a form posted without JavaScript. Typed

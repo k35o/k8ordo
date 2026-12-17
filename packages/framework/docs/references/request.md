@@ -27,7 +27,7 @@ Runs before whatever answers below its directory.
 - The root guard also runs for a URL nothing answers.
 - A `redirect.ts` is answered before any guard.
 - It ends the request by returning a `Response`, with `redirect()` (`303`), or with `notFound()` (the nearest not-found, under 404). Returning nothing lets the request through. There is no `next()`.
-- A client navigation's payload request is handed to the guard as the page's own `GET`, at the page's URL.
+- A client navigation's payload request is handed to the guard as the page's own `GET`, at the page's URL. A `redirect()` answering it is sent as a payload naming the target, under `200`, with the cookies and headers written before it, and the client navigation follows it before its URL commits.
 - `context` is `{ request, params }`, the params as strings.
 
 ### Errors
@@ -105,7 +105,7 @@ function redirect(to: string): never;
 Ends the request with a redirect. The lines after it never run, and the cookies and headers written before it go out with it.
 
 - `to` is a URL sent as given. Build it with `href()`, or `withBase()` for a path outside the table. `@k8ordo/lint`'s `router` preset reports a path written here as a string.
-- From a guard or a `route.ts`, the answer is `303`.
+- From a guard or a `route.ts`, the answer is `303`. A guard answering a client navigation's payload request sends a payload naming the target instead, and the navigation follows it.
 - From a Server Action, a form posted without JavaScript gets `303`, and the client runtime navigates for one it posted.
 
 ### Errors
