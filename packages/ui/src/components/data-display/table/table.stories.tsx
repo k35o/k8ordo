@@ -232,6 +232,39 @@ export const StickyHeader = meta.story({
 });
 
 /**
+ * ページや VRT の道具が `animation-duration: 0s !important` でアニメーションを
+ * 一律に止めても、見出しの行は上端に残る。
+ */
+export const StickyHeaderWhenAnimationsAreCut = meta.story({
+  render: () => (
+    <section
+      aria-label="表を囲むスクロール"
+      className={styles.scroller}
+      // oxlint-disable-next-line eslint-plugin-jsx-a11y/no-noninteractive-tabindex -- キーボードでもスクロールできるようにする
+      tabIndex={0}
+    >
+      <style>
+        {'*, *::before, *::after { animation-duration: 0s !important; }'}
+      </style>
+      <LongTable />
+    </section>
+  ),
+  play: async ({ canvas }) => {
+    const scroller = canvas.getByRole('region', { name: '表を囲むスクロール' });
+
+    scroller.scrollTop = 400;
+    await afterRenderingUpdate();
+
+    await expect(
+      belowScrollportTop(
+        canvas.getByRole('columnheader', { name: '品目' }),
+        scroller,
+      ),
+    ).toBeCloseTo(0, 0);
+  },
+});
+
+/**
  * サイトの固定ヘッダーの下に付けるには、スクロールする要素（ページなら
  * `html`）の `scroll-padding-block-start` にヘッダーの高さを書く。
  */

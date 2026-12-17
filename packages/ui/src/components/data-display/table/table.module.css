@@ -49,6 +49,8 @@
   border-block-end-width: 0;
   background-color: var(--color-bg-subtle);
   animation: stick-to-scrollport linear both;
+  /* better-css-modules-disable-next-line pure/important -- a duration of 0 throws the header to the end of its move, out of the table, whatever the scroll; a page or a VRT tool that cuts every animation does it with an unlayered !important, which only a layered !important beats */
+  animation-duration: auto !important;
   animation-timeline: --table-root;
   /* 箱の枠線 1px の内側から、keyframes で動かす量と同じ長さだけ進めて、
      スクロールと 1:1 にする */
