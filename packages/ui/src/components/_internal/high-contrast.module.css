@@ -21,3 +21,8 @@
     outline-color: var(--color-system-canvas-text);
   }
 }
+
+.ownColors {
+  /* better-css-modules-disable-next-line baseline -- keeps the part's own colors in forced colors mode, which Safari does not have */
+  forced-color-adjust: none;
+}

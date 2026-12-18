@@ -184,10 +184,16 @@ export const ForcedColorsOwnColors = meta.story({
     const canvasText = canvasTextColor();
 
     const swatch = canvas.getByRole('img', { name: /#3366cc/u });
+    await expect(getComputedStyle(swatch).backgroundColor).toBe(
+      'rgb(51, 102, 204)',
+    );
     await expect(getComputedStyle(swatch).borderTopColor).toBe(canvasText);
 
     for (const slider of canvas.getAllByRole('slider')) {
       const track = partOf(slider.previousElementSibling);
+      await expect(getComputedStyle(track).backgroundImage).toMatch(
+        /^linear-gradient\(/u,
+      );
       await expect(getComputedStyle(track).outlineColor).toBe(canvasText);
     }
 
@@ -195,6 +201,7 @@ export const ForcedColorsOwnColors = meta.story({
     const picker = canvas.getByLabelText('パレットから選ぶ');
     await expect(picker).toHaveFocus();
     const previewStyle = getComputedStyle(partOf(picker.nextElementSibling));
+    await expect(previewStyle.backgroundColor).toBe('rgb(51, 102, 204)');
     await expect(previewStyle.outlineColor).toBe(canvasText);
     await expect(previewStyle.boxShadow).toBe('none');
   },

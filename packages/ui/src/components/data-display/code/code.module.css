@@ -29,8 +29,6 @@
   border: 1px solid var(--color-border-base);
   border-radius: var(--radius-sm);
   background-color: attr(data-color type(<color>), transparent);
-  /* better-css-modules-disable-next-line baseline -- keeps the swatch's own color in forced colors mode, which Safari does not have */
-  forced-color-adjust: none;
 
   @media (forced-colors: active) {
     border-color: var(--color-system-canvas-text);
