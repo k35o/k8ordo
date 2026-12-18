@@ -1,7 +1,5 @@
 # @k8ordo/field
 
-## 6.0.0
-
 ## 5.0.0
 
 ### Minor Changes

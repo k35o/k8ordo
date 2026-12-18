@@ -49,10 +49,6 @@
   dir: packages/effects
   intents:
     - effects-package
-"@k8ordo/effects@6.0.0":
-  dir: packages/effects
-  intents:
-    - effects-remove-use-fullscreen
 "@k8ordo/field@5.0.0":
   dir: packages/field
   intents:
@@ -310,10 +306,6 @@
   dir: packages/lint
   intents:
     - lint-package
-"@k8ordo/lint@6.0.0":
-  dir: packages/lint
-  intents:
-    - lint-baseline
 "@k8ordo/router@0.1.0":
   dir: packages/router
   intents:
@@ -411,10 +403,6 @@
     - router-use-match-shown-page
     - router-use-page-view
     - shared-contracts
-"@k8ordo/router@6.0.0":
-  dir: packages/router
-  intents:
-    - router-without-precommit-handler
 "@k8ordo/state@0.2.0":
   dir: packages/state
   intents:
@@ -773,10 +761,6 @@
     - ui-tooltip-hint-popover
     - ui-tooltip-open-delay
     - ui-unselected-empty-string
-"@k8ordo/ui@6.0.0":
-  dir: packages/ui
-  intents:
-    - ui-code-block-label-font
 docs@0.0.11:
   dir: apps/docs
   intents:
