@@ -13,6 +13,7 @@
 
   dialog,
   [popover] {
+    /* better-css-modules-disable-next-line baseline -- Safari keeps the scroll inside only while the box overflows; one that does not passes it on to the page, as without this line */
     overscroll-behavior-block: contain;
     color: var(--color-fg-base);
   }

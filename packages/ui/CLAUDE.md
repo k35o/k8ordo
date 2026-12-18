@@ -273,6 +273,13 @@ wrapped into `@layer components` by its plugin, in Vite and in `vp pack` alike.
   tokens. A disable comment needs a reason
   (`/* better-css-modules-disable-next-line tokens/spacing -- … */`) and is for
   values that are not a step of any scale.
+- **Only CSS at Baseline newly available.** `check` reports a property, value,
+  selector or at-rule that `web-features` does not count as newly available
+  (`baseline`). A use kept on purpose, because a browser without it only loses
+  a nicety (`forced-color-adjust`, `resize`), takes
+  `/* better-css-modules-disable-next-line baseline -- … */` with its reason.
+  A feature the browsers have just shipped waits for the `web-features`
+  version that counts it, never a disable comment.
 - **Selectors style the component's own classes.** Markup the component does
   not write (Markdown, shiki, streamdown) is styled inside
   `.root { @scope (&) { … } }`, where its own class names are `:global(...)`.
@@ -294,7 +301,7 @@ wrapped into `@layer components` by its plugin, in Vite and in `vp pack` alike.
   modifier class instead, since the query does not see its own class.
 - Shared looks are shared modules in `src/components/_internal/`:
   `focus-ring.module.css` (`ring`, `ringNoBorder`, `ringWithin`),
-  `high-contrast.module.css` (`edge`), `sr-only.module.css` (`srOnly`),
+  `high-contrast.module.css` (`edge`, `ownColors`), `sr-only.module.css` (`srOnly`),
   `required-mark.module.css` (`mark`).
 
 ### Icons
@@ -561,7 +568,7 @@ The stylesheet follows `prefers-contrast: more` and `forced-colors: active`; `@k
 - `tokens.css` redefines text and border tokens (and the dark `bg-emphasize`) inside `@media (prefers-contrast: more)` on `:root`, each as a `light-dark()` pair, so a consumer's later `:root` override still wins. A name only one side changes keeps the other side's usual value.
 - A surface outlined only by a shadow or a ground takes `highContrast.edge` (`src/components/_internal/high-contrast.module.css`): an inset outline under either setting, `--color-border-base` under `prefers-contrast: more` and `CanvasText` under forced colors. Every part of it, color and offset included, sits behind those media queries and `:not(:focus-visible)`, so a surface that takes focus itself (the `<dialog>` of `Dialog` and `Drawer`) keeps the browser's own focus ring untouched.
 - Under forced colors only system colors survive and shadows are dropped. Paint selected state with `var(--color-system-highlight)` / `var(--color-system-canvas-text)` inside `@media (forced-colors: active)`, never rely on `box-shadow` for a boundary or focus, and hide with `visibility: hidden`, not a transparent color (a transparent color is repainted).
-- A part that keeps its own colors with `forced-color-adjust: none` (`Code`'s color swatch, `ColorPicker`'s preview and tracks) is not repainted at all: its border, outline and focus ring keep whatever color the cascade gives them, a transparent one included, and its `box-shadow` stays. Give each of them a `--color-system-*` color inside `@media (forced-colors: active)` (`CanvasText`, the color the browser paints the others), and drop the shadow there. `ForcedColorsOwnColors` in `src/styles/high-contrast.stories.tsx` checks the three.
+- A part that keeps its own colors (`Code`'s color swatch, `ColorPicker`'s preview and tracks) takes `highContrast.ownColors` (`forced-color-adjust: none`) and is not repainted at all: its border, outline and focus ring keep whatever color the cascade gives them, a transparent one included, and its `box-shadow` stays. Give each of them a `--color-system-*` color inside `@media (forced-colors: active)` (`CanvasText`, the color the browser paints the others), and drop the shadow there. `ForcedColorsOwnColors` in `src/styles/high-contrast.stories.tsx` checks that the three keep their colors and get those.
 
 ### Focus Style
 

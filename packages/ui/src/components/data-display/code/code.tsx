@@ -5,6 +5,7 @@ import type { FC, HTMLAttributes, ReactNode } from 'react';
 import { getMessages } from '../../../i18n/current';
 import { findAllColors } from './find-all-colors';
 
+import highContrast from '../../_internal/high-contrast.module.css';
 import styles from './code.module.css';
 
 type Props = {
@@ -41,7 +42,7 @@ export const Code: FC<Props> = ({
       <Fragment key={`color-${String(index)}`}>
         <span
           aria-label={`${messages.color}: ${colorInfo.color}`}
-          className={styles.swatch}
+          className={clsx(styles.swatch, highContrast.ownColors)}
           data-color={colorInfo.color}
           role="img"
         />

@@ -93,7 +93,12 @@ const Channel: FC<{
       <div className={clsx(styles.channel, disabled && styles.channelDisabled)}>
         <span
           aria-hidden
-          className={clsx(styles.track, TRACK[track], highContrast.edge)}
+          className={clsx(
+            styles.track,
+            TRACK[track],
+            highContrast.edge,
+            highContrast.ownColors,
+          )}
         />
         {/* 色は文字の欄が持ち、その欄は再読み込みで戻らない。つまみだけ戻ると別の色を指す */}
         <input
@@ -255,6 +260,9 @@ export const ColorPicker: FC<Props> = ({
                 apply(hexToHsl(hex, hsl.h), hex);
               }
             }}
+            /* oxlint-disable-next-line k8ordo/no-limited-availability --
+               Android の Firefox は決まった色からしか選ばせないが、
+               横の文字の欄とつまみで任意の色を選べる */
             type="color"
             value={shown ?? hslToHex(hsl)}
           />
@@ -262,6 +270,7 @@ export const ColorPicker: FC<Props> = ({
             aria-hidden
             className={clsx(
               styles.preview,
+              highContrast.ownColors,
               shown === null && styles.previewEmpty,
             )}
             data-color={shown ?? undefined}
@@ -347,7 +356,11 @@ export const ColorPicker: FC<Props> = ({
               <button
                 aria-label={swatch.label}
                 aria-pressed={hex === shown}
-                className={clsx(styles.swatch, focusRing.ringNoBorder)}
+                className={clsx(
+                  styles.swatch,
+                  highContrast.ownColors,
+                  focusRing.ringNoBorder,
+                )}
                 data-color={hex}
                 disabled={locked}
                 key={swatch.value}

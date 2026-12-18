@@ -25,6 +25,7 @@
   min-width: calc(var(--spacing) * 40);
   flex-direction: column;
   overflow: auto;
+  /* better-css-modules-disable-next-line baseline -- Safari keeps the scroll inside only while the box overflows; one that does not passes it on to the page, as without this line */
   overscroll-behavior: contain;
   border-radius: var(--radius-lg);
   border-style: solid;

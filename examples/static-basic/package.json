@@ -7,7 +7,7 @@
     "build": "vp build",
     "test": "vp test",
     "typecheck": "tsc --noEmit",
-    "check": "vp check",
+    "check": "vp check && better-css-modules check",
     "check:write": "vp check --fix"
   },
   "dependencies": {
@@ -20,6 +20,8 @@
     "server-only": "catalog:"
   },
   "devDependencies": {
+    "@better-css-modules/cli": "catalog:",
+    "@better-css-modules/core": "catalog:",
     "@k8ordo/framework": "workspace:^",
     "@k8ordo/router": "workspace:^",
     "@types/react": "catalog:",
@@ -28,6 +30,7 @@
     "playwright": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "web-features": "catalog:"
   }
 }

@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 
 import { fmt, react, tailwind, test } from '@k8o/oxc-config';
-import { i18n, router } from '@k8ordo/lint';
+import { baseline, i18n, router } from '@k8ordo/lint';
 import { defineConfig } from 'vite-plus';
 
 // oxlint-tailwindcss v1 resolves `entryPoint` relative to oxlint's working
@@ -21,7 +21,7 @@ export default defineConfig({
     ],
   },
   lint: {
-    extends: [react, tailwind, i18n],
+    extends: [react, tailwind, i18n, baseline],
     ignorePatterns: [
       'CHANGELOG.md',
       '.claude/**',
@@ -106,7 +106,11 @@ export default defineConfig({
       {
         files: ['**/*.test.ts', '**/*.test.tsx'],
         plugins: [...(test.plugins ?? [])],
-        rules: test.rules,
+        rules: {
+          ...test.rules,
+          // テストはデスクトップの 3 エンジンで流すだけで、利用者のブラウザには届かない
+          'k8ordo/no-limited-availability': 'off',
+        },
       },
       {
         // Storybook stories と config は test 同等の relax + Storybook パターン特有の緩和

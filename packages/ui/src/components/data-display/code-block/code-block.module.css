@@ -16,8 +16,7 @@
   display: block;
   padding-block: calc(var(--spacing) * 3) 0;
   padding-inline: calc(var(--spacing) * 5) calc(var(--spacing) * 12);
-  /* better-css-modules-disable-next-line tokens/font-family -- the label keeps the stack of k8o's blog, whose fallbacks differ from --font-family-mono */
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-family-mono);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-none);
   color: var(--color-fg-mute);

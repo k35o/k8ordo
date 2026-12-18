@@ -15,9 +15,9 @@ catalog:
   '@arethetypeswrong/cli': 0.18.5
   # ui と docs の CSS Modules の型生成と検査 (better-css-modules check)。
   # 3 つは同じ版で出るので、上げるときは揃える。
-  '@better-css-modules/cli': 0.5.0
-  '@better-css-modules/core': 0.5.0
-  '@better-css-modules/vite': 0.5.0
+  '@better-css-modules/cli': 0.6.0
+  '@better-css-modules/core': 0.6.0
+  '@better-css-modules/vite': 0.6.0
   '@json-render/core': 0.23.2
   '@json-render/react': 0.23.2
   '@openuidev/lang-core': 1.2.0
@@ -71,7 +71,7 @@ catalog:
   vitefu: 1.1.4
   vitest: 5.1.2
   vitest-browser-react: 2.3.0
-  web-features: 3.50.0
+  web-features: 3.51.0
   zod: 4.6.7
 
 minimumReleaseAge: 10080
