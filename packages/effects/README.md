@@ -2,7 +2,7 @@
 
 Hooks that keep a React component in step with the systems outside React, without writing `useEffect`.
 
-Each hook names the system it talks to: the network, fullscreen, the page's scroll, `window` and `document` events, other tabs, the clock, a server asked again, and values that load in the browser. A value hook reads its server value while hydrating, so hydration never mismatches, and every callback is the latest render's, so there is no dependency list to keep.
+Each hook names the system it talks to: the network, the page's scroll, `window` and `document` events, other tabs, the clock, a server asked again, and values that load in the browser. A value hook reads its server value while hydrating, so hydration never mismatches, and every callback is the latest render's, so there is no dependency list to keep.
 
 Like every [k8ordo](https://ordo.k8o.me) package it assumes React 19 and Server Components, uses only what has reached Baseline newly available, and ships no polyfills.
 

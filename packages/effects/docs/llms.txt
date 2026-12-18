@@ -1,6 +1,6 @@
 # @k8ordo/effects
 
-> Hooks that keep a React component in step with the systems outside React without writing `useEffect`: `useOnline`, `useFullscreen`, `useScrollDirection`, `useWindowEvent`, `useDocumentEvent`, `useBroadcastChannel`, `useInterval`, `useTimeout`, `useAnimationFrame`, `usePolling`, and `defineResource` with `useResource` for values that load in the browser.
+> Hooks that keep a React component in step with the systems outside React without writing `useEffect`: `useOnline`, `useScrollDirection`, `useWindowEvent`, `useDocumentEvent`, `useBroadcastChannel`, `useInterval`, `useTimeout`, `useAnimationFrame`, `usePolling`, and `defineResource` with `useResource` for values that load in the browser.
 
 When installed via npm, these docs live under `node_modules/@k8ordo/effects/docs/`.
 
@@ -9,7 +9,7 @@ Start with the [guide](GUIDE.md), then open the reference for the system you are
 ## Docs
 
 - [Guide](GUIDE.md): what the package owns, install, a quick start, the hooks, the rules and what needs no hook
-- [Browser state](references/browser-state.md): `useOnline`, `useFullscreen`, `useScrollDirection`
+- [Browser state](references/browser-state.md): `useOnline`, `useScrollDirection`
 - [Events](references/events.md): `useWindowEvent`, `useDocumentEvent`
 - [Other tabs](references/other-tabs.md): `useBroadcastChannel`
 - [Time](references/time.md): `useInterval`, `useTimeout`, `useAnimationFrame`

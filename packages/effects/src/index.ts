@@ -1,7 +1,6 @@
 export { useBroadcastChannel } from './broadcast-channel';
 export type { BroadcastChannelOptions } from './broadcast-channel';
 export { useDocumentEvent, useWindowEvent } from './events';
-export { useFullscreen } from './fullscreen';
 export { useOnline } from './online';
 export { usePolling } from './polling';
 export type { PollingKey } from './polling';
