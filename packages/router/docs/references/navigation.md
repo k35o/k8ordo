@@ -25,6 +25,7 @@ Anything else is a document load. A `/*` entry matches every pathname under the 
 
 - **A push or replace** that changes the page commits its URL once the next page has loaded. Until then the address bar, `location` and `navigation.currentEntry` still name the page on screen, and `committed` has not resolved. A load that fails or is overtaken leaves them there, with no history entry added.
 - **Back and forward**, and a page that loads again for the same pathname, commit first; the page follows. Going back cannot wait: inside an iframe, or when the visitor has not interacted with the page, the browser does not let it be delayed.
+- **In a browser without `precommitHandler`** (Safari before 27.3), a push or replace commits first too, and the page follows, as going back does.
 - While a push or replace loads, `@k8ordo/state` writes nothing to the URL, since the write would call the page change off.
 - A redirect the load answers with (`redirectTo` in [Host](host.md)) is followed before the URL commits, in the same history entry, up to 20 in a row. A redirect to another origin, past 20, or to a URL the table does not match is handed to the browser as a document load, as is a page the load says only a document can show (`loadDocument`): from the URL on screen, as the same push or replace with the same state.
 
