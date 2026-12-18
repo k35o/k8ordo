@@ -1,9 +1,14 @@
+import type { FieldData } from './kinds';
 import type { Issue } from './read';
 
-const NAMES: Readonly<Record<string, string>> = {
+const NAMES = {
+  string: 'text',
   email: 'an email address',
   url: 'a URL',
+  tel: 'text',
+  password: 'text',
   boolean: 'true or false',
+  list: 'a list',
   object: 'an object',
   file: 'a file',
   number: 'a number',
@@ -11,7 +16,7 @@ const NAMES: Readonly<Record<string, string>> = {
   date: 'a date (YYYY-MM-DD)',
   time: 'a time (HH:MM)',
   datetime: 'a date and time (YYYY-MM-DDTHH:MM)',
-};
+} as const satisfies Record<Exclude<FieldData['~kind'], 'enum'>, string>;
 
 /**
  * What a refusal means, in English for the developer reading a log, without
@@ -23,11 +28,10 @@ export const explain = ({ field, flag }: Issue): string => {
     case 'valueMissing':
       return 'is missing';
     case 'typeMismatch':
+    case 'badInput':
       return kind === 'enum'
         ? `is not one of ${field.values.map((value) => JSON.stringify(value)).join(', ')}`
-        : `is not ${NAMES[kind] ?? 'text'}`;
-    case 'badInput':
-      return `is not ${NAMES[kind] ?? 'valid'}`;
+        : `is not ${NAMES[kind]}`;
     case 'patternMismatch':
       return `does not match the pattern ${'pattern' in field ? String(field.pattern) : ''}`;
     case 'tooLong':
