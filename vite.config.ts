@@ -106,7 +106,11 @@ export default defineConfig({
       {
         files: ['**/*.test.ts', '**/*.test.tsx'],
         plugins: [...(test.plugins ?? [])],
-        rules: test.rules,
+        rules: {
+          ...test.rules,
+          // テストはデスクトップの 3 エンジンで流すだけで、利用者のブラウザには届かない
+          'k8ordo/no-limited-availability': 'off',
+        },
       },
       {
         // Storybook stories と config は test 同等の relax + Storybook パターン特有の緩和

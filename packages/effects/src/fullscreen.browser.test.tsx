@@ -1,6 +1,3 @@
-/* oxlint-disable k8ordo/no-limited-availability --
-   テストを流すデスクトップのエンジンには Fullscreen API がある */
-
 import { renderToString } from 'react-dom/server';
 import {
   afterEach,
