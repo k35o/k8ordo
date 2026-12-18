@@ -134,7 +134,7 @@ export default async function EffectsPage() {
       'usePolling(jobId, async (id, signal) => {\n  const job = await fetchJob(id, signal);\n  return job.done ? null : 600;\n});',
     ),
     screen: await codeLines(
-      'const online = useOnline();\nconst direction = useScrollDirection();\nconst [fullscreen, setFullscreen] = useFullscreen();',
+      'const online = useOnline();\nconst direction = useScrollDirection();',
     ),
   };
   return (

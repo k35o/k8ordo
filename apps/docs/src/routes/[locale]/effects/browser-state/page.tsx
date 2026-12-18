@@ -1,6 +1,6 @@
 import { text } from '@k8ordo/i18n';
 
-import { Caution, Remark } from '../../../../components/aside';
+import { Remark } from '../../../../components/aside';
 import { CodeCard } from '../../../../components/code-card';
 import { LearnPage, LearnSection } from '../../../../components/learn-page';
 import { Rich } from '../../../../components/rich';
@@ -12,19 +12,6 @@ import { useOnline } from '@k8ordo/effects';
 export function OfflineNotice() {
   const online = useOnline();
   return online ? null : <p>You are offline.</p>;
-}`;
-
-const FULLSCREEN = `'use client';
-
-import { useFullscreen } from '@k8ordo/effects';
-
-export function FullscreenButton() {
-  const [fullscreen, setFullscreen] = useFullscreen();
-  return (
-    <button onClick={() => setFullscreen(!fullscreen)} type="button">
-      {fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-    </button>
-  );
 }`;
 
 const SCROLL = `'use client';
@@ -42,7 +29,6 @@ export function Header() {
 
 export default function EffectsBrowserStatePage() {
   const onlineTitle = text({ ja: 'オンライン', en: 'Online' });
-  const fullscreenTitle = text({ ja: '全画面', en: 'Fullscreen' });
   const scrollDirection = text({
     ja: 'スクロールの向き',
     en: 'Scroll direction',
@@ -50,8 +36,8 @@ export default function EffectsBrowserStatePage() {
   return (
     <LearnPage
       introduction={text({
-        ja: 'オンラインかどうか、全画面かどうか、どちらへスクロールしたかを読みます。',
-        en: 'Read whether the browser is online, whether the page is fullscreen, and which way it scrolled.',
+        ja: 'オンラインかどうかと、どちらへスクロールしたかを読みます。',
+        en: 'Read whether the browser is online and which way it scrolled.',
       })}
       path="/:locale/effects/browser-state"
     >
@@ -78,40 +64,6 @@ export default function EffectsBrowserStatePage() {
             })}
           </Rich>
         </p>
-      </LearnSection>
-      <LearnSection id="fullscreen" title={fullscreenTitle}>
-        <CodeCard
-          code={FULLSCREEN}
-          lang="tsx"
-          marks={[6, 8]}
-          title="src/components/fullscreen-button.tsx"
-        />
-        <p>
-          <Rich>
-            {text({
-              ja: '`useFullscreen`は、全画面かどうかと、全画面を切り替える関数の組を返します。どの要素が全画面のときも、`fullscreen`は`true`です。',
-              en: '`useFullscreen` returns whether anything is fullscreen, and a function that switches fullscreen. `fullscreen` is `true` whichever element is fullscreen.',
-            })}
-          </Rich>
-        </p>
-        <p>
-          <Rich>
-            {text({
-              ja: '`setFullscreen(true)`は`<html>`を全画面にし、`setFullscreen(false)`は全画面を終えます。動画のように1つの要素だけを全画面にするときは、ハンドラで`element.requestFullscreen()`を呼びます。',
-              en: '`setFullscreen(true)` puts `<html>` fullscreen, and `setFullscreen(false)` leaves fullscreen. To put one element fullscreen, such as a video, call `element.requestFullscreen()` in the handler.',
-            })}
-          </Rich>
-        </p>
-        <Caution>
-          <p>
-            <Rich>
-              {text({
-                ja: 'ブラウザは、クリックやキー入力の中でしか全画面にしません。それ以外で呼ぶと、`setFullscreen`が返すPromiseはブラウザのエラーでrejectされます。イベントハンドラから呼んでください。',
-                en: 'The browser goes fullscreen only inside a click or a key press. Anywhere else, the promise `setFullscreen` returns rejects with the browser’s error. Call it from an event handler.',
-              })}
-            </Rich>
-          </p>
-        </Caution>
       </LearnSection>
       <LearnSection id="scroll" title={scrollDirection}>
         <CodeCard

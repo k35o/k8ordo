@@ -32,5 +32,4 @@ Nothing else keeps state between tests: listeners, channels and timers go when t
 - **The clock:** fake timers drive `useInterval`, `useTimeout` and `usePolling`'s waits. For `usePolling`, advance with `vi.advanceTimersByTimeAsync`. For `useAnimationFrame`, fake `requestAnimationFrame`, `cancelAnimationFrame` and `performance` too.
 - **The network:** a test browser cannot go offline. Define `navigator.onLine` with a getter, dispatch `offline` or `online` on `window`, and delete the property afterwards.
 - **Other tabs:** a second `new BroadcastChannel(name)` in the same page receives what the hook posts and delivers to it. Use a fresh name per test.
-- **Fullscreen:** a click's user activation lingers for seconds, so to test a refusal, make `requestFullscreen` reject.
 - **The page's scroll:** add a tall spacer, call `window.scrollTo`, and wait for the `scroll` event.

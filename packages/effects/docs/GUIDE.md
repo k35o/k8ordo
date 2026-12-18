@@ -1,6 +1,6 @@
 # @k8ordo/effects
 
-Keeping a React component in step with the systems outside React, without writing `useEffect`: the network, fullscreen, the page's scroll, `window` and `document` events, other tabs, the clock, a server asked again, and values that load in the browser. Each hook names the system it talks to, reads it without a hydration mismatch, and calls the latest render's callback.
+Keeping a React component in step with the systems outside React, without writing `useEffect`: the network, the page's scroll, `window` and `document` events, other tabs, the clock, a server asked again, and values that load in the browser. Each hook names the system it talks to, reads it without a hydration mismatch, and calls the latest render's callback.
 
 ## Install
 
@@ -39,17 +39,16 @@ The server renders the first slide as online. After hydration the arrow keys mov
 
 ## Hooks
 
-| System            | Hook                                 | Returns        | On the server and while hydrating |
-| ----------------- | ------------------------------------ | -------------- | --------------------------------- |
-| The network       | `useOnline`                          | the value      | `true`                            |
-| Fullscreen        | `useFullscreen`                      | `[value, set]` | `false`                           |
-| The page's scroll | `useScrollDirection`                 | the value      | `null`                            |
-| Events            | `useWindowEvent`, `useDocumentEvent` | nothing        | nothing runs                      |
-| Other tabs        | `useBroadcastChannel`                | `post`         | nothing runs                      |
-| The clock         | `useInterval`, `useAnimationFrame`   | nothing        | nothing runs                      |
-| The clock         | `useTimeout`                         | `restart`      | nothing runs                      |
-| A server          | `usePolling`                         | nothing        | nothing runs                      |
-| A browser read    | `defineResource`, `useResource`      | the value      | the `<Suspense>` fallback         |
+| System            | Hook                                 | Returns   | On the server and while hydrating |
+| ----------------- | ------------------------------------ | --------- | --------------------------------- |
+| The network       | `useOnline`                          | the value | `true`                            |
+| The page's scroll | `useScrollDirection`                 | the value | `null`                            |
+| Events            | `useWindowEvent`, `useDocumentEvent` | nothing   | nothing runs                      |
+| Other tabs        | `useBroadcastChannel`                | `post`    | nothing runs                      |
+| The clock         | `useInterval`, `useAnimationFrame`   | nothing   | nothing runs                      |
+| The clock         | `useTimeout`                         | `restart` | nothing runs                      |
+| A server          | `usePolling`                         | nothing   | nothing runs                      |
+| A browser read    | `defineResource`, `useResource`      | the value | the `<Suspense>` fallback         |
 
 ## Rules
 
@@ -84,7 +83,7 @@ The server renders the first slide as online. After hydration the arrow keys mov
 
 ## Reference
 
-- [Browser state](references/browser-state.md): `useOnline`, `useFullscreen`, `useScrollDirection`
+- [Browser state](references/browser-state.md): `useOnline`, `useScrollDirection`
 - [Events](references/events.md): `useWindowEvent`, `useDocumentEvent`
 - [Other tabs](references/other-tabs.md): `useBroadcastChannel`
 - [Time](references/time.md): `useInterval`, `useTimeout`, `useAnimationFrame`
