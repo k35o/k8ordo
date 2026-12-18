@@ -14,7 +14,7 @@ The current pathname, with Vite's base removed and trailing slashes dropped.
 
 - It reads the platform, not a table, so it works under `<Router>` and under `@k8ordo/framework`.
 - It never includes the search or the fragment, and does not re-render when only they change.
-- It changes when the URL commits. A push or replace commits once the next page has loaded, just before it is on screen; going back or forward commits first, and the page follows. `usePendingPathname` names a page change before its URL commits.
+- It changes when the URL commits. A push or replace commits once the next page has loaded, just before it is on screen; going back or forward commits first, and the page follows, as a push or replace does in a browser without `precommitHandler`. `usePendingPathname` names a page change before its URL commits.
 - A document outside its base gives the raw pathname.
 - In a server render and in hydration, it returns the pathname the render is for, which `<Router>` or the framework provides.
 

@@ -39,7 +39,7 @@ What `HostProvider` takes as `navigation`, passed on as it is.
 ### Behavior
 
 - `handler` is read when the event fires. A new object each render needs no memoizing.
-- A push or replace that changes the page calls `load` before its URL commits, and a rejection leaves the URL and the page where they were. Back, forward and a load in place call it after. See [When the URL commits](navigation.md#when-the-url-commits).
+- A push or replace that changes the page calls `load` before its URL commits, and a rejection leaves the URL and the page where they were. Back, forward and a load in place call it after, as does a push or replace in a browser without `precommitHandler`. See [When the URL commits](navigation.md#when-the-url-commits).
 - Render what `apply` stored through `useDeferredValue`, in the same component, inside `HostProvider`.
 
 ## `redirectTo`

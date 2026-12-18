@@ -146,6 +146,53 @@ it('keeps the URL on the page showing until the next page has loaded', async () 
   await expect.element(screen.getByTestId('page')).toHaveTextContent('/next');
 });
 
+const withoutPrecommitHandler = (): void => {
+  const { intercept } = NavigateEvent.prototype;
+  const controller = Object.getOwnPropertyDescriptor(
+    window,
+    'NavigationPrecommitController',
+  );
+  NavigateEvent.prototype.intercept = function (
+    this: NavigateEvent,
+    options?: NavigationInterceptOptions,
+  ): void {
+    const { precommitHandler: _, ...known } = options ?? {};
+    intercept.call(this, known);
+  };
+  Reflect.deleteProperty(window, 'NavigationPrecommitController');
+  cleanups.push(() => {
+    NavigateEvent.prototype.intercept = intercept;
+    if (controller !== undefined) {
+      Object.defineProperty(
+        window,
+        'NavigationPrecommitController',
+        controller,
+      );
+    }
+  });
+};
+
+it('commits the URL first and then shows the next page in an engine without precommitHandler', async () => {
+  withoutPrecommitHandler();
+  const { gate, release } = gated();
+  const screen = await render(
+    <Host
+      load={async (url) => {
+        await gate;
+        return url.pathname;
+      }}
+    />,
+  );
+
+  const next = navigation.navigate('/next');
+  await next.committed;
+  await expect.element(screen.getByTestId('page')).toHaveTextContent('start');
+
+  release();
+  await next.finished;
+  await expect.element(screen.getByTestId('page')).toHaveTextContent('/next');
+});
+
 it('resolves committed once the next page has loaded, not before', async () => {
   const { gate, release } = gated();
   let loaded = false;

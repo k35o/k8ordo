@@ -2,7 +2,6 @@
 
 import {
   useBroadcastChannel,
-  useFullscreen,
   useInterval,
   useOnline,
   usePolling,
@@ -12,7 +11,7 @@ import {
 } from '@k8ordo/effects';
 import { usePathname } from '@k8ordo/framework';
 import { text } from '@k8ordo/i18n';
-import { Alert, Badge, Button, Kbd, Progress, Switch } from '@k8ordo/ui';
+import { Alert, Badge, Button, Kbd, Progress } from '@k8ordo/ui';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 
@@ -97,14 +96,13 @@ export function EffectsDemo({ codes }: Props) {
 
   const online = useOnline();
   const direction = useScrollDirection();
-  const [fullscreen, setFullscreen] = useFullscreen();
 
   const values: Record<DemoId, string> = {
     keys: jsLiteral({ key }),
     tabs: jsLiteral({ count }),
     timer: jsLiteral({ shown, left }),
     polling: jsLiteral({ job, progress }),
-    screen: jsLiteral({ online, direction, fullscreen }),
+    screen: jsLiteral({ online, direction }),
   };
 
   const views: Record<DemoId, ReactNode> = {
@@ -228,11 +226,6 @@ export function EffectsDemo({ codes }: Props) {
             })}
           </Rich>
         </p>
-        <Switch
-          changeAction={(next) => setFullscreen(next)}
-          checked={fullscreen}
-          label={text({ ja: '全画面にする', en: 'Fullscreen' })}
-        />
       </div>
     ),
   };

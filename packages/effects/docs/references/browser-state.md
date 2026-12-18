@@ -1,6 +1,6 @@
 # Browser state
 
-Values only the browser knows: whether it is online, whether the page is fullscreen, and which way the page is scrolling.
+Values only the browser knows: whether it is online and which way the page is scrolling.
 
 ## `useOnline`
 
@@ -20,40 +20,6 @@ Returns `navigator.onLine`, following its `online` and `offline` events.
 ```tsx
 const online = useOnline();
 return online ? null : <p>You are offline.</p>;
-```
-
-## `useFullscreen`
-
-```ts
-function useFullscreen(): [boolean, (fullscreen: boolean) => Promise<void>];
-```
-
-Returns whether any element is fullscreen, and a function that puts `<html>` fullscreen or leaves it.
-
-### Returns
-
-| Name            | Type                                     | Description                                                                             |
-| --------------- | ---------------------------------------- | --------------------------------------------------------------------------------------- |
-| `fullscreen`    | `boolean`                                | Whether `document.fullscreenElement` is set. `false` on the server and while hydrating. |
-| `setFullscreen` | `(fullscreen: boolean) => Promise<void>` | Puts `<html>` fullscreen, or leaves fullscreen. Its identity is stable.                 |
-
-### Behavior
-
-- `setFullscreen(true)` resolves at once when `<html>` is already fullscreen, and otherwise calls `document.documentElement.requestFullscreen()`.
-- `setFullscreen(false)` resolves at once when nothing is fullscreen, and otherwise calls `document.exitFullscreen()`.
-- The browser refuses fullscreen outside a click or a key press, and the promise rejects with the browser's own error. Call it from an event handler.
-- To put one element fullscreen, call `element.requestFullscreen()` in the handler. The value follows either way.
-- The Fullscreen API is not available everywhere: iOS Safari supports it on iPad only.
-
-### Example
-
-```tsx
-const [fullscreen, setFullscreen] = useFullscreen();
-return (
-  <button onClick={() => setFullscreen(!fullscreen)} type="button">
-    {fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-  </button>
-);
 ```
 
 ## `useScrollDirection`

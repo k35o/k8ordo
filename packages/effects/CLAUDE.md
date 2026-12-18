@@ -1,6 +1,6 @@
 # Agent guide — packages/effects
 
-`@k8ordo/effects` owns an application's synchronization with the systems outside React, so that components never write `useEffect`: the network, fullscreen, the page's scroll, `window` and `document` events, other tabs, the clock, polling, and values that load in the browser. Its API and behaviour are documented in [`docs/`](docs/GUIDE.md), shipped in the package; this file holds what the code cannot say. The family's shared rules are in the root [`CLAUDE.md`](../../CLAUDE.md).
+`@k8ordo/effects` owns an application's synchronization with the systems outside React, so that components never write `useEffect`: the network, the page's scroll, `window` and `document` events, other tabs, the clock, polling, and values that load in the browser. Its API and behaviour are documented in [`docs/`](docs/GUIDE.md), shipped in the package; this file holds what the code cannot say. The family's shared rules are in the root [`CLAUDE.md`](../../CLAUDE.md).
 
 It does not own what is kept across loads (`@k8ordo/state`), the colour scheme (`@k8ordo/color-scheme`), the pathname, navigation and page views (`@k8ordo/router`, `@k8ordo/framework`), or the clipboard, toasts and overlays (`@k8ordo/ui`). It imports no other `@k8ordo/*` package.
 
@@ -26,7 +26,6 @@ pnpm check       # check:write to auto-fix
 - **A resource never loads on the server.** `useResource` calls `use(browser())` first, because a module-level cache on the server would be shared by every request.
 - **Only hook modules are `'use client'`.** `defineResource` lives in a module without the directive, so a Server Component's module can define or import a resource, for example to `preload`.
 - **`load` runs through `Promise.try`**, so a synchronous throw is cached as a rejection for the key instead of escaping during render.
-- **`useFullscreen` puts `<html>` fullscreen and reads "any element".** One element's fullscreen is `element.requestFullscreen()` in a handler. The setter checks `fullscreenElement` first, because `exitFullscreen()` rejects when nothing is fullscreen.
 - **The framework keeps this package out of its browser prebundle** (`CLIENT_UNBUNDLED`). Two copies on a page would split the module-level resource caches and scroll trackers.
 
 ## Tests
@@ -34,7 +33,6 @@ pnpm check       # check:write to auto-fix
 - Browser tests only; there is no node project. `TEST_BROWSER=<engine>` narrows a run to one engine.
 - Hydration is tested with `renderToString` and `hydrateRoot` (`serverThenHydrate` in `src/test-support.tsx`), asserting that the recoverable errors are `[]`.
 - "Never shows the fallback" is checked against a `MutationObserver` record of every text the container showed, since one look could come before React renders.
-- A fullscreen refusal is mocked, because a click's user activation from the previous test lingers for seconds.
 - A second `BroadcastChannel` with the same name in the same page stands in for another tab; each test uses a fresh name.
 - Behaviour under `<Activity>` and `<StrictMode>` has no test yet; the docs describe what a probe showed.
 - Test names state a guarantee, in English. Comments and commits are Japanese, except `docs/` and this file.
