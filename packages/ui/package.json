@@ -97,9 +97,9 @@
     "test": "vitest run",
     "test:ui": "TEST_BROWSER=chromium vitest --ui --coverage",
     "test:coverage": "TEST_BROWSER=chromium vitest run --coverage",
-    "typecheck": "better-css-modules generate && tsc --noEmit",
-    "check": "better-css-modules generate && vp check && better-css-modules check",
-    "check:write": "better-css-modules generate && vp check --fix"
+    "typecheck": "tsc --noEmit --runExternalCode",
+    "check": "vp check && better-css-modules check",
+    "check:write": "vp check --fix"
   },
   "dependencies": {
     "baseline-browser-mapping": "catalog:",

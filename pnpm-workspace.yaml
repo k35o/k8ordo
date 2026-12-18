@@ -13,11 +13,11 @@ blockExoticSubdeps: true
 
 catalog:
   '@arethetypeswrong/cli': 0.18.5
-  # ui と docs の CSS Modules の型生成と検査 (better-css-modules check)。
+  # ui と docs の CSS Modules の型 (TypeScript の content mapper) と検査 (better-css-modules check)。
   # 3 つは同じ版で出るので、上げるときは揃える。
-  '@better-css-modules/cli': 0.6.0
-  '@better-css-modules/core': 0.6.0
-  '@better-css-modules/vite': 0.6.0
+  '@better-css-modules/cli': 0.7.0
+  '@better-css-modules/core': 0.7.0
+  '@better-css-modules/vite': 0.7.0
   '@json-render/core': 0.23.2
   '@json-render/react': 0.23.2
   '@openuidev/lang-core': 1.2.0
@@ -59,7 +59,7 @@ catalog:
   server-only: 0.0.1
   shiki: 4.6.0
   tailwindcss: 4.3.5
-  typescript: 7.0.2
+  typescript: 7.1.2
   # vite-plus 0.3.1 以降の `vp pack` / `vp dev` は、実行するパッケージが vite を
   # 宣言していると、それが同じ版の @voidzero-dev/vite-plus-core でなければ落ちる。
   # 本家 vite ではなく core の別名を置き、版は vite-plus の dependencies.vite と常に揃える。
@@ -106,6 +106,31 @@ minimumReleaseAgeExclude:
   # 入れても何も実行されないデータだけのパッケージ。待つと baseline プリセットが
   # ブラウザの出した機能を 1 週遅れて拒み続ける
   - 'web-features'
+  # TypeScript 7.1.2 の一式（2026-12-17 公開）は @better-css-modules 0.7.0 が peer に
+  # 求めるので、7 日を待たずに入れる。最後に公開された typescript@7.1.2 が
+  # 2026-12-24 21:07（UTC）に成熟したら消す
+  - '@typescript/typescript-aix-ppc64@7.1.2'
+  - '@typescript/typescript-android-arm64@7.1.2'
+  - '@typescript/typescript-darwin-arm64@7.1.2'
+  - '@typescript/typescript-darwin-x64@7.1.2'
+  - '@typescript/typescript-freebsd-arm64@7.1.2'
+  - '@typescript/typescript-freebsd-x64@7.1.2'
+  - '@typescript/typescript-linux-arm@7.1.2'
+  - '@typescript/typescript-linux-arm64@7.1.2'
+  - '@typescript/typescript-linux-loong64@7.1.2'
+  - '@typescript/typescript-linux-mips64el@7.1.2'
+  - '@typescript/typescript-linux-ppc64@7.1.2'
+  - '@typescript/typescript-linux-riscv64@7.1.2'
+  - '@typescript/typescript-linux-s390x@7.1.2'
+  - '@typescript/typescript-linux-x64@7.1.2'
+  - '@typescript/typescript-netbsd-arm64@7.1.2'
+  - '@typescript/typescript-netbsd-x64@7.1.2'
+  - '@typescript/typescript-openbsd-arm64@7.1.2'
+  - '@typescript/typescript-openbsd-x64@7.1.2'
+  - '@typescript/typescript-sunos-x64@7.1.2'
+  - '@typescript/typescript-win32-arm64@7.1.2'
+  - '@typescript/typescript-win32-x64@7.1.2'
+  - 'typescript@7.1.2'
 
 # 全体設定で trustPolicy: no-downgrade を有効にしていると、trust の格下げとして拒まれるもの
 trustPolicyExclude:

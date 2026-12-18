@@ -6,7 +6,7 @@
     "dev": "vp dev",
     "build": "vp build",
     "test": "vp test",
-    "typecheck": "tsc -b",
+    "typecheck": "tsc -b --runExternalCode",
     "check": "vp check && better-css-modules check",
     "check:write": "vp check --fix"
   },

@@ -1,10 +1,8 @@
 {
   "extends": "../../tsconfig.json",
-  "compilerOptions": {
-    // better-css-modules generate が __generated__ に書く .module.css の型を、
-    // CSS の隣にあるものとして解決する
-    "rootDirs": [".", "./__generated__"]
-  },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "__generated__"],
-  "exclude": ["node_modules", "dist"]
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "exclude": ["node_modules", "dist"],
+  "contentMappers": [
+    { "package": "@better-css-modules/core", "extensions": [".module.css"] }
+  ]
 }

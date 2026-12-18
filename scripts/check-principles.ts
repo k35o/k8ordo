@@ -54,7 +54,6 @@ const SKIP_DIRS = new Set([
   'node_modules',
   'dist',
   'dist-static',
-  '__generated__',
   'storybook-static',
 ]);
 
