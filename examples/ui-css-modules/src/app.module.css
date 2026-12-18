@@ -53,7 +53,6 @@
   border-radius: 0.375rem;
   margin-inline: 0.125rem;
   background-color: var(--color-bg-mute);
-  /* better-css-modules-disable-next-line baseline -- browsers without ui-monospace take monospace */
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-family-mono);
   font-size: 0.875em;
 }
