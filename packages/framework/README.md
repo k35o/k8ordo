@@ -22,15 +22,15 @@ pnpm add -D @k8ordo/framework @k8ordo/router vite typescript @types/react @types
 
 | Package                | Version           | Required | Needed for                                                            |
 | ---------------------- | ----------------- | -------- | --------------------------------------------------------------------- |
-| `@k8ordo/field`        | ^5.1.0            | yes      | the declarations of a route's params and `src/env.ts`                 |
-| `@k8ordo/router`       | ^5.1.0            | yes      | routing, re-exported by the framework                                 |
+| `@k8ordo/field`        | ^5.1.1            | yes      | the declarations of a route's params and `src/env.ts`                 |
+| `@k8ordo/router`       | ^5.1.1            | yes      | routing, re-exported by the framework                                 |
 | `react`                | ≥19.3.0           | yes      | rendering                                                             |
 | `react-dom`            | ≥19.3.0           | yes      | rendering                                                             |
 | `vite`                 | ≥8.1.0            | yes      | the build (`framework()` is a Vite plugin)                            |
-| `@k8ordo/state`        | ^5.1.0            | optional | a page that exports its page state as `search`                        |
-| `@k8ordo/i18n`         | ^5.1.0            | optional | `src/i18n.ts`, whose locale set the generated `Register` names        |
-| `@k8ordo/color-scheme` | ^5.1.0            | optional | `src/color-scheme.ts`, whose script and provider the framework places |
-| `@k8ordo/ui`           | ^5.1.0            | optional | the `ToastProvider` the framework places around every page            |
+| `@k8ordo/state`        | ^5.1.1            | optional | a page that exports its page state as `search`                        |
+| `@k8ordo/i18n`         | ^5.1.1            | optional | `src/i18n.ts`, whose locale set the generated `Register` names        |
+| `@k8ordo/color-scheme` | ^5.1.1            | optional | `src/color-scheme.ts`, whose script and provider the framework places |
+| `@k8ordo/ui`           | ^5.1.1            | optional | the `ToastProvider` the framework places around every page            |
 | `oxc-transform-react`  | ≥0.152.0 <0.157.0 | optional | `reactCompiler: true` (React Compiler)                                |
 | `@vercel/functions`    | ^3.0.0            | optional | `waitUntil()` on Vercel, under `deploy: vercel()`                     |
 
