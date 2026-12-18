@@ -42,7 +42,8 @@ type NavigationHandler<T> = {
    * `redirectTo()` or `loadDocument()` its answer calls for. A push or
    * replace is loaded before its URL commits: the URL and the tree on screen
    * stay the page being left until this settles, and a rejection leaves them
-   * there. A traversal and a load in place commit their URL first.
+   * there. A traversal and a load in place commit their URL first, as
+   * a push or replace does in an engine without `precommitHandler`.
    */
   load: (url: URL, signal: AbortSignal) => T | Detour | Promise<T | Detour>;
   /**
@@ -498,8 +499,10 @@ export function useInterceptedNavigation<T>(
 
       // 戻る・進むは、iframe の中や操作のない戻るボタンでは取り消せず、
       // precommitHandler を渡すと intercept ごと断られる。同じページの読み直しは
-      // URL を先に確定させないと、state の書き込みが続くたびに読み込みが取り消される
-      if (traverse || inPlace) {
+      // URL を先に確定させないと、state の書き込みが続くたびに読み込みが取り消される。
+      // precommitHandler を持たないエンジン（Safari 27.3 より前）は、それを知らない
+      // メンバーとして黙って捨て、URL を確定させて handler だけを走らせる
+      if (traverse || inPlace || !('NavigationPrecommitController' in window)) {
         onScreenEntry.current ??= navigation.currentEntry?.key ?? null;
         event.intercept({
           ...(inPlace ? { focusReset: 'manual' as const } : {}),
