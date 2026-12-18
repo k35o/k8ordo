@@ -36,22 +36,22 @@ import {
   isTypeReferenceNode,
   isUnionTypeNode,
   isVariableDeclaration,
-} from 'typescript/unstable/ast';
+} from 'typescript/ast';
 import type {
   Node,
   PropertySignatureDeclaration,
   TypeAliasDeclaration,
   TypeNode,
-} from 'typescript/unstable/ast';
+} from 'typescript/ast';
 import {
   API,
   isUnionType,
-  NodeBuilderFlags,
   SignatureKind,
   SymbolFlags,
   TypeFlags,
-} from 'typescript/unstable/sync';
-import type { Symbol as TsSymbol, Type } from 'typescript/unstable/sync';
+  TypeFormatFlags,
+} from 'typescript/sync';
+import type { Symbol as TsSymbol, Type } from 'typescript/sync';
 
 import { messageUsage } from '../src/i18n/usage.ts';
 
@@ -94,8 +94,8 @@ type Component = {
 };
 
 const api = new API({ cwd: PACKAGE_DIR });
-const snapshot = api.updateSnapshot({ openProjects: [TSCONFIG] });
-const project = snapshot.getProject(TSCONFIG);
+const snapshot = api.createSnapshot({ openProjects: [TSCONFIG] });
+const project = snapshot.getConfiguredProject(TSCONFIG);
 if (!project) throw new Error(`Cannot open project: ${TSCONFIG}`);
 const { program, checker } = project;
 
@@ -151,8 +151,8 @@ const typeStrings = (type: Type): string[] => {
       checker.typeToString(
         member,
         undefined,
-        NodeBuilderFlags.NoTruncation |
-          NodeBuilderFlags.UseSingleQuotesForStringLiteralType,
+        TypeFormatFlags.NoTruncation |
+          TypeFormatFlags.UseSingleQuotesForStringLiteralType,
       ),
     );
   // A boolean prop surfaces as `false | true`; collapse it back.
@@ -220,8 +220,7 @@ const unionMembersOf = (node: TypeNode): string[] => {
     return unionMembersOf(local.alias.type);
   }
   // A computed alias (`Extract<…>`) has no members to read off the source.
-  const type = checker.getTypeAtLocation(local.alias.type);
-  return type ? typeStrings(type) : [textOf(node)];
+  return typeStrings(checker.getTypeAtLocation(local.alias.type));
 };
 
 /**
