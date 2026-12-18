@@ -20,6 +20,7 @@
     "typecheck": "vp run -r typecheck",
     "check": "vp run -r check && node scripts/sync-peer-tables.ts --check && pnpm check:no-polyfills && pnpm check:peer-copies && pnpm check:principles",
     "check:write": "vp run -r check:write && node scripts/sync-peer-tables.ts",
+    "check:fast": "vp run --filter './packages/*' build && pnpm --filter docs --filter example-static-basic --filter example-server-basic exec k8ordo generate && pnpm typecheck && pnpm check && pnpm change check && vp run --filter './packages/*' check:package && vp run --filter @k8ordo/ui check:props",
     "check:no-polyfills": "node scripts/check-no-polyfills.mjs",
     "check:peer-copies": "node scripts/check-peer-copies.mjs",
     "check:principles": "node scripts/check-principles.ts",
