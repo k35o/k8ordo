@@ -296,4 +296,9 @@ describe('explain', () => {
     const url = read(field.url({ required: true }), undefined).issues;
     expect(url.map(explain)).toStrictEqual(['is missing']);
   });
+
+  it('names a list as what a value that is not an array should have been', () => {
+    const tags = read(field.list(field.string()), { tag: 'sale' }).issues;
+    expect(tags.map(explain)).toStrictEqual(['is not a list']);
+  });
 });
