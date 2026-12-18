@@ -1,5 +1,13 @@
 # @k8ordo/form
 
+## 6.0.0
+
+### Patch Changes
+
+- Updated dependencies:
+  - @k8ordo/field@6.0.0
+  - @k8ordo/i18n@6.0.0
+
 ## 5.0.0
 
 ### Major Changes
