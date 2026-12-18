@@ -130,8 +130,6 @@
 
 .cardBody {
   color: var(--color-fg-mute);
-  /* better-css-modules-disable-next-line baseline -- Firefox wraps the text as usual, without evening out the last lines */
-  text-wrap: pretty;
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
 }
