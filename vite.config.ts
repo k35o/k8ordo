@@ -10,6 +10,11 @@ import { defineConfig } from 'vite-plus';
 const cssEntry = (path: string) =>
   fileURLToPath(new URL(path, import.meta.url));
 
+// The type-aware lint (tsrs) opens each tsconfig without --runExternalCode
+// unless this is set, and rejects the tsconfigs whose contentMappers type the
+// CSS Modules.
+process.env.TSRS_LINT_RUN_EXTERNAL_CODE ??= '1';
+
 export default defineConfig({
   fmt: {
     ...fmt,

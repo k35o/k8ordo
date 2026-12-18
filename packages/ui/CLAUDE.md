@@ -610,7 +610,7 @@ The stylesheet follows `prefers-contrast: more` and `forced-colors: active`; `@k
 
 The CSS is compiled for the browsers `src/styles/css-target.ts` exports (`./css-target`: `newlyAvailableTargets` from `@k8ordo/contracts`, the ones `@k8ordo/framework` aims an application at) — by `vp pack`, and by Vite under Storybook and the tests, through both `build.cssTarget` and `css.lightningcss.targets` — so Lightning CSS rewrites none of `light-dark()`, `:dir()` and nesting. An application without the framework passes the same values to its own Vite config (`docs/GUIDE.md`), and `src/styles/css-target.test.ts` builds `dist/`'s CSS with them under `transformer: 'lightningcss'` and reads `light-dark()`, `:dir()` and the `&` inside `@scope` back as written.
 
-The types of the CSS modules are written by `better-css-modules generate` into `__generated__/` (git-ignored; `rootDirs` in `tsconfig.json`). `typecheck` and `check` run it first; the Vite plugin writes them when Storybook, vitest or `vp pack` start.
+The types of the CSS modules come from `@better-css-modules/core`, a TypeScript content mapper listed under `contentMappers` in `tsconfig.json`. TypeScript runs it only when allowed to: `typecheck` passes `--runExternalCode` to `tsc`, `vp pack` sets `tsgo.runExternalCode` for the declarations, and the root `vite.config.ts` sets `TSRS_LINT_RUN_EXTERNAL_CODE` for the type-aware lint. The entry lists `extensions` although the package declares them, because tsdown reads them from the tsconfig alone.
 
 ## Export Structure
 

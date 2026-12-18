@@ -13,11 +13,11 @@ blockExoticSubdeps: true
 
 catalog:
   '@arethetypeswrong/cli': 0.18.5
-  # ui と docs の CSS Modules の型生成と検査 (better-css-modules check)。
+  # ui と docs の CSS Modules の型 (TypeScript の content mapper) と検査 (better-css-modules check)。
   # 3 つは同じ版で出るので、上げるときは揃える。
-  '@better-css-modules/cli': 0.6.0
-  '@better-css-modules/core': 0.6.0
-  '@better-css-modules/vite': 0.6.0
+  '@better-css-modules/cli': 0.7.0
+  '@better-css-modules/core': 0.7.0
+  '@better-css-modules/vite': 0.7.0
   '@json-render/core': 0.23.2
   '@json-render/react': 0.23.2
   '@openuidev/lang-core': 1.2.0

@@ -161,7 +161,7 @@ export default defineConfig({
     format: 'esm',
     // 型の宣言は entry ではなく tsconfig のプログラム全体から出す。配らない
     // ストーリーとテストを外した tsconfig を渡し、その型を宣言に書かない
-    dts: { tsconfig: 'tsconfig.build.json' },
+    dts: { tsconfig: 'tsconfig.build.json', tsgo: { runExternalCode: true } },
     outDir: 'dist',
     unbundle: true,
     // インソーステスト（`if (import.meta.vitest)`）を dist から落とす。バンドラは
