@@ -57,6 +57,10 @@
   dir: packages/field
   intents:
     - field-package
+"@k8ordo/field@5.1.1":
+  dir: packages/field
+  intents:
+    - field-explain-list
 "@k8ordo/form@0.1.1":
   dir: packages/form
   intents:
