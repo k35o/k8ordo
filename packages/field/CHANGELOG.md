@@ -1,5 +1,11 @@
 # @k8ordo/field
 
+## 5.1.1
+
+### Patch Changes
+
+- `explain`が、`field.list`に配列でない値を渡したときの`typeMismatch`を`is not text`と書いていたのを直しました。今は`is not a list`と書きます。
+
 ## 5.1.0
 
 ## 5.0.0
