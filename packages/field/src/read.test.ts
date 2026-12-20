@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { explain } from './explain';
 import { field } from './field';
-import { fallbackOf, read, write } from './read';
+import { fallbackOf, read, readText, write } from './read';
 
 const flags = (reading: ReturnType<typeof read>): string[] =>
   reading.issues.map(
@@ -244,6 +244,12 @@ describe('an object', () => {
     );
     read(field.object({ PORT: field.integer({ default: 3000 }) }), source);
     expect(asked).toStrictEqual(['PORT']);
+  });
+});
+
+describe('readText', () => {
+  it('reads a number as a number input submits it', () => {
+    expect(readText(field.integer(), '2e1').value).toBe(20);
   });
 });
 

@@ -366,3 +366,11 @@ export const write = (
   const one = spell(field, value);
   return one === null ? null : [one];
 };
+
+/**
+ * Reads the strings a place holds — a URL's search, a form's entries, an
+ * environment variable, a route param — as the declaration's kinds. Never
+ * throws.
+ */
+export const readText = (field: FieldData, input: unknown): Reading =>
+  read(field, input);
