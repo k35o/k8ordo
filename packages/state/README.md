@@ -21,9 +21,9 @@ pnpm add @k8ordo/state @k8ordo/field
 
 | Package          | Version | Required | Needed for                                                             |
 | ---------------- | ------- | -------- | ---------------------------------------------------------------------- |
-| `@k8ordo/field`  | ^6.0.0  | yes      | the declarations of every place's fields                               |
+| `@k8ordo/field`  | ^5.2.0  | yes      | the declarations of every place's fields                               |
 | `react`          | ≥19.3.0 | yes      | `useAppState`                                                          |
-| `@k8ordo/router` | ^6.0.0  | optional | page state that stays with the page on screen while the next one loads |
+| `@k8ordo/router` | ^5.2.0  | optional | page state that stays with the page on screen while the next one loads |
 | `typescript`     | ≥7.0.0  | optional | the shipped type declarations                                          |
 | `@types/react`   | ≥19.3.0 | optional | the shipped type declarations                                          |
 

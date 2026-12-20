@@ -1,5 +1,5 @@
 ---
-'@k8ordo/field': major
+'@k8ordo/field': minor
 '@k8ordo/state': minor
 ---
 
