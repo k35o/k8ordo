@@ -34,7 +34,7 @@ A `Field` whose value is an array of the item's value, without `undefined`. A li
 
 - An absent list reads as `default`, else `[]`. `[]` reads as `[]`, not the default.
 - A value that is not an array is `typeMismatch` and reads as the fallback.
-- Each item is read by `item`. An item with an issue is dropped, and its issues carry the item's index in `path`. An absent item is skipped, except for text, where `''` is a value.
+- Each item is read by `item`. An item with an issue is dropped, and its issues carry the item's index in `path`. To `readText`, an absent item is skipped, except for text, where `''` is a value; to `read`, a `null` item is `typeMismatch` at its index.
 - After the items, `min` (`tooFew`) and `max` (`tooMany`) count the items kept. A count that fails reads as the fallback.
 
 ### Example
@@ -86,6 +86,6 @@ A `Field<File | undefined>`, or `Field<File>` with `required: true`. It takes no
 
 ### Behavior
 
-- A `File` with no name and no bytes, which an empty file input submits, is absent.
+- To `readText`, a `File` with no name and no bytes, which an empty file input submits, is absent.
 - A value that is not a `File` is `typeMismatch`.
 - `accept` is not checked when reading. `@k8ordo/form` puts it on the input.
