@@ -1,7 +1,7 @@
 import { AsyncLocalStorage, AsyncResource } from 'node:async_hooks';
 
 import { acceptLocale } from '@k8ordo/contracts';
-import { read } from '@k8ordo/field';
+import { readText } from '@k8ordo/field';
 import type { FieldData, ObjectData } from '@k8ordo/field';
 import type { Match } from '@k8ordo/router';
 
@@ -74,7 +74,7 @@ export const parseParams = (
   new AsyncResource('k8ordo.params').runInAsyncScope(() => {
     const current: Record<string, unknown> = { ...raw };
     for (const declaration of declarations) {
-      const { value, issues } = read(declarationOf(declaration), raw);
+      const { value, issues } = readText(declarationOf(declaration), raw);
       if (issues.length > 0) return null;
       // 宣言は自分の名前の params だけを読むので、宣言の無い params は文字のまま残る
       const declared = value as Readonly<Record<string, unknown>>;

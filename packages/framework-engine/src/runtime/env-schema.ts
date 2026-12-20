@@ -1,4 +1,4 @@
-import { explain, read } from '@k8ordo/field';
+import { explain, readText } from '@k8ordo/field';
 import type { Issue, ObjectData } from '@k8ordo/field';
 
 export const ENV_MODULE = 'src/env.ts';
@@ -105,7 +105,10 @@ export const readEnv = (
       problem: `${ENV_MODULE}: the ${side} declaration declares what it cannot read:\n${refused.join('\n')}`,
     };
   }
-  const { value, issues } = read(declaration, sideOf(side, source, envPrefix));
+  const { value, issues } = readText(
+    declaration,
+    sideOf(side, source, envPrefix),
+  );
   if (issues.length > 0) {
     return {
       problem: `${ENV_MODULE}: the environment does not satisfy the ${side} declaration:\n${issues.map(lineOf).join('\n')}`,

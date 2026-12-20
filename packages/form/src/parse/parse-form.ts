@@ -1,4 +1,4 @@
-import { field as builders, read } from '@k8ordo/field';
+import { field as builders, readText } from '@k8ordo/field';
 import type { ValuesOf } from '@k8ordo/field';
 
 import { declaredOf } from '../declared';
@@ -156,7 +156,7 @@ export const parseForm = <Definition extends FormDefinition>(
   parseSeq += 1;
   const token = `${String(Date.now())}.${String(parseSeq)}`;
 
-  const reading = read(builders.object(definition.fields), raw);
+  const reading = readText(builders.object(definition.fields), raw);
   if (reading.issues.length === 0 && Object.keys(breaches).length === 0) {
     return {
       success: true,

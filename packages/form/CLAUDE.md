@@ -18,7 +18,7 @@ pnpm check       # check:write to auto-fix
 - **Values live in the DOM; React holds only what the DOM cannot say**: client messages, edited names, row keys, one dirty flag, the baseline row counts and the fields being checked. That is the test for any new feature: a `watch()` that re-renders per keystroke fails it.
 - **`prepareForm` returns plain data**, so it crosses the RSC boundary as props, and function messages are called on the server as it derives.
 - **One place picks the words.** `messageFor` serves `prepareForm` and `parseForm`, so the server's words for a field are the browser's.
-- **The checks live in `@k8ordo/field`'s `read`; `parseForm` only lays the data out.** A check added here would refuse what the browser let through. `inputOf` and `flagsOf` must agree with `read`, so a new option or kind in field changes both.
+- **The checks live in `@k8ordo/field`'s `readText`; `parseForm` only lays the data out.** A check added here would refuse what the browser let through. `inputOf` and `flagsOf` must agree with `readText`, so a new option or kind in field changes both.
 - **One rule evaluator on both sides** (`breachOf`). Rules are data and cross with the fields, so there is no second implementation to drift.
 - **A shape no control can submit throws by name** (a list in a row, a list of lists, a key with `.`, `[` or `]`, a boolean defaulting to true); it would otherwise lose input silently.
 - **A missing name throws instead of reading as the default**, since a forgotten spread would otherwise save the default without a word. Controls that submit nothing when left alone are exempt.

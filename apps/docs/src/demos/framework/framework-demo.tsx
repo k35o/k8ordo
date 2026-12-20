@@ -1,6 +1,6 @@
 'use client';
 
-import { field, read } from '@k8ordo/field';
+import { field, readText } from '@k8ordo/field';
 import { text } from '@k8ordo/i18n';
 import { defineRoutes } from '@k8ordo/router';
 import { Button, Code, Tree } from '@k8ordo/ui';
@@ -160,7 +160,7 @@ const answerOf = (pathname: string, mode: Mode): Answer => {
           params: {},
         };
       case '/products/:id': {
-        const reading = read(productParams, match.params);
+        const reading = readText(productParams, match.params);
         if (reading.issues.length > 0) {
           refused = true;
           break;
