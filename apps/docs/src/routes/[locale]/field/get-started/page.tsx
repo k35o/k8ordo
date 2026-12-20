@@ -34,11 +34,11 @@ import { filter } from './filter';
 
 export const filterForm = defineForm({ fields: filter });`;
 
-const READ = `import { field, read } from '@k8ordo/field';
+const READ = `import { field, readText } from '@k8ordo/field';
 
 const page = field.integer({ min: 1, default: 1 });
 
-const { value, issues } = read(page, '0');`;
+const { value, issues } = readText(page, '0');`;
 
 export default function FieldGetStartedPage() {
   return (
@@ -131,14 +131,14 @@ export default function FieldGetStartedPage() {
       </LearnSection>
       <LearnSection
         id="read"
-        title={text({ ja: '`read`で読む', en: 'Reading with `read`' })}
+        title={text({ ja: '`readText`で読む', en: 'Reading with `readText`' })}
       >
         <CodeCard code={READ} lang="ts" marks={[5]} />
         <p>
           <Rich>
             {text({
-              ja: '`read`は宣言で値を読み、`value`と`issues`を返します。`issues`は、エラーの理由の一覧です。stateやフォームを通さずに読むときに使います。',
-              en: '`read` reads a value through a declaration, and returns `value` and `issues`, the list of refusals. Use it for a value no state or form reads.',
+              ja: '`readText`は、URLやフォームの文字列を宣言で読み、`value`と`issues`を返します。`issues`は、エラーの理由の一覧です。stateやフォームを通さずに読むときに使います。',
+              en: '`readText` reads the strings of a URL or a form through a declaration, and returns `value` and `issues`, the list of refusals. Use it for a value no state or form reads.',
             })}
           </Rich>
         </p>
@@ -147,6 +147,14 @@ export default function FieldGetStartedPage() {
             {text({
               ja: "`'0'`は`min: 1`より小さいので、`issues`に`rangeUnderflow`が入ります。`value`は、デフォルト値の`1`です。",
               en: "`'0'` is below `min: 1`, so `issues` holds a `rangeUnderflow`, and `value` is the default, `1`.",
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: 'メッセージのようなJSONの値は、`read`で読みます。',
+              en: 'A value JSON holds, such as a message, goes through `read` instead.',
             })}
           </Rich>
         </p>

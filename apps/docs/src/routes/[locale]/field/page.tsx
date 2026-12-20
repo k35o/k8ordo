@@ -28,13 +28,13 @@ export const filterForm = defineForm({ fields: filter });
 export const listState = definePageState('list', { url: filter });`;
 
 const FLAG = `const page = field.integer({ min: 1 });
-const [issue] = read(page, '0').issues;
+const [issue] = readText(page, '0').issues;
 
 issue.flag === 'rangeUnderflow';
 input.validity.rangeUnderflow;`;
 
 const demoCode = (declaration: string, name: string) =>
-  codeLines(`const ${name} = ${declaration};\nread(${name}, input);`);
+  codeLines(`const ${name} = ${declaration};\nreadText(${name}, input);`);
 
 export default async function FieldPage() {
   const codes = {

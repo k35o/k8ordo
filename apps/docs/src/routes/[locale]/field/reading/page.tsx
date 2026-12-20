@@ -27,13 +27,13 @@ const tags = field.list(field.string());
 write(page, 1);
 write(tags, []);`;
 
-const EXPLAIN = `import { explain, field, read } from '@k8ordo/field';
+const EXPLAIN = `import { explain, field, readText } from '@k8ordo/field';
 
 const config = field.object({
   PORT: field.integer({ min: 1, default: 3000 }),
 });
 
-for (const issue of read(config, process.env).issues) {
+for (const issue of readText(config, process.env).issues) {
   console.warn(\`\${issue.path.join('.')}: \${explain(issue)}\`);
 }`;
 
@@ -62,6 +62,22 @@ export default function FieldReadingPage() {
         <p>
           <Rich>
             {text({
+              ja: "`read`は、JSONの値を型どおりに読みます。整数の宣言に`'2'`を渡すと、数ではないので`typeMismatch`です。",
+              en: "`read` takes a value as JSON holds it, by type. An integer declaration handed `'2'` refuses it as `typeMismatch`, since it is not a number.",
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: 'URLや環境変数の文字列は、`readText`で読みます。`readText`は文字列を宣言の種類に読んでから、`read`と同じ検査をします。',
+              en: 'The strings of a URL or an environment variable go through `readText`. It reads each string as its kind, then checks it as `read` does.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
               ja: '例では、`issues`が空でないメッセージを捨てます。直した値で続けるときは、`issues`を見ずに`value`を使います。`read`はエラーを投げません。',
               en: 'Here, a message with any issue is dropped. To go on with the salvaged value, use `value` alone. `read` never throws.',
             })}
@@ -70,8 +86,8 @@ export default function FieldReadingPage() {
         <p>
           <Rich>
             {text({
-              ja: "`issues`の`path`は、エラーになった場所をキーと添え字で示します。`id`が`'x'`なら、`path`は`['id']`、理由の名前の`flag`は`badInput`です。",
-              en: "Each issue’s `path` says where the refusal is, as keys and indexes. With `id` set to `'x'`, `path` is `['id']` and `flag` is `badInput`.",
+              ja: "`issues`の`path`は、エラーになった場所をキーと添え字で示します。`id`が`'x'`なら、`path`は`['id']`、理由の名前の`flag`は`typeMismatch`です。",
+              en: "Each issue’s `path` says where the refusal is, as keys and indexes. With `id` set to `'x'`, `path` is `['id']` and `flag` is `typeMismatch`.",
             })}
           </Rich>
         </p>
@@ -116,8 +132,8 @@ export default function FieldReadingPage() {
         <p>
           <Rich>
             {text({
-              ja: '`explain`は、エラーの理由を英語の短い文にします。`PORT`が`0`なら、ログは`PORT: is below 1`です。',
-              en: '`explain` words a refusal as a short English phrase. With `PORT` set to `0`, the log reads `PORT: is below 1`.',
+              ja: "`explain`は、エラーの理由を英語の短い文にします。`PORT`が`'0'`なら、ログは`PORT: is below 1`です。",
+              en: "`explain` words a refusal as a short English phrase. With `PORT` set to `'0'`, the log reads `PORT: is below 1`.",
             })}
           </Rich>
         </p>
