@@ -18,7 +18,7 @@ A `Field<boolean>`. Without a default, an absent value reads as `false`.
 
 ### Behavior
 
-- It reads `true` and `'true'` as `true`, and `false` and `'false'` as `false`. Anything else, `'on'` included, is `typeMismatch`.
+- `read` takes `true` and `false`, and `readText` the strings `'true'` and `'false'`. Anything else, `'on'` included, is `typeMismatch`.
 - With `required`, `false` is `valueMissing`, as on a required checkbox.
 - `default: true` stays in the declaration's type, because a form submits an unchecked box as nothing, which would read as `true`. `@k8ordo/form` refuses it.
 
@@ -51,7 +51,7 @@ A `Field` whose value is the union of `values`, plus `undefined` unless there is
 ### Behavior
 
 - A string in `values` passes. Anything else is `typeMismatch`.
-- `''` is absence for an enum, so it reads as the default or `undefined`. Do not list `''` as a value.
+- To `readText`, `''` is absence for an enum, so it reads as the default or `undefined`; to `read`, it is a value like any other. Do not list `''` as a value of an enum a form or a URL reads.
 
 ### Example
 
@@ -84,6 +84,7 @@ A `Field<string | undefined>`, or `Field<string>` with a `default` or `required:
   - `time`: `HH:MM`, with optional seconds and fraction. `9:00` is `badInput`.
   - `datetime`: a date and a time joined by one `T`. A space or a `Z` is `badInput`.
 - `min` and `max` are compared as strings, with the seconds filled in. With `max: '09:00'`, `'09:00:00'` passes and `'09:00:01'` is `rangeOverflow`.
+- A value that is not a string is `typeMismatch`.
 - The checks run in this order: format (`badInput`), `min` (`rangeUnderflow`), `max` (`rangeOverflow`).
 
 ### Example

@@ -1,6 +1,6 @@
 'use client';
 
-import { field, read } from '@k8ordo/field';
+import { field, readText } from '@k8ordo/field';
 import type { FieldData } from '@k8ordo/field';
 import { text } from '@k8ordo/i18n';
 import { Badge, TextField } from '@k8ordo/ui';
@@ -64,7 +64,7 @@ export function FieldDemo({ codes }: Props) {
     DECLARATIONS.map((declaration) => {
       const raw = inputs[declaration.id];
       const input = declaration.list === true ? partsOf(raw) : raw;
-      return [declaration.id, read(declaration.field, input)];
+      return [declaration.id, readText(declaration.field, input)];
     }),
   );
   const current = readings[selected];

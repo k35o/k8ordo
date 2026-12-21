@@ -132,9 +132,9 @@ pnpm check         # check:write to auto-fix
   with `messages` (a refusal is worded for the log, in English), together
   under `src/env.ts: the <side> declaration
   declares what it cannot read:`. Then it reads the declaration with
-  `read` over a Proxy that hides the other side's names (Object's own
+  `readText` over a Proxy that hides the other side's names (Object's own
   members aside) and never lists the environment — Deno refuses a listing
-  without full `--allow-env`; `read` touches only the declared keys. Unset
+  without full `--allow-env`; `readText` touches only the declared keys. Unset
   (and, but for text, empty) is absent: `default`, else refused by
   `required`, else the kind's empty value (`undefined` for most). Each
   issue is worded by `@k8ordo/field`'s `explain`, which never holds the
@@ -848,7 +848,7 @@ pnpm check         # check:write to auto-fix
   The handler's `find` walks `routes.matchAll`, every pattern that fits, and
   for each in turn reads the page (or `route.ts`) and reads the stack
   through `runtime/params.ts`'s `parseParams`: outer first, each
-  declaration `read` over the strings the pathname carried (never the
+  declaration `readText` over the strings the pathname carried (never the
   previous one's value), what it read laid over them, so the later one's
   value stands for a param two declare. Any issue is a pattern that did not
   match, and the catch-all answers under 404; a rest param is read by a

@@ -155,54 +155,74 @@ export const fallbackOf = (field: FieldData): unknown => {
   }
 };
 
-const isAbsent = (field: FieldData, input: unknown): boolean =>
-  input === undefined ||
-  input === null ||
-  (input === '' && !isText(field)) ||
-  (input instanceof File && input.size === 0 && input.name === '');
+/**
+ * Where a value comes from. `json` is a value as JSON holds it, read by its
+ * type; `text` is the strings a URL, a form, an environment variable or a
+ * route param holds, spelled into the kind before the same checks.
+ */
+type Source = 'json' | 'text';
+
+const isAbsent = (field: FieldData, input: unknown, source: Source): boolean =>
+  source === 'json'
+    ? input === undefined || input === null
+    : input === undefined ||
+      (input === '' && !isText(field)) ||
+      (input instanceof File && input.size === 0 && input.name === '');
 
 type Parsed = { readonly value: unknown } | Flag;
 
-const parseNumber = (
+/** A string as the kind it spells, or the flag a browser control would raise. */
+const fromText = (field: FieldData, input: unknown): Parsed => {
+  switch (field['~kind']) {
+    case 'number':
+    case 'integer': {
+      if (typeof input !== 'string' || !FLOAT.test(input)) return 'badInput';
+      const number = Number(input);
+      return Number.isFinite(number) ? { value: number } : 'badInput';
+    }
+    case 'boolean':
+      return input === 'true'
+        ? { value: true }
+        : input === 'false'
+          ? { value: false }
+          : 'typeMismatch';
+    default:
+      return { value: input };
+  }
+};
+
+const checkNumber = (
   field: ScalarData & { readonly '~kind': 'number' | 'integer' },
   input: unknown,
 ): Parsed => {
-  let number: number;
-  if (typeof input === 'number') number = input;
-  else if (typeof input === 'string' && FLOAT.test(input)) {
-    number = Number(input);
-  } else return 'badInput';
-  if (!Number.isFinite(number)) return 'badInput';
-  if (field.min !== undefined && number < field.min) return 'rangeUnderflow';
-  if (field.max !== undefined && number > field.max) return 'rangeOverflow';
-  if (field['~kind'] === 'integer' && !Number.isInteger(number)) {
+  if (typeof input !== 'number' || !Number.isFinite(input)) {
+    return 'typeMismatch';
+  }
+  if (field.min !== undefined && input < field.min) return 'rangeUnderflow';
+  if (field.max !== undefined && input > field.max) return 'rangeOverflow';
+  if (field['~kind'] === 'integer' && !Number.isInteger(input)) {
     return 'stepMismatch';
   }
   if (field.step !== undefined) {
-    const steps = (number - (field.min ?? 0)) / field.step;
+    const steps = (input - (field.min ?? 0)) / field.step;
     if (Math.abs(steps - Math.round(steps)) > 1e-9) return 'stepMismatch';
   }
-  return { value: number };
+  return { value: input };
 };
 
-const parseScalar = (
+const checkScalar = (
   field: Exclude<FieldData, ListData | ObjectData>,
   input: unknown,
 ): Parsed => {
   switch (field['~kind']) {
     case 'number':
     case 'integer':
-      return parseNumber(field, input);
-    case 'boolean': {
-      const value =
-        input === true || input === 'true'
-          ? true
-          : input === false || input === 'false'
-            ? false
-            : undefined;
-      if (value === undefined) return 'typeMismatch';
-      return !value && field.required === true ? 'valueMissing' : { value };
-    }
+      return checkNumber(field, input);
+    case 'boolean':
+      if (typeof input !== 'boolean') return 'typeMismatch';
+      return !input && field.required === true
+        ? 'valueMissing'
+        : { value: input };
     case 'enum':
       return typeof input === 'string' && field.values.includes(input)
         ? { value: input }
@@ -210,9 +230,8 @@ const parseScalar = (
     case 'date':
     case 'time':
     case 'datetime': {
-      if (typeof input !== 'string' || !isTimeText(field, input)) {
-        return 'badInput';
-      }
+      if (typeof input !== 'string') return 'typeMismatch';
+      if (!isTimeText(field, input)) return 'badInput';
       const kind = field['~kind'];
       if (field.min !== undefined && compareTimes(kind, input, field.min) < 0) {
         return 'rangeUnderflow';
@@ -250,40 +269,49 @@ const parseScalar = (
 const readAt = (
   field: FieldData,
   input: unknown,
+  source: Source,
   path: ReadonlyArray<string | number>,
   issues: Issue[],
 ): unknown => {
   if (field['~kind'] === 'object') {
-    const source =
+    const record =
       typeof input === 'object' && input !== null && !Array.isArray(input)
         ? (input as Readonly<Record<string, unknown>>)
         : {};
-    if (input !== undefined && input !== null && source !== input) {
+    if (input !== undefined && input !== null && record !== input) {
       issues.push({ path, flag: 'typeMismatch', field });
     }
     return Object.fromEntries(
       Object.entries(field.fields).map(([key, child]) => [
         key,
-        readAt(child, source[key], [...path, key], issues),
+        readAt(child, record[key], source, [...path, key], issues),
       ]),
     );
   }
   if (field['~kind'] === 'list') {
-    if (isAbsent(field, input) && field.default !== undefined) {
-      return field.default;
-    }
-    if (!Array.isArray(input) && !isAbsent(field, input)) {
+    const absent = isAbsent(field, input, source);
+    if (absent && field.default !== undefined) return field.default;
+    if (!absent && !Array.isArray(input)) {
       issues.push({ path, flag: 'typeMismatch', field });
       return fallbackOf(field);
     }
     const items: readonly unknown[] = Array.isArray(input) ? input : [];
     const kept: unknown[] = [];
     for (const [index, each] of items.entries()) {
-      if (field.item['~kind'] !== 'object' && isAbsent(field.item, each)) {
+      const at = [...path, index];
+      if (
+        field.item['~kind'] !== 'object' &&
+        isAbsent(field.item, each, source)
+      ) {
+        // フォームと URL の空の欄は項目にしない。JSON の配列の null は欄ではなく
+        // 値なので、項目の種類に合わない値として拒む
+        if (source === 'json') {
+          issues.push({ path: at, flag: 'typeMismatch', field: field.item });
+        }
         continue;
       }
       const before = issues.length;
-      const value = readAt(field.item, each, [...path, index], issues);
+      const value = readAt(field.item, each, source, at, issues);
       if (issues.length === before) kept.push(value);
     }
     if (field.min !== undefined && kept.length < field.min) {
@@ -296,14 +324,18 @@ const readAt = (
     }
     return kept;
   }
-  const one: unknown = Array.isArray(input) ? input[0] : input;
-  if (isAbsent(field, one)) {
+  // 繰り返された param は 1 つ目を読む。JSON の配列は 1 つの値ではない
+  const one: unknown =
+    source === 'text' && Array.isArray(input) ? input[0] : input;
+  if (isAbsent(field, one, source)) {
     if (field.required === true) {
       issues.push({ path, flag: 'valueMissing', field });
     }
     return fallbackOf(field);
   }
-  const parsed = parseScalar(field, one);
+  let parsed: Parsed = { value: one };
+  if (source === 'text') parsed = fromText(field, one);
+  if (typeof parsed !== 'string') parsed = checkScalar(field, parsed.value);
   if (typeof parsed === 'string') {
     issues.push({ path, flag: parsed, field });
     return fallbackOf(field);
@@ -312,14 +344,31 @@ const readAt = (
 };
 
 /**
- * Reads a value the way the declaration says, from what a place holds: a
- * string or the strings of a repeated param (a URL, a form, an environment
- * variable), or the value itself (JSON, a history entry). A scalar handed
- * several strings reads the first.
+ * Reads a value as JSON holds it — a request body, a tool's input, a
+ * history entry, a stored row — by the declaration's types: a number is a
+ * `number` and a boolean `true` or `false`, never a string spelling one.
+ * `undefined` and `null` are absent; `''` is a value, which only text
+ * accepts. Never throws.
  */
 export const read = (field: FieldData, input: unknown): Reading => {
   const issues: Issue[] = [];
-  const value = readAt(field, input, [], issues);
+  const value = readAt(field, input, 'json', [], issues);
+  return { value, issues };
+};
+
+/**
+ * Reads the strings a place holds — a URL's search, a form's entries, an
+ * environment variable, a route param — as the declaration's kinds: a
+ * number as a number input spells it, a boolean as `'true'` or `'false'`.
+ * Each scalar is a string or the strings of a repeated param (the first is
+ * read), each list the strings of its items, each object a record of these;
+ * a form's `File` stands as itself. `undefined`, and but for text `''`
+ * and an empty `File`, are absent. The checks after that are `read`'s.
+ * Never throws.
+ */
+export const readText = (field: FieldData, input: unknown): Reading => {
+  const issues: Issue[] = [];
+  const value = readAt(field, input, 'text', [], issues);
   return { value, issues };
 };
 

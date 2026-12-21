@@ -33,7 +33,7 @@ type FormState = {
 
 ### Behavior
 
-- It lays the submission out by name, then checks it with `@k8ordo/field`'s `read`, which checks as the browser does.
+- It lays the submission out by name, then checks it with `@k8ordo/field`'s `readText`, which checks as the browser does.
 - `errors` is keyed by control name: `title`, `address.city`, `items[1].name`, or `items` for a list's count. The first message per name wins, and a broken rule wins over the field's own refusal. The words are the ones `prepareForm` derived, so the server and the browser say the same thing.
 - `values` echoes every text entry, so the returned page keeps what was typed. Passwords and files are left out.
 - Rows are counted from the highest index submitted, capped at the list's `max` or 1000.

@@ -30,7 +30,7 @@ A frozen object holding the options and `'~kind'`. `field.integer({ min: 1, defa
 
 ### Behavior
 
-- Absence is `undefined`, `null`, `''` for every kind but text, and an empty `File`. An absent value reads as `default`, else as the kind's empty value: `''` for text, `false` for a boolean, `[]` for a list, each field's own for an object, and `undefined` for the rest.
+- Absence depends on where a value comes from: to `read`, `undefined` and `null`; to `readText`, `undefined`, `''` for every kind but text, and an empty `File`. An absent value reads as `default`, else as the kind's empty value: `''` for text, `false` for a boolean, `[]` for a list, each field's own for an object, and `undefined` for the rest.
 - `''` is a value for text, not absence. It reads as `''` even when there is a default.
 - The value type has no `undefined` when the kind has an empty value (text, boolean, list, object), or when there is a `default` or `required: true`.
 - Enum values and defaults are typed as literals without `as const`.

@@ -22,6 +22,8 @@ Each field's value has the type `@k8ordo/field` gives it:
 - `number`, `integer`, `enum`, `date`, `time` and `datetime` are `undefined` when absent, unless the field has a `default`;
 - `object` is an object of its fields' values.
 
+`url` and `hash` hold strings, read as a form's controls are (`@k8ordo/field`'s `readText`): `?page=2` is the number `2`, `?on=true` is `true`, and an empty param is absent. `entry`, local, session and cookie hold JSON, read by type (`@k8ordo/field`'s `read`): a number field takes a JSON number, a boolean `true` or `false`, and `null` is absent; a stored `"2"` for a number field is refused.
+
 A value the field refuses, such as one outside `min` and `max`, a string that does not match `pattern`, or a value not in the enum, reads as the field's default, or its empty value without one. A list drops the items it refuses and keeps the rest.
 
 ## Errors

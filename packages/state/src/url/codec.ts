@@ -1,4 +1,4 @@
-import { read } from '@k8ordo/field';
+import { readText } from '@k8ordo/field';
 
 import { refuseUnheld } from '../fields';
 import type { UrlFields } from '../fields';
@@ -34,7 +34,7 @@ export const createUrlCodec = (api: string, fields: UrlFields): UrlCodec => {
   const keys = entries.map(([key]) => key);
   const defaults: StateValues = {};
   for (const [key, declared] of entries) {
-    defaults[key] = read(declared, undefined).value;
+    defaults[key] = readText(declared, undefined).value;
   }
   const writers = entries.map(
     ([key, declared]) => [key, declared, writerOf(declared)] as const,
@@ -43,7 +43,7 @@ export const createUrlCodec = (api: string, fields: UrlFields): UrlCodec => {
   const parse = (input: UrlInput): StateValues => {
     const values: StateValues = {};
     for (const [key, declared] of entries) {
-      values[key] = read(declared, readAll(input, key)).value;
+      values[key] = readText(declared, readAll(input, key)).value;
     }
     return values;
   };

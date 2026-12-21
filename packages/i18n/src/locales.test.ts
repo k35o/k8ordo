@@ -4,7 +4,7 @@ import {
   localeSetSlot,
   localeStorageSlot,
 } from '@k8ordo/contracts';
-import { read } from '@k8ordo/field';
+import { readText } from '@k8ordo/field';
 import type { ValueOf } from '@k8ordo/field';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
@@ -237,14 +237,16 @@ describe('localize / delocalize', () => {
 
 describe('params', () => {
   it('declares the locale param as one of the set, and nothing else', () => {
-    expect(read(locales.params, { locale: 'en', slug: 'x' })).toStrictEqual({
-      value: { locale: 'en' },
-      issues: [],
-    });
-    expect(read(locales.params, { locale: 'fr' }).issues).toMatchObject([
+    expect(readText(locales.params, { locale: 'en', slug: 'x' })).toStrictEqual(
+      {
+        value: { locale: 'en' },
+        issues: [],
+      },
+    );
+    expect(readText(locales.params, { locale: 'fr' }).issues).toMatchObject([
       { path: ['locale'], flag: 'typeMismatch' },
     ]);
-    expect(read(locales.params, {}).issues).toMatchObject([
+    expect(readText(locales.params, {}).issues).toMatchObject([
       { path: ['locale'], flag: 'valueMissing' },
     ]);
   });

@@ -82,8 +82,8 @@ A `Field<number | undefined>`, or `Field<number>` with a `default` or `required:
 
 ### Behavior
 
-- It reads a JavaScript number, or a string in HTML's floating-point spelling: `'2e1'`, `'-0.5'` and `'.5'` are read, while `'0x10'`, `' 2'`, `'+1'`, `'1.'` and `'Infinity'` are `badInput`.
-- `NaN`, `Infinity` and a value that is neither a number nor a string are `badInput`.
+- `read` takes a finite JavaScript number. A string, `NaN`, `Infinity` and any other value are `typeMismatch`.
+- `readText` takes a string in HTML's floating-point spelling: `'2e1'`, `'-0.5'` and `'.5'` are read, while `'0x10'`, `' 2'`, `'+1'`, `'1.'`, `'Infinity'` and `'1e999'` are `badInput`.
 - The checks run in this order: `min` (`rangeUnderflow`), `max` (`rangeOverflow`), a fraction for `integer` (`stepMismatch`), then `step` (`stepMismatch`). With `min: 1, step: 2`, 5 passes and 4 fails.
 
 ### Example

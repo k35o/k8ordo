@@ -53,7 +53,8 @@ On `?page=abc`, the state reads `page` as its default, `1`. The GET form built f
 - Import `field` from `@k8ordo/field` alone. No other package exports one.
 - A declaration is frozen plain data made by a builder. Never write one by hand.
 - An absent value reads as the default, or as the kind's empty value: `''` for text, `false` for a boolean, `[]` for a list, `undefined` for the rest.
-- Input from outside is never thrown on. `read` returns the value with every refused part replaced by its fallback, and the list of what was refused. A place that salvages takes the value; a place that refuses looks at the issues.
+- A value is read by where it comes from. `read` reads a value as JSON holds it, by type: `2` is a number and `'2'` is not. `readText` reads the strings a URL, a form, an environment variable or a route param holds, spelling `'2'` into a number as a number input does. The checks after that, and the names of the refusals, are the same.
+- Input from outside is never thrown on. `read` and `readText` return the value with every refused part replaced by its fallback, and the list of what was refused. A place that salvages takes the value; a place that refuses looks at the issues.
 - A mistake in a declaration throws by name where the builder is called: `field.integer: min 2 is above max 1`.
 - There are no transforms. A value is read as its kind and nothing more, so a date stays a `'YYYY-MM-DD'` string.
 
@@ -70,5 +71,5 @@ On `?page=abc`, the state reads `page` as its default, `1`. The GET form built f
 - [Text and numbers](references/text-and-numbers.md): `string`, `email`, `url`, `tel`, `password`, `number`, `integer`
 - [Choices and dates](references/choices-and-dates.md): `boolean`, `enum`, `date`, `time`, `datetime`
 - [Lists, objects and files](references/lists-and-objects.md): `list`, `object`, `file`
-- [Reading](references/reading.md): `read`, `write`, `explain` and the flags
+- [Reading](references/reading.md): `read`, `readText`, `write`, `explain` and the flags
 - [Types](references/types.md): `Field`, `ValueOf`, `ValuesOf` and the data types

@@ -1,6 +1,6 @@
 # @k8ordo/field
 
-> The vocabulary the `@k8ordo/*` packages declare a value in: its kind, its constraints, its default and the words a form shows. Declare a value once with `field`, and `@k8ordo/state`, `@k8ordo/form`, `@k8ordo/framework` and the rest read it by the same rules. `read` parses input into a value and a list of refusals.
+> The vocabulary the `@k8ordo/*` packages declare a value in: its kind, its constraints, its default and the words a form shows. Declare a value once with `field`, and `@k8ordo/state`, `@k8ordo/form`, `@k8ordo/framework` and the rest read it by the same rules. `read` parses a JSON value, and `readText` the strings a URL, a form or an environment variable holds, into a value and a list of refusals.
 
 When installed via npm, these docs live under `node_modules/@k8ordo/field/docs/`.
 
@@ -13,5 +13,5 @@ Start with the [guide](GUIDE.md), then open the reference for the kind you are d
 - [Text and numbers](references/text-and-numbers.md): `field.string`, `field.email`, `field.url`, `field.tel`, `field.password`, `field.number`, `field.integer`
 - [Choices and dates](references/choices-and-dates.md): `field.boolean`, `field.enum`, `field.date`, `field.time`, `field.datetime`
 - [Lists, objects and files](references/lists-and-objects.md): `field.list`, `field.object`, `field.file`
-- [Reading](references/reading.md): `read`, `write`, `explain`, the flags
+- [Reading](references/reading.md): `read`, `readText`, `write`, `explain`, the flags
 - [Types](references/types.md): `Field`, `ValueOf`, `ValuesOf`, the data types

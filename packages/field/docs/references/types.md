@@ -57,6 +57,6 @@ What a builder returns. `~types` carries the value type and is never set at run 
 | `TimeKind`      | `'date' \| 'time' \| 'datetime'`.                                  |
 | `Flag`          | The name of a refusal. See [Reading](reading.md#flags).            |
 | `FieldMessages` | The words for each flag: a string, or a function that returns one. |
-| `Issue`         | One refusal `read` reports.                                        |
-| `Reading`       | What `read` returns.                                               |
+| `Issue`         | One refusal `read` or `readText` reports.                          |
+| `Reading`       | What `read` and `readText` return.                                 |
 | `Builders`      | The type of `field`.                                               |
