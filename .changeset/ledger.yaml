@@ -57,6 +57,14 @@
   dir: packages/field
   intents:
     - field-package
+"@k8ordo/field@5.2.0":
+  dir: packages/field
+  intents:
+    - field-description
+    - field-explain-list
+    - field-read-split
+    - field-standard-schema
+    - field-step-rounding
 "@k8ordo/form@0.1.1":
   dir: packages/form
   intents:
@@ -247,6 +255,10 @@
     - router-use-match-shown-page
     - router-use-page-view
     - state-seed
+"@k8ordo/framework@5.2.0":
+  dir: packages/framework
+  intents:
+    - framework-payload-one-script
 "@k8ordo/i18n@1.0.0":
   dir: packages/i18n
   intents:
@@ -487,6 +499,10 @@
     - state-remove-url-reader
     - state-reset-state
     - state-seed
+"@k8ordo/state@5.2.0":
+  dir: packages/state
+  intents:
+    - field-read-split
 "@k8ordo/ui@2.0.0":
   dir: packages/ui
   intents:
@@ -777,6 +793,10 @@
   dir: packages/ui
   intents:
     - ui-code-block-label-font
+"@k8ordo/ui@5.2.0":
+  dir: packages/ui
+  intents:
+    - ui-response-streaming
 docs@0.0.11:
   dir: apps/docs
   intents:
