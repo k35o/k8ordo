@@ -135,7 +135,7 @@
     "storybook-addon-determinism": "0.3.0",
     "storybook-addon-mock-date": "4.0.0",
     "storybook-addon-vrt": "0.5.0",
-    "streamdown": "2.8.1",
+    "streamdown": "2.8.3",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",

@@ -373,8 +373,12 @@ import { Response } from '@k8ordo/ui/ai/response';
 Props:
 
 - `children`: string (the Markdown, required)
-- `isStreaming`: boolean
-- Every other streamdown prop (`translations`, `controls`, `linkSafety`, `plugins`, `components`, `urlTransform`, `dir`, …) passes straight through. The library owns `className`, `mode` (`mode` is derived from `isStreaming`) and `portal`: the confirmation dialog and a table's full screen open inside the `Response`, where its styles reach them
+- `isStreaming`: boolean (`true` only while this text is still arriving)
+- Every other streamdown prop (`translations`, `controls`, `linkSafety`, `plugins`, `components`, `urlTransform`, `dir`, …) passes straight through. The library owns `className` and `mode`, sets `isAnimating` and `parseIncompleteMarkdown` from `isStreaming`, and owns `portal`: the confirmation dialog and a table's full screen open inside the `Response`, where its styles reach them
+
+While `isStreaming`, Markdown left open, such as a `**` without its closing pair, is drawn as if it were closed; the copy, download, and full-screen buttons are disabled; and a long code block or table keeps its end in view. When it turns `false`, the text is drawn as written, in the same elements, so a selection in it survives the end of the reply.
+
+A finished reply is not parsed again while the next one arrives. Define `components` outside the component that draws the reply: a function created on every render makes streamdown parse every finished reply again.
 
 The wording comes from the i18n dictionary of the current locale, so strings such as `responseCopyCode` and `responseDownloadTable` follow the rest of the components. Pass `translations` to change individual strings (prop > dictionary > streamdown's own default).
 
@@ -495,7 +499,7 @@ type MappedPart =
 
 Order is preserved. `step-start`, `custom`, and `reasoning-file` parts are skipped.
 
-Render each part as its own row under `Message.Root` — the children stack in a column. Files and sources read better as one list each, so pull them out with `filter` and skip them in the loop.
+Render each part as its own row under `Message.Root` — the children stack in a column. Files and sources read better as one list each, so pull them out with `filter` and skip them in the loop. Set `isStreaming` on `Response` only for the text still arriving: the last text part of the last message, while `chat.status` is `'streaming'`.
 
 ```tsx
 'use client';
@@ -525,6 +529,9 @@ function ChatMessage({ message, chat }: { message: UIMessage; chat: Chat }) {
   const text = parts
     .map((part) => (part.kind === 'text' ? part.text : ''))
     .join('');
+  const lastTextIndex = parts.findLastIndex((part) => part.kind === 'text');
+  const isStreaming =
+    chat.status === 'streaming' && message === chat.messages.at(-1);
   const isUser = message.role === 'user';
 
   return (
@@ -553,7 +560,9 @@ function ChatMessage({ message, chat }: { message: UIMessage; chat: Chat }) {
         if (part.kind === 'text') {
           return (
             <Message.Content key={key}>
-              <Response>{part.text}</Response>
+              <Response isStreaming={isStreaming && i === lastTextIndex}>
+                {part.text}
+              </Response>
             </Message.Content>
           );
         }

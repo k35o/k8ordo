@@ -26,11 +26,15 @@ const transport = new DefaultChatTransport<UiChatMessage>({
 function ChatMessage({
   message,
   board,
+  isStreaming,
 }: {
   message: UiChatMessage;
   board: Board;
+  isStreaming: boolean;
 }) {
   const isUser = message.role === 'user';
+  const parts = mapMessageParts(message);
+  const lastTextIndex = parts.findLastIndex((part) => part.kind === 'text');
 
   return (
     <Message.Root
@@ -46,13 +50,15 @@ function ChatMessage({
       }
       from={isUser ? 'user' : 'assistant'}
     >
-      {mapMessageParts(message).map((part, i) => {
+      {parts.map((part, i) => {
         const key = `${message.id}-${String(i)}`;
         switch (part.kind) {
           case 'text':
             return (
               <Message.Content key={key}>
-                <Response>{part.text}</Response>
+                <Response isStreaming={isStreaming && i === lastTextIndex}>
+                  {part.text}
+                </Response>
               </Message.Content>
             );
           case 'data':
@@ -135,7 +141,14 @@ export function UiChat() {
       <Conversation.Root>
         <Conversation.Messages isStreaming={chat.status === 'streaming'}>
           {chat.messages.map((message) => (
-            <ChatMessage board={board} key={message.id} message={message} />
+            <ChatMessage
+              board={board}
+              isStreaming={
+                chat.status === 'streaming' && message === chat.messages.at(-1)
+              }
+              key={message.id}
+              message={message}
+            />
           ))}
         </Conversation.Messages>
         <Conversation.ScrollButton />

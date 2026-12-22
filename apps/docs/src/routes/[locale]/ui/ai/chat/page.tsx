@@ -212,6 +212,8 @@ import { mapMessageParts } from './ai-sdk/map-parts';
 const parts = mapMessageParts(message);
 const files = parts.filter((part) => part.kind === 'file');
 const sources = parts.filter((part) => part.kind === 'source');
+const lastTextIndex = parts.findLastIndex((part) => part.kind === 'text');
+const isStreaming = status === 'streaming' && message === messages.at(-1);
 
 <Message.Root from="assistant">
   {files.length > 0 && (
@@ -230,7 +232,9 @@ const sources = parts.filter((part) => part.kind === 'source');
     if (part.kind === 'text') {
       return (
         <Message.Content key={i}>
-          <Response>{part.text}</Response>
+          <Response isStreaming={isStreaming && i === lastTextIndex}>
+            {part.text}
+          </Response>
         </Message.Content>
       );
     }
@@ -578,7 +582,7 @@ export default function AiChat() {
           en: 'AI SDK integration',
         })}
       >
-        <CodeCard code={AI_SDK} lang="tsx" marks={[6, 7, 8]} />
+        <CodeCard code={AI_SDK} lang="tsx" marks={[6, 7, 8, 9, 10]} />
         <p className={page.mute}>
           <Rich>
             {text({
@@ -600,6 +604,14 @@ export default function AiChat() {
             {text({
               ja: 'ツールのパートは`approval`も含むので、`ToolInvocation`にそのまま渡せます。ファイルと出典は`filter`で先に取り出し、それぞれ1つの一覧にまとめます。',
               en: 'A tool part carries its `approval`, so it can be handed to `ToolInvocation` as it is. Pull the files and sources out with `filter` first and show each as one list.',
+            })}
+          </Rich>
+        </p>
+        <p className={page.mute}>
+          <Rich>
+            {text({
+              ja: '`Response`の`isStreaming`は、まだ届いている文章だけ`true`にします。最後のメッセージの最後のテキストパートで、`status`が`streaming`のときです。',
+              en: 'Set `isStreaming` on `Response` only for the text still arriving: the last text part of the last message, while `status` is `streaming`.',
             })}
           </Rich>
         </p>
