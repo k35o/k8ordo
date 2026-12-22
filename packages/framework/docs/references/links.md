@@ -60,7 +60,7 @@ To stop it for a link, mark it or any element around it with `data-k8ordo-prefet
 </nav>
 ```
 
-Under a server each fetch is a render, which is the reason to mark a link to an expensive page. A page's stylesheets fetched ahead apply only once it is visited; until then Chromium logs that a preloaded file was not used, once per file.
+Under a server each fetch is a render, which is the reason to mark a link to an expensive page. A Server Component's stylesheet fetched ahead applies only once its page is visited; until then Chromium logs that a preloaded file was not used, once per file. A client component's applies to the page on screen as soon as it is fetched.
 
 ## A tab older than the deploy
 
