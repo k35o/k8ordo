@@ -63,6 +63,28 @@ afterAll(async () => {
 const textOf = (page: Page, testId: string): Promise<string | null> =>
   page.getByTestId(testId).textContent();
 
+// expect.poll は最初の 1 往復にも 1 秒の期限を課し、起動直後の Firefox はそれを
+// 超えることがある。ページの中で待てば、往復が遅れても期限に掛からない。
+// 期限が過ぎたらそのときの値を返すので、照合で落ちても実際の値がわかる
+const textOnceIs = async (
+  page: Page,
+  testId: string,
+  expected: string,
+): Promise<string | null | undefined> => {
+  const shown = await page.waitForFunction(
+    ({ selector, text, deadline }) => {
+      const actual = document.querySelector(selector)?.textContent;
+      return actual === text || Date.now() > deadline ? { actual } : null;
+    },
+    {
+      selector: `[data-testid="${testId}"]`,
+      text: expected,
+      deadline: Date.now() + 10_000,
+    },
+  );
+  return (await shown.jsonValue())?.actual;
+};
+
 // update の遷移が終わってから戻る。取りかけの遷移を戻る操作が中断すると、
 // 戻る側の主張ではなくなる
 const goBack = async (page: Page): Promise<void> => {
@@ -95,11 +117,11 @@ describe.each(browserTypes)(
     it('restores the state the entry held', async () => {
       const page = await open();
       await page.getByRole('button', { name: 'push next' }).click();
-      await expect.poll(() => textOf(page, 'page')).toBe('2');
+      expect(await textOnceIs(page, 'page', '2')).toBe('2');
 
       await goBack(page);
 
-      await expect.poll(() => textOf(page, 'page')).toBe('1');
+      expect(await textOnceIs(page, 'page', '1')).toBe('1');
       await page.close();
     }, 30_000);
 
@@ -108,7 +130,7 @@ describe.each(browserTypes)(
     it('reads the URL of the entry when the visitor goes back to it past another origin', async () => {
       const page = await open();
       await page.getByRole('button', { name: 'push next' }).click();
-      await expect.poll(() => textOf(page, 'page')).toBe('2');
+      expect(await textOnceIs(page, 'page', '2')).toBe('2');
       await page.waitForFunction(() => navigation.transition === null);
       await page.goto(`${outsideOrigin}/`);
       await page.goBack();
@@ -117,20 +139,20 @@ describe.each(browserTypes)(
 
       await page.goBack();
 
-      await expect.poll(() => textOf(page, 'page')).toBe('1');
+      expect(await textOnceIs(page, 'page', '1')).toBe('1');
       await page.close();
     }, 30_000);
 
     it('restores both faces of the entry', async () => {
       const page = await open();
       await page.getByRole('button', { name: 'tab and expand' }).click();
-      await expect.poll(() => textOf(page, 'tab')).toBe('b');
-      await expect.poll(() => textOf(page, 'expanded')).toBe('y');
+      expect(await textOnceIs(page, 'tab', 'b')).toBe('b');
+      expect(await textOnceIs(page, 'expanded', 'y')).toBe('y');
 
       await goBack(page);
 
-      await expect.poll(() => textOf(page, 'tab')).toBe('a');
-      await expect.poll(() => textOf(page, 'expanded')).toBe('');
+      expect(await textOnceIs(page, 'tab', 'a')).toBe('a');
+      expect(await textOnceIs(page, 'expanded', '')).toBe('');
       await page.close();
     }, 30_000);
   },
