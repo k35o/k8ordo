@@ -21,6 +21,7 @@ Each returns the `Intl` object itself, in `getLocale()`'s locale.
 - They are not hooks. They work in Server Components, Client Components and anywhere `text()` does.
 - For an `Intl` API not listed, such as `Intl.Collator`, pass `locales.getLocale()`.
 - To show a time in the visitor's own zone, render that part in the browser only and use `Intl` directly.
+- `relativeTimeFormat` formats the distance you pass it. One measured from now in a Client Component can differ between the server's render and hydration, so render that part in the browser only.
 
 ### Example
 

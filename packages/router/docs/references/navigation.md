@@ -47,7 +47,7 @@ function save() {
 
 - The first commit of the next page counts: a lazy page that suspends into a new `<Suspense>` resolves `finished` when the fallback commits.
 - A page change never joins an async action. Awaiting `finished` inside `startTransition` resolves with the page on screen, and an unrelated pending action does not hold a page change back.
-- A navigation overtaken by a later one rejects its `finished` with an `AbortError`, and its page is never shown. `load` receives the navigation's `AbortSignal`. A push or replace overtaken before its URL commits rejects `committed` too.
+- A navigation overtaken by a later one rejects its `finished` with an `AbortError`, and its page is never shown. `load` receives the navigation's `AbortSignal`, but the chunk of a `React.lazy` page keeps loading, since an `import()` cannot be aborted. A push or replace overtaken before its URL commits rejects `committed` too.
 - A navigation handed to the browser rejects its `finished` with an `AbortError`; the document load that follows replaces the page.
 - A state change's `finished` resolves as soon as it commits.
 
@@ -56,7 +56,7 @@ function save() {
 - A push or replace starts the next page at the top, or at the element whose `id` or `name` matches the URL's fragment.
 - Back and forward return to the position the visitor left that entry at, instantly.
 - The position is recorded for every navigation away from an entry, handled or not, so it survives a trip to another site and a reload. The last 100 entries are kept, in `sessionStorage`.
-- Only the document's scroll position is restored, not an inner scroll container's.
+- Only the document's scroll position is restored, not an inner scroll container's and not the pinch-zoom scale.
 - One exception: WebKit reloads a document that comes back from another origin without an entry key. There the browser restores the position itself, and a page the visitor scrolled while it loaded stays where they scrolled.
 
 ## Focus
