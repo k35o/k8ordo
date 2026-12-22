@@ -163,6 +163,24 @@ it('ツールの入力が届いた分から、画面を描く', async () => {
     .toBeInTheDocument();
 });
 
+it('閉じていない強調は、返事が届いている間だけ補い、止めたら文字のまま描く', async () => {
+  const reply = live();
+  serve([reply.stream]);
+  const screen = await mount();
+
+  reply.push(
+    { type: 'start' },
+    { type: 'start-step' },
+    { type: 'text-start', id: 'answer' },
+    { type: 'text-delta', id: 'answer', delta: '合計は**1200円' },
+  );
+  await expect.element(screen.getByText('合計は1200円')).toBeInTheDocument();
+
+  await screen.getByRole('button', { name: /停止|Stop/ }).click();
+
+  await expect.element(screen.getByText('合計は**1200円')).toBeInTheDocument();
+});
+
 it('押した操作を、操作の文で利用者の発言にし、操作と画面の状態を添えて送る', async () => {
   const bodies = serve([showForm(), step(answer('受け取りました。'))]);
   const screen = await mount();
