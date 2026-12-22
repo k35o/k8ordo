@@ -22,6 +22,7 @@ import { whenClientReady } from './client-ready';
 import { markedHead } from './document-head';
 import { DocumentRoot } from './document-root';
 import { scriptsBeforeStylesheetsStream } from './head-scripts';
+import { joinedTextStream } from './joined-text';
 import { PageShownContext } from './page-shown';
 import type { ClientDeps, Payload } from './payload';
 import { CLIENT_STYLESHEETS, SERVER_STYLESHEETS } from './stylesheets';
@@ -208,7 +209,17 @@ export async function renderHtml(
       // その間にブラウザが描くことがあるので、レイアウトが head に書いたものを
       // 前へ移す
       .pipeThrough(scriptsBeforeStylesheetsStream(head))
-      .pipeThrough(injectRSCPayload(forHydration, { nonce })),
+      // 塊ごとに 1 本の <script> になる。ファイルのポリシーは 1 本ずつハッシュで
+      // 名指し、ハッシュは圧縮で縮まない。static は全部そろってから書くので、
+      // 分けておく理由が無い
+      .pipeThrough(
+        injectRSCPayload(
+          import.meta.env.K8ORDO_MODE === 'static'
+            ? forHydration.pipeThrough(joinedTextStream())
+            : forHydration,
+          { nonce },
+        ),
+      ),
     () => {
       readerLeft = true;
     },
