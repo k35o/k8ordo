@@ -70,6 +70,7 @@ An `UpdateHandle`. Updates made in the same task return the same handle.
 ### Behavior
 
 - The patch is read through the fields before it shows, so the screen never shows a value the state would refuse. `update({ page: 0 })` on a field with `min: 1` shows and writes the default, and a refused value resets only its own field.
+- A value changed in place does not count as a change: after `current.tags.push(tag)` nothing re-renders, even when the array is passed to `update`. Pass a new array or object.
 - Updates made in the same task become one write. A page state also thins its URL writes, as [page state](page-state.md#behavior) describes.
 - A failed write keeps the new values on screen until the page reloads, and rejects the handle.
 - `{ history: 'push' }` only takes effect when a url field or the hash changes. An update to entry fields alone always rewrites the current entry.
