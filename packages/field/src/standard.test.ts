@@ -1,0 +1,638 @@
+import { describe, expect, expectTypeOf, it } from 'vitest';
+
+import { field } from './field';
+import type { Field } from './kinds';
+import { toStandardSchema } from './standard';
+
+type Json = Record<string, unknown>;
+
+const target = 'draft-2020-12';
+
+const withoutDialect = (schema: Json): Json =>
+  Object.fromEntries(
+    Object.entries(schema).filter(([keyword]) => keyword !== '$schema'),
+  );
+
+const input = (declared: Field): Json =>
+  withoutDialect(
+    toStandardSchema(declared)['~standard'].jsonSchema.input({ target }),
+  );
+
+const output = (declared: Field): Json =>
+  withoutDialect(
+    toStandardSchema(declared)['~standard'].jsonSchema.output({ target }),
+  );
+
+const validate = (declared: Field, value: unknown) =>
+  toStandardSchema(declared)['~standard'].validate(value);
+
+const isRecord = (value: unknown): value is Json =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+// 文字列で運ばれた JSON は undefined のキーを落とす。structuredClone は落とさない
+const carried = (value: unknown): unknown => {
+  const text = JSON.stringify(value);
+  return JSON.parse(text);
+};
+
+const count = (value: string): number => Array.from(value).length;
+
+// この入口が書くキーワードだけの、JSON Schema の意味どおりの検証。知らない
+// キーワードは投げるので、書き足したのに確かめていないものが残らない
+const KEYWORDS: Readonly<
+  Record<string, (value: unknown, given: never, schema: Json) => boolean>
+> = {
+  type: (value, given: string) => {
+    switch (given) {
+      case 'array':
+        return Array.isArray(value);
+      case 'object':
+        return isRecord(value);
+      case 'integer':
+        return Number.isInteger(value);
+      default:
+        return typeof value === given;
+    }
+  },
+  const: (value, given: unknown) => value === given,
+  enum: (value, given: readonly unknown[]) => given.includes(value),
+  minLength: (value, given: number) =>
+    typeof value !== 'string' || count(value) >= given,
+  maxLength: (value, given: number) =>
+    typeof value !== 'string' || count(value) <= given,
+  pattern: (value, given: string) =>
+    typeof value !== 'string' || new RegExp(given, 'u').test(value),
+  minimum: (value, given: number) =>
+    typeof value !== 'number' || value >= given,
+  maximum: (value, given: number) =>
+    typeof value !== 'number' || value <= given,
+  multipleOf: (value, given: number) =>
+    typeof value !== 'number' || Number.isInteger(value / given),
+  minItems: (value, given: number) =>
+    !Array.isArray(value) || value.length >= given,
+  maxItems: (value, given: number) =>
+    !Array.isArray(value) || value.length <= given,
+  items: (value, given: Json) =>
+    !Array.isArray(value) || value.every((each) => accepts(given, each)),
+  required: (value, given: readonly string[]) =>
+    !isRecord(value) || given.every((key) => Object.hasOwn(value, key)),
+  properties: (value, given: Readonly<Record<string, Json>>) =>
+    !isRecord(value) ||
+    Object.entries(given).every(
+      ([key, child]) =>
+        !Object.hasOwn(value, key) || accepts(child, value[key]),
+    ),
+  anyOf: (value, given: readonly Json[]) =>
+    given.some((each) => accepts(each, value)),
+  allOf: (value, given: readonly Json[]) =>
+    given.every((each) => accepts(each, value)),
+  // 注釈
+  description: () => true,
+  default: () => true,
+  format: () => true,
+};
+
+function accepts(schema: Json, value: unknown): boolean {
+  return Object.entries(schema).every(([keyword, given]) => {
+    const check = KEYWORDS[keyword];
+    if (check === undefined) throw new Error(`unchecked keyword ${keyword}`);
+    return check(value, given as never, schema);
+  });
+}
+
+describe('validate', () => {
+  it('returns the value read, with defaults filled in', () => {
+    const search = field.object({
+      q: field.string(),
+      page: field.integer({ min: 1, default: 1 }),
+    });
+
+    expect(validate(search, { q: 'a' })).toStrictEqual({
+      value: { q: 'a', page: 1 },
+    });
+  });
+
+  it('refuses with the words of explain at the path, and no salvaged value', () => {
+    const search = field.object({
+      page: field.integer({ min: 1, default: 1 }),
+      tags: field.list(field.string({ maxLength: 2 })),
+    });
+
+    expect(validate(search, { page: 0, tags: ['ab', 'abc'] })).toStrictEqual({
+      issues: [
+        { message: 'is below 1', path: ['page'] },
+        { message: 'is longer than 2 characters', path: ['tags', 1] },
+      ],
+    });
+  });
+
+  it('reads a JSON value by its type, never a string spelling one', () => {
+    expect(validate(field.integer(), '2')).toStrictEqual({
+      issues: [{ message: 'is not a number', path: [] }],
+    });
+  });
+
+  it('takes a file, which only JSON Schema cannot describe', () => {
+    const file = new File(['a'], 'a.txt');
+
+    expect(validate(field.file({ required: true }), file)).toStrictEqual({
+      value: file,
+    });
+  });
+});
+
+describe('the wrapper', () => {
+  it('leaves the declaration as it was', () => {
+    const page = field.integer({ min: 1 });
+    toStandardSchema(page);
+
+    expect(page).toStrictEqual({ '~kind': 'integer', min: 1 });
+  });
+
+  it('names the version of the standard and its vendor', () => {
+    expect(toStandardSchema(field.string())['~standard']).toMatchObject({
+      version: 1,
+      vendor: '@k8ordo/field',
+    });
+  });
+});
+
+describe('the target', () => {
+  it.each([
+    ['draft-2020-12', 'https://json-schema.org/draft/2020-12/schema'],
+    ['draft-07', 'http://json-schema.org/draft-07/schema#'],
+  ])('%s names its dialect at the root alone', (each, dialect) => {
+    const { jsonSchema } = toStandardSchema(
+      field.object({ on: field.boolean() }),
+    )['~standard'];
+
+    expect(jsonSchema.input({ target: each })).toStrictEqual({
+      $schema: dialect,
+      type: 'object',
+      properties: { on: { type: 'boolean' } },
+    });
+  });
+
+  it('refuses a target it does not write', () => {
+    const { jsonSchema } = toStandardSchema(field.string())['~standard'];
+
+    expect(() => jsonSchema.output({ target: 'openapi-3.0' })).toThrow(
+      new TypeError(
+        'toStandardSchema: target "openapi-3.0" is not one of "draft-2020-12", "draft-07"',
+      ),
+    );
+  });
+});
+
+describe('the JSON Schema of each kind', () => {
+  it('requires text of a required one, and takes "" back from an optional one', () => {
+    expect(input(field.string({ required: true }))).toStrictEqual({
+      type: 'string',
+      minLength: 1,
+    });
+    expect(input(field.string({ minLength: 3, maxLength: 9 }))).toStrictEqual({
+      type: 'string',
+      minLength: 3,
+      maxLength: 9,
+    });
+    expect(output(field.string({ minLength: 3, maxLength: 9 }))).toStrictEqual({
+      anyOf: [{ const: '' }, { type: 'string', minLength: 2, maxLength: 9 }],
+    });
+  });
+
+  it('anchors a pattern, which JSON Schema looks for anywhere', () => {
+    expect(input(field.string({ pattern: 'a|b' }))).toStrictEqual({
+      type: 'string',
+      pattern: '^(?:a|b)$',
+    });
+  });
+
+  it.each([String.raw`[\p{L}--[a-z]]+`, '[!--b]', '[a&&b]'])(
+    'describes the pattern %s, which the u flag refuses or reads otherwise',
+    (pattern) => {
+      expect(input(field.string({ pattern }))).toStrictEqual({
+        type: 'string',
+        description: `Matches the regular expression /^(?:${pattern})$/v.`,
+      });
+    },
+  );
+
+  it.each(['a--b&&c', String.raw`\[--`, String.raw`[&\-&]`])(
+    'keeps the pattern %s, whose doubled signs are no operator of a class',
+    (pattern) => {
+      expect(input(field.string({ pattern }))).toStrictEqual({
+        type: 'string',
+        pattern: `^(?:${pattern})$`,
+      });
+    },
+  );
+
+  it('keeps both patterns of an email that declares its own', () => {
+    expect(
+      input(field.email({ pattern: String.raw`.+@example\.com` })),
+    ).toStrictEqual({
+      type: 'string',
+      format: 'email',
+      allOf: [
+        { pattern: expect.stringContaining('@') as string },
+        { pattern: String.raw`^(?:.+@example\.com)$` },
+      ],
+    });
+  });
+
+  it('describes a URL, and hints at its format to a caller alone', () => {
+    expect(input(field.url())).toStrictEqual({
+      type: 'string',
+      format: 'uri',
+      description: 'An absolute URL.',
+    });
+    expect(output(field.url())).toStrictEqual({
+      type: 'string',
+      description: 'An absolute URL.',
+    });
+  });
+
+  it('writes a step as multipleOf only when both count from the same place', () => {
+    expect(input(field.integer({ min: 10, max: 50, step: 5 }))).toStrictEqual({
+      type: 'integer',
+      minimum: 10,
+      maximum: 50,
+      multipleOf: 5,
+    });
+    expect(input(field.integer({ min: 1, step: 2 }))).toStrictEqual({
+      type: 'integer',
+      minimum: 1,
+      description: 'In steps of 2 from 1.',
+    });
+    expect(input(field.number({ step: 0.1 }))).toStrictEqual({
+      type: 'number',
+      multipleOf: 0.1,
+    });
+    expect(output(field.number({ step: 0.1 }))).toStrictEqual({
+      type: 'number',
+      description: 'In steps of 0.1 from 0.',
+    });
+  });
+
+  it('takes true alone for a required boolean', () => {
+    expect(input(field.boolean({ required: true }))).toStrictEqual({
+      type: 'boolean',
+      const: true,
+    });
+  });
+
+  it('lists the values of an enum', () => {
+    expect(input(field.enum(['new', 'old'], { default: 'new' }))).toStrictEqual(
+      {
+        type: 'string',
+        enum: ['new', 'old'],
+        default: 'new',
+      },
+    );
+  });
+
+  it('describes the bounds of a date', () => {
+    expect(
+      input(field.date({ min: '2026-01-01', max: '2026-12-31' })),
+    ).toMatchObject({
+      type: 'string',
+      format: 'date',
+      description: 'Not before 2026-01-01. Not after 2026-12-31.',
+    });
+  });
+
+  it.each([field.time(), field.datetime()])(
+    'gives no format to a $~kind, since the format of JSON Schema wants an offset',
+    (declared) => {
+      expect(input(declared)).not.toHaveProperty('format');
+    },
+  );
+
+  it('counts the items of a list', () => {
+    expect(
+      input(field.list(field.integer(), { min: 1, max: 3, default: [1] })),
+    ).toStrictEqual({
+      type: 'array',
+      items: { type: 'integer' },
+      minItems: 1,
+      maxItems: 3,
+      default: [1],
+    });
+  });
+
+  it('requires of a caller what an absence is refused for, and of a value what is always there', () => {
+    const declared = field.object({
+      name: field.string({ required: true }),
+      note: field.string(),
+      size: field.integer(),
+      page: field.integer({ default: 1 }),
+      tags: field.list(field.string(), { min: 1 }),
+      nested: field.object({ on: field.boolean({ required: true }) }),
+      loose: field.object({ on: field.boolean() }),
+    });
+
+    expect(input(declared).required).toStrictEqual(['name', 'tags', 'nested']);
+    expect(output(declared).required).toStrictEqual([
+      'name',
+      'note',
+      'page',
+      'tags',
+      'nested',
+      'loose',
+    ]);
+  });
+
+  it('writes a default for a caller alone, and none that a required field never reads', () => {
+    expect(input(field.integer({ default: 1 }))).toStrictEqual({
+      type: 'integer',
+      default: 1,
+    });
+    expect(output(field.integer({ default: 1 }))).toStrictEqual({
+      type: 'integer',
+    });
+    expect(input(field.integer({ default: 1, required: true }))).toStrictEqual({
+      type: 'integer',
+    });
+  });
+
+  it('shares nothing with the declaration that a consumer could change', () => {
+    const declared = field.list(field.string(), { default: ['a'] });
+    (input(declared).default as string[]).push('b');
+
+    expect(input(declared).default).toStrictEqual(['a']);
+  });
+
+  it('refuses a file by where it is', () => {
+    expect(() => input(field.file())).toThrow(
+      new TypeError('toStandardSchema: a file has no JSON Schema'),
+    );
+    expect(() =>
+      output(field.object({ photos: field.list(field.file()) })),
+    ).toThrow(
+      new TypeError(
+        'toStandardSchema: a file has no JSON Schema (at "photos.[]")',
+      ),
+    );
+  });
+});
+
+// input は validate が拒む値を通さず、output は validate が返した値を拒まない。
+// 書ききれない差は、値を挙げて残す
+describe('the JSON Schema and validate agree', () => {
+  type Case = {
+    readonly name: string;
+    readonly declared: Field;
+    readonly values: readonly unknown[];
+    /** Values the input schema takes and `validate` refuses. */
+    readonly wider?: readonly unknown[];
+    /** Values the input schema refuses and `validate` takes. */
+    readonly narrower?: readonly unknown[];
+  };
+
+  const DATES = [
+    '2026-02-28',
+    '2026-02-29',
+    '2024-02-29',
+    '1900-02-29',
+    '2000-02-29',
+    '0004-02-29',
+    '0000-01-01',
+    '0001-01-01',
+    '2026-04-31',
+    '2026-12-31',
+    '2026-13-01',
+    '2026-00-10',
+    '2026-1-1',
+    '',
+  ];
+  const TIMES = [
+    '00:00',
+    '23:59:59.999',
+    '24:00',
+    '12:30:60',
+    '9:00',
+    '12:30Z',
+  ];
+  const TEXTS = ['', 'a', 'ab', 'abc', 'abcd', 'xaby', 'a b', 1];
+  const NUMBERS = [-1, 0, 0.5, 1, 1.5, 2, 3, 4, 10, 11, '2'];
+
+  const CASES: readonly Case[] = [
+    {
+      name: 'string',
+      declared: field.string(),
+      values: [...TEXTS, null],
+      narrower: [null],
+    },
+    {
+      name: 'required string',
+      declared: field.string({ required: true }),
+      values: [...TEXTS, null],
+    },
+    {
+      name: 'string with a pattern',
+      declared: field.string({ pattern: 'ab|cd?' }),
+      values: TEXTS,
+      narrower: [''],
+    },
+    {
+      name: 'string with a pattern of the v flag',
+      declared: field.string({ pattern: '[!--b]' }),
+      values: ['!', '-', '"'],
+      wider: ['-', '"'],
+    },
+    {
+      name: 'string counted in UTF-16 code units',
+      declared: field.string({ minLength: 2, maxLength: 3 }),
+      values: ['', 'a', 'ab', 'abcd', '😀', '😀😀'],
+      wider: ['😀😀'],
+      narrower: ['', '😀'],
+    },
+    {
+      name: 'email',
+      declared: field.email(),
+      values: ['a@b', 'a..b@c.d', '"a b"@c', 'a@[127.0.0.1]', 'a', ''],
+      narrower: [''],
+    },
+    {
+      name: 'email with a pattern',
+      declared: field.email({ required: true, pattern: 'a.*' }),
+      values: ['a@b', 'b@b', 'a', ''],
+    },
+    {
+      name: 'tel',
+      declared: field.tel({ maxLength: 3 }),
+      values: TEXTS,
+    },
+    {
+      name: 'password',
+      declared: field.password({ required: true, minLength: 3 }),
+      values: TEXTS,
+    },
+    {
+      name: 'url',
+      declared: field.url(),
+      values: ['https://a.b', 'https://例え.jp', ' http://a ', '/a', ''],
+      wider: ['/a'],
+    },
+    {
+      name: 'number',
+      declared: field.number({ min: 0, max: 10 }),
+      values: [...NUMBERS, null],
+      narrower: [null],
+    },
+    {
+      name: 'number with a step',
+      declared: field.number({ step: 0.1 }),
+      values: [0.1, 0.2, 0.25, 0.1 + 0.2],
+      narrower: [0.1 + 0.2],
+    },
+    { name: 'integer', declared: field.integer(), values: NUMBERS },
+    {
+      name: 'integer with a step',
+      declared: field.integer({ min: 2, step: 2 }),
+      values: NUMBERS,
+    },
+    {
+      name: 'integer with a step from elsewhere than 0',
+      declared: field.integer({ min: 1, step: 2 }),
+      values: NUMBERS,
+      wider: [2, 4, 10],
+    },
+    {
+      name: 'boolean',
+      declared: field.boolean(),
+      values: [true, false, 'true', 0],
+    },
+    {
+      name: 'required boolean',
+      declared: field.boolean({ required: true }),
+      values: [true, false, null],
+    },
+    { name: 'enum', declared: field.enum(['a', 'b']), values: TEXTS },
+    { name: 'date', declared: field.date(), values: DATES },
+    {
+      name: 'date with a min',
+      declared: field.date({ min: '2026-03-01' }),
+      values: ['2026-02-28', '2026-03-01'],
+      wider: ['2026-02-28'],
+    },
+    { name: 'time', declared: field.time(), values: [...TIMES, ...DATES] },
+    {
+      name: 'datetime',
+      declared: field.datetime(),
+      values: [
+        ...DATES.flatMap((date) => TIMES.map((time) => `${date}T${time}`)),
+        '2026-01-01 00:00',
+        '2026-01-01T00:00+09:00',
+      ],
+    },
+    {
+      name: 'list',
+      declared: field.list(field.integer({ min: 0 }), { min: 1, max: 2 }),
+      values: [[], [0], [0, 1], [0, 1, 2], [-1], [null], 'a', null],
+    },
+    {
+      name: 'object',
+      declared: field.object({
+        id: field.integer({ required: true }),
+        email: field.email(),
+        when: field.date(),
+        nested: field.object({ on: field.boolean() }),
+      }),
+      values: [
+        { id: 1 },
+        {},
+        { id: '1' },
+        { id: 1, email: 'a@b', when: '2026-01-01', extra: 1 },
+        { id: 1, nested: { on: 1 } },
+        { id: 1, nested: null },
+        [],
+        null,
+      ],
+      narrower: [{ id: 1, nested: null }],
+    },
+  ];
+
+  const takes = (declared: Field, value: unknown): boolean =>
+    validate(declared, value).issues === undefined;
+
+  it.each(CASES)(
+    'on what a caller sends as $name',
+    ({ declared, values, wider = [], narrower = [] }) => {
+      const schema = input(declared);
+
+      expect({
+        wider: values.filter(
+          (value) => accepts(schema, value) && !takes(declared, value),
+        ),
+        narrower: values.filter(
+          (value) => !accepts(schema, value) && takes(declared, value),
+        ),
+      }).toStrictEqual({ wider, narrower });
+    },
+  );
+
+  it.each(CASES)('on what is returned as $name', ({ declared, values }) => {
+    const schema = output(declared);
+    const returned = values
+      .map((value) => validate(declared, value))
+      .flatMap((result) => (result.issues === undefined ? [result.value] : []))
+      // 値の無い種類は undefined を返し、JSON には載らない
+      .filter((value) => value !== undefined)
+      .map(carried);
+
+    expect(returned.filter((value) => !accepts(schema, value))).toStrictEqual(
+      [],
+    );
+  });
+});
+
+describe('the types', () => {
+  type InputType<S> = S extends {
+    readonly '~standard': {
+      readonly types?: { readonly input: infer T } | undefined;
+    };
+  }
+    ? T
+    : never;
+  type OutputType<S> = S extends {
+    readonly '~standard': {
+      readonly types?: { readonly output: infer T } | undefined;
+    };
+  }
+    ? T
+    : never;
+
+  it('infers what a caller may leave out and what validate returns', () => {
+    const search = toStandardSchema(
+      field.object({
+        q: field.string({ required: true }),
+        page: field.integer({ default: 1 }),
+        size: field.integer(),
+        sort: field.enum(['new', 'old'], { required: true }),
+        tags: field.list(field.enum(['a', 'b'])),
+        nested: field.object({ on: field.boolean({ required: true }) }),
+        loose: field.object({ on: field.boolean() }),
+      }),
+    );
+
+    expectTypeOf<InputType<typeof search>>().branded.toEqualTypeOf<{
+      q: string;
+      sort: 'new' | 'old';
+      nested: { on: boolean };
+      page?: number | undefined;
+      size?: number | undefined;
+      tags?: Array<'a' | 'b'> | undefined;
+      loose?: { on?: boolean | undefined } | undefined;
+    }>();
+    expectTypeOf<OutputType<typeof search>>().toEqualTypeOf<{
+      q: string;
+      page: number;
+      size: number | undefined;
+      sort: 'new' | 'old';
+      tags: Array<'a' | 'b'>;
+      nested: { on: boolean };
+      loose: { on: boolean };
+    }>();
+  });
+});

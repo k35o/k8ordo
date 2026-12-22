@@ -30,6 +30,13 @@ pnpm check       # check:write to auto-fix
 - **`write` returns `null` rather than throwing**, so the caller names its own API in the error.
 - **`write` leaves out the kind's empty value, never the default.** The empty value is the one `fallbackOf` gives without a default, so a place without one reads back what was written. Leaving the default out is a place's rule — state's URL and fragment do it — and a form's starting values must still show a value equal to the default.
 - **`explain` leaves the value out**, since an environment variable may be a secret.
+- **Standard Schema is an entry of its own, `./standard`, and a function that wraps.** A declaration that carried `~standard` would hold functions, and could no longer cross the server–client boundary as data. The entry reads the main one's modules, never the reverse, so an application that hands a declaration to no other library ships none of it.
+- **The JSON Schema leans one way on each side.** `input` tells a caller what to send, so it should take nothing `validate` refuses; `output` is checked against what `validate` returned (the MCP client refuses a tool's result that fails it), so it must refuse nothing `validate` returned. Where a keyword is not exact, that decides whether it is written: `format: 'email'` and `'uri'` refuse values `read` takes, so the input alone has them.
+- **A constraint without a keyword goes in `description`**, not dropped and not thrown on: the reader of a tool's schema is a model, which reads it. A kind without one (`file`) throws.
+- **`null` is left out of the input's type and schema** although `validate` takes it: it is a spelling of absence, and offering it would read as a value.
+- **`required` in the JSON Schema is read off `read(child, undefined)`**, so it cannot drift from the reader.
+- **The targets are the two that are asked for:** the MCP SDK calls `input` and `output` with `draft-2020-12`, the AI SDK `input` with `draft-07`. Each call builds a new object, because the AI SDK writes `additionalProperties` into the one it gets.
+- **The types of the standard are written here, not imported from `@standard-schema/spec`**, which the standard allows. The emitted `.d.ts` would otherwise make that package a dependency.
 - **It imports nothing.** Every member declares with it, so any dependency would be a cycle. `pnpm check:principles` refuses an `@k8ordo/*` import here.
 - **It is not `@k8ordo/contracts`.** Contracts are promises between combined packages and are bundled; field is a published required peer, because an application imports `field` itself.
 - **A compiled pattern is cached per declaration in a `WeakMap`**, which is safe because declarations are frozen.
@@ -39,4 +46,5 @@ pnpm check       # check:write to auto-fix
 - Type-level guarantees are checked by `pnpm typecheck`, not `pnpm test`: `vite.config.ts` has no `test.typecheck`, so a broken type assertion passes `vp test`.
 - Consumers resolve this package through `exports`, which means `dist/`. After changing `src/`, run `pnpm build` here before the tests of state, form, framework and the rest, or they read the old build.
 - A behaviour change here ripples into state's, form's and the framework's error texts and salvage rules; their tests are the integration check.
+- `standard.test.ts` runs each kind's JSON Schema with a small evaluator of the keywords the entry writes, against `validate`, and lists the values the two disagree on (`wider`, `narrower`). A keyword the evaluator does not know throws: teach it there when the entry writes a new one.
 - Test names state a guarantee, in English. Comments and commits are Japanese, except `docs/` and this file.

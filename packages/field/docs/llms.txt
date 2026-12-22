@@ -14,4 +14,5 @@ Start with the [guide](GUIDE.md), then open the reference for the kind you are d
 - [Choices and dates](references/choices-and-dates.md): `field.boolean`, `field.enum`, `field.date`, `field.time`, `field.datetime`
 - [Lists, objects and files](references/lists-and-objects.md): `field.list`, `field.object`, `field.file`
 - [Reading](references/reading.md): `read`, `readText`, `write`, `explain`, the flags
+- [Standard Schema](references/standard-schema.md): `toStandardSchema` of `@k8ordo/field/standard`, for the MCP SDK, the AI SDK and Hono; the JSON Schema of each kind and where it differs from `read`
 - [Types](references/types.md): `Field`, `ValueOf`, `ValuesOf`, the data types
