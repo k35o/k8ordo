@@ -14,7 +14,7 @@ A `@k8ordo/field` declaration of the `[locale]` segment: `field.object({ locale:
 
 - Under `@k8ordo/framework`, a `[locale]` directory is read with it without a line of your own. A segment the set does not have is a 404, and an accepted one becomes the current locale for that render.
 - In static mode, `src/routes/[locale]/paths.ts` returns `locales.all` to render each locale.
-- Read it yourself with `readText(locales.params, { locale })` from `@k8ordo/field`.
+- Read it yourself with `readText(locales.params, { locale })` from `@k8ordo/field`. It checks the segment but makes no locale current; run the render inside [`locales.run`](current-locale.md#run) for that.
 
 ## `localize`
 
