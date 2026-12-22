@@ -191,6 +191,19 @@ const fromText = (field: FieldData, input: unknown): Parsed => {
   }
 };
 
+/** Whether a number is a whole count of steps away from `from`. */
+export const isOnStep = (value: number, step: number, from = 0): boolean => {
+  const steps = (value - from) / step;
+  // 2 進数に直すとき、引くとき、割るときの丸めは、合わせても両端の大きさの
+  // 2 * EPSILON 倍を超えない。整数は丸めずに表せるので、許す誤差が無い
+  const slack = [value, step, from].every(Number.isInteger)
+    ? 0
+    : (2 * Number.EPSILON * (Math.abs(value) + Math.abs(from))) / step;
+  // 許す誤差が半歩に届く値と、桁があふれて NaN になる値は、倍数かどうかが数に
+  // 残っていない。<= で比べると NaN を拒むので、外れていると言えるときだけ拒む
+  return !(Math.abs(steps - Math.round(steps)) > slack);
+};
+
 const checkNumber = (
   field: ScalarData & { readonly '~kind': 'number' | 'integer' },
   input: unknown,
@@ -204,8 +217,10 @@ const checkNumber = (
     return 'stepMismatch';
   }
   if (field.step !== undefined) {
-    const steps = (input - (field.min ?? 0)) / field.step;
-    if (Math.abs(steps - Math.round(steps)) > 1e-9) return 'stepMismatch';
+    const { step, min = 0 } = field;
+    // 0 から数えても同じなら引かない。引き算は桁を落とすことがある
+    const from = isOnStep(min, step) ? 0 : min;
+    if (!isOnStep(input, step, from)) return 'stepMismatch';
   }
   return { value: input };
 };

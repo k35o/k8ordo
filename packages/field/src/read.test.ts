@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { explain } from './explain';
 import { field } from './field';
+import type { Field } from './kinds';
 import { fallbackOf, read, readText, write } from './read';
 
 const flags = (reading: ReturnType<typeof read>): string[] =>
@@ -98,6 +99,72 @@ describe('a number', () => {
     expect(flags(read(field.integer(), 1.5))).toStrictEqual([
       '(root):stepMismatch',
     ]);
+  });
+});
+
+describe('a step', () => {
+  const takes = (declared: Field, value: number): boolean => {
+    const json = read(declared, value).issues.length === 0;
+    const text = readText(declared, String(value)).issues.length === 0;
+    expect(text).toBe(json);
+    return json;
+  };
+
+  it.each([
+    [{ step: 0.1 }, [0.3, 1.1, -0.7, 1_000_000.2, -1_000_000.2, 123_456_789.1]],
+    [{ step: 0.01 }, [0.07, 1.15, -4.35, 9_999_999.99, 1_234_567_890.12]],
+    [{ step: 1e-7 }, [3e-7, 0.1234567, -12.3456789]],
+    [{ step: 1e10 }, [0, 1e10, -3e10, 1e20]],
+    [{ min: -0.3, step: 0.1 }, [-0.3, 0, 0.4, 1_000_000.2]],
+    [{ min: 0.05, step: 0.1 }, [0.05, 0.35, 1_000_000.25]],
+    [{ min: -1_000_000.05, step: 0.1 }, [-1_000_000.05, 0.05, 0.15]],
+  ])('%o takes its multiples, however large', (options, values) => {
+    const amount = field.number(options);
+    expect(values.filter((value) => !takes(amount, value))).toStrictEqual([]);
+  });
+
+  it.each([
+    [{ step: 0.1 }, [0.25, -0.05, 1_000_000.25, 0.10000000001]],
+    [{ step: 0.01 }, [0.075, 9_999_999.995, 0.010000000001]],
+    [{ step: 1e-7 }, [1.5e-7, 0.12345675, 1e-17]],
+    [{ step: 1e10 }, [1, -1, 1e10 + 1]],
+    [{ min: -0.3, step: 0.1 }, [-0.25, 1_000_000.25]],
+    [{ min: 0.05, step: 0.1 }, [0.1, 1_000_000.2]],
+    [{ min: 1, step: 1e10 }, [2, 1e10]],
+  ])('%o refuses what lies between, however near', (options, values) => {
+    const amount = field.number(options);
+    expect(values.filter((value) => takes(amount, value))).toStrictEqual([]);
+  });
+
+  it('takes a multiple that arithmetic left a rounding away', () => {
+    expect(takes(field.number({ step: 0.1 }), 0.1 + 0.2)).toBe(true);
+    expect(takes(field.number({ step: 0.01 }), 1.1 * 3)).toBe(true);
+  });
+
+  it('tells whole numbers apart as far as a number holds each', () => {
+    const even = field.integer({ step: 2 });
+    expect(takes(even, Number.MAX_SAFE_INTEGER - 1)).toBe(true);
+    expect(takes(even, Number.MAX_SAFE_INTEGER)).toBe(false);
+    const odd = field.integer({ min: 1, step: 2 });
+    expect(takes(odd, Number.MAX_SAFE_INTEGER)).toBe(true);
+    expect(takes(odd, Number.MAX_SAFE_INTEGER - 1)).toBe(false);
+  });
+
+  it('counts from 0 where min is a multiple, so a wide range loses no digit', () => {
+    const third = field.integer({ min: -3, step: 3 });
+    expect(takes(third, Number.MAX_SAFE_INTEGER - 1)).toBe(true);
+    expect(takes(third, Number.MAX_SAFE_INTEGER)).toBe(false);
+  });
+
+  it('takes a value too large for its rounding to tell the multiples apart', () => {
+    // 1e16 の隣の数は 2 離れていて、0.3 の倍数かどうかは数に残っていない
+    expect(takes(field.number({ step: 0.3 }), 1e16)).toBe(true);
+    expect(takes(field.number({ step: 0.3 }), 1e16 + 2)).toBe(true);
+    // 割った結果や差が数の範囲を超える
+    expect(takes(field.number({ step: 1e-7 }), 1e308)).toBe(true);
+    expect(takes(field.number({ min: -1.5e308, step: 0.7 }), 1.5e308)).toBe(
+      true,
+    );
   });
 });
 

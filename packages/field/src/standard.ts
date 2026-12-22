@@ -8,7 +8,7 @@ import type {
   TimeData,
   ValueOf,
 } from './kinds';
-import { EMAIL, read, TIME } from './read';
+import { EMAIL, isOnStep, read, TIME } from './read';
 
 type JsonSchema = Record<string, unknown>;
 
@@ -159,16 +159,12 @@ const numberSchema = (field: NumberData, side: Side): JsonSchema => {
   const { '~kind': kind, min, max, step } = field;
   // step は min から、multipleOf は 0 から数えるので、min が step の倍数の
   // ときだけ同じ。小数の step は read が誤差を許すので、返す側には書けない
-  const offset = (min ?? 0) / (step ?? 1);
-  const exact =
-    Math.abs(offset - Math.round(offset)) <= 1e-9 &&
-    (side === 'input' || kind === 'integer');
   return {
     type: kind,
     ...(min !== undefined && { minimum: min }),
     ...(max !== undefined && { maximum: max }),
     ...(step !== undefined &&
-      (exact
+      (isOnStep(min ?? 0, step) && (side === 'input' || kind === 'integer')
         ? { multipleOf: step }
         : described([
             `In steps of ${String(step)} from ${String(min ?? 0)}.`,
