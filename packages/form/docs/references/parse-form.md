@@ -39,6 +39,7 @@ type FormState = {
 - Rows are counted from the highest index submitted, capped at the list's `max` or 1000.
 - `token` is new on every parse, so two identical failures still read as two.
 - It never sets `formError`. Set it yourself, or add your own errors: `{ ...parsed.state, errors: { ...parsed.state.errors, title: 'Taken' } }`.
+- A check of your own in the action never runs in the browser, so its words show only after a submission. To ask while the form is being filled in, pass [`checks`](use-form.md#checks) to `useForm`.
 - `FormState` has no success flag. Extend it: `type ContactState = FormState & { accepted?: true }`.
 
 ### Errors
