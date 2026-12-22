@@ -157,6 +157,15 @@ export const CodeBlock = meta.story({
   },
 });
 
+export const CopyDisabledWhileStreaming = meta.story({
+  args: { children: codeMarkdown, isStreaming: true },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('button', { name: 'コードをコピー' }),
+    ).toBeDisabled();
+  },
+});
+
 export const Table = meta.story({
   args: {
     children: ['| 名前 | 値 |', '| --- | --- |', '| a | 1 |'].join('\n'),

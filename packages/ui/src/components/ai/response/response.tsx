@@ -82,6 +82,7 @@ export const Response: FC<Props> = ({
     <div className={styles.root}>
       <Streamdown
         className={styles.markdown}
+        isAnimating={isStreaming}
         linkSafety={linkSafety}
         // static に切り替えると、返答が終わったときに要素が作り直される
         mode="streaming"
