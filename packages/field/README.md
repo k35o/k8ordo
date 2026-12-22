@@ -48,6 +48,14 @@ read(filter.page, 'abc');
 
 Hand `filter` to `definePageState('list', { url: filter })`, `defineForm({ fields: … })` or a route's `params`, and each reads it as `read` does.
 
+A library that takes a [Standard Schema](https://standardschema.dev) — a tool of the MCP TypeScript SDK or the AI SDK, a validator of Hono — is handed the same declaration, JSON Schema included:
+
+```ts
+import { toStandardSchema } from '@k8ordo/field/standard';
+
+const inputSchema = toStandardSchema(field.object(filter));
+```
+
 ## AI Agent Documentation
 
 The docs ship inside the package, so an agent reads the version you installed. Point your agent at them from your project's `CLAUDE.md` or `AGENTS.md`:

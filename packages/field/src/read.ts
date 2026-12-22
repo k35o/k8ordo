@@ -29,13 +29,13 @@ export type Reading = {
 };
 
 // HTML の valid e-mail address。type="email" の typeMismatch と同じ判定
-const EMAIL =
+export const EMAIL =
   /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/u;
 // Number() は '0x10' も ' 1 ' も数にする。HTML の valid floating-point number
 // だけを数として読む
 const FLOAT = /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][-+]?\d+)?$/u;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/u;
-const TIME = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?$/u;
+export const TIME = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?$/u;
 
 const isText = (field: FieldData): field is TextData =>
   field['~kind'] === 'string' ||

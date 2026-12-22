@@ -48,6 +48,8 @@ On `?page=abc`, the state reads `page` as its default, `1`. The GET form built f
 | `@k8ordo/i18n`         | the `[locale]` param it builds                        | —                                                            |
 | `@k8ordo/color-scheme` | the stored preference it declares                     | —                                                            |
 
+A library outside the family that takes a [Standard Schema](https://standardschema.dev), such as the MCP TypeScript SDK, the AI SDK or Hono's validator, is handed `toStandardSchema(declaration)` from `@k8ordo/field/standard`.
+
 ## Rules
 
 - Import `field` from `@k8ordo/field` alone. No other package exports one.
@@ -72,4 +74,5 @@ On `?page=abc`, the state reads `page` as its default, `1`. The GET form built f
 - [Choices and dates](references/choices-and-dates.md): `boolean`, `enum`, `date`, `time`, `datetime`
 - [Lists, objects and files](references/lists-and-objects.md): `list`, `object`, `file`
 - [Reading](references/reading.md): `read`, `readText`, `write`, `explain` and the flags
+- [Standard Schema](references/standard-schema.md): `toStandardSchema`, and the JSON Schema of each kind
 - [Types](references/types.md): `Field`, `ValueOf`, `ValuesOf` and the data types

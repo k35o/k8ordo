@@ -31,6 +31,10 @@
       "types": "./dist/index.d.mts",
       "default": "./dist/index.mjs"
     },
+    "./standard": {
+      "types": "./dist/standard.d.mts",
+      "default": "./dist/standard.mjs"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
