@@ -82,7 +82,7 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   than listing pages twice.
 - **Nothing here works around the framework.** Scroll-to-top after a
   navigation, the error boundary around a page, and "which package's pages
-  are showing" are all the router's and the framework's job now
+  are showing" are all the router's and the framework's job
   (`matchPath` on `usePathname()`, `error.tsx`, the router's own scroll
   handling). When the
   site needs something the packages do not give it, the fix belongs in the

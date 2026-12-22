@@ -231,7 +231,7 @@ export const MyComponent: FC<
 
 Base the props on the element-specific `*HTMLAttributes`. `HTMLProps` extends
 `AllHTMLAttributes`, so it type-checks attributes the element does not even have,
-such as `href` or `src` (`Button` and `IconButton` were moved for this reason).
+such as `href` or `src`.
 `*HTMLAttributes` does not include `ref`, so add it explicitly when needed.
 
 ### Styling
@@ -293,7 +293,7 @@ wrapped into `@layer components` by its plugin, in Vite and in `vp pack` alike.
   `:scope` adds one class of specificity, and on a tie the scoped rule wins
   by proximity. A bare `:scope >` gets an `&` prepended by Lightning CSS and
   matches nothing.
-- **Hover** is `@media (hover: hover) { .x:hover { … } }`, as Tailwind wrote it.
+- **Hover** is `@media (hover: hover) { .x:hover { … } }`.
 - **Vertical writing**: prefer logical properties; where an element must
   change in vertical text, use `@container style(--writing: vertical) { … }`,
   which reads the parent's `--writing` (set by the `writing-v` / `writing-h`

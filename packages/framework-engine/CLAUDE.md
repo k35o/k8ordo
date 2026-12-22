@@ -426,7 +426,7 @@ pnpm check         # check:write to auto-fix
   import the optional peer. Every other cookie stays out: a seed is written
   into the HTML and the payload, and a session cookie there is one any
   script reads. Under `mode: 'static'` there is no request and no seed, so a
-  file shows the defaults, as before. `runtime/request-seed.test.ts` builds
+  file shows the defaults. `runtime/request-seed.test.ts` builds
   `fixtures/request-seed/` in both modes.
 - **A tree carries the pathname it is the page of.** `Applied` holds it
   beside the tree (normalized, in the URL's terms; `null` in the HTML
@@ -1030,8 +1030,7 @@ pnpm check         # check:write to auto-fix
   closed"). `noticeCancel` (`runtime/cancel.ts`) wraps the payload and the
   HTML so the cancel is told first: the RSC render's controller is aborted,
   which its `onError` already ignores, and the SSR render's `onError` stays
-  quiet. A render that failed while its reader was still there is reported
-  as before.
+  quiet. A render that failed while its reader was still there is reported.
 - **The RSC plugin's own warning is dropped.** It imports every
   `'use server'` module dynamically (`virtual:vite-rsc/server-references`),
   so a Server Component importing an action warns
