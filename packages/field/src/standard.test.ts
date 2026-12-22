@@ -252,6 +252,19 @@ describe('the JSON Schema of each kind', () => {
     });
   });
 
+  it('compares min with the step at the scale of the two', () => {
+    expect(input(field.number({ min: 1_000_000.2, step: 0.1 }))).toStrictEqual({
+      type: 'number',
+      minimum: 1_000_000.2,
+      multipleOf: 0.1,
+    });
+    expect(input(field.integer({ min: 1, step: 1e10 }))).toStrictEqual({
+      type: 'integer',
+      minimum: 1,
+      description: 'In steps of 10000000000 from 1.',
+    });
+  });
+
   it('writes a step as multipleOf only when both count from the same place', () => {
     expect(input(field.integer({ min: 10, max: 50, step: 5 }))).toStrictEqual({
       type: 'integer',
@@ -491,6 +504,23 @@ describe('the JSON Schema and validate agree', () => {
       name: 'integer with a step',
       declared: field.integer({ min: 2, step: 2 }),
       values: NUMBERS,
+    },
+    {
+      name: 'integer with a large step',
+      declared: field.integer({ step: 1e10 }),
+      values: [0, 1, 1e10, 1e10 + 1, 1e23],
+    },
+    {
+      name: 'integer with a step over the widest range',
+      declared: field.integer({ min: -3, step: 3 }),
+      values: [
+        -3,
+        Number.MAX_SAFE_INTEGER - 1,
+        Number.MAX_SAFE_INTEGER,
+        2 ** 53,
+        1e23,
+        1.5e300,
+      ],
     },
     {
       name: 'integer with a step from elsewhere than 0',
