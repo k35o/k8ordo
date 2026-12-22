@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import type { FC } from 'react';
 import { Streamdown } from 'streamdown';
 import type {
@@ -74,6 +74,9 @@ export const Response: FC<Props> = ({
   // 確認ダイアログや表の全画面は、streamdown が既定で document.body へ出す。
   // Response の中に出して、見た目を当てる @scope の中に収める
   const overlayRef = useRef<HTMLDivElement>(null);
+  // streamdown は props の変わらない返答を描き直さない。描くたびに新しい関数を
+  // 渡すと、終わった返答まで描き直される
+  const portal = useCallback(() => overlayRef.current, []);
 
   return (
     <div className={styles.root}>
@@ -82,7 +85,7 @@ export const Response: FC<Props> = ({
         linkSafety={linkSafety}
         mode={isStreaming ? 'streaming' : 'static'}
         parseIncompleteMarkdown
-        portal={() => overlayRef.current}
+        portal={portal}
         translations={mergedTranslations}
         {...rest}
       >

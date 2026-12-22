@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import type { ComponentProps, FC } from 'react';
 import { expect, screen, userEvent } from 'storybook/test';
 
 import { inEnglish } from '../../../../.storybook/locales';
@@ -34,6 +36,45 @@ export const IncompleteWhileStreaming = meta.story({
   args: {
     children: '生成中のテキスト。**強調はまだ閉じて',
     isStreaming: true,
+  },
+});
+
+const parsed: string[] = [];
+const remarkPlugins: ComponentProps<typeof Response>['remarkPlugins'] = [
+  () => (_tree, file) => {
+    parsed.push(String(file));
+  },
+];
+
+const GrowingReply: FC = () => {
+  const [reply, setReply] = useState('次の返答が');
+  return (
+    <>
+      <Response remarkPlugins={remarkPlugins}>前の返答です。</Response>
+      <Response isStreaming remarkPlugins={remarkPlugins}>
+        {reply}
+      </Response>
+      <button
+        onClick={() => {
+          setReply((current) => `${current}届いています。`);
+        }}
+        type="button"
+      >
+        続きが届く
+      </button>
+    </>
+  );
+};
+
+export const ParseOnlyGrowingReply = meta.story({
+  render: () => <GrowingReply />,
+  play: async ({ canvas }) => {
+    parsed.length = 0;
+    await userEvent.click(canvas.getByRole('button', { name: '続きが届く' }));
+    await canvas.findByText('次の返答が届いています。');
+
+    await expect(parsed).toContain('次の返答が届いています。');
+    await expect(parsed).not.toContain('前の返答です。');
   },
 });
 
