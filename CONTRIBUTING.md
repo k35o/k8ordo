@@ -126,7 +126,8 @@ Pull requests that pass on their own can still break `main` together, so a push 
 Versioning uses pnpm's built-in release management (the `versioning` key in [`pnpm-workspace.yaml`](pnpm-workspace.yaml)), driven in CI by [k35o/pnpm-release-action](https://github.com/k35o/pnpm-release-action).
 
 - Run `pnpm change` to record a release intent, and include the generated `.changeset/<name>.md` in your pull request.
-- On pushes to `main`, [`.github/workflows/release.yml`](.github/workflows/release.yml) first runs every check in `ci.yml` on that commit. Only when they pass does it update the release PR (branch `pnpm-release/main`) or, when no intents are pending, publish to npm via OIDC trusted publishing. A failing check stops both.
+- On pushes to `main`, [`.github/workflows/release.yml`](.github/workflows/release.yml) first runs every check in `ci.yml` on that commit. Only when they pass does it update the release PR (branch `pnpm-release/main`) or, when no intents are pending, stage the new versions on npm via OIDC trusted publishing. A failing check stops both.
+- A staged version reaches the registry once a maintainer approves it on npm with 2FA. The run waits up to 30 minutes for that, then pushes the tags and creates the GitHub Releases. If the approvals take longer, it fails and creates neither: approve the rest, then re-run the job.
 
 ## Commit conventions
 
