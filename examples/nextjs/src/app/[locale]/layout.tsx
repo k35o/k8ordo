@@ -15,7 +15,8 @@ export const generateStaticParams = () =>
 export default function RootLayout({ children }: { children: ReactNode }) {
   const locale = locales.getLocale();
   return (
-    // ColorSchemeScript がサーバーの描いていない dark を足すので、その差分は報告させない
+    // ColorSchemeScript がサーバーの描いていない data-color-scheme を足すので、
+    // その差分は報告させない
     <html
       dir={locales.definitions[locale].dir}
       lang={locale}

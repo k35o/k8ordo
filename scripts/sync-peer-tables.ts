@@ -50,24 +50,21 @@ const packages = readdirSync(path.join(root, 'packages'))
 const nextVersions = new Map(
   packages.map(({ manifest }) => [manifest.name, manifest.version]),
 );
-// `--json` を付けても dry-run の出力はテキストのまま（pnpm 12.4.2）
-const plan = execFileSync('pnpm', ['version', '-r', '--dry-run'], {
-  cwd: root,
-  encoding: 'utf8',
-});
-// 出力の形が変わったときに「計画が空」と読み違えて今の版を書かないよう、
-// 知っている 2 つの形のどちらでもなければ止める
-if (!/^(?:Release plan:|No pending changes\.)/u.test(plan)) {
-  throw new Error(
-    `\`pnpm version -r --dry-run\` printed neither a release plan nor "No pending changes.":\n${plan}`,
-  );
-}
-for (const { groups } of plan.matchAll(
-  /^ {2}(?<name>\S+): \S+ → (?<next>\S+) \(/gmu,
-)) {
-  if (groups?.name !== undefined && groups.next !== undefined) {
-    nextVersions.set(groups.name, groups.next);
+const plan = JSON.parse(
+  execFileSync('pnpm', ['version', '-r', '--dry-run', '--json'], {
+    cwd: root,
+    encoding: 'utf8',
+  }),
+) as Array<{ name?: unknown; newVersion?: unknown }>;
+for (const { name, newVersion } of plan) {
+  // 出力の形が変わったときに「計画に載っていない」と読み違えて今の版を
+  // 書かないよう、知っている形でなければ止める
+  if (typeof name !== 'string' || typeof newVersion !== 'string') {
+    throw new TypeError(
+      `\`pnpm version -r --dry-run --json\` printed a release whose "name" or "newVersion" is not a string:\n${JSON.stringify(plan, null, 2)}`,
+    );
   }
+  nextVersions.set(name, newVersion);
 }
 
 const publishedRange = (owner: string, name: string, range: string): string => {
