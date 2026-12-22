@@ -18,11 +18,12 @@ Each builder takes the kind's options and returns a `Field` whose value type fol
 
 ### Shared options
 
-| Name       | Type             | Description                                                                                                                                                                                         |
-| ---------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `default`  | the kind's value | What an absent value reads as. Not taken by `file` or `object`.                                                                                                                                     |
-| `required` | `boolean`        | Refuses an absent value as `valueMissing`. Not taken by `list` or `object`.                                                                                                                         |
-| `messages` | `FieldMessages`  | The words a form shows, by flag: `{ rangeUnderflow: 'Pick 1 or more' }`. A value may be a function, such as `() => text({ … })` of `@k8ordo/i18n`, called where it is shown. Not taken by `object`. |
+| Name          | Type             | Description                                                                                                                                                                                         |
+| ------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default`     | the kind's value | What an absent value reads as. Not taken by `file` or `object`.                                                                                                                                     |
+| `required`    | `boolean`        | Refuses an absent value as `valueMissing`. Not taken by `list` or `object`.                                                                                                                         |
+| `messages`    | `FieldMessages`  | The words a form shows, by flag: `{ rangeUnderflow: 'Pick 1 or more' }`. A value may be a function, such as `() => text({ … })` of `@k8ordo/i18n`, called where it is shown. Not taken by `object`. |
+| `description` | `string`         | What the value is, for whoever fills it in from a JSON Schema: `toStandardSchema` writes it there. Taken by every kind.                                                                             |
 
 ### Returns
 
@@ -35,6 +36,7 @@ A frozen object holding the options and `'~kind'`. `field.integer({ min: 1, defa
 - The value type has no `undefined` when the kind has an empty value (text, boolean, list, object), or when there is a `default` or `required: true`.
 - Enum values and defaults are typed as literals without `as const`.
 - The type of the declaration keeps `required: true`, `messages`, and a boolean's `default: true` only when they are written as literals. A package that refuses one of them does it by type, and by name at run time for a non-literal.
+- `description` changes nothing about reading, and no package shows it to a visitor. It is text alone, in one language: a declaration of a tool's argument is read by a model, not by the person using the page.
 - The default is read through the declaration itself, so a default the constraints refuse throws where the builder is called.
 - A bound, step or length the browser would ignore as an attribute throws where the builder is called, since `read` would still apply it and the two sides would disagree.
 

@@ -45,6 +45,7 @@ type TextBuilder<Kind extends TextKind> = <
   readonly pattern?: string;
   readonly required?: Required;
   readonly messages?: Messages;
+  readonly description?: string;
 }) => Field<
   string,
   Omit<TextData, 'required' | 'messages'> & {
@@ -64,6 +65,7 @@ type NumberBuilder<Kind extends 'number' | 'integer'> = <
   readonly step?: number;
   readonly required?: Required;
   readonly messages?: Messages;
+  readonly description?: string;
 }) => Field<
   Present<number, Default, Required>,
   Omit<NumberData, 'required' | 'messages'> & {
@@ -82,6 +84,7 @@ type BooleanBuilder = <
   readonly default?: Default;
   readonly required?: Required;
   readonly messages?: Messages;
+  readonly description?: string;
 }) => Field<
   boolean,
   Omit<BooleanData, 'required' | 'messages' | 'default'> &
@@ -101,6 +104,7 @@ type EnumBuilder = <
     readonly default?: Default;
     readonly required?: Required;
     readonly messages?: Messages;
+    readonly description?: string;
   },
 ) => Field<
   Present<Values[number], Default, Required>,
@@ -119,6 +123,7 @@ type TimeBuilder<Kind extends TimeKind> = <
   readonly max?: string;
   readonly required?: Required;
   readonly messages?: Messages;
+  readonly description?: string;
 }) => Field<
   Present<string, Default, Required>,
   Omit<TimeData, 'required' | 'messages'> & {
@@ -139,6 +144,7 @@ type ListBuilder = <
     readonly min?: number;
     readonly max?: number;
     readonly messages?: Messages;
+    readonly description?: string;
   },
 ) => Field<
   Array<Item<F>>,
@@ -149,6 +155,7 @@ type ListBuilder = <
 
 type ObjectBuilder = <const Fields extends Readonly<Record<string, Field>>>(
   fields: Fields,
+  options?: { readonly description?: string },
 ) => Field<
   ValuesOf<Fields>,
   Omit<ObjectData, 'fields'> & { readonly fields: Fields }
@@ -161,6 +168,7 @@ type FileBuilder = <
   readonly accept?: string;
   readonly required?: Required;
   readonly messages?: Messages;
+  readonly description?: string;
 }) => Field<
   [Required] extends [true] ? File : File | undefined,
   Omit<FileData, 'required' | 'messages'> &
@@ -187,7 +195,7 @@ export type Builders = {
   readonly object: ObjectBuilder;
 };
 
-const COMMON = ['default', 'required', 'messages'];
+const COMMON = ['default', 'required', 'messages', 'description'];
 const OPTIONS: Readonly<Record<FieldData['~kind'], readonly string[]>> = {
   string: [...COMMON, 'minLength', 'maxLength', 'pattern'],
   email: [...COMMON, 'minLength', 'maxLength', 'pattern'],
@@ -201,9 +209,9 @@ const OPTIONS: Readonly<Record<FieldData['~kind'], readonly string[]>> = {
   date: [...COMMON, 'min', 'max'],
   time: [...COMMON, 'min', 'max'],
   datetime: [...COMMON, 'min', 'max'],
-  file: ['required', 'messages', 'accept'],
-  list: ['default', 'min', 'max', 'messages'],
-  object: [],
+  file: ['required', 'messages', 'description', 'accept'],
+  list: ['default', 'min', 'max', 'messages', 'description'],
+  object: ['description'],
 };
 
 const isCount = (value: number): boolean =>
@@ -384,6 +392,9 @@ export const field: Builders = {
     item: FieldData,
     options?: Readonly<Record<string, unknown>>,
   ): ListData => define(options, { ...options, '~kind': 'list', item }),
-  object: (fields: Readonly<Record<string, FieldData>>): ObjectData =>
-    define(undefined, { '~kind': 'object', fields: { ...fields } }),
+  object: (
+    fields: Readonly<Record<string, FieldData>>,
+    options?: Readonly<Record<string, unknown>>,
+  ): ObjectData =>
+    define(options, { ...options, '~kind': 'object', fields: { ...fields } }),
 } as Builders;

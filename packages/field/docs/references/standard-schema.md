@@ -36,6 +36,7 @@ An object with one key, `~standard`, which the library reads:
 - An issue's `message` is [`explain`](reading.md#explain)'s and its `path` is `read`'s. A declaration's `messages` are a form's, and are not used here.
 - `input` types and describes what a caller writes: a key is optional when leaving it out is accepted. `output` types and describes the value `validate` returns.
 - `null` stands for an absent value, as it does to `read`. Neither the input type nor the input schema offers it: leave the key out.
+- A declaration's `description` is written in both schemas, at any depth: on the property of an object, the `items` of a list, and the object or the list itself.
 - `field.file()` validates a `File`, but has no JSON Schema.
 
 ### Targets
@@ -58,7 +59,11 @@ import { field } from '@k8ordo/field';
 import { toStandardSchema } from '@k8ordo/field/standard';
 
 const search = field.object({
-  q: field.string({ required: true, maxLength: 100 }),
+  q: field.string({
+    required: true,
+    maxLength: 100,
+    description: 'Words to look for in the title.',
+  }),
   page: field.integer({ min: 1, default: 1 }),
 });
 
@@ -79,7 +84,12 @@ The input schema it advertises:
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
-    "q": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "q": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Words to look for in the title."
+    },
     "page": { "type": "integer", "minimum": 1, "default": 1 }
   },
   "required": ["q"]
@@ -115,6 +125,8 @@ A constraint with no keyword is written in `description`, in English, so a model
 - a `step` counted from a `min` that is not a multiple of it (`In steps of 2 from 1.`), and in the output any `step` of a `number`, which `read` checks with a tolerance and `multipleOf` without one
 - a `pattern` that only the `v` flag reads as declared, such as `[\p{L}--[a-z]]`, since validators use the `u` flag
 - that a `url` is one the URL Standard parses
+
+The declaration's own `description` comes first, and the constraint after it: `The first day. Not before 2026-01-01.` In the output of text that may be `''`, the declaration's is on the outside of the `anyOf`, and the constraint stays with the text it holds for.
 
 A value the input schema takes can still be refused by `validate`:
 

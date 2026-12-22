@@ -9,6 +9,7 @@ function boolean(options?: {
   default?: boolean;
   required?: boolean;
   messages?: FieldMessages;
+  description?: string;
 }): Field<boolean>;
 ```
 
@@ -31,18 +32,20 @@ function enum<Values extends readonly [string, ...string[]]>(
     default?: Values[number];
     required?: boolean;
     messages?: FieldMessages;
+    description?: string;
   },
 ): Field<Values[number] | undefined>;
 ```
 
 ### Parameters
 
-| Name       | Type                    | Description                                         |
-| ---------- | ----------------------- | --------------------------------------------------- |
-| `values`   | `[string, ...string[]]` | The values it accepts. At least one, none repeated. |
-| `default`  | one of `values`         | What an absent value reads as.                      |
-| `required` | `boolean`               | Refuses an absent value.                            |
-| `messages` | `FieldMessages`         | The words for each flag.                            |
+| Name          | Type                    | Description                                                 |
+| ------------- | ----------------------- | ----------------------------------------------------------- |
+| `values`      | `[string, ...string[]]` | The values it accepts. At least one, none repeated.         |
+| `default`     | one of `values`         | What an absent value reads as.                              |
+| `required`    | `boolean`               | Refuses an absent value.                                    |
+| `messages`    | `FieldMessages`         | The words for each flag.                                    |
+| `description` | `string`                | What the value is, for a [JSON Schema](standard-schema.md). |
 
 ### Returns
 
@@ -68,6 +71,7 @@ function date(options?: {
   max?: string;
   required?: boolean;
   messages?: FieldMessages;
+  description?: string;
 }): Field<string | undefined>;
 ```
 

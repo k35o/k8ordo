@@ -389,6 +389,139 @@ describe('the JSON Schema of each kind', () => {
   });
 });
 
+describe('a description', () => {
+  const words = { description: 'Which one.' };
+
+  it.each<{ readonly kind: string; readonly declared: Field }>([
+    { kind: 'string', declared: field.string(words) },
+    { kind: 'email', declared: field.email(words) },
+    { kind: 'tel', declared: field.tel(words) },
+    { kind: 'password', declared: field.password(words) },
+    { kind: 'number', declared: field.number(words) },
+    { kind: 'integer', declared: field.integer(words) },
+    { kind: 'boolean', declared: field.boolean(words) },
+    { kind: 'enum', declared: field.enum(['a'], words) },
+    { kind: 'date', declared: field.date(words) },
+    { kind: 'time', declared: field.time(words) },
+    { kind: 'datetime', declared: field.datetime(words) },
+    { kind: 'list', declared: field.list(field.string(), words) },
+    { kind: 'object', declared: field.object({}, words) },
+  ])('of a $kind is written on both sides', ({ declared }) => {
+    expect(input(declared).description).toBe('Which one.');
+    expect(output(declared).description).toBe('Which one.');
+  });
+
+  it.each<{ readonly declared: Field; readonly description: string }>([
+    {
+      declared: field.url(words),
+      description: 'Which one. An absolute URL.',
+    },
+    {
+      declared: field.integer({ ...words, min: 1, step: 2 }),
+      description: 'Which one. In steps of 2 from 1.',
+    },
+    {
+      declared: field.date({ ...words, min: '2026-01-01', max: '2026-12-31' }),
+      description: 'Which one. Not before 2026-01-01. Not after 2026-12-31.',
+    },
+    {
+      declared: field.string({ ...words, required: true, pattern: '[!--b]' }),
+      description: 'Which one. Matches the regular expression /^(?:[!--b])$/v.',
+    },
+  ])(
+    'comes ahead of the constraints in words: $description',
+    ({ declared, description }) => {
+      expect(input(declared).description).toBe(description);
+      expect(output(declared).description).toBe(description);
+    },
+  );
+
+  it('is written once, around the "" an optional text may be', () => {
+    expect(
+      output(field.string({ ...words, minLength: 3, maxLength: 9 })),
+    ).toStrictEqual({
+      description: 'Which one.',
+      anyOf: [{ const: '' }, { type: 'string', minLength: 2, maxLength: 9 }],
+    });
+  });
+
+  it('leaves the constraint in words on the text it holds for, not on ""', () => {
+    expect(output(field.url({ ...words, minLength: 3 }))).toStrictEqual({
+      description: 'Which one.',
+      anyOf: [
+        { const: '' },
+        { type: 'string', minLength: 2, description: 'An absolute URL.' },
+      ],
+    });
+  });
+
+  it('stays on the declaration it was written on, however deep', () => {
+    const declared = field.object(
+      {
+        tags: field.list(field.string({ description: 'One tag.' }), {
+          description: 'The tags.',
+        }),
+        range: field.object(
+          { from: field.date({ description: 'The first day.' }) },
+          { description: 'The days.' },
+        ),
+        plain: field.string(),
+      },
+      { description: 'A search.' },
+    );
+    const properties = {
+      tags: {
+        type: 'array',
+        items: { type: 'string', description: 'One tag.' },
+        description: 'The tags.',
+      },
+      range: {
+        type: 'object',
+        properties: {
+          from: {
+            type: 'string',
+            format: 'date',
+            pattern: expect.any(String) as string,
+            description: 'The first day.',
+          },
+        },
+        description: 'The days.',
+      },
+      plain: { type: 'string' },
+    };
+
+    expect(input(declared)).toStrictEqual({
+      type: 'object',
+      properties,
+      description: 'A search.',
+    });
+    expect(output(declared)).toStrictEqual({
+      type: 'object',
+      properties,
+      required: ['tags', 'range', 'plain'],
+      description: 'A search.',
+    });
+  });
+
+  it('that is empty is not written', () => {
+    expect(input(field.string({ description: '' }))).toStrictEqual({
+      type: 'string',
+    });
+    expect(input(field.url({ description: '' })).description).toBe(
+      'An absolute URL.',
+    );
+  });
+
+  it('changes nothing validate answers', () => {
+    const page = field.integer({ ...words, min: 1 });
+
+    expect(validate(page, 2)).toStrictEqual({ value: 2 });
+    expect(validate(page, 0)).toStrictEqual({
+      issues: [{ message: 'is below 1', path: [] }],
+    });
+  });
+});
+
 // input は validate が拒む値を通さず、output は validate が返した値を拒まない。
 // 書ききれない差は、値を挙げて残す
 describe('the JSON Schema and validate agree', () => {
