@@ -138,6 +138,19 @@ describe('the shell of a document', () => {
   );
 });
 
+describe('the payload written into a document', () => {
+  it('is sent as it is rendered, before what the page still waits for', async () => {
+    const { sent, streamedOn } = await sentUntil(
+      '/client-boundary',
+      '__FLIGHT_DATA',
+    );
+
+    expect(sent).toContain('__FLIGHT_DATA');
+    expect(sent).not.toContain('arrived in a client boundary');
+    expect(streamedOn).toBeGreaterThan(500);
+  });
+});
+
 // hydrate する前のリンクは JS なしの文書の読み込みになり、クライアント遷移の
 // 主張をすり抜ける。ブラウザでしか描かれない印が出たら、JS が握っている
 const openHydrated = async (pathname: string): Promise<Page> => {
