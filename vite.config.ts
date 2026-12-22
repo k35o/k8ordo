@@ -5,8 +5,9 @@ import { baseline, i18n, router } from '@k8ordo/lint';
 import { defineConfig } from 'vite-plus';
 
 // oxlint-tailwindcss v1 resolves `entryPoint` relative to oxlint's working
-// directory (each package dir under `vp run -r check`), so absolute paths
-// resolved from this config keep it portable across packages and machines.
+// directory (the root for the root's `check`, a package's own directory for
+// that package's), so absolute paths resolved from this config keep it portable
+// across packages and machines.
 const cssEntry = (path: string) =>
   fileURLToPath(new URL(path, import.meta.url));
 

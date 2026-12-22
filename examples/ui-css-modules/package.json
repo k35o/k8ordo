@@ -7,7 +7,8 @@
     "build": "vp build",
     "test": "vp test",
     "typecheck": "tsc -b --runExternalCode",
-    "check": "vp check && better-css-modules check",
+    "check": "vp check && pnpm check:css",
+    "check:css": "better-css-modules check",
     "check:write": "vp check --fix"
   },
   "dependencies": {
