@@ -28,6 +28,7 @@ Its children, under a context. It renders no element of its own.
 
 - It sets `data-color-scheme` on `<html>` to the visitor's choice, else to `defaultPreference` when that is a scheme, and removes it while nothing is pinned. It also moves the `media` of the theme-color `<meta>` the script wrote, and creates no `<meta>`.
 - The hydration render writes nothing. The server cannot know the choice or the system, so it renders the default, and the attribute the script already wrote never changes, even for a moment. Right after hydration it renders again from the stored value.
+- Nothing checks that the script was given the same definition. With another `defaultPreference`, the scheme changes after hydration for a visitor who chose nothing.
 - While nothing is chosen, `scheme` follows the system as it changes. `<html>` is left alone: the stylesheet follows the system by itself.
 - A choice made in another tab arrives through the `storage` event and changes this tab too.
 - Use one provider per page. A second one is not refused, and both would write the attribute.
