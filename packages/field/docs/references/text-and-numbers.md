@@ -12,6 +12,7 @@ function string(options?: {
   pattern?: string;
   required?: boolean;
   messages?: FieldMessages;
+  description?: string;
 }): Field<string>;
 ```
 
@@ -19,14 +20,15 @@ The five text kinds take the same options. `email`, `url`, `tel` and `password` 
 
 ### Parameters
 
-| Name        | Type            | Description                                                                                                              |
-| ----------- | --------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `default`   | `string`        | What an absent value reads as. Without it, `''`.                                                                         |
-| `minLength` | `number`        | The shortest length, in UTF-16 code units.                                                                               |
-| `maxLength` | `number`        | The longest length, in UTF-16 code units. `'😀'` is 2.                                                                   |
-| `pattern`   | `string`        | A regular expression the whole value must match, applied as `^(?:pattern)$` with the `v` flag, as the HTML attribute is. |
-| `required`  | `boolean`       | Refuses `''` and an absent value.                                                                                        |
-| `messages`  | `FieldMessages` | The words for each flag.                                                                                                 |
+| Name          | Type            | Description                                                                                                              |
+| ------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `default`     | `string`        | What an absent value reads as. Without it, `''`.                                                                         |
+| `minLength`   | `number`        | The shortest length, in UTF-16 code units.                                                                               |
+| `maxLength`   | `number`        | The longest length, in UTF-16 code units. `'😀'` is 2.                                                                   |
+| `pattern`     | `string`        | A regular expression the whole value must match, applied as `^(?:pattern)$` with the `v` flag, as the HTML attribute is. |
+| `required`    | `boolean`       | Refuses `''` and an absent value.                                                                                        |
+| `messages`    | `FieldMessages` | The words for each flag.                                                                                                 |
+| `description` | `string`        | What the value is, for a [JSON Schema](standard-schema.md).                                                              |
 
 ### Returns
 
@@ -60,6 +62,7 @@ function number(options?: {
   step?: number;
   required?: boolean;
   messages?: FieldMessages;
+  description?: string;
 }): Field<number | undefined>;
 ```
 
@@ -67,14 +70,15 @@ function number(options?: {
 
 ### Parameters
 
-| Name       | Type            | Description                                 |
-| ---------- | --------------- | ------------------------------------------- |
-| `default`  | `number`        | What an absent value reads as.              |
-| `min`      | `number`        | The smallest value.                         |
-| `max`      | `number`        | The largest value.                          |
-| `step`     | `number`        | The step, counted from `min` (else from 0). |
-| `required` | `boolean`       | Refuses an absent value.                    |
-| `messages` | `FieldMessages` | The words for each flag.                    |
+| Name          | Type            | Description                                                 |
+| ------------- | --------------- | ----------------------------------------------------------- |
+| `default`     | `number`        | What an absent value reads as.                              |
+| `min`         | `number`        | The smallest value.                                         |
+| `max`         | `number`        | The largest value.                                          |
+| `step`        | `number`        | The step, counted from `min` (else from 0).                 |
+| `required`    | `boolean`       | Refuses an absent value.                                    |
+| `messages`    | `FieldMessages` | The words for each flag.                                    |
+| `description` | `string`        | What the value is, for a [JSON Schema](standard-schema.md). |
 
 ### Returns
 

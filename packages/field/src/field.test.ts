@@ -66,6 +66,81 @@ describe('the value types builders declare', () => {
   });
 });
 
+describe('a description', () => {
+  const words = { description: 'Which one.' };
+
+  it('is kept as data on every kind', () => {
+    const declared: readonly Field[] = [
+      field.string(words),
+      field.email(words),
+      field.url(words),
+      field.tel(words),
+      field.password(words),
+      field.number(words),
+      field.integer(words),
+      field.boolean(words),
+      field.enum(['a'], words),
+      field.date(words),
+      field.time(words),
+      field.datetime(words),
+      field.file(words),
+      field.list(field.string(), words),
+      field.object({}, words),
+    ];
+
+    for (const each of declared) {
+      expect(each).toMatchObject(words);
+      expect(Object.isFrozen(each)).toBe(true);
+    }
+  });
+
+  it('is no mark in the type a builder returns', () => {
+    const plain = {
+      q: field.string({ required: true }),
+      page: field.integer({ default: 1 }),
+      on: field.boolean({ default: true }),
+      sort: field.enum(['new', 'old']),
+      day: field.date(),
+      photo: field.file(),
+      tags: field.list(field.string()),
+      range: field.object({ min: field.number() }),
+    };
+    const described = {
+      q: field.string({ ...words, required: true }),
+      page: field.integer({ ...words, default: 1 }),
+      on: field.boolean({ ...words, default: true }),
+      sort: field.enum(['new', 'old'], words),
+      day: field.date(words),
+      photo: field.file(words),
+      tags: field.list(field.string(words), words),
+      range: field.object({ min: field.number(words) }, words),
+    };
+    expectTypeOf(described).toEqualTypeOf<typeof plain>();
+    expect(Object.keys(described)).toStrictEqual(Object.keys(plain));
+  });
+
+  it('of an object is apart from a field named description', () => {
+    expect(field.object({ description: field.string() }, words)).toStrictEqual({
+      '~kind': 'object',
+      fields: { description: { '~kind': 'string' } },
+      description: 'Which one.',
+    });
+  });
+
+  it('is text alone', () => {
+    // @ts-expect-error a function is no plain data
+    const worded = field.string({ description: () => 'Which one.' });
+    expect(worded['~kind']).toBe('string');
+  });
+
+  it('is the only option of an object', () => {
+    // @ts-expect-error an object is as required as its fields
+    expect(() => field.object({}, { required: true })).toThrow(
+      /^field\.object: takes no "required"$/u,
+    );
+  });
+});
+
 describe('what the types refuse', () => {
   it('refuses an option the kind does not take', () => {
     // @ts-expect-error a string has no min

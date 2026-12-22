@@ -29,7 +29,12 @@ export type FieldMessages = Partial<
 export type TextKind = 'string' | 'email' | 'url' | 'tel' | 'password';
 export type TimeKind = 'date' | 'time' | 'datetime';
 
-type Common = {
+// 読むのは JSON Schema を受け取る側だけで、read もフォームも使わない
+type Described = {
+  readonly description?: string;
+};
+
+type Common = Described & {
   readonly required?: boolean;
   readonly messages?: FieldMessages;
 };
@@ -73,7 +78,7 @@ export type FileData = Common & {
   readonly accept?: string;
 };
 
-export type ListData = {
+export type ListData = Described & {
   readonly '~kind': 'list';
   readonly item: FieldData;
   readonly default?: readonly unknown[];
@@ -82,7 +87,7 @@ export type ListData = {
   readonly messages?: FieldMessages;
 };
 
-export type ObjectData = {
+export type ObjectData = Described & {
   readonly '~kind': 'object';
   readonly fields: Readonly<Record<string, FieldData>>;
 };

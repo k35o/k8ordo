@@ -12,19 +12,21 @@ function list<F extends Field>(
     min?: number;
     max?: number;
     messages?: FieldMessages;
+    description?: string;
   },
 ): Field<ItemOf<F>[]>;
 ```
 
 ### Parameters
 
-| Name       | Type              | Description                           |
-| ---------- | ----------------- | ------------------------------------- |
-| `item`     | `Field`           | The declaration of each item.         |
-| `default`  | an array of items | What an absent list reads as.         |
-| `min`      | `number`          | The fewest items.                     |
-| `max`      | `number`          | The most items.                       |
-| `messages` | `FieldMessages`   | The words for `tooFew` and `tooMany`. |
+| Name          | Type              | Description                                                 |
+| ------------- | ----------------- | ----------------------------------------------------------- |
+| `item`        | `Field`           | The declaration of each item.                               |
+| `default`     | an array of items | What an absent list reads as.                               |
+| `min`         | `number`          | The fewest items.                                           |
+| `max`         | `number`          | The most items.                                             |
+| `messages`    | `FieldMessages`   | The words for `tooFew` and `tooMany`.                       |
+| `description` | `string`          | What the value is, for a [JSON Schema](standard-schema.md). |
 
 ### Returns
 
@@ -48,12 +50,20 @@ const tags = field.list(field.enum(['sale', 'new']), { max: 2 });
 ```ts
 function object<Fields extends Record<string, Field>>(
   fields: Fields,
+  options?: { description?: string },
 ): Field<ValuesOf<Fields>>;
 ```
 
+### Parameters
+
+| Name          | Type                 | Description                                                 |
+| ------------- | -------------------- | ----------------------------------------------------------- |
+| `fields`      | a record of `Field`s | The declaration of each key.                                |
+| `description` | `string`             | What the value is, for a [JSON Schema](standard-schema.md). |
+
 ### Returns
 
-A `Field` whose value holds each field's value. It takes no options.
+A `Field` whose value holds each field's value. `description` is the only option it takes.
 
 ### Behavior
 
@@ -77,6 +87,7 @@ function file(options?: {
   accept?: string;
   required?: boolean;
   messages?: FieldMessages;
+  description?: string;
 }): Field<File | undefined>;
 ```
 

@@ -115,8 +115,10 @@ const meansTheSameWithU = (pattern: string): boolean => {
   }
 };
 
-const described = (notes: readonly string[]): JsonSchema =>
-  notes.length > 0 ? { description: notes.join(' ') } : {};
+const described = (notes: readonly unknown[]): JsonSchema => {
+  const description = notes.filter(Boolean).join(' ');
+  return description === '' ? {} : { description };
+};
 
 const textSchema = (field: TextData, side: Side): JsonSchema => {
   const { '~kind': kind, maxLength, pattern } = field;
@@ -263,7 +265,11 @@ function schemaOf(
   side: Side,
   path: readonly string[],
 ): JsonSchema {
-  const schema = constraintsOf(field, side, path);
+  const constraints = constraintsOf(field, side, path);
+  const schema = {
+    ...constraints,
+    ...described([field.description, constraints.description]),
+  };
   const defaulted =
     side === 'input' &&
     'default' in field &&
