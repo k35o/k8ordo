@@ -65,7 +65,7 @@ The request handler, `dist/rsc/index.js`, is the same function in both modes. A 
 
 ### What static mode refuses
 
-Each refusal starts with `framework:`, names every file of its kind at once, in `vite build` and the moment `vite dev` compiles the module, and ends with `this application wants mode: 'server'`:
+Each refusal starts with `framework:` and ends with `this application wants mode: 'server'`. `vite build` names every file of its kind at once, and `vite dev` one at a time, the moment it compiles the module:
 
 - `framework: static build cannot answer a request — a file is written once for every visitor, and these import @k8ordo/framework/server:`
 - `framework: static build cannot ship Server Actions — a file cannot receive one, and these declare 'use server':`

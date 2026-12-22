@@ -46,6 +46,9 @@ export default function ProductPage({
 - `export { listState as search } from '../../state'` hands the page the search, read by that page state's `parseUrl`. `search` is the definition itself, a `definePageState` from `@k8ordo/state` that declares `url` fields. Server mode only. The page renders again on a navigation that changes only the search.
 - A page answers `GET`, `HEAD` and `POST`, the last for Server Actions. Any other method gets `405`.
 - Each page is loaded when a request reaches it, so the client components and CSS it imports load only with it.
+- CSS once loaded is never taken out. What an earlier page loaded, and the client components' CSS that [fetching a link ahead](links.md#fetching-the-next-page-ahead) loaded, apply to every page the tab moves to, until a document loads.
+- The order among the client components' stylesheets is not guaranteed. A static file lists them in the order the render named them, and a client navigation appends each as it loads, so no override between two of them may depend on it.
+- Under a server, a client component a prop only holds in a `Map`, a `Set`, a promise, an iterator, an async iterable or a `ReadableStream`, and nothing renders, has its CSS and JS linked in no HTML but that of the request that first loads its module in the process. The browser loads them once it reads the payload.
 - No route file receives the request as a prop. Read it with `cookies()` and `requestHeaders()` (server mode).
 
 ### Errors
@@ -81,6 +84,7 @@ Answers every pathname nothing below its directory answered, under 404, and is w
 
 - It receives its layouts' params as strings.
 - Under static mode only one may exist, written as `404.html`: `a static host answers every unknown URL from one file, so only one not-found.tsx can be represented — this table declares /*, /blog/*`.
+- `404.html` is written in the default locale, even from a `not-found.tsx` under `[locale]`. JavaScript then renders its client components in the locale the URL names, so a visitor without it reads the default locale's text whatever the URL.
 
 ## `redirect.ts`
 

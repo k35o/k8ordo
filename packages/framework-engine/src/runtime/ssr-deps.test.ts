@@ -598,7 +598,7 @@ describe('the HTML of a streamed document', () => {
 
   // server は props の入れ物の中を歩かないので、その中にしかない部品は、
   // プロセスで初めてそのモジュールを読む要求の HTML にしか link されない。
-  // docs の「保証しないこと」に書いた範囲
+  // packages/framework/docs/references/routes.md の page.tsx に書いた範囲
   it('links, on /contained, what only a prop’s containers hold where its process first loads it, and nowhere after', async () => {
     const [cold, loaded] = await twice('/contained');
     const sheets = containedSheets(manifest(), loaded.html);
