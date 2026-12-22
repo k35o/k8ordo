@@ -16,16 +16,16 @@ description: |
 # @k8ordo/ui Design Skill
 
 The design itself lives in the `docs/` the library ships on npm — that is the
-single source of truth. This skill only bridges to it; it holds no guidance of
-its own.
+single source of truth. This skill bridges to it and adds only the rules under
+"What this skill adds".
 
 ## Steps
 
 1. **Read first**: `packages/ui/docs/GUIDE.md`
    (outside this repository: `node_modules/@k8ordo/ui/docs/GUIDE.md`)
 2. From the "Reference" list at the end of GUIDE.md, follow **only what the
-   task actually needs**. Token values, component props, hooks, and generative
-   UI all live there.
+   task actually needs**. Token values, component props, and generative UI all
+   live there.
 3. When unsure, check the work against "Anti-patterns: avoiding AI slop" in
    `references/design.md`.
 

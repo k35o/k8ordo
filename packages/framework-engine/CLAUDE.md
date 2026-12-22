@@ -426,7 +426,7 @@ pnpm check         # check:write to auto-fix
   import the optional peer. Every other cookie stays out: a seed is written
   into the HTML and the payload, and a session cookie there is one any
   script reads. Under `mode: 'static'` there is no request and no seed, so a
-  file shows the defaults, as before. `runtime/request-seed.test.ts` builds
+  file shows the defaults. `runtime/request-seed.test.ts` builds
   `fixtures/request-seed/` in both modes.
 - **A tree carries the pathname it is the page of.** `Applied` holds it
   beside the tree (normalized, in the URL's terms; `null` in the HTML
@@ -620,10 +620,9 @@ pnpm check         # check:write to auto-fix
   spend it before the component sees it; a Map, a Set, a promise and an
   async iterable could be walked, and are not. So a server, which links
   only what the walk and the render read, links an element only such a
-  container holds where its module first loads in the process (`apps/docs`
-  lists it as not guaranteed). A server walks with `'follow'`: it waits
-  only for the client components named in what has arrived, and walks a
-  row still on its way once it arrives, in a
+  container holds where its module first loads in the process. A server
+  walks with `'follow'`: it waits only for the client components named in
+  what has arrived, and walks a row still on its way once it arrives, in a
   continuation that inherits the request and runs before React renders
   what waited for the row, so its links come first — a stylesheet as a
   preload, React adding none once the shell is out. Waiting for such a row
@@ -1050,8 +1049,7 @@ pnpm check         # check:write to auto-fix
   closed"). `noticeCancel` (`runtime/cancel.ts`) wraps the payload and the
   HTML so the cancel is told first: the RSC render's controller is aborted,
   which its `onError` already ignores, and the SSR render's `onError` stays
-  quiet. A render that failed while its reader was still there is reported
-  as before.
+  quiet. A render that failed while its reader was still there is reported.
 - **The RSC plugin's own warning is dropped.** It imports every
   `'use server'` module dynamically (`virtual:vite-rsc/server-references`),
   so a Server Component importing an action warns
