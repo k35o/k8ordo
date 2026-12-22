@@ -1239,6 +1239,7 @@ src/
   runtime/client-files.ts    a static build's list of the files each page loads beyond its payload, linked ahead of it
   runtime/revealed.ts        when every streamed boundary is on screen
   runtime/head-scripts.ts    the head's inline scripts, moved ahead of its stylesheets
+  runtime/bytes.ts           the bytes held back and those that came after, as one array
   runtime/client-ready.ts    when the client components a payload's trees name have loaded, each element walked handed on
   runtime/recover.tsx        a failed client render falls back to a document load
   runtime/reload.ts          location.reload, the one seam a test can watch

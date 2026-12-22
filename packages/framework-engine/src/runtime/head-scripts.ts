@@ -1,3 +1,5 @@
+import { joined } from './bytes';
+
 /** An element written in `<head>`: its name, where it is, its attributes. */
 type Element = {
   readonly name: string;
@@ -203,13 +205,6 @@ export const scriptsBeforeStylesheets = (
   return typeof again === 'string' || 'opensAt' in again
     ? moved
     : withFrameworkFirst(moved, again, framework);
-};
-
-const joined = (held: Uint8Array, chunk: Uint8Array): Uint8Array => {
-  const bytes = new Uint8Array(held.length + chunk.length);
-  bytes.set(held);
-  bytes.set(chunk, held.length);
-  return bytes;
 };
 
 /**
