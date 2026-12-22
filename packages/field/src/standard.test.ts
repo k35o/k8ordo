@@ -217,6 +217,16 @@ describe('the JSON Schema of each kind', () => {
     },
   );
 
+  it.each(['a--b&&c', String.raw`\[--`, String.raw`[&\-&]`])(
+    'keeps the pattern %s, whose doubled signs are no operator of a class',
+    (pattern) => {
+      expect(input(field.string({ pattern }))).toStrictEqual({
+        type: 'string',
+        pattern: `^(?:${pattern})$`,
+      });
+    },
+  );
+
   it('keeps both patterns of an email that declares its own', () => {
     expect(
       input(field.email({ pattern: String.raw`.+@example\.com` })),

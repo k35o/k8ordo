@@ -103,9 +103,11 @@ const TIME_PATTERNS = {
 
 // JSON Schema の検証器は pattern を u フラグで読む。v だけの書き方は構文エラーに
 // なるか、クラスの中の && と -- のように別の意味で通ってしまう
-const V_OPERATOR = /\[(?:\\.|[^\\\]])*(?:&&|--)/u;
+const ESCAPE = /\\./gsu;
+// 入れ子のクラスは u では閉じ括弧が余って構文エラーになるので、[ をまたいで探さない
+const V_OPERATOR = /\[[^[\]]*(?:&&|--)/u;
 const meansTheSameWithU = (pattern: string): boolean => {
-  if (V_OPERATOR.test(pattern)) return false;
+  if (V_OPERATOR.test(pattern.replaceAll(ESCAPE, '_'))) return false;
   try {
     return new RegExp(pattern, 'u').unicode;
   } catch {
