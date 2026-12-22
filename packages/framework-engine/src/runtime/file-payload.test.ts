@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 
 import { buildFixture } from '../../fixtures/build';
 import type { BuiltFixture } from '../../fixtures/build';
+import { payloadIn, payloadScriptsIn } from '../../fixtures/written-payload';
 
 let built: BuiltFixture | undefined;
 
@@ -35,5 +36,31 @@ describe('the payload a document written into a file was rendered from', () => {
     const asked = await handler(new Request('https://k8ordo.test/index.rsc'));
 
     expect(payloadOf(asked)).toBeUndefined();
+  });
+
+  it('is written into that document in one script, however many chunks it was rendered in', async () => {
+    const { handler } = built as BuiltFixture;
+    const asked = await handler(
+      new Request('https://k8ordo.test/long/index.rsc'),
+    );
+    const document = await handler(new Request('https://k8ordo.test/long'));
+
+    expect(
+      (await Array.fromAsync(asked.body as ReadableStream<Uint8Array>)).length,
+    ).toBeGreaterThan(1);
+    expect(payloadScriptsIn(await document.text())).toHaveLength(1);
+  });
+
+  it('is what the scripts of that document read back as, byte for byte, with bytes in it that are not text', async () => {
+    const { handler, payloadOf } = built as BuiltFixture;
+    const document = await handler(new Request('https://k8ordo.test/bytes'));
+    const payload = payloadOf(document) as ArrayBuffer;
+
+    expect(() =>
+      new TextDecoder('utf-8', { fatal: true }).decode(payload),
+    ).toThrow(TypeError);
+    expect(payloadIn(await document.text())).toStrictEqual(
+      new Uint8Array(payload),
+    );
   });
 });
