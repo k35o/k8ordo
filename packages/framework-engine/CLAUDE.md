@@ -601,10 +601,9 @@ pnpm check         # check:write to auto-fix
   spend it before the component sees it; a Map, a Set, a promise and an
   async iterable could be walked, and are not. So a server, which links
   only what the walk and the render read, links an element only such a
-  container holds where its module first loads in the process (`apps/docs`
-  lists it as not guaranteed). A server walks with `'follow'`: it waits
-  only for the client components named in what has arrived, and walks a
-  row still on its way once it arrives, in a
+  container holds where its module first loads in the process. A server
+  walks with `'follow'`: it waits only for the client components named in
+  what has arrived, and walks a row still on its way once it arrives, in a
   continuation that inherits the request and runs before React renders
   what waited for the row, so its links come first — a stylesheet as a
   preload, React adding none once the shell is out. Waiting for such a row
