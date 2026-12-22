@@ -499,7 +499,7 @@ type MappedPart =
 
 Order is preserved. `step-start`, `custom`, and `reasoning-file` parts are skipped.
 
-Render each part as its own row under `Message.Root` — the children stack in a column. Files and sources read better as one list each, so pull them out with `filter` and skip them in the loop.
+Render each part as its own row under `Message.Root` — the children stack in a column. Files and sources read better as one list each, so pull them out with `filter` and skip them in the loop. Set `isStreaming` on `Response` only for the text still arriving: the last text part of the last message, while `chat.status` is `'streaming'`.
 
 ```tsx
 'use client';
@@ -529,6 +529,9 @@ function ChatMessage({ message, chat }: { message: UIMessage; chat: Chat }) {
   const text = parts
     .map((part) => (part.kind === 'text' ? part.text : ''))
     .join('');
+  const lastTextIndex = parts.findLastIndex((part) => part.kind === 'text');
+  const isStreaming =
+    chat.status === 'streaming' && message === chat.messages.at(-1);
   const isUser = message.role === 'user';
 
   return (
@@ -557,7 +560,9 @@ function ChatMessage({ message, chat }: { message: UIMessage; chat: Chat }) {
         if (part.kind === 'text') {
           return (
             <Message.Content key={key}>
-              <Response>{part.text}</Response>
+              <Response isStreaming={isStreaming && i === lastTextIndex}>
+                {part.text}
+              </Response>
             </Message.Content>
           );
         }
