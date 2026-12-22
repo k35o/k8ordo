@@ -426,7 +426,7 @@ pnpm check         # check:write to auto-fix
   import the optional peer. Every other cookie stays out: a seed is written
   into the HTML and the payload, and a session cookie there is one any
   script reads. Under `mode: 'static'` there is no request and no seed, so a
-  file shows the defaults, as before. `runtime/request-seed.test.ts` builds
+  file shows the defaults. `runtime/request-seed.test.ts` builds
   `fixtures/request-seed/` in both modes.
 - **A tree carries the pathname it is the page of.** `Applied` holds it
   beside the tree (normalized, in the URL's terms; `null` in the HTML
@@ -539,6 +539,25 @@ pnpm check         # check:write to auto-fix
   `runtime/entry.ssr.tsx` injects the RSC stream into the HTML and
   `runtime/entry.browser.tsx` reads it back; nothing refetches on load, which
   is what lets a prerendered `404.html` come alive.
+- **A file carries its payload in one script.** `rsc-html-stream` writes a
+  script per chunk of the payload, and a file's policy names each inline
+  script by its hash, which no compression shrinks: the largest page of
+  `apps/docs` had 296 of them. Under `'static'` the payload has been read to
+  its end before the HTML render starts, so there is nothing to gain by
+  writing it in parts, and `renderHtml` hands it over through
+  `joinedTextStream` (`runtime/joined-text.ts`), which joins every run of
+  chunks that are text. A chunk that is not (Flight writes a typed array as
+  its own bytes) stays a script of its own: the library writes such a chunk
+  whole as base64, so the text joined to it would swell with it, and spreads
+  it into one argument per byte, which throws past about 120 KB. The library
+  also holds a character cut at the end of a chunk back for the next one,
+  and loses it when that one is not text, so its bytes go ahead of the chunk
+  that is not. A server writes every chunk as it renders.
+  `runtime/joined-text.test.ts` holds that nothing is lost wherever a payload
+  is cut, `runtime/file-payload.test.ts` that a built page has one script and
+  that one with bytes in its payload reads back whole, and
+  `runtime/streaming.test.ts` that a server sends the payload ahead of what
+  the page still waits for.
 - **Both entries render the same root.** `useId` derives an id from where
   its component sits among its siblings all the way up, and hydration keeps
   the HTML's attributes, so a sibling of the application only one entry
@@ -601,10 +620,9 @@ pnpm check         # check:write to auto-fix
   spend it before the component sees it; a Map, a Set, a promise and an
   async iterable could be walked, and are not. So a server, which links
   only what the walk and the render read, links an element only such a
-  container holds where its module first loads in the process (`apps/docs`
-  lists it as not guaranteed). A server walks with `'follow'`: it waits
-  only for the client components named in what has arrived, and walks a
-  row still on its way once it arrives, in a
+  container holds where its module first loads in the process. A server
+  walks with `'follow'`: it waits only for the client components named in
+  what has arrived, and walks a row still on its way once it arrives, in a
   continuation that inherits the request and runs before React renders
   what waited for the row, so its links come first — a stylesheet as a
   preload, React adding none once the shell is out. Waiting for such a row
@@ -1031,8 +1049,7 @@ pnpm check         # check:write to auto-fix
   closed"). `noticeCancel` (`runtime/cancel.ts`) wraps the payload and the
   HTML so the cancel is told first: the RSC render's controller is aborted,
   which its `onError` already ignores, and the SSR render's `onError` stays
-  quiet. A render that failed while its reader was still there is reported
-  as before.
+  quiet. A render that failed while its reader was still there is reported.
 - **The RSC plugin's own warning is dropped.** It imports every
   `'use server'` module dynamically (`virtual:vite-rsc/server-references`),
   so a Server Component importing an action warns
@@ -1239,6 +1256,8 @@ src/
   runtime/client-files.ts    a static build's list of the files each page loads beyond its payload, linked ahead of it
   runtime/revealed.ts        when every streamed boundary is on screen
   runtime/head-scripts.ts    the head's inline scripts, moved ahead of its stylesheets
+  runtime/joined-text.ts     a payload's chunks that are text, joined for a file to carry in one script
+  runtime/bytes.ts           the bytes held back and those that came after, as one array
   runtime/client-ready.ts    when the client components a payload's trees name have loaded, each element walked handed on
   runtime/recover.tsx        a failed client render falls back to a document load
   runtime/reload.ts          location.reload, the one seam a test can watch
@@ -1281,6 +1300,8 @@ fixtures/
                              dist-static/ — from this package's source, and
                              imports the handler it wrote; or serves it with
                              vite dev
+  written-payload.ts         the scripts a document carries its payload in,
+                             and the bytes the browser reads out of them
   bare-not-found/src/routes/  an application with no not-found.tsx, which
                              runtime/not-found.test.ts opens in each engine
   redirect-beside-literal/src/routes/  a [slug]/redirect.ts beside about/page.tsx,
@@ -1336,8 +1357,10 @@ fixtures/
   form-state/src/routes/     a form whose Server Action returns a client
                              component, which runtime/form-state.test.ts
                              posts without JavaScript
-  file-payload/src/routes/   one page, which runtime/file-payload.test.ts
-                             builds into files and asks for its document
+  file-payload/src/routes/   a page, one whose payload takes many chunks, and
+                             one handing a client component bytes that are
+                             not text, which runtime/file-payload.test.ts
+                             builds into files and asks for their documents
   client-routes/src/routes/  a page, a not-found.tsx and a layout that are
                              each a 'use client' module, and a page that
                              re-exports one, each saying whether it was

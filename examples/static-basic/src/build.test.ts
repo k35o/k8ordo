@@ -299,7 +299,7 @@ describe('the static build', () => {
       );
       const inline = inlineScriptsIn(html);
       // color-scheme と密度と、書き込んだペイロード
-      expect(inline.length).toBeGreaterThanOrEqual(3);
+      expect(inline).toHaveLength(3);
       for (const source of inline) {
         expect(policy).toContain(
           `'sha256-${createHash('sha256').update(source).digest('base64')}'`,
