@@ -34,7 +34,7 @@ Joins the `BroadcastChannel` called `name` while the component is mounted.
 - Without `onMessage`, arriving messages are ignored and `parse` is not called. A tab that only sends still passes `parse`, which is where `T` comes from.
 - A new `name` leaves the old channel and joins the new one. Unmounting leaves it.
 - A message goes through the structured clone. A value that cannot be cloned makes `post` throw the browser's `DataCloneError`.
-- What is kept across loads, and followed in every tab, belongs in a local state of `@k8ordo/state`, not here.
+- A message sent before a tab joins never reaches it, since nothing is kept. What is kept across loads, and followed in every tab, belongs in a local state of `@k8ordo/state`, not here.
 
 ### Example
 

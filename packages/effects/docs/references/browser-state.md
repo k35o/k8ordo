@@ -12,6 +12,7 @@ Returns `navigator.onLine`, following its `online` and `offline` events.
 
 ### Behavior
 
+- `true` means the browser is on a network, not that a server can be reached. No request is sent to find out.
 - On the server and while hydrating it is `true`, then the browser's value, so hydration never mismatches. A component mounted later reads the browser's value from its first render.
 - Under a hidden `<Activity>` it stops listening, and reads the current value when shown again.
 

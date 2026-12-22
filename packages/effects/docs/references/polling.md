@@ -32,6 +32,7 @@ Nothing.
 - A rejection, or a throw inside `poll`, stops polling and is thrown in the next render, to the nearest error boundary. To keep polling after a failure, catch it inside `poll` and resolve to a delay.
 - In development under `<StrictMode>`, `poll` is called twice on mount, and the first call's `signal` is already aborted.
 - Under a hidden `<Activity>` the call in flight is aborted, and polling starts again at once when it is shown.
+- A hidden tab does not stop it: `poll` keeps being called, as often as the browser lets a background tab's timers run. To pause it there, pass `null` as `key`.
 
 ### Errors
 
