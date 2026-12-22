@@ -42,7 +42,7 @@ export type Rendering = {
   readonly shell?: boolean;
   /**
    * A script the framework puts in `<head>` changes `<html>` before
-   * hydration — a colour scheme's class — so the `<html>` the outermost
+   * hydration — a colour scheme's attribute — so the `<html>` the outermost
    * file returns is hydrated with `suppressHydrationWarning`.
    */
   readonly rewritesHtml?: boolean;
