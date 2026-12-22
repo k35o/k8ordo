@@ -402,8 +402,9 @@ The site's Japanese reads like k8o's blog (`k35o/k8o`,
 `apps/main/src/content/blog/*/article.mdx`); read two or three of
 `@k8ordo/state`'s pages before writing one. Concretely:
 
-- です/ます. One fact per sentence, at most two 読点. A clause stays short:
-  about 26 characters on a landing and 36 on a ガイド page.
+- です/ます. One fact per sentence, at most two 読点: a sentence that needs a
+  third is split in two. A clause is short enough to read in one pass, and
+  shorter on a landing than on a ガイド page.
 - Body text wraps between any two characters, and `line-break: strict`
   keeps punctuation, small kana and ー off the start of a line. A heading or
   a lead goes through `<Phrases>`, which wraps only between phrases (BudouX);
@@ -422,8 +423,9 @@ The site's Japanese reads like k8o's blog (`k35o/k8o`,
   クリーンアップ, never 片付ける; reject for a Promise. The person using the
   page is ユーザー, never 訪問者, and the one building the application is
   開発者. 現在の, never 今の.
-- None of the stock phrases: 「〜なら〜で足ります」「〜に向いています」
-  「重要なのは」「することができる」「このページでは〜を説明します」.
+- None of the stock phrases, which read as machine-written:
+  「〜なら〜で足ります」「〜に向いています」「重要なのは」「することができる」
+  「このページでは〜を説明します」.
 - No space between Japanese and Latin letters, digits, or inline code. List
   words with 、 or と, never 中黒 (・). No bold, tables or dashes in prose.
 - Titles are short noun phrases, never a sentence or a slogan, and carry no
