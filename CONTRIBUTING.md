@@ -26,17 +26,18 @@ pnpm build:examples     # Build all examples
 pnpm test               # Run all tests
 pnpm test:examples      # Run the examples' tests, which build what they read
 pnpm typecheck          # Type check all packages
-pnpm check              # Lint/format check (Oxlint/Oxfmt via vp), then the three checks below
-pnpm check:write        # Lint/format check with auto-fix
+pnpm check              # Lint/format check (Oxlint/Oxfmt via vp, better-css-modules), the three checks below, then the README peer tables
+pnpm check:write        # Lint/format check with auto-fix, and the peer tables rewritten
 pnpm check:no-polyfills # Fail if a polyfill dependency has crept in
 pnpm check:peer-copies  # Fail if a peer shared with @k8ordo/* resolves to two copies
 pnpm check:principles   # Fail if a package breaks a rule between packages
 ```
 
-`check:no-polyfills` guards one half of the shared discipline: k8ordo assumes
-Baseline _newly available_ and carries no polyfills. Checking Baseline _usage_ would take a linter
-of its own (JS and CSS both), so the dependency check is what CI can enforce
-today.
+`check:no-polyfills` guards the dependency half of the shared discipline: k8ordo
+assumes Baseline _newly available_ and carries no polyfills. The other half, what
+the code uses, is held by the lint in `pnpm check`: the `baseline` preset of
+`@k8ordo/lint` for JavaScript, HTML and SVG, and better-css-modules' `baseline`
+rule for CSS.
 
 Every browser test — Vitest browser mode, and the tests that open a built
 application with Playwright — runs in Chromium, Firefox, and WebKit. `pnpm test`
@@ -57,11 +58,12 @@ pnpm test -- --project=components  # Component tests only (Storybook stories)
 
 ## Adding a component to `@k8ordo/ui`
 
-Components live under a category directory (`buttons`, `form`, `overlays`, …) in `packages/ui/src/components/` and follow a 3-file pattern:
+Components live under a category directory (`buttons`, `form`, `overlays`, …) in `packages/ui/src/components/` and follow a 4-file pattern:
 
 ```
 src/components/<category>/<name>/
   <name>.tsx            # Implementation
+  <name>.module.css     # Its styles
   <name>.stories.tsx    # Storybook stories (these ARE the component tests)
   index.ts              # Re-export: export { ComponentName } from './<name>';
 ```
@@ -88,7 +90,7 @@ Any pull request that changes a package's public API must update, **in the same 
 
 ## Testing `@k8ordo/ui`: writing a story is writing a test
 
-Component tests use Storybook stories as fixtures via `@storybook/addon-vitest`: every story runs as a Vitest browser-mode test in headless Chromium, Firefox, and WebKit (the `components` test project). There are no separate component test files — cover the states you want guaranteed with stories, and use `play` functions for interaction behavior.
+Component tests use Storybook stories as fixtures via `@storybook/addon-vitest`: every story runs as a Vitest browser-mode test in headless Chromium, Firefox, and WebKit (the `components` test project). Cover the states you want guaranteed with stories, and use `play` functions for interaction behavior. Only what a play cannot check gets a test file beside the component: `<name>.test.tsx` for real input, such as `:hover` or the browser's own Escape (the `form` project, which runs the files under `form`, `buttons`, `overlays` and `_internal`; add another category to its `include` in `packages/ui/vite.config.ts` first), and `<name>.no-js.test.tsx` for the page before it hydrates (the `no-js` project).
 
 The a11y addon (`@storybook/addon-a11y`) checks every story with `a11y: { test: 'error' }`, so accessibility violations fail the test run.
 
@@ -117,7 +119,7 @@ The published Storybook is part of the docs site: the docs build (`pnpm --filter
 
 ## CI
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request into `main`: lint and format, type checking, packaging (`check:package`), the design-token and prop checks, the docs site build, and the tests. Package tests and example tests run in separate jobs per engine — `Tests (chromium)`, `Tests (firefox)`, and the same for `Examples` — so waiting for three engines takes no longer than waiting for one. WebKit's package tests are split once more, into `Tests (webkit 1/2)` and `Tests (webkit 2/2)` (Vitest's `--shard`): WebKit keeps every iframe Vitest removes until the page closes, so its memory grows with each test file, and running every file in one job exhausts the runner's memory and crashes the page.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request into `main`: lint and format, type checking, packaging (`check:package`), the component prop check (`check:props`), the docs site build, and the tests. Package tests and example tests run in separate jobs per engine — `Tests (chromium)`, `Examples (firefox)` and so on — so waiting for three engines takes no longer than waiting for one. Firefox's and WebKit's package tests are split once more, into two jobs each, such as `Tests (webkit 1/2)` and `Tests (webkit 2/2)` (Vitest's `--shard`). WebKit keeps every iframe Vitest removes until the page closes, so its memory grows with each test file, and running every file in one job exhausts the runner's memory and crashes the page. Firefox spends close to three times Chromium's CPU on the same tests, and one job's worth runs out of the runner's CPU.
 
 Pull requests that pass on their own can still break `main` together, so a push to `main` runs the same workflow again, as the first stage of the release workflow. A push to `main` does not start `ci.yml` by itself; its results are under **Release**.
 
