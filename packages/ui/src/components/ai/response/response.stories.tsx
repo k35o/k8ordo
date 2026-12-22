@@ -37,6 +37,18 @@ export const IncompleteWhileStreaming = meta.story({
     children: '生成中のテキスト。**強調はまだ閉じて',
     isStreaming: true,
   },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('強調はまだ閉じて')).toBeVisible();
+  },
+});
+
+export const UnclosedMarkersWhenFinished = meta.story({
+  args: { children: 'Pythonでは **kwargs と書きます。' },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText('Pythonでは **kwargs と書きます。'),
+    ).toBeVisible();
+  },
 });
 
 const parsed: string[] = [];
@@ -75,6 +87,39 @@ export const ParseOnlyGrowingReply = meta.story({
 
     await expect(parsed).toContain('次の返答が届いています。');
     await expect(parsed).not.toContain('前の返答です。');
+  },
+});
+
+const FinishingReply: FC = () => {
+  const [isStreaming, setIsStreaming] = useState(true);
+  return (
+    <>
+      <Response isStreaming={isStreaming}>読んでいる返答です。</Response>
+      <p>{isStreaming ? '返答中' : '返答済み'}</p>
+      <button
+        onClick={() => {
+          setIsStreaming(false);
+        }}
+        type="button"
+      >
+        返答が終わる
+      </button>
+    </>
+  );
+};
+
+export const KeepSelectionWhenFinished = meta.story({
+  render: () => <FinishingReply />,
+  play: async ({ canvas }) => {
+    const paragraph = canvas.getByText('読んでいる返答です。');
+    getSelection()?.selectAllChildren(paragraph);
+
+    // userEvent で押すとボタンにフォーカスが移り、WebKit ではそれで選択が外れる
+    canvas.getByRole('button', { name: '返答が終わる' }).click();
+    await canvas.findByText('返答済み');
+
+    await expect(paragraph).toBeInTheDocument();
+    await expect(getSelection()?.toString()).toBe('読んでいる返答です。');
   },
 });
 

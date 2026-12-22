@@ -83,8 +83,9 @@ export const Response: FC<Props> = ({
       <Streamdown
         className={styles.markdown}
         linkSafety={linkSafety}
-        mode={isStreaming ? 'streaming' : 'static'}
-        parseIncompleteMarkdown
+        // static に切り替えると、返答が終わったときに要素が作り直される
+        mode="streaming"
+        parseIncompleteMarkdown={isStreaming}
         portal={portal}
         translations={mergedTranslations}
         {...rest}

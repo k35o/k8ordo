@@ -373,8 +373,10 @@ import { Response } from '@k8ordo/ui/ai/response';
 Props:
 
 - `children`: string (the Markdown, required)
-- `isStreaming`: boolean
-- Every other streamdown prop (`translations`, `controls`, `linkSafety`, `plugins`, `components`, `urlTransform`, `dir`, …) passes straight through. The library owns `className`, `mode` (`mode` is derived from `isStreaming`) and `portal`: the confirmation dialog and a table's full screen open inside the `Response`, where its styles reach them
+- `isStreaming`: boolean (`true` only while this text is still arriving)
+- Every other streamdown prop (`translations`, `controls`, `linkSafety`, `plugins`, `components`, `urlTransform`, `dir`, …) passes straight through. The library owns `className` and `mode`, sets `parseIncompleteMarkdown` from `isStreaming`, and owns `portal`: the confirmation dialog and a table's full screen open inside the `Response`, where its styles reach them
+
+While `isStreaming`, Markdown left open, such as a `**` without its closing pair, is drawn as if it were closed. When it turns `false`, the text is drawn as written, in the same elements, so a selection in it survives the end of the reply.
 
 A finished reply is not parsed again while the next one arrives. Define `components` outside the component that draws the reply: a function created on every render makes streamdown parse every finished reply again.
 
