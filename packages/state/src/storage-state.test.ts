@@ -59,6 +59,14 @@ describe('defineLocalState', () => {
       /^defineLocalState: local field "open" is a record, which a state never holds$/u,
     );
     expect(() =>
+      defineLocalState('union-local', {
+        // @ts-expect-error nor a union, which has no value to start from
+        fields: { target: field.union('kind', { a: field.object({}) }) },
+      }),
+    ).toThrow(
+      /^defineLocalState: local field "target" is a union, which a state never holds$/u,
+    );
+    expect(() =>
       defineLocalState('unknown-local', {
         // @ts-expect-error nor what it could not check
         fields: { draft: field.object({ body: field.unknown() }) },

@@ -63,6 +63,45 @@ describe('the value types builders declare', () => {
     > | null>();
   });
 
+  it('types a union as its variants, told apart by the key', () => {
+    const target = field.union('kind', {
+      text: field.object({ quote: field.string(), at: field.integer() }),
+      block: field.object({ label: field.string() }),
+    });
+    type Target = ValueOf<typeof target>;
+    expectTypeOf<Target>().toEqualTypeOf<
+      | { kind: 'text'; quote: string; at: number | undefined }
+      | { kind: 'block'; label: string }
+    >();
+    expectTypeOf<Extract<Target, { kind: 'block' }>>().toEqualTypeOf<{
+      kind: 'block';
+      label: string;
+    }>();
+
+    const held = field.object({
+      one: field.nullable(target),
+      all: field.list(target),
+    });
+    expectTypeOf<ValueOf<typeof held>>().toEqualTypeOf<{
+      one: Target | null;
+      all: Target[];
+    }>();
+  });
+
+  it('types a union whose variants share an object by each name', () => {
+    const text = field.object({ line: field.string() });
+    const block = field.union('tag', {
+      img: field.object({ alt: field.string() }),
+      h1: text,
+      p: text,
+    });
+    expectTypeOf<ValueOf<typeof block>>().toEqualTypeOf<
+      | { tag: 'img'; alt: string }
+      | { tag: 'h1'; line: string }
+      | { tag: 'p'; line: string }
+    >();
+  });
+
   it('types an unknown as unknown, required or not', () => {
     const body = field.record(field.unknown());
     expectTypeOf<ValueOf<typeof body>>().toEqualTypeOf<
@@ -337,6 +376,33 @@ describe('what the types refuse', () => {
     ).toThrow(/^field\.record: takes no "required"$/u);
   });
 
+  it('refuses a variant that is not an object, or declares the key itself', () => {
+    expect(() =>
+      // @ts-expect-error a string has no key to be told apart by
+      field.union('kind', { a: field.string() }),
+    ).toThrow(
+      /^field\.union: variant "a" is field\.string\(\), and each is a field\.object\(\)$/u,
+    );
+    expect(() =>
+      field.union('kind', {
+        // @ts-expect-error the name of the variant is the value of kind
+        a: field.object({ kind: field.enum(['a']) }),
+      }),
+    ).toThrow(
+      /^field\.union: variant "a" declares "kind", whose value is the variant's name$/u,
+    );
+  });
+
+  it('refuses a union of nothing, and options a union does not take', () => {
+    expect(() => field.union('kind', {})).toThrow(
+      /^field\.union: needs at least one variant$/u,
+    );
+    expect(() =>
+      // @ts-expect-error a union is refused when absent, required or not
+      field.union('kind', { a: field.object({}) }, { required: true }),
+    ).toThrow(/^field\.union: takes no "required"$/u);
+  });
+
   it('refuses to wrap an unknown, which takes null and an absent value already', () => {
     // @ts-expect-error null is an unknown value
     expect(() => field.nullable(field.unknown())).toThrow(
@@ -374,6 +440,14 @@ describe('what the types refuse', () => {
   it('leaves a record out of what a URL or a variable can spell', () => {
     // @ts-expect-error no string spells the keys of a record
     const scalar: Field<unknown, ScalarData> = field.record(field.string());
+    expect(scalar).toBeDefined();
+  });
+
+  it('leaves a union out of what a URL or a variable can spell', () => {
+    // @ts-expect-error no string spells an object
+    const scalar: Field<unknown, ScalarData> = field.union('kind', {
+      a: field.object({}),
+    });
     expect(scalar).toBeDefined();
   });
 

@@ -24,7 +24,9 @@ const unheld = (declared: FieldData): string | null => {
   if (kind === 'file' || kind === 'password') {
     return `is a ${kind}, which only a form's control is`;
   }
-  if (kind === 'record') return 'is a record, and a param is one string';
+  if (kind === 'record' || kind === 'union') {
+    return `is a ${kind}, and a param is one string`;
+  }
   if (kind === 'unknown') return 'is unknown, and a param is one string';
   if (kind === 'nullable') return 'is nullable, and a param is never null';
   if (kind === 'optional') return 'is optional, and a param is always there';

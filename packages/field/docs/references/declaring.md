@@ -10,7 +10,7 @@ const field: {
   number; integer;
   boolean; enum;
   date; time; datetime;
-  file; list; object; record; unknown;
+  file; list; object; record; union; unknown;
   nullable; optional;
 };
 ```
@@ -19,12 +19,12 @@ Each builder takes the kind's options and returns a `Field` whose value type fol
 
 ### Shared options
 
-| Name          | Type             | Description                                                                                                                                                                                                                |
-| ------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `default`     | the kind's value | What an absent value reads as. Not taken by `file`, `object`, `record` or `unknown`.                                                                                                                                       |
-| `required`    | `boolean`        | Refuses an absent value as `valueMissing`. Not taken by `list`, `object` or `record`.                                                                                                                                      |
-| `messages`    | `FieldMessages`  | The words a form shows, by flag: `{ rangeUnderflow: 'Pick 1 or more' }`. A value may be a function, such as `() => text({ … })` of `@k8ordo/i18n`, called where it is shown. Not taken by `object`, `record` or `unknown`. |
-| `description` | `string`         | What the value is, for whoever fills it in from a JSON Schema: `toStandardSchema` writes it there. Taken by every kind.                                                                                                    |
+| Name          | Type             | Description                                                                                                                                                                                                                         |
+| ------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default`     | the kind's value | What an absent value reads as. Not taken by `file`, `object`, `record`, `union` or `unknown`.                                                                                                                                       |
+| `required`    | `boolean`        | Refuses an absent value as `valueMissing`. Not taken by `list`, `object`, `record` or `union`.                                                                                                                                      |
+| `messages`    | `FieldMessages`  | The words a form shows, by flag: `{ rangeUnderflow: 'Pick 1 or more' }`. A value may be a function, such as `() => text({ … })` of `@k8ordo/i18n`, called where it is shown. Not taken by `object`, `record`, `union` or `unknown`. |
+| `description` | `string`         | What the value is, for whoever fills it in from a JSON Schema: `toStandardSchema` writes it there. Taken by every kind.                                                                                                             |
 
 ### Returns
 
@@ -32,7 +32,7 @@ A frozen object holding the options and `'~kind'`. `field.integer({ min: 1, defa
 
 ### Behavior
 
-- Absence depends on where a value comes from: to `read`, `undefined` and `null`; to `readText`, `undefined`, `''` for every kind but text, and an empty `File`. An absent value reads as `default`, else as the kind's empty value: `''` for text, `false` for a boolean, `[]` for a list, `{}` for a record, each field's own for an object, and `undefined` for the rest. A [`nullable`](lists-and-objects.md#fieldnullable) refuses an absent value instead, and an [`optional`](lists-and-objects.md#fieldoptional) reads it as `undefined`, whatever the kind, and `null` not as one.
+- Absence depends on where a value comes from: to `read`, `undefined` and `null`; to `readText`, `undefined`, `''` for every kind but text, and an empty `File`. An absent value reads as `default`, else as the kind's empty value: `''` for text, `false` for a boolean, `[]` for a list, `{}` for a record, each field's own for an object, and `undefined` for the rest. A [`union`](lists-and-objects.md#fieldunion) has none and is refused. A [`nullable`](lists-and-objects.md#fieldnullable) refuses an absent value instead, and an [`optional`](lists-and-objects.md#fieldoptional) reads it as `undefined`, whatever the kind, and `null` not as one.
 - `''` is a value for text, not absence. It reads as `''` even when there is a default.
 - The value type has no `undefined` when the kind has an empty value (text, boolean, list, object, record), or when there is a `default` or `required: true`.
 - Enum values and defaults are typed as literals without `as const`.

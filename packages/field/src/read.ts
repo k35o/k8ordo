@@ -11,6 +11,7 @@ import type {
   TextData,
   TimeData,
   TimeKind,
+  UnionData,
   UnknownData,
 } from './kinds';
 
@@ -20,7 +21,8 @@ export type Issue = {
   readonly flag: Flag;
   /**
    * The declaration that refused it, for wording the refusal: the one inside,
-   * for a nullable or an optional.
+   * for a nullable or an optional, and an enum of the variants for the key of
+   * a union.
    */
   readonly field: Exclude<FieldData, NullableData | OptionalData>;
 };
@@ -163,6 +165,7 @@ export const fallbackOf = (field: FieldData): unknown => {
       return null;
     case 'optional':
     case 'file':
+    case 'union':
     case 'unknown':
       return undefined;
     case 'record':
@@ -192,6 +195,7 @@ const firstOf = (field: FieldData, input: unknown, source: Source): unknown =>
   field['~kind'] !== 'list' &&
   field['~kind'] !== 'object' &&
   field['~kind'] !== 'record' &&
+  field['~kind'] !== 'union' &&
   Array.isArray(input)
     ? input[0]
     : input;
@@ -279,6 +283,7 @@ const checkScalar = (
     | ListData
     | ObjectData
     | RecordData
+    | UnionData
     | UnknownData
     | NullableData
     | OptionalData
@@ -342,6 +347,12 @@ const checkScalar = (
 const isRecord = (input: unknown): input is Readonly<Record<string, unknown>> =>
   typeof input === 'object' && input !== null && !Array.isArray(input);
 
+/** The key of a union, as the value it is read by. */
+export const tagOf = (
+  { variants }: UnionData,
+  values: readonly string[] = Object.keys(variants),
+): EnumData => ({ '~kind': 'enum', values, required: true });
+
 /** The items a list or a record keeps, each with its index or key. */
 const readItems = (
   item: ListData['item'],
@@ -355,6 +366,7 @@ const readItems = (
     const at = [...path, key];
     if (
       item['~kind'] !== 'object' &&
+      item['~kind'] !== 'union' &&
       item['~kind'] !== 'nullable' &&
       item['~kind'] !== 'unknown' &&
       isAbsent(item, each, source)
@@ -419,11 +431,30 @@ function readAt(
   }
   const fallback = (): unknown =>
     wrapper === undefined ? fallbackOf(field) : wrapper.fallback;
-  if (field['~kind'] === 'object') {
+  if (field['~kind'] === 'object' || field['~kind'] === 'union') {
     const record = isRecord(input) ? input : {};
     if (input !== undefined && input !== null && record !== input) {
       issues.push({ path, flag: 'typeMismatch', field });
-      if (wrapper !== undefined) return wrapper.fallback;
+      // どの変種か分からない値に、判別キーが無いとは重ねて言わない
+      if (wrapper !== undefined || field['~kind'] === 'union') {
+        return fallback();
+      }
+    }
+    if (field['~kind'] === 'union') {
+      const { key, variants } = field;
+      const tag = readAt(
+        tagOf(field),
+        record[key],
+        source,
+        [...path, key],
+        issues,
+      ) as string | undefined;
+      const variant = tag === undefined ? undefined : variants[tag];
+      if (variant === undefined) return fallback();
+      return {
+        [key]: tag,
+        ...(readAt(variant, record, source, path, issues) as object),
+      };
     }
     return Object.fromEntries(
       Object.entries(field.fields).map(([key, child]) => [
@@ -521,6 +552,7 @@ const spell = (field: FieldData, value: unknown): string | null => {
     case 'list':
     case 'object':
     case 'record':
+    case 'union':
     case 'unknown':
     case 'nullable':
     case 'optional':

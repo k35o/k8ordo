@@ -15,6 +15,8 @@ import type {
   TextKind,
   TimeData,
   TimeKind,
+  UnionData,
+  UnionOf,
   UnknownData,
   ValueOf,
   ValuesOf,
@@ -201,6 +203,30 @@ type RecordBuilder = <
   Omit<RecordData, 'item'> & { readonly item: F }
 >;
 
+// 判別キーの値は variants のキーが決める。中でも宣言すると、決める所が2つになる
+type Untagged<Key extends string, Variants> = {
+  readonly [Tag in keyof Variants]: Variants[Tag] extends {
+    readonly fields: Readonly<Record<Key, unknown>>;
+  }
+    ? 'a variant does not declare the key of its union, which its name is the value of'
+    : unknown;
+};
+
+type UnionBuilder = <
+  const Key extends string,
+  const Variants extends Readonly<Record<string, Field<unknown, ObjectData>>>,
+>(
+  key: Key,
+  variants: Variants & Untagged<Key, Variants>,
+  options?: { readonly description?: string },
+) => Field<
+  UnionOf<Key, Variants>,
+  Omit<UnionData, 'key' | 'variants'> & {
+    readonly key: Key;
+    readonly variants: Variants;
+  }
+>;
+
 type UnknownBuilder = <const Required extends boolean = false>(options?: {
   readonly required?: Required;
   readonly description?: string;
@@ -267,6 +293,7 @@ export type Builders = {
   readonly list: ListBuilder;
   readonly object: ObjectBuilder;
   readonly record: RecordBuilder;
+  readonly union: UnionBuilder;
   readonly unknown: UnknownBuilder;
   readonly nullable: NullableBuilder;
   readonly optional: OptionalBuilder;
@@ -290,6 +317,7 @@ const OPTIONS: Readonly<Record<FieldData['~kind'], readonly string[]>> = {
   list: ['default', 'min', 'max', 'messages', 'description'],
   object: ['description'],
   record: ['min', 'max', 'description'],
+  union: ['description'],
   unknown: ['required', 'description'],
   nullable: [],
   optional: [],
@@ -364,6 +392,27 @@ const refuseChoices = (
   }
 };
 
+const refuseVariants = (
+  { key, variants }: UnionData,
+  refuse: (problem: string) => never,
+): void => {
+  const named = Object.entries(variants);
+  if (named.length === 0) refuse('needs at least one variant');
+  for (const [name, variant] of named) {
+    const variantKind = kindOf(variant);
+    if (variantKind !== 'object') {
+      refuse(
+        `variant ${JSON.stringify(name)} is field.${variantKind}(), and each is a field.object()`,
+      );
+    }
+    if (Object.hasOwn(variant.fields, key)) {
+      refuse(
+        `variant ${JSON.stringify(name)} declares ${JSON.stringify(key)}, whose value is the variant's name`,
+      );
+    }
+  }
+};
+
 const refuseBounds = (
   declared: FieldData,
   refuse: (problem: string) => never,
@@ -431,6 +480,9 @@ const refuseBounds = (
     }
     case 'enum':
       refuseChoices(declared.values, refuse);
+      break;
+    case 'union':
+      refuseVariants(declared, refuse);
       break;
     case 'boolean':
     case 'file':
@@ -551,6 +603,17 @@ export const field: Builders = {
     item: RecordData['item'],
     options?: Readonly<Record<string, unknown>>,
   ): RecordData => define(options, { ...options, '~kind': 'record', item }),
+  union: (
+    key: string,
+    variants: UnionData['variants'],
+    options?: Readonly<Record<string, unknown>>,
+  ): UnionData =>
+    define(options, {
+      ...options,
+      '~kind': 'union',
+      key,
+      variants: { ...variants },
+    }),
   unknown: (options?: Readonly<Record<string, unknown>>): UnknownData =>
     define(options, { ...options, '~kind': 'unknown' }),
   nullable: (

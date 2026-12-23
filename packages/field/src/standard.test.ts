@@ -402,6 +402,60 @@ describe('the JSON Schema of each kind', () => {
     },
   );
 
+  it.each(['draft-2020-12', 'draft-07'])(
+    'describes each variant of a union with the value its key has in %s',
+    (dialect) => {
+      const { jsonSchema } = toStandardSchema(
+        field.union(
+          'kind',
+          {
+            text: field.object(
+              { quote: field.string({ required: true }) },
+              { description: 'A passage.' },
+            ),
+            block: field.object({ at: field.integer({ min: 0, max: 9 }) }),
+          },
+          { description: 'What is commented on.' },
+        ),
+      )['~standard'];
+      for (const schema of [
+        jsonSchema.input({ target: dialect }),
+        jsonSchema.output({ target: dialect }),
+      ]) {
+        expect(withoutDialect(schema)).toStrictEqual({
+          anyOf: [
+            {
+              type: 'object',
+              properties: {
+                kind: { type: 'string', enum: ['text'] },
+                quote: { type: 'string', minLength: 1 },
+              },
+              required: ['kind', 'quote'],
+              description: 'A passage.',
+            },
+            {
+              type: 'object',
+              properties: {
+                kind: { type: 'string', enum: ['block'] },
+                at: { type: 'integer', minimum: 0, maximum: 9 },
+              },
+              required: ['kind'],
+            },
+          ],
+          description: 'What is commented on.',
+        });
+      }
+    },
+  );
+
+  it('requires the key of a union on both sides', () => {
+    const declared = field.object({
+      target: field.union('kind', { a: field.object({}) }),
+    });
+    expect(input(declared).required).toStrictEqual(['target']);
+    expect(output(declared).required).toStrictEqual(['target']);
+  });
+
   it('says nothing of an unknown but its description, and asks for a required one', () => {
     const declared = field.object({
       body: field.unknown({ description: 'What was sent.' }),
@@ -961,6 +1015,33 @@ describe('the JSON Schema and validate agree', () => {
       narrower: [{ times: { a: '' } }, { times: { a: 'ab' }, counts: null }],
     },
     {
+      name: 'union',
+      declared: field.object({
+        target: field.union('kind', {
+          text: field.object({ quote: field.string({ required: true }) }),
+          block: field.object({ label: field.string({ minLength: 2 }) }),
+        }),
+        rest: field.list(
+          field.nullable(field.union('kind', { a: field.object({}) })),
+        ),
+      }),
+      values: [
+        { target: { kind: 'text', quote: 'a' } },
+        { target: { kind: 'text' } },
+        { target: { kind: 'text', label: 'ab' } },
+        { target: { kind: 'block', label: 'ab', quote: 1 } },
+        { target: { kind: 'block' } },
+        { target: { kind: 'block', label: 'a' } },
+        { target: { kind: 'image' } },
+        { target: {} },
+        { target: null },
+        { target: [] },
+        {},
+        { target: { kind: 'block' }, rest: [null, { kind: 'a', b: 1 }] },
+        { target: { kind: 'block' }, rest: [{ kind: 'b' }] },
+      ],
+    },
+    {
       name: 'unknown',
       declared: field.object({
         body: field.record(field.unknown()),
@@ -1128,6 +1209,36 @@ describe('the types', () => {
       type: string | undefined;
       note: string | null | undefined;
       range: { from: string } | undefined;
+    }>();
+  });
+
+  it('asks a caller for a union, its key and what its variant requires', () => {
+    const comment = toStandardSchema(
+      field.object({
+        target: field.union('kind', {
+          text: field.object({
+            quote: field.string({ required: true }),
+            at: field.integer(),
+          }),
+          block: field.object({ label: field.string() }),
+        }),
+      }),
+    );
+
+    type Target = InputType<typeof comment>['target'];
+    expectTypeOf<Extract<Target, { kind: 'text' }>>().branded.toEqualTypeOf<{
+      kind: 'text';
+      quote: string;
+      at?: number | undefined;
+    }>();
+    expectTypeOf<Extract<Target, { kind: 'block' }>>().branded.toEqualTypeOf<{
+      kind: 'block';
+      label?: string | undefined;
+    }>();
+    expectTypeOf<OutputType<typeof comment>>().toEqualTypeOf<{
+      target:
+        | { kind: 'text'; quote: string; at: number | undefined }
+        | { kind: 'block'; label: string };
     }>();
   });
 

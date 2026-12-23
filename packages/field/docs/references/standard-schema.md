@@ -36,7 +36,7 @@ An object with one key, `~standard`, which the library reads:
 - An issue's `message` is [`explain`](reading.md#explain)'s and its `path` is `read`'s. A declaration's `messages` are a form's, and are not used here.
 - `input` types and describes what a caller writes: a key is optional when leaving it out is accepted. `output` types and describes the value `validate` returns.
 - `null` stands for an absent value, as it does to `read`. Neither the input type nor the input schema offers it: leave the key out. In a [`nullable`](lists-and-objects.md#fieldnullable) it is a value, which both offer, and the key is required. An [`optional`](lists-and-objects.md#fieldoptional) refuses it, as its schema does.
-- A declaration's `description` is written in both schemas, at any depth: on the property of an object, the `items` of a list, the values of a record, and the object, the list or the record itself.
+- A declaration's `description` is written in both schemas, at any depth: on the property of an object, the `items` of a list, the values of a record, a variant of a union, and the object, the list, the record or the union itself.
 - `field.file()` validates a `File`, but has no JSON Schema.
 
 ### Targets
@@ -103,22 +103,23 @@ The input schema it advertises:
 
 ## The JSON Schema of each kind
 
-| Kind                        | JSON Schema                                                                                                                       |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `string`, `tel`, `password` | `string`, with `minLength`, `maxLength` and `pattern`. `required` gives a `minLength` of 1.                                       |
-| `email`                     | The same, with the `pattern` of HTML's e-mail definition. The input adds `format: 'email'`.                                       |
-| `url`                       | The same, with a `description`. The input adds `format: 'uri'`.                                                                   |
-| `number`, `integer`         | `number` or `integer`, with `minimum`, `maximum` and, where it means the same, `multipleOf`. An `integer` always has both bounds. |
-| `boolean`                   | `boolean`. `required` gives `const: true`, since `false` is refused.                                                              |
-| `enum`                      | `string`, or `number` for numbers, with `enum`.                                                                                   |
-| `date`                      | `string` with `format: 'date'` and a `pattern` of the calendar, leap years included.                                              |
-| `time`, `datetime`          | `string` with a `pattern`. No `format`: JSON Schema's `time` and `date-time` want an offset.                                      |
-| `list`                      | `array` with `items`, `minItems` and `maxItems`.                                                                                  |
-| `record`                    | `object` with the schema of its values as `additionalProperties`, `minProperties` and `maxProperties`.                            |
-| `nullable`                  | `anyOf` of the schema of what it wraps and `{ type: 'null' }`.                                                                    |
-| `unknown`                   | `{}`, which takes any value.                                                                                                      |
-| `optional`                  | The schema of what it wraps. Its key is not in `required`.                                                                        |
-| `object`                    | `object` with `properties` and `required`. Other keys are allowed, as `read` ignores them.                                        |
+| Kind                        | JSON Schema                                                                                                                                                |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `string`, `tel`, `password` | `string`, with `minLength`, `maxLength` and `pattern`. `required` gives a `minLength` of 1.                                                                |
+| `email`                     | The same, with the `pattern` of HTML's e-mail definition. The input adds `format: 'email'`.                                                                |
+| `url`                       | The same, with a `description`. The input adds `format: 'uri'`.                                                                                            |
+| `number`, `integer`         | `number` or `integer`, with `minimum`, `maximum` and, where it means the same, `multipleOf`. An `integer` always has both bounds.                          |
+| `boolean`                   | `boolean`. `required` gives `const: true`, since `false` is refused.                                                                                       |
+| `enum`                      | `string`, or `number` for numbers, with `enum`.                                                                                                            |
+| `date`                      | `string` with `format: 'date'` and a `pattern` of the calendar, leap years included.                                                                       |
+| `time`, `datetime`          | `string` with a `pattern`. No `format`: JSON Schema's `time` and `date-time` want an offset.                                                               |
+| `list`                      | `array` with `items`, `minItems` and `maxItems`.                                                                                                           |
+| `record`                    | `object` with the schema of its values as `additionalProperties`, `minProperties` and `maxProperties`.                                                     |
+| `nullable`                  | `anyOf` of the schema of what it wraps and `{ type: 'null' }`.                                                                                             |
+| `union`                     | `anyOf` of the `object` of each variant, whose key is an `enum` of its one name. There is no `type` beside the `anyOf`: the MCP SDK adds the one it needs. |
+| `unknown`                   | `{}`, which takes any value.                                                                                                                               |
+| `optional`                  | The schema of what it wraps. Its key is not in `required`.                                                                                                 |
+| `object`                    | `object` with `properties` and `required`. Other keys are allowed, as `read` ignores them.                                                                 |
 
 - The input schema carries `default`, unless the field is `required` and never reads it.
 - The input's `required` lists the keys whose absence is refused, a list with a `min` and no default, and a record with a `min`, included. The output's lists the keys that always hold a value: every key but one that can read as `undefined`.

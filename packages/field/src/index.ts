@@ -22,6 +22,8 @@ export type {
   TextKind,
   TimeData,
   TimeKind,
+  UnionData,
+  UnionOf,
   UnknownData,
   ValueOf,
   ValuesOf,
