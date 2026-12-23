@@ -37,12 +37,7 @@ import {
   isUnionTypeNode,
   isVariableDeclaration,
 } from 'typescript/ast';
-import type {
-  Node,
-  PropertySignatureDeclaration,
-  TypeAliasDeclaration,
-  TypeNode,
-} from 'typescript/ast';
+import type { Node, TypeAliasDeclaration, TypeNode } from 'typescript/ast';
 import {
   API,
   isUnionType,
@@ -116,7 +111,8 @@ const isUnderSrc = (node: Node): boolean => {
 const ownDeclarationsOf = (symbol: TsSymbol): Node[] =>
   symbol.declarations
     .map((handle) => handle.resolve(project))
-    .filter((node): node is Node => node !== undefined && isUnderSrc(node));
+    .filter((node) => node !== undefined)
+    .filter((node) => isUnderSrc(node));
 
 /**
  * A prop is ours when it is declared under `src/`; anything else is forwarded
@@ -235,17 +231,15 @@ const unionMembersOf = (node: TypeNode): string[] => {
 const declaredTypeStrings = (symbol: TsSymbol): string[] | null => {
   const own = ownDeclarationsOf(symbol);
   const first = symbol.declarations[0]?.resolve(project);
-  const declarations = (own.length > 0 ? own : first ? [first] : []).filter(
-    (node): node is PropertySignatureDeclaration =>
-      isPropertySignatureDeclaration(node),
+  const written = (own.length > 0 ? own : first ? [first] : []).flatMap(
+    (node) =>
+      isPropertySignatureDeclaration(node) && node.type ? [node.type] : [],
   );
-  if (declarations.length === 0) return null;
+  if (written.length === 0) return null;
 
-  const members = [
-    ...new Set(
-      declarations.flatMap((declaration) => unionMembersOf(declaration.type)),
-    ),
-  ].filter((member) => member !== 'undefined');
+  const members = [...new Set(written.flatMap(unionMembersOf))].filter(
+    (member) => member !== 'undefined',
+  );
   const allowed = members.filter((member) => member !== 'never');
   const types = allowed.length > 0 ? allowed : members;
   // A discriminant (`interactive: true` / `interactive?: false`) reads as the
