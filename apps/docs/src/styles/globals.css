@@ -56,11 +56,16 @@
 
 /*
  * フォントを読み込むのは利用側なので、そのトークンもここで定義する。
+ * --font-family-code で OS の等幅の書体を Noto Sans JP より前に並べるのは、
+ * JetBrains Mono が届くまで、幅の違う Noto Sans JP の英数字で描かせないため。
+ * 届いたときに幅が変わると、まわりの行が動く。
  */
 :root {
   --font-family-noto-sans-jp: 'Noto Sans JP', sans-serif;
   --font-family-m-plus-2: 'M PLUS 2', 'Noto Sans JP', sans-serif;
-  --font-family-code: 'JetBrains Mono', ui-monospace, 'Noto Sans JP', monospace;
+  --font-family-code:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    'Liberation Mono', 'Courier New', 'Noto Sans JP', monospace;
 }
 
 /*
