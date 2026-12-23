@@ -103,8 +103,7 @@ export const base = import.meta.env.BASE_URL;
  * The mode the handler was built for. `serve` reads it to know whether it
  * serves a build into files — as a static host would — or runs the handler.
  */
-export const mode: Mode =
-  import.meta.env.K8ORDO_MODE === 'static' ? 'static' : 'server';
+export const mode: Mode = import.meta.env.K8ORDO_MODE;
 
 const filePayloads = new WeakMap<Response, ArrayBuffer>();
 
@@ -126,9 +125,7 @@ export const payloadOf = (response: Response): ArrayBuffer | undefined =>
  * serves the build's files reads them from here, since a file never passes
  * through the handler.
  */
-const everyAnswer = import.meta.env.K8ORDO_HEADERS as Readonly<
-  Record<string, string>
->;
+const everyAnswer = import.meta.env.K8ORDO_HEADERS;
 export { everyAnswer as headers };
 
 const declaredEntries = Object.entries(everyAnswer);
@@ -838,9 +835,7 @@ const policyHeader = (): string => {
     withFrameworkStyle(
       withAdded(
         defaultPolicy({ by: 'nonce', ...signed }),
-        import.meta.env.K8ORDO_CSP as Readonly<
-          Record<string, readonly string[]>
-        >,
+        import.meta.env.K8ORDO_CSP,
       ),
       signed,
     ),
