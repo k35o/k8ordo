@@ -229,6 +229,18 @@ describe('a boolean, an enum and a time', () => {
     expect(flags(read(sort, 'old'))).toStrictEqual(['(root):typeMismatch']);
   });
 
+  it('reads an enum of numbers by type, never from a string spelling one', () => {
+    const rating = field.enum([1, 2]);
+    expect(read(rating, 1)).toStrictEqual({ value: 1, issues: [] });
+    expect(
+      [3, 1.5, '1'].map((value) => flags(read(rating, value))),
+    ).toStrictEqual([
+      ['(root):typeMismatch'],
+      ['(root):typeMismatch'],
+      ['(root):typeMismatch'],
+    ]);
+  });
+
   it('reads a date, a time and a local date and time inside their range', () => {
     expect(read(field.date({ min: '2026-01-01' }), '2026-02-28').value).toBe(
       '2026-02-28',
@@ -605,6 +617,21 @@ describe('readText', () => {
     ).toStrictEqual(['(root):valueMissing']);
   });
 
+  it('reads an enum of numbers from the string each is written as', () => {
+    const size = field.enum([10, 0.5]);
+    expect(readText(size, '10')).toStrictEqual({ value: 10, issues: [] });
+    expect(readText(size, '0.5').value).toBe(0.5);
+    expect(
+      ['1e1', '10.0', ' 10', '20'].map((text) => flags(readText(size, text))),
+    ).toStrictEqual([
+      ['(root):typeMismatch'],
+      ['(root):typeMismatch'],
+      ['(root):typeMismatch'],
+      ['(root):typeMismatch'],
+    ]);
+    expect(readText(size, '')).toStrictEqual({ value: undefined, issues: [] });
+  });
+
   it('reads an empty string as absent for every kind but text', () => {
     expect(readText(field.integer({ default: 1 }), '').value).toBe(1);
     expect(readText(field.date(), '').value).toBeUndefined();
@@ -648,6 +675,7 @@ describe('write', () => {
       write(field.enum(['new', 'old'], { default: 'new' }), 'new'),
     ).toStrictEqual(['new']);
     expect(write(field.boolean(), true)).toStrictEqual(['true']);
+    expect(write(field.enum([10, 20]), 10)).toStrictEqual(['10']);
     expect(write(field.list(field.string()), ['a', 'b'])).toStrictEqual([
       'a',
       'b',
@@ -677,6 +705,8 @@ describe('write', () => {
 
   it('says null for a value of another kind or a kind no string holds', () => {
     expect(write(field.integer(), '2')).toBeNull();
+    expect(write(field.enum([1, 2]), '1')).toBeNull();
+    expect(write(field.enum(['1', '2']), 1)).toBeNull();
     expect(write(field.list(field.integer()), ['2'])).toBeNull();
     expect(write(field.object({ a: field.string() }), { a: 'x' })).toBeNull();
   });
@@ -688,6 +718,11 @@ describe('explain', () => {
     expect(port).toStrictEqual(['is below 1']);
     const url = read(field.url({ required: true }), undefined).issues;
     expect(url.map(explain)).toStrictEqual(['is missing']);
+  });
+
+  it('names the numbers of an enum as they are written', () => {
+    const rating = read(field.enum([1, 2]), 3).issues;
+    expect(rating.map(explain)).toStrictEqual(['is not one of 1, 2']);
   });
 
   it('names the end an integer stops at without a bound', () => {

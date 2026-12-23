@@ -1,4 +1,5 @@
 import type {
+  EnumData,
   FieldData,
   Flag,
   ListData,
@@ -189,6 +190,8 @@ const firstOf = (field: FieldData, input: unknown, source: Source): unknown =>
 
 type Parsed = { readonly value: unknown } | Flag;
 
+const choicesOf = ({ values }: EnumData): readonly unknown[] => values;
+
 /** A string as the kind it spells, or the flag a browser control would raise. */
 const fromText = (field: FieldData, input: unknown): Parsed => {
   switch (field['~kind']) {
@@ -204,6 +207,10 @@ const fromText = (field: FieldData, input: unknown): Parsed => {
         : input === 'false'
           ? { value: false }
           : 'typeMismatch';
+    case 'enum': {
+      const value = choicesOf(field).find((each) => String(each) === input);
+      return value === undefined ? 'typeMismatch' : { value };
+    }
     default:
       return { value: input };
   }
@@ -276,7 +283,7 @@ const checkScalar = (
         ? 'valueMissing'
         : { value: input };
     case 'enum':
-      return typeof input === 'string' && field.values.includes(input)
+      return choicesOf(field).includes(input)
         ? { value: input }
         : 'typeMismatch';
     case 'date':
@@ -467,6 +474,8 @@ const spell = (field: FieldData, value: unknown): string | null => {
       return typeof value === 'number' ? String(value) : null;
     case 'boolean':
       return typeof value === 'boolean' ? String(value) : null;
+    case 'enum':
+      return typeof value === typeof field.values[0] ? String(value) : null;
     case 'file':
     case 'list':
     case 'object':

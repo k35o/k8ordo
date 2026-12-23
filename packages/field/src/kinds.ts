@@ -62,8 +62,8 @@ export type BooleanData = Common & {
 
 export type EnumData = Common & {
   readonly '~kind': 'enum';
-  readonly values: readonly string[];
-  readonly default?: string;
+  readonly values: readonly string[] | readonly number[];
+  readonly default?: string | number;
 };
 
 export type TimeData = Common & {

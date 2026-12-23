@@ -323,6 +323,13 @@ describe('the JSON Schema of each kind', () => {
     );
   });
 
+  it('lists the numbers of an enum as numbers', () => {
+    expect(input(field.enum([1, 2]))).toStrictEqual({
+      type: 'number',
+      enum: [1, 2],
+    });
+  });
+
   it('describes the bounds of a date', () => {
     expect(
       input(field.date({ min: '2026-01-01', max: '2026-12-31' })),
@@ -793,6 +800,18 @@ describe('the JSON Schema and validate agree', () => {
       values: [true, false, null],
     },
     { name: 'enum', declared: field.enum(['a', 'b']), values: TEXTS },
+    {
+      name: 'enum of numbers',
+      declared: field.object({ rating: field.nullable(field.enum([1, 2])) }),
+      values: [
+        { rating: 1 },
+        { rating: 2 },
+        { rating: 3 },
+        { rating: '1' },
+        { rating: null },
+        {},
+      ],
+    },
     { name: 'date', declared: field.date(), values: DATES },
     {
       name: 'date with a min',

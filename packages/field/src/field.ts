@@ -112,7 +112,9 @@ type BooleanBuilder = <
 >;
 
 type EnumBuilder = <
-  const Values extends readonly [string, ...string[]],
+  const Values extends
+    | readonly [string, ...string[]]
+    | readonly [number, ...number[]],
   const Default extends Values[number] | undefined = undefined,
   const Required extends boolean = false,
   const Messages extends FieldMessages | undefined = undefined,
@@ -305,6 +307,28 @@ const refuseUnread = (
   }
 };
 
+const refuseChoices = (
+  values: ReadonlyArray<string | number>,
+  refuse: (problem: string) => never,
+): void => {
+  if (values.length === 0) refuse('needs at least one value');
+  if (new Set(values.map((value) => typeof value)).size > 1) {
+    refuse(`mixes strings and numbers: ${JSON.stringify(values)}`);
+  }
+  if (new Set(values).size !== values.length) {
+    refuse(`lists a value twice: ${JSON.stringify(values)}`);
+  }
+  for (const value of values) {
+    if (typeof value !== 'number') continue;
+    if (!Number.isFinite(value)) {
+      refuse(`value ${String(value)} is not a finite number`);
+    }
+    if (Number.isInteger(value) && !Number.isSafeInteger(value)) {
+      refuse(`value ${String(value)} is not a safe integer`);
+    }
+  }
+};
+
 const refuseBounds = (
   declared: FieldData,
   refuse: (problem: string) => never,
@@ -367,8 +391,10 @@ const refuseBounds = (
       refuseCounts({ min: declared.min, max: declared.max }, refuse);
       break;
     }
-    case 'boolean':
     case 'enum':
+      refuseChoices(declared.values, refuse);
+      break;
+    case 'boolean':
     case 'file':
     case 'object':
       break;
@@ -405,13 +431,6 @@ const define = <Data extends FieldData>(
     (min as number) > (max as number)
   ) {
     refuse(`min ${JSON.stringify(min)} is above max ${JSON.stringify(max)}`);
-  }
-  if (data['~kind'] === 'enum') {
-    const { values } = data;
-    if (values.length === 0) refuse('needs at least one value');
-    if (new Set(values).size !== values.length) {
-      refuse(`lists a value twice: ${JSON.stringify(values)}`);
-    }
   }
   if ('pattern' in data && data.pattern !== undefined) {
     try {
@@ -467,10 +486,14 @@ export const field: Builders = {
   boolean: (options?: Readonly<Record<string, unknown>>): BooleanData =>
     define(options, { ...options, '~kind': 'boolean' }),
   enum: (
-    values: readonly string[],
+    values: EnumData['values'],
     options?: Readonly<Record<string, unknown>>,
   ): EnumData =>
-    define(options, { ...options, '~kind': 'enum', values: [...values] }),
+    define(options, {
+      ...options,
+      '~kind': 'enum',
+      values: [...values] as EnumData['values'],
+    }),
   date: time('date'),
   time: time('time'),
   datetime: time('datetime'),

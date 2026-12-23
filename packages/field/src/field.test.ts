@@ -31,6 +31,15 @@ describe('the value types builders declare', () => {
     expectTypeOf<ValueOf<typeof tab>>().toEqualTypeOf<'a' | 'b'>();
   });
 
+  it('types an enum of numbers as those numbers', () => {
+    const rating = field.enum([1, 2]);
+    expectTypeOf<ValueOf<typeof rating>>().toEqualTypeOf<1 | 2 | undefined>();
+    const size = field.enum([10, 20, 50], { default: 20 });
+    expectTypeOf<ValueOf<typeof size>>().toEqualTypeOf<10 | 20 | 50>();
+    const given = field.nullable(rating);
+    expectTypeOf<ValueOf<typeof given>>().toEqualTypeOf<1 | 2 | null>();
+  });
+
   it('types a list as its items, which are never undefined', () => {
     const tags = field.list(field.enum(['sale', 'new']));
     expectTypeOf<ValueOf<typeof tags>>().toEqualTypeOf<Array<'sale' | 'new'>>();
@@ -190,6 +199,10 @@ describe('what the types refuse', () => {
     expect(() => field.enum(['new', 'old'], { default: 'top' })).toThrow(
       /^field\.enum: default "top" is refused by its own constraints \(typeMismatch\)$/u,
     );
+    // @ts-expect-error 3 is not a value
+    expect(() => field.enum([1, 2], { default: 3 })).toThrow(
+      /^field\.enum: default 3 is refused by its own constraints \(typeMismatch\)$/u,
+    );
   });
 
   it('types a written default as never undefined, which exactOptionalPropertyTypes asks of a Field', () => {
@@ -199,7 +212,7 @@ describe('what the types refuse', () => {
     expectTypeOf(field.integer({ default: 1 }).default).toEqualTypeOf<number>();
     expectTypeOf(
       field.enum(['a', 'b'], { default: 'a' }).default,
-    ).toEqualTypeOf<string>();
+    ).toEqualTypeOf<string | number>();
     expectTypeOf(
       field.date({ default: '2026-01-01' }).default,
     ).toEqualTypeOf<string>();
@@ -397,6 +410,23 @@ describe('what a builder refuses as it is called', () => {
     // @ts-expect-error an enum has a value
     expect(() => field.enum([])).toThrow(/needs at least one value/u);
     expect(() => field.enum(['a', 'a'])).toThrow(/lists a value twice/u);
+    expect(() => field.enum([1, 1])).toThrow(/lists a value twice/u);
+  });
+
+  it('refuses an enum of strings and numbers, which one string could spell twice', () => {
+    // @ts-expect-error the values are all strings or all numbers
+    expect(() => field.enum([1, '1'])).toThrow(
+      /^field\.enum: mixes strings and numbers: \[1,"1"\]$/u,
+    );
+  });
+
+  it('refuses a number in an enum that no JSON value equals exactly', () => {
+    expect(() => field.enum([1, Number.NaN])).toThrow(
+      /^field\.enum: value NaN is not a finite number$/u,
+    );
+    expect(() => field.enum([2 ** 53])).toThrow(
+      /^field\.enum: value 9007199254740992 is not a safe integer$/u,
+    );
   });
 
   it('refuses a pattern the v flag does not accept', () => {

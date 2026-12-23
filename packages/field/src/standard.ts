@@ -244,7 +244,7 @@ const constraintsOf = (
         ...(field.required === true && { const: true }),
       };
     case 'enum':
-      return { type: 'string', enum: [...field.values] };
+      return { type: typeof field.values[0], enum: [...field.values] };
     case 'date':
     case 'time':
     case 'datetime':

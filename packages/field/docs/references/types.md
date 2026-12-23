@@ -42,7 +42,7 @@ What a builder returns. `~types` carries the value type and is never set at run 
 | `TextData`     | `string`, `email`, `url`, `tel`, `password`.                                                                                                            |
 | `NumberData`   | `number`, `integer`.                                                                                                                                    |
 | `BooleanData`  | `boolean`.                                                                                                                                              |
-| `EnumData`     | `enum`, with its `values`.                                                                                                                              |
+| `EnumData`     | `enum`, with its `values`: all strings or all numbers.                                                                                                  |
 | `TimeData`     | `date`, `time`, `datetime`.                                                                                                                             |
 | `FileData`     | `file`.                                                                                                                                                 |
 | `ListData`     | `list`, with its `item`.                                                                                                                                |

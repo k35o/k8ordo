@@ -237,6 +237,16 @@ describe('href', () => {
     expect(parsed.page).toBe(3);
   });
 
+  it('round-trips the numbers of an enum, and reads another as the default', () => {
+    const pager = definePageState('pager', {
+      url: { size: field.enum([10, 20, 50], { default: 10 }) },
+    });
+    const link = pager.href('', { size: 20 });
+    expect(link).toBe('?size=20');
+    expect(pager.parseUrl(new URLSearchParams(link)).size).toBe(20);
+    expect(pager.parseUrl(new URLSearchParams('?size=30')).size).toBe(10);
+  });
+
   it('refuses a value of another kind instead of writing garbage', () => {
     expect(() => listState.href('', { page: '2' as never })).toThrow(
       /^href: url field "page" holds a string, which field\.integer\(\) cannot write to a URL$/u,

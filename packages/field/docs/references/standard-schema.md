@@ -110,7 +110,7 @@ The input schema it advertises:
 | `url`                       | The same, with a `description`. The input adds `format: 'uri'`.                                                                   |
 | `number`, `integer`         | `number` or `integer`, with `minimum`, `maximum` and, where it means the same, `multipleOf`. An `integer` always has both bounds. |
 | `boolean`                   | `boolean`. `required` gives `const: true`, since `false` is refused.                                                              |
-| `enum`                      | `string` with `enum`.                                                                                                             |
+| `enum`                      | `string`, or `number` for numbers, with `enum`.                                                                                   |
 | `date`                      | `string` with `format: 'date'` and a `pattern` of the calendar, leap years included.                                              |
 | `time`, `datetime`          | `string` with a `pattern`. No `format`: JSON Schema's `time` and `date-time` want an offset.                                      |
 | `list`                      | `array` with `items`, `minItems` and `maxItems`.                                                                                  |

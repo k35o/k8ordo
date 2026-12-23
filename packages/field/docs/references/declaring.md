@@ -45,21 +45,23 @@ A frozen object holding the options and `'~kind'`. `field.integer({ min: 1, defa
 
 Every builder throws a `TypeError` that starts with `field.<kind>:`, for the first problem it finds:
 
-| Message                                                                       | When                                                                  |
-| ----------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `field.string: takes no "min"`                                                | An option the kind does not take. All of them are listed.             |
-| `field.date: min "tomorrow" is not a date the input submits`                  | A date, time or datetime bound the input could not submit.            |
-| `field.number: step NaN is not a finite number`                               | A number's `min`, `max` or `step` that is not finite.                 |
-| `field.integer: min 1.5 is not an integer`                                    | An integer's `min`, `max` or `step` that is not whole.                |
-| `field.integer: max 9007199254740992 is not a safe integer`                   | An integer's `min`, `max` or `step` beyond `Number.MAX_SAFE_INTEGER`. |
-| `field.number: step 0 is not above 0`                                         | A `step` of 0 or below.                                               |
-| `field.string: minLength -1 is not a non-negative integer`                    | A length, or a list's `min` or `max`, below 0 or not whole.           |
-| `field.integer: min 2 is above max 1`                                         | `min` is above `max`.                                                 |
-| `field.string: minLength 5 is above maxLength 3`                              | `minLength` is above `maxLength`.                                     |
-| `field.enum: needs at least one value`                                        | An enum with no values.                                               |
-| `field.enum: lists a value twice: ["a","b","a"]`                              | An enum with a repeated value.                                        |
-| `field.string: pattern "(" is not a regular expression the v flag accepts`    | A `pattern` the `v` flag refuses.                                     |
-| `field.integer: default 0 is refused by its own constraints (rangeUnderflow)` | A default the declaration's own constraints refuse, with the flag.    |
+| Message                                                                       | When                                                                                         |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `field.string: takes no "min"`                                                | An option the kind does not take. All of them are listed.                                    |
+| `field.date: min "tomorrow" is not a date the input submits`                  | A date, time or datetime bound the input could not submit.                                   |
+| `field.number: step NaN is not a finite number`                               | A number's `min`, `max` or `step` that is not finite.                                        |
+| `field.integer: min 1.5 is not an integer`                                    | An integer's `min`, `max` or `step` that is not whole.                                       |
+| `field.integer: max 9007199254740992 is not a safe integer`                   | An integer's `min`, `max` or `step` beyond `Number.MAX_SAFE_INTEGER`.                        |
+| `field.number: step 0 is not above 0`                                         | A `step` of 0 or below.                                                                      |
+| `field.string: minLength -1 is not a non-negative integer`                    | A length, or a list's `min` or `max`, below 0 or not whole.                                  |
+| `field.integer: min 2 is above max 1`                                         | `min` is above `max`.                                                                        |
+| `field.string: minLength 5 is above maxLength 3`                              | `minLength` is above `maxLength`.                                                            |
+| `field.enum: needs at least one value`                                        | An enum with no values.                                                                      |
+| `field.enum: lists a value twice: ["a","b","a"]`                              | An enum with a repeated value.                                                               |
+| `field.enum: mixes strings and numbers: [1,"1"]`                              | An enum with values of both types. A type error too.                                         |
+| `field.enum: value 9007199254740992 is not a safe integer`                    | A number of an enum that is beyond the safe integers. One that is not finite is refused too. |
+| `field.string: pattern "(" is not a regular expression the v flag accepts`    | A `pattern` the `v` flag refuses.                                                            |
+| `field.integer: default 0 is refused by its own constraints (rangeUnderflow)` | A default the declaration's own constraints refuse, with the flag.                           |
 
 An unknown option in an object literal, an enum default outside its values, `required` on a list and `default` on a file are type errors as well.
 
