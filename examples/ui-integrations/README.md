@@ -166,8 +166,7 @@ examples/ui-integrations/
 │   │   ├── demo.tsx               # OpenUI-Lang DSL rendered with library + Renderer
 │   │   ├── demo.test.ts           # The DSL parses and every statement reaches the tree
 │   │   └── demo.browser.test.tsx  # The DSL renders and keeps form state in a real browser
-│   ├── main.tsx                   # Application entry point
-│   └── vite-env.d.ts              # Vite type declarations
+│   └── main.tsx                   # Application entry point
 ├── index.html                     # HTML template
 ├── mcp-app.html                   # The App's HTML template
 ├── public/mcp-app-sandbox.html    # Glue: the sandbox page MCPAppRenderer loads, on another origin
