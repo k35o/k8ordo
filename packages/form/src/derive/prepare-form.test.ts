@@ -462,6 +462,20 @@ describe('defineForm', () => {
     ).toThrow(
       /^defineForm: field "rows" is a list of records, which no form can submit$/u,
     );
+    expect(() =>
+      // @ts-expect-error a control is of some kind
+      defineForm({ fields: { body: field.unknown() } }),
+    ).toThrow(
+      /^defineForm: field "body" is unknown, and a control submits a value of some kind$/u,
+    );
+    expect(() =>
+      defineForm({
+        // @ts-expect-error nor does a repeated row
+        fields: { rows: field.list(field.unknown()) },
+      }),
+    ).toThrow(
+      /^defineForm: field "rows" is a list of unknown items, which no form can submit$/u,
+    );
     expect(() => defineForm({ fields: { 'a.b': field.string() } })).toThrow(
       /^defineForm: field "a\.b" has a name with \. \[ or \]/u,
     );

@@ -40,8 +40,9 @@ type Issue = {
 - A place that salvages, such as a stored state, takes `value`. A place that refuses, such as an API's input, looks at `issues` first.
 - `undefined` and `null` are absent, except that a [`nullable`](lists-and-objects.md#fieldnullable) reads `null` as itself and an [`optional`](lists-and-objects.md#fieldoptional) refuses it: the value reads as the default, or is refused as `valueMissing` when required.
 - A number or an integer takes a finite `number` only, and a boolean `true` or `false` only. A string spelling one, such as `'2'` or `'true'`, is `typeMismatch`.
+- An `unknown` returns the input as it is, and only `undefined` is absent to it.
 - `''` is a value, not an absence: text takes it, and every other kind refuses it as a value of the wrong type (a date or a time as `badInput`, a string it cannot read).
-- A list takes an array. A `null` item in it is `typeMismatch` at its index and is left out, unless the item is a `nullable`. A scalar handed an array is `typeMismatch`.
+- A list takes an array. A `null` item in it is `typeMismatch` at its index and is left out, unless the item is a `nullable` or an `unknown`. A scalar handed an array is `typeMismatch`.
 - An object takes a plain object and reads only its declared keys. Other keys are ignored. A record takes a plain object and reads every key, leaving out a value it refuses.
 - `value` is typed `unknown`. A package that reads a declaration types it with `ValueOf`.
 
@@ -111,7 +112,7 @@ The strings, or `null` when the kind or the value cannot be written as strings.
 - A value equal to the default is written like any other. A place that reads an absent value as the default leaves it out itself, as `@k8ordo/state` does in a URL.
 - A number gives `String(value)`, a boolean `'true'` or `'false'`, and text, an enum, a date or a time the string itself.
 - A list gives one string per item, an empty item included. A list of lists or objects gives `null`.
-- A file, an object, a record, a nullable, an optional, and a value of the wrong JavaScript type give `null`. The caller throws under its own name.
+- A file, an object, a record, an unknown, a nullable, an optional, and a value of the wrong JavaScript type give `null`. The caller throws under its own name.
 - It does not check constraints: `write(field.integer({ min: 1 }), 0)` gives `['0']`. Read a value before writing it.
 
 ### Example

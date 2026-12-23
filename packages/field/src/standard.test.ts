@@ -402,6 +402,20 @@ describe('the JSON Schema of each kind', () => {
     },
   );
 
+  it('says nothing of an unknown but its description, and asks for a required one', () => {
+    const declared = field.object({
+      body: field.unknown({ description: 'What was sent.' }),
+      id: field.unknown({ required: true }),
+    });
+    for (const schema of [input(declared), output(declared)]) {
+      expect(schema).toStrictEqual({
+        type: 'object',
+        properties: { body: { description: 'What was sent.' }, id: {} },
+        required: ['id'],
+      });
+    }
+  });
+
   it('asks a caller for a record only when it has a min, and always returns one', () => {
     const declared = field.object({
       labels: field.record(field.string()),
@@ -947,6 +961,20 @@ describe('the JSON Schema and validate agree', () => {
       narrower: [{ times: { a: '' } }, { times: { a: 'ab' }, counts: null }],
     },
     {
+      name: 'unknown',
+      declared: field.object({
+        body: field.record(field.unknown()),
+        id: field.unknown({ required: true }),
+        rest: field.list(field.unknown()),
+      }),
+      values: [
+        { id: null },
+        { id: 1, body: { a: null, b: [1] }, rest: [null, 'a'] },
+        { body: {} },
+        { id: 1, body: [] },
+      ],
+    },
+    {
       name: 'optional string',
       declared: field.object({
         type: field.optional(field.string({ minLength: 1 })),
@@ -1103,6 +1131,24 @@ describe('the types', () => {
     }>();
   });
 
+  it('asks a caller for a required unknown alone', () => {
+    const report = toStandardSchema(
+      field.object({
+        body: field.unknown(),
+        id: field.unknown({ required: true }),
+      }),
+    );
+
+    expectTypeOf<InputType<typeof report>>().branded.toEqualTypeOf<{
+      id: unknown;
+      body?: unknown;
+    }>();
+    expectTypeOf<OutputType<typeof report>>().toEqualTypeOf<{
+      body: unknown;
+      id: unknown;
+    }>();
+  });
+
   it('lets a caller leave out a record, and a key of the objects in it', () => {
     const list = toStandardSchema(
       field.object({
@@ -1115,10 +1161,16 @@ describe('the types', () => {
       }),
     );
 
-    expectTypeOf<InputType<typeof list>>().branded.toEqualTypeOf<{
-      browsers?:
-        | Record<string, { name: string; note?: string | undefined }>
-        | undefined;
+    type Input = InputType<typeof list>;
+    const nothing: Input = {};
+    expect(list['~standard'].validate(nothing)).toStrictEqual({
+      value: { browsers: {} },
+    });
+    expectTypeOf<
+      NonNullable<Input['browsers']>[string]
+    >().branded.toEqualTypeOf<{
+      name: string;
+      note?: string | undefined;
     }>();
     expectTypeOf<OutputType<typeof list>>().toEqualTypeOf<{
       browsers: Record<string, { name: string; note: string }>;

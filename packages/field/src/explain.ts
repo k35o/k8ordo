@@ -21,6 +21,7 @@ const NAMES = {
   list: 'a list',
   object: 'an object',
   record: 'an object',
+  unknown: 'a value',
   file: 'a file',
   number: 'a number',
   integer: 'a number',

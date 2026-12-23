@@ -99,18 +99,23 @@ export type RecordData = Described & {
   readonly max?: number;
 };
 
+export type UnknownData = Described & {
+  readonly '~kind': 'unknown';
+  readonly required?: boolean;
+};
+
 export type NullableData = {
   readonly '~kind': 'nullable';
-  readonly inner: Exclude<FieldData, NullableData | OptionalData>;
+  readonly inner: TypedData;
 };
 
 export type OptionalData = {
   readonly '~kind': 'optional';
-  readonly inner: Exclude<FieldData, OptionalData>;
+  readonly inner: TypedData | NullableData;
 };
 
-/** A value one place carries, as the data a declaration is. */
-export type FieldData =
+// 包める種類。FieldData から Exclude で作ると、包む種類の定義が自分を参照する
+type TypedData =
   | TextData
   | NumberData
   | BooleanData
@@ -119,9 +124,10 @@ export type FieldData =
   | FileData
   | ListData
   | ObjectData
-  | RecordData
-  | NullableData
-  | OptionalData;
+  | RecordData;
+
+/** A value one place carries, as the data a declaration is. */
+export type FieldData = TypedData | UnknownData | NullableData | OptionalData;
 
 /**
  * A value a URL or an environment variable can spell: one string. A
@@ -136,6 +142,7 @@ export type ScalarData =
       | ListData
       | ObjectData
       | RecordData
+      | UnknownData
       | NullableData
       | OptionalData
     >

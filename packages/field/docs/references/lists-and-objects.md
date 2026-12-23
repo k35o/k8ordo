@@ -1,6 +1,6 @@
 # Lists, objects and files
 
-The kinds that hold other declarations, and the file a form submits.
+The kinds that hold other declarations, the value nothing is known of, and the file a form submits.
 
 ## `field.list`
 
@@ -128,6 +128,46 @@ const packument = field.object({
 
 read(packument, { time: { '1.0.0': '2026-01-01T00:00:00.000Z' } }).issues; // []
 read(packument, {}).issues; // [{ path: ['time'], flag: 'tooFew', … }]
+```
+
+## `field.unknown`
+
+```ts
+function unknown(options?: {
+  required?: boolean;
+  description?: string;
+}): Field<unknown>;
+```
+
+A value whose content is not the application's to know: a report a browser wrote, a payload it only passes on.
+
+### Returns
+
+A `Field<unknown>`, `required` or not.
+
+### Behavior
+
+- Any value is read as it is, the same object and not a copy. `null` and `''` are values.
+- An absent value, which is `undefined` alone, reads as `undefined`. With `required` it is `valueMissing`.
+- It is never refused for its type, so nothing a visitor or another service puts in it has been checked. Narrow it before use.
+- A string holds a value of some kind, so no state, form, route param or environment variable takes one, and `write` gives `null`. `readText` returns what it is handed.
+
+### Errors
+
+Each is a type error as well, and a `TypeError` where the builder is called:
+
+| Message                                                                                          | When                           |
+| ------------------------------------------------------------------------------------------------ | ------------------------------ |
+| `field.nullable: takes no unknown declaration, which takes null already`                         | An `unknown` in a `nullable`.  |
+| `field.optional: takes no unknown declaration, which reads an absent value as undefined already` | An `unknown` in an `optional`. |
+
+### Example
+
+```ts
+const report = field.object({
+  type: field.string({ required: true }),
+  body: field.record(field.unknown()), // Record<string, unknown>
+});
 ```
 
 ## `field.nullable`

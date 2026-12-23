@@ -63,6 +63,15 @@ describe('the value types builders declare', () => {
     > | null>();
   });
 
+  it('types an unknown as unknown, required or not', () => {
+    const body = field.record(field.unknown());
+    expectTypeOf<ValueOf<typeof body>>().toEqualTypeOf<
+      Record<string, unknown>
+    >();
+    const payload = field.object({ data: field.unknown({ required: true }) });
+    expectTypeOf<ValueOf<typeof payload>>().toEqualTypeOf<{ data: unknown }>();
+  });
+
   it('types an object as the values of its fields', () => {
     const filter = field.object({
       q: field.string(),
@@ -328,6 +337,24 @@ describe('what the types refuse', () => {
     ).toThrow(/^field\.record: takes no "required"$/u);
   });
 
+  it('refuses to wrap an unknown, which takes null and an absent value already', () => {
+    // @ts-expect-error null is an unknown value
+    expect(() => field.nullable(field.unknown())).toThrow(
+      /^field\.nullable: takes no unknown declaration, which takes null already$/u,
+    );
+    // @ts-expect-error so is an absent one
+    expect(() => field.optional(field.unknown())).toThrow(
+      /^field\.optional: takes no unknown declaration, which reads an absent value as undefined already$/u,
+    );
+  });
+
+  it('refuses a default of an unknown, whose value it could not check', () => {
+    // @ts-expect-error an unknown takes no default
+    expect(() => field.unknown({ default: 1 })).toThrow(
+      /^field\.unknown: takes no "default"$/u,
+    );
+  });
+
   it('refuses options of a nullable, whose words belong inside', () => {
     expect(() =>
       // @ts-expect-error the description is the inner declaration's
@@ -347,6 +374,12 @@ describe('what the types refuse', () => {
   it('leaves a record out of what a URL or a variable can spell', () => {
     // @ts-expect-error no string spells the keys of a record
     const scalar: Field<unknown, ScalarData> = field.record(field.string());
+    expect(scalar).toBeDefined();
+  });
+
+  it('leaves an unknown out of what a URL or a variable can spell', () => {
+    // @ts-expect-error a string is not any value
+    const scalar: Field<unknown, ScalarData> = field.unknown();
     expect(scalar).toBeDefined();
   });
 

@@ -11,6 +11,7 @@ import type {
   TextData,
   TimeData,
   TimeKind,
+  UnknownData,
 } from './kinds';
 
 export type Issue = {
@@ -162,6 +163,7 @@ export const fallbackOf = (field: FieldData): unknown => {
       return null;
     case 'optional':
     case 'file':
+    case 'unknown':
       return undefined;
     case 'record':
       return emptyOf(field);
@@ -274,7 +276,12 @@ const checkNumber = (field: NumberData, input: unknown): Parsed => {
 const checkScalar = (
   field: Exclude<
     FieldData,
-    ListData | ObjectData | RecordData | NullableData | OptionalData
+    | ListData
+    | ObjectData
+    | RecordData
+    | UnknownData
+    | NullableData
+    | OptionalData
   >,
   input: unknown,
   wrapped: boolean,
@@ -349,6 +356,7 @@ const readItems = (
     if (
       item['~kind'] !== 'object' &&
       item['~kind'] !== 'nullable' &&
+      item['~kind'] !== 'unknown' &&
       isAbsent(item, each, source)
     ) {
       // フォームと URL の空の欄は項目にしない。JSON の null は欄ではなく
@@ -402,6 +410,12 @@ function readAt(
       return null;
     }
     return readAt(inner, input, source, path, issues, { fallback: null });
+  }
+  if (field['~kind'] === 'unknown') {
+    if (field.required === true && input === undefined) {
+      issues.push({ path, flag: 'valueMissing', field });
+    }
+    return input;
   }
   const fallback = (): unknown =>
     wrapper === undefined ? fallbackOf(field) : wrapper.fallback;
@@ -507,6 +521,7 @@ const spell = (field: FieldData, value: unknown): string | null => {
     case 'list':
     case 'object':
     case 'record':
+    case 'unknown':
     case 'nullable':
     case 'optional':
       return null;

@@ -40,13 +40,13 @@ On `?page=abc`, the state reads `page` as its default, `1`. The GET form built f
 
 ## Who reads a declaration
 
-| Package                | Reads it as                                           | Refuses                                                                                        |
-| ---------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `@k8ordo/state`        | values in the URL, a history entry, storage, a cookie | `password`, `file`, `record`, `nullable`, `optional`, `required`, and `messages` outside `url` |
-| `@k8ordo/form`         | a form's fields                                       | a `boolean` whose default is `true`, `record`, `nullable` and `optional`                       |
-| `@k8ordo/framework`    | route `params` and `src/env.ts`                       | `password`, `file`, `record`, `nullable`, `optional` and `messages`                            |
-| `@k8ordo/i18n`         | the `[locale]` param it builds                        | —                                                                                              |
-| `@k8ordo/color-scheme` | the stored preference it declares                     | —                                                                                              |
+| Package                | Reads it as                                           | Refuses                                                                                                   |
+| ---------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `@k8ordo/state`        | values in the URL, a history entry, storage, a cookie | `password`, `file`, `record`, `unknown`, `nullable`, `optional`, `required`, and `messages` outside `url` |
+| `@k8ordo/form`         | a form's fields                                       | a `boolean` whose default is `true`, `record`, `unknown`, `nullable` and `optional`                       |
+| `@k8ordo/framework`    | route `params` and `src/env.ts`                       | `password`, `file`, `record`, `unknown`, `nullable`, `optional` and `messages`                            |
+| `@k8ordo/i18n`         | the `[locale]` param it builds                        | —                                                                                                         |
+| `@k8ordo/color-scheme` | the stored preference it declares                     | —                                                                                                         |
 
 A library outside the family that takes a [Standard Schema](https://standardschema.dev), such as the MCP TypeScript SDK, the AI SDK or Hono's validator, is handed `toStandardSchema(declaration)` from `@k8ordo/field/standard`.
 
@@ -72,7 +72,7 @@ A library outside the family that takes a [Standard Schema](https://standardsche
 - [Declaring values](references/declaring.md): `field`, the shared options, absence and the errors a builder throws
 - [Text and numbers](references/text-and-numbers.md): `string`, `email`, `url`, `tel`, `password`, `number`, `integer`
 - [Choices and dates](references/choices-and-dates.md): `boolean`, `enum`, `date`, `time`, `datetime`
-- [Lists, objects and files](references/lists-and-objects.md): `list`, `object`, `record`, `nullable`, `optional`, `file`
+- [Lists, objects and files](references/lists-and-objects.md): `list`, `object`, `record`, `unknown`, `nullable`, `optional`, `file`
 - [Reading](references/reading.md): `read`, `readText`, `write`, `explain` and the flags
 - [Standard Schema](references/standard-schema.md): `toStandardSchema`, and the JSON Schema of each kind
 - [Types](references/types.md): `Field`, `ValueOf`, `ValuesOf` and the data types

@@ -10,7 +10,7 @@ A state's fields are `@k8ordo/field` declarations. Each place accepts the kinds 
 | `hash`                          | one scalar kind                                                      | `list`, `object`                                              |
 | `entry`, local, session, cookie | the scalar kinds, and lists and objects of them, nested to any depth | —                                                             |
 
-The scalar kinds are `string`, `email`, `url`, `tel`, `number`, `integer`, `boolean`, `enum`, `date`, `time` and `datetime`. No place accepts `password`, `file`, `record`, `nullable`, `optional` or `required: true`: a state reads an absent value as its default. Only `url` accepts `messages`, which a GET form over the url declaration shows.
+The scalar kinds are `string`, `email`, `url`, `tel`, `number`, `integer`, `boolean`, `enum`, `date`, `time` and `datetime`. No place accepts `password`, `file`, `record`, `unknown`, `nullable`, `optional` or `required: true`: a state reads an absent value as its default. Only `url` accepts `messages`, which a GET form over the url declaration shows.
 
 ## Values
 
@@ -36,15 +36,15 @@ A field a place cannot hold throws a `TypeError` when the definition is created,
 
 `<api>` is the definer, such as `definePageState`, and `<place>` is `url`, `hash`, `entry`, `local`, `session` or `cookie`. A nested field is named `tags[]` for a list's items and `draft.title` for an object's field.
 
-| `<problem>`                                                                                                  | Cause                                                    |
-| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
-| `is a <kind>, which a state never holds`                                                                     | a `password`, `file`, `record`, `nullable` or `optional` |
-| `is required — a state reads an absent value as its default`                                                 | `required: true`                                         |
-| `has messages — a state shows a visitor no refusal; only a GET form whose fields are a url declaration does` | `messages` outside `url`                                 |
-| `is a list of <kind>, which a URL cannot spell`                                                              | a url list of lists or objects                           |
-| `is a list with a default — an absent param and an empty list are the same URL, so its default is always []` | a url list with a `default`                              |
-| `is an object, which a URL param cannot spell`                                                               | an object in `url`                                       |
-| `is a <kind>, which a fragment cannot spell`                                                                 | a list or an object in `hash`                            |
+| `<problem>`                                                                                                  | Cause                                                               |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| `is a <kind>, which a state never holds`                                                                     | a `password`, `file`, `record`, `unknown`, `nullable` or `optional` |
+| `is required — a state reads an absent value as its default`                                                 | `required: true`                                                    |
+| `has messages — a state shows a visitor no refusal; only a GET form whose fields are a url declaration does` | `messages` outside `url`                                            |
+| `is a list of <kind>, which a URL cannot spell`                                                              | a url list of lists or objects                                      |
+| `is a list with a default — an absent param and an empty list are the same URL, so its default is always []` | a url list with a `default`                                         |
+| `is an object, which a URL param cannot spell`                                                               | an object in `url`                                                  |
+| `is a <kind>, which a fragment cannot spell`                                                                 | a list or an object in `hash`                                       |
 
 TypeScript refuses the same declarations, except a url list with a `default`.
 

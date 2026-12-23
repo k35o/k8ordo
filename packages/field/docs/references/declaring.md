@@ -10,7 +10,7 @@ const field: {
   number; integer;
   boolean; enum;
   date; time; datetime;
-  file; list; object; record;
+  file; list; object; record; unknown;
   nullable; optional;
 };
 ```
@@ -19,12 +19,12 @@ Each builder takes the kind's options and returns a `Field` whose value type fol
 
 ### Shared options
 
-| Name          | Type             | Description                                                                                                                                                                                                     |
-| ------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `default`     | the kind's value | What an absent value reads as. Not taken by `file`, `object` or `record`.                                                                                                                                       |
-| `required`    | `boolean`        | Refuses an absent value as `valueMissing`. Not taken by `list`, `object` or `record`.                                                                                                                           |
-| `messages`    | `FieldMessages`  | The words a form shows, by flag: `{ rangeUnderflow: 'Pick 1 or more' }`. A value may be a function, such as `() => text({ … })` of `@k8ordo/i18n`, called where it is shown. Not taken by `object` or `record`. |
-| `description` | `string`         | What the value is, for whoever fills it in from a JSON Schema: `toStandardSchema` writes it there. Taken by every kind.                                                                                         |
+| Name          | Type             | Description                                                                                                                                                                                                                |
+| ------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default`     | the kind's value | What an absent value reads as. Not taken by `file`, `object`, `record` or `unknown`.                                                                                                                                       |
+| `required`    | `boolean`        | Refuses an absent value as `valueMissing`. Not taken by `list`, `object` or `record`.                                                                                                                                      |
+| `messages`    | `FieldMessages`  | The words a form shows, by flag: `{ rangeUnderflow: 'Pick 1 or more' }`. A value may be a function, such as `() => text({ … })` of `@k8ordo/i18n`, called where it is shown. Not taken by `object`, `record` or `unknown`. |
+| `description` | `string`         | What the value is, for whoever fills it in from a JSON Schema: `toStandardSchema` writes it there. Taken by every kind.                                                                                                    |
 
 ### Returns
 

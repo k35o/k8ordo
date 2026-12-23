@@ -270,6 +270,8 @@ const constraintsOf = (
         ...(field.min !== undefined && { minProperties: field.min }),
         ...(field.max !== undefined && { maxProperties: field.max }),
       };
+    case 'unknown':
+      return {};
     case 'nullable':
       return {
         anyOf: [constraintsOf(field.inner, side, path, true), { type: 'null' }],

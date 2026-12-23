@@ -7,8 +7,8 @@ import type {
   ValuesOf,
 } from '@k8ordo/field';
 
-// 型で拒むもの：password と file（フォームの入力欄の種類）、record、nullable、
-// optional、required の印。
+// 型で拒むもの：password と file（フォームの入力欄の種類）、record、unknown、
+// nullable、optional、required の印。
 // url のほかでは messages の印も拒む。訪問者に文言を見せるのは、url の宣言を
 // 欄にした GET フォームだけ
 type Unrequired = { readonly required?: never };
@@ -41,6 +41,7 @@ const isScalar = (declared: FieldData): boolean =>
   declared['~kind'] !== 'list' &&
   declared['~kind'] !== 'object' &&
   declared['~kind'] !== 'record' &&
+  declared['~kind'] !== 'unknown' &&
   declared['~kind'] !== 'nullable' &&
   declared['~kind'] !== 'optional' &&
   declared['~kind'] !== 'file' &&
@@ -59,7 +60,7 @@ export const refuseUnheld = (
   if (kind === 'file' || kind === 'password' || kind === 'record') {
     refuse(`is a ${kind}, which a state never holds`);
   }
-  if (kind === 'nullable' || kind === 'optional') {
+  if (kind === 'unknown' || kind === 'nullable' || kind === 'optional') {
     refuse(`is ${kind}, which a state never holds`);
   }
   if ('required' in declared && declared.required === true) {

@@ -22,6 +22,7 @@ export type {
   TextKind,
   TimeData,
   TimeKind,
+  UnknownData,
   ValueOf,
   ValuesOf,
 } from './kinds';

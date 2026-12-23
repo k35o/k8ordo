@@ -15,6 +15,7 @@ import type {
   TextKind,
   TimeData,
   TimeKind,
+  UnknownData,
   ValueOf,
   ValuesOf,
 } from './kinds';
@@ -200,6 +201,11 @@ type RecordBuilder = <
   Omit<RecordData, 'item'> & { readonly item: F }
 >;
 
+type UnknownBuilder = <const Required extends boolean = false>(options?: {
+  readonly required?: Required;
+  readonly description?: string;
+}) => Field<unknown, Omit<UnknownData, 'required'> & RequiredMark<Required>>;
+
 // 包んだ中の default は読まれず、required は包む側が決める
 type Wrappable<F> = F extends { readonly default: unknown }
   ? 'a wrapped declaration takes no default, which it never reads'
@@ -210,14 +216,17 @@ type Wrappable<F> = F extends { readonly default: unknown }
 type NullableBuilder = <
   const F extends Field<
     unknown,
-    Exclude<FieldData, NullableData | OptionalData>
+    Exclude<FieldData, UnknownData | NullableData | OptionalData>
   >,
 >(
   inner: F & Wrappable<F>,
 ) => Field<Item<F> | null, Omit<NullableData, 'inner'> & { readonly inner: F }>;
 
 type OptionalBuilder = <
-  const F extends Field<unknown, Exclude<FieldData, OptionalData>>,
+  const F extends Field<
+    unknown,
+    Exclude<FieldData, UnknownData | OptionalData>
+  >,
 >(
   inner: F & Wrappable<F>,
 ) => Field<
@@ -258,6 +267,7 @@ export type Builders = {
   readonly list: ListBuilder;
   readonly object: ObjectBuilder;
   readonly record: RecordBuilder;
+  readonly unknown: UnknownBuilder;
   readonly nullable: NullableBuilder;
   readonly optional: OptionalBuilder;
 };
@@ -280,6 +290,7 @@ const OPTIONS: Readonly<Record<FieldData['~kind'], readonly string[]>> = {
   list: ['default', 'min', 'max', 'messages', 'description'],
   object: ['description'],
   record: ['min', 'max', 'description'],
+  unknown: ['required', 'description'],
   nullable: [],
   optional: [],
 };
@@ -310,6 +321,13 @@ const refuseUnread = (
   if (wrapped === 'optional') {
     refuse(
       'takes no optional declaration — write field.optional(field.nullable(…))',
+    );
+  }
+  if (wrapped === 'unknown') {
+    refuse(
+      kind === 'nullable'
+        ? 'takes no unknown declaration, which takes null already'
+        : 'takes no unknown declaration, which reads an absent value as undefined already',
     );
   }
   if ('default' in inner && inner.default !== undefined) {
@@ -417,6 +435,7 @@ const refuseBounds = (
     case 'boolean':
     case 'file':
     case 'object':
+    case 'unknown':
       break;
     case 'nullable':
     case 'optional':
@@ -532,6 +551,8 @@ export const field: Builders = {
     item: RecordData['item'],
     options?: Readonly<Record<string, unknown>>,
   ): RecordData => define(options, { ...options, '~kind': 'record', item }),
+  unknown: (options?: Readonly<Record<string, unknown>>): UnknownData =>
+    define(options, { ...options, '~kind': 'unknown' }),
   nullable: (
     inner: NullableData['inner'],
     options?: Readonly<Record<string, unknown>>,

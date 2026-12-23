@@ -486,6 +486,57 @@ describe('a record', () => {
   });
 });
 
+describe('an unknown', () => {
+  it('returns any value as it is, null and "" included', () => {
+    const nested = { a: [1, { b: null }] };
+    for (const value of [nested, [], 'a', '', 0, false, null]) {
+      expect(read(field.unknown(), value)).toStrictEqual({ value, issues: [] });
+    }
+    expect(read(field.unknown(), nested).value).toBe(nested);
+  });
+
+  it('reads an absent value as undefined, or refuses it when required', () => {
+    const report = field.object({
+      body: field.unknown(),
+      id: field.unknown({ required: true }),
+    });
+    expect(read(report, { id: 1 })).toStrictEqual({
+      value: { body: undefined, id: 1 },
+      issues: [],
+    });
+    expect(flags(read(report, {}))).toStrictEqual(['id:valueMissing']);
+    expect(read(report, { id: null }).issues).toStrictEqual([]);
+  });
+
+  it('keeps an item that is undefined, unless one is required', () => {
+    const input = { a: undefined };
+    expect(read(field.record(field.unknown()), input)).toStrictEqual({
+      value: { a: undefined },
+      issues: [],
+    });
+    expect(
+      flags(read(field.record(field.unknown({ required: true })), input)),
+    ).toStrictEqual(['a:valueMissing']);
+  });
+
+  it('keeps every value of a list and a record, null included', () => {
+    expect(
+      read(field.list(field.unknown(), { min: 3 }), [1, null, '']),
+    ).toStrictEqual({ value: [1, null, ''], issues: [] });
+    expect(
+      read(field.record(field.unknown()), { a: null, b: { c: 1 } }),
+    ).toStrictEqual({ value: { a: null, b: { c: 1 } }, issues: [] });
+  });
+
+  it('is not spelled as a string, which only a value of some kind is', () => {
+    expect(readText(field.unknown(), '')).toStrictEqual({
+      value: '',
+      issues: [],
+    });
+    expect(write(field.unknown(), 'a')).toBeNull();
+  });
+});
+
 describe('a nullable', () => {
   it('reads null as null, and anything else as the declaration inside', () => {
     const score = field.nullable(field.integer({ min: 0 }));

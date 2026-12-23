@@ -116,6 +116,7 @@ The input schema it advertises:
 | `list`                      | `array` with `items`, `minItems` and `maxItems`.                                                                                  |
 | `record`                    | `object` with the schema of its values as `additionalProperties`, `minProperties` and `maxProperties`.                            |
 | `nullable`                  | `anyOf` of the schema of what it wraps and `{ type: 'null' }`.                                                                    |
+| `unknown`                   | `{}`, which takes any value.                                                                                                      |
 | `optional`                  | The schema of what it wraps. Its key is not in `required`.                                                                        |
 | `object`                    | `object` with `properties` and `required`. Other keys are allowed, as `read` ignores them.                                        |
 

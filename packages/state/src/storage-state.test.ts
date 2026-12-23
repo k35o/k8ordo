@@ -58,6 +58,14 @@ describe('defineLocalState', () => {
     ).toThrow(
       /^defineLocalState: local field "open" is a record, which a state never holds$/u,
     );
+    expect(() =>
+      defineLocalState('unknown-local', {
+        // @ts-expect-error nor what it could not check
+        fields: { draft: field.object({ body: field.unknown() }) },
+      }),
+    ).toThrow(
+      /^defineLocalState: local field "draft\.body" is unknown, which a state never holds$/u,
+    );
   });
 
   it('refuses a version without a migrate, and a migrate without a version', () => {
