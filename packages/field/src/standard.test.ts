@@ -382,6 +382,67 @@ describe('the JSON Schema of each kind', () => {
     expect(output(row).required).toStrictEqual(['at']);
   });
 
+  it('writes an optional as the kind inside, and leaves its key out of required', () => {
+    const search = field.object({
+      type: field.optional(
+        field.string({ minLength: 1, description: 'A kind.' }),
+      ),
+    });
+    const schema = {
+      type: 'object',
+      properties: {
+        type: { type: 'string', minLength: 1, description: 'A kind.' },
+      },
+    };
+    expect(input(search)).toStrictEqual(schema);
+    expect(output(search)).toStrictEqual(schema);
+  });
+
+  it('writes an optional nullable as the nullable, its key left out of required', () => {
+    const row = field.object({
+      note: field.optional(
+        field.nullable(field.string({ description: 'A note.' })),
+      ),
+    });
+    expect(output(row)).toStrictEqual({
+      type: 'object',
+      properties: {
+        note: {
+          description: 'A note.',
+          anyOf: [{ type: 'string' }, { type: 'null' }],
+        },
+      },
+    });
+  });
+
+  it('writes a nullable and an optional alike in both dialects', () => {
+    const { jsonSchema } = toStandardSchema(
+      field.object({
+        note: field.nullable(field.string()),
+        type: field.optional(field.string({ minLength: 1 })),
+        id: field.optional(field.integer()),
+      }),
+    )['~standard'];
+    const { $schema: _, ...draft07 } = jsonSchema.input({ target: 'draft-07' });
+
+    expect(draft07).toStrictEqual({
+      type: 'object',
+      properties: {
+        note: { anyOf: [{ type: 'string' }, { type: 'null' }] },
+        type: { type: 'string', minLength: 1 },
+        id: {
+          type: 'integer',
+          minimum: -9_007_199_254_740_991,
+          maximum: 9_007_199_254_740_991,
+        },
+      },
+      required: ['note'],
+    });
+    expect(
+      withoutDialect(jsonSchema.input({ target: 'draft-2020-12' })),
+    ).toStrictEqual(draft07);
+  });
+
   it('requires of a caller what an absence is refused for, and of a value what is always there', () => {
     const declared = field.object({
       name: field.string({ required: true }),
@@ -794,6 +855,35 @@ describe('the JSON Schema and validate agree', () => {
       ],
     },
     {
+      name: 'optional string',
+      declared: field.object({
+        type: field.optional(field.string({ minLength: 1 })),
+      }),
+      values: [{}, { type: 'a' }, { type: '' }, { type: null }, { type: 1 }],
+    },
+    {
+      name: 'object of optionals',
+      declared: field.object({
+        email: field.optional(field.email()),
+        note: field.optional(field.nullable(field.string({ minLength: 1 }))),
+        range: field.optional(
+          field.object({ from: field.date({ required: true }) }),
+        ),
+        tags: field.optional(field.list(field.string(), { min: 1 })),
+      }),
+      values: [
+        {},
+        { email: '' },
+        { email: 'a@b', note: null },
+        { note: '' },
+        { range: {} },
+        { range: null },
+        { range: { from: '2026-01-01' }, tags: ['a'] },
+        { tags: [] },
+        { tags: null },
+      ],
+    },
+    {
       name: 'object',
       declared: field.object({
         id: field.integer({ required: true }),
@@ -895,6 +985,29 @@ describe('the types', () => {
       tags: Array<'a' | 'b'>;
       nested: { on: boolean };
       loose: { on: boolean };
+    }>();
+  });
+
+  it('lets a caller leave out an optional, and returns it as undefined', () => {
+    const search = toStandardSchema(
+      field.object({
+        type: field.optional(field.string({ minLength: 1 })),
+        note: field.optional(field.nullable(field.string())),
+        range: field.optional(
+          field.object({ from: field.date({ required: true }) }),
+        ),
+      }),
+    );
+
+    expectTypeOf<InputType<typeof search>>().branded.toEqualTypeOf<{
+      type?: string | undefined;
+      note?: string | null | undefined;
+      range?: { from: string } | undefined;
+    }>();
+    expectTypeOf<OutputType<typeof search>>().toEqualTypeOf<{
+      type: string | undefined;
+      note: string | null | undefined;
+      range: { from: string } | undefined;
     }>();
   });
 

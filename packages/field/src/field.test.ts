@@ -70,6 +70,23 @@ describe('the value types builders declare', () => {
     }>();
   });
 
+  it('types an optional as the value inside or undefined, text included', () => {
+    const type = field.optional(field.string({ minLength: 1 }));
+    expectTypeOf<ValueOf<typeof type>>().toEqualTypeOf<string | undefined>();
+    const declared = field.object({
+      sort: field.optional(field.enum(['new', 'old'])),
+      range: field.optional(field.object({ from: field.date() })),
+      note: field.optional(field.nullable(field.string())),
+      size: field.integer({ default: 10 }),
+    });
+    expectTypeOf<ValueOf<typeof declared>>().toEqualTypeOf<{
+      sort: 'new' | 'old' | undefined;
+      range: { from: string | undefined } | undefined;
+      note: string | null | undefined;
+      size: number;
+    }>();
+  });
+
   it('types a file, and a required one without undefined', () => {
     const slides = field.file();
     expectTypeOf<ValueOf<typeof slides>>().toEqualTypeOf<File | undefined>();
@@ -239,6 +256,29 @@ describe('what the types refuse', () => {
     );
   });
 
+  it('refuses to make optional what an absent value could not reach', () => {
+    // @ts-expect-error the default would never be read
+    expect(() => field.optional(field.integer({ default: 1 }))).toThrow(
+      /^field\.optional: takes no declaration with a default, which it would never read$/u,
+    );
+    // @ts-expect-error an absent value is accepted, so it is not required
+    expect(() => field.optional(field.string({ required: true }))).toThrow(
+      /^field\.optional: takes no required declaration — optional reads an absent value as undefined$/u,
+    );
+    // @ts-expect-error absent is absent once
+    expect(() => field.optional(field.optional(field.string()))).toThrow(
+      /^field\.optional: takes no optional declaration$/u,
+    );
+    // @ts-expect-error a nullable refuses an absent value, so this one never is
+    expect(() => field.nullable(field.optional(field.string()))).toThrow(
+      /^field\.nullable: takes no optional declaration — write field\.optional\(field\.nullable\(…\)\)$/u,
+    );
+    // @ts-expect-error an array of JSON has no absent item
+    expect(() => field.list(field.optional(field.string()))).toThrow(
+      /^field\.list: takes no optional item — a list has no absent one$/u,
+    );
+  });
+
   it('refuses options of a nullable, whose words belong inside', () => {
     expect(() =>
       // @ts-expect-error the description is the inner declaration's
@@ -251,6 +291,15 @@ describe('what the types refuse', () => {
     const note: ScalarData = field.nullable(field.string());
     expect(note).toStrictEqual({
       '~kind': 'nullable',
+      inner: { '~kind': 'string' },
+    });
+  });
+
+  it('leaves an optional out of what a URL or a variable can spell', () => {
+    // @ts-expect-error a place that holds strings has an empty value for it
+    const type: ScalarData = field.optional(field.string());
+    expect(type).toStrictEqual({
+      '~kind': 'optional',
       inner: { '~kind': 'string' },
     });
   });

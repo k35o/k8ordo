@@ -94,11 +94,13 @@ export const readEnv = (
             ? 'is an object, and a variable holds one string'
             : field['~kind'] === 'nullable'
               ? 'is nullable, and a variable holds one string'
-              : field['~kind'] === 'file' || field['~kind'] === 'password'
-                ? `is a ${field['~kind']}, which only a form's control is`
-                : field.messages === undefined
-                  ? null
-                  : 'has messages — a refusal is worded for the log, in English');
+              : field['~kind'] === 'optional'
+                ? 'is optional, and an unset variable already reads as an empty value'
+                : field['~kind'] === 'file' || field['~kind'] === 'password'
+                  ? `is a ${field['~kind']}, which only a form's control is`
+                  : field.messages === undefined
+                    ? null
+                    : 'has messages — a refusal is worded for the log, in English');
       return reason === null ? [] : [`  ${name}: ${reason}`];
     },
   );

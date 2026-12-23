@@ -56,6 +56,10 @@ describe('ParamsDeclarationFor', () => {
     const nullable: ParamsDeclarationFor<'/posts/:id'> = field.object({
       id: field.nullable(field.integer()),
     });
-    expect([id, path, secret, worded, nullable]).toHaveLength(5);
+    // @ts-expect-error a param is always there
+    const optional: ParamsDeclarationFor<'/posts/:id'> = field.object({
+      id: field.optional(field.integer()),
+    });
+    expect([id, path, secret, worded, nullable, optional]).toHaveLength(6);
   });
 });

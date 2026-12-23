@@ -1,6 +1,6 @@
 # Declaring values
 
-`field` holds one builder per kind of value, and `nullable`, which wraps one. Each returns a declaration: frozen plain data that a package reads.
+`field` holds one builder per kind of value, and `nullable` and `optional`, which wrap one. Each returns a declaration: frozen plain data that a package reads.
 
 ## `field`
 
@@ -11,7 +11,7 @@ const field: {
   boolean; enum;
   date; time; datetime;
   file; list; object;
-  nullable;
+  nullable; optional;
 };
 ```
 
@@ -32,7 +32,7 @@ A frozen object holding the options and `'~kind'`. `field.integer({ min: 1, defa
 
 ### Behavior
 
-- Absence depends on where a value comes from: to `read`, `undefined` and `null`; to `readText`, `undefined`, `''` for every kind but text, and an empty `File`. An absent value reads as `default`, else as the kind's empty value: `''` for text, `false` for a boolean, `[]` for a list, each field's own for an object, and `undefined` for the rest. A [`nullable`](lists-and-objects.md#fieldnullable) refuses an absent value instead.
+- Absence depends on where a value comes from: to `read`, `undefined` and `null`; to `readText`, `undefined`, `''` for every kind but text, and an empty `File`. An absent value reads as `default`, else as the kind's empty value: `''` for text, `false` for a boolean, `[]` for a list, each field's own for an object, and `undefined` for the rest. A [`nullable`](lists-and-objects.md#fieldnullable) refuses an absent value instead, and an [`optional`](lists-and-objects.md#fieldoptional) reads it as `undefined`, whatever the kind, and `null` not as one.
 - `''` is a value for text, not absence. It reads as `''` even when there is a default.
 - The value type has no `undefined` when the kind has an empty value (text, boolean, list, object), or when there is a `default` or `required: true`.
 - Enum values and defaults are typed as literals without `as const`.

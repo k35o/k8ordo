@@ -27,7 +27,7 @@ const NAMES = {
   time: 'a time (HH:MM)',
   datetime: 'a date and time (YYYY-MM-DDTHH:MM)',
 } as const satisfies Record<
-  Exclude<FieldData['~kind'], 'enum' | 'nullable'>,
+  Exclude<FieldData['~kind'], 'enum' | 'nullable' | 'optional'>,
   string
 >;
 

@@ -132,6 +132,61 @@ read(send, { sentAt: null, result: { succeeded: 3 } }).issues; // []
 read(send, { sentAt: null }).issues; // [{ path: ['result'], flag: 'valueMissing', … }]
 ```
 
+## `field.optional`
+
+```ts
+function optional<F extends Field>(inner: F): Field<ValueOf<F> | undefined>;
+```
+
+A value that may be left out, where leaving it out is not the same as an empty one: a filter that is not applied, a key an update does not touch.
+
+### Parameters
+
+| Name    | Type    | Description                               |
+| ------- | ------- | ----------------------------------------- |
+| `inner` | `Field` | The declaration of a value that is there. |
+
+It takes no options. The bounds and the `description` are the inner declaration's.
+
+### Returns
+
+A `Field` whose value is the inner one or `undefined`.
+
+### Behavior
+
+- An absent value reads as `undefined`. In an object the key is still there, holding `undefined`.
+- `null` is `typeMismatch`, not an absence. To take it as a value, write `field.optional(field.nullable(inner))`.
+- Every other value is read by `inner`, `''` included, as in a [`nullable`](#fieldnullable): `field.optional(field.string({ minLength: 1 }))` takes no key, refuses `''` as `tooShort`, and reads `'a'`.
+- A refused value reads as `undefined`, or as `null` with a `nullable` inside, and its issues name the declaration inside as the `field`.
+- An object or a list is left out as a whole: a `required` field inside, or a `min`, is asked for only when it is there.
+- To `readText`, `''` is absent for every kind but text, as ever. `write` gives `null`. No state, form, route param or environment variable takes an optional: each has an empty value or a default for what is left out.
+
+A kind that is not wrapped can be left out too. Use `optional` where that has to be told apart: `field.string()` reads an absent value as `''`, and `field.integer()` takes `null` as one.
+
+### Errors
+
+Each is a type error as well, and a `TypeError` where the builder is called:
+
+| Message                                                                                       | When                                                                                  |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `field.optional: takes no declaration with a default, which it would never read`              | `inner` has a `default`. Leave `optional` out: a default is read for an absent value. |
+| `field.optional: takes no required declaration — optional reads an absent value as undefined` | `inner` is `required`. For text, use `minLength: 1` instead.                          |
+| `field.optional: takes no optional declaration`                                               | `inner` is an `optional`.                                                             |
+| `field.nullable: takes no optional declaration — write field.optional(field.nullable(…))`     | The two are the other way round.                                                      |
+| `field.list: takes no optional item — a list has no absent one`                               | A list's `item` is an `optional`.                                                     |
+
+### Example
+
+```ts
+const reports = field.object({
+  type: field.optional(field.string({ minLength: 1 })),
+  page: field.integer({ min: 1, default: 1 }),
+});
+
+read(reports, {}).value; // { type: undefined, page: 1 }
+read(reports, { type: '' }).issues; // [{ path: ['type'], flag: 'tooShort', … }]
+```
+
 ## `field.file`
 
 ```ts

@@ -481,6 +481,91 @@ describe('a nullable', () => {
   });
 });
 
+describe('an optional', () => {
+  it('reads an absent value as undefined, and a present one as the declaration inside', () => {
+    const search = field.object({
+      type: field.optional(field.string({ minLength: 1 })),
+    });
+    for (const input of [{}, { type: undefined }]) {
+      expect(read(search, input)).toStrictEqual({
+        value: { type: undefined },
+        issues: [],
+      });
+    }
+    expect(read(search, { type: 'csp' }).value).toStrictEqual({ type: 'csp' });
+    expect(flags(read(search, { type: '' }))).toStrictEqual(['type:tooShort']);
+    expect(flags(read(search, { type: 1 }))).toStrictEqual([
+      'type:typeMismatch',
+    ]);
+  });
+
+  it('tells "" from an absent text', () => {
+    const note = field.optional(field.string());
+    expect(read(note, '')).toStrictEqual({ value: '', issues: [] });
+    expect(read(note, undefined)).toStrictEqual({
+      value: undefined,
+      issues: [],
+    });
+  });
+
+  it('refuses null, which only a nullable inside takes', () => {
+    for (const declared of [
+      field.string(),
+      field.integer(),
+      field.list(field.string()),
+      field.object({ on: field.boolean() }),
+    ]) {
+      expect(read(field.optional(declared), null)).toStrictEqual({
+        value: undefined,
+        issues: [{ path: [], flag: 'typeMismatch', field: declared }],
+      });
+    }
+    const note = field.optional(field.nullable(field.string({ minLength: 1 })));
+    expect(read(note, null)).toStrictEqual({ value: null, issues: [] });
+    expect(read(note, undefined)).toStrictEqual({
+      value: undefined,
+      issues: [],
+    });
+    expect(flags(read(note, ''))).toStrictEqual(['(root):tooShort']);
+  });
+
+  it('leaves out an object or a list as a whole, with what they require', () => {
+    const range = field.optional(
+      field.object({ from: field.date({ required: true }) }),
+    );
+    expect(read(range, undefined)).toStrictEqual({
+      value: undefined,
+      issues: [],
+    });
+    expect(flags(read(range, {}))).toStrictEqual(['from:valueMissing']);
+    const tags = field.optional(field.list(field.string(), { min: 1 }));
+    expect(read(tags, undefined)).toStrictEqual({
+      value: undefined,
+      issues: [],
+    });
+    expect(read(tags, [])).toMatchObject({
+      value: undefined,
+      issues: [{ flag: 'tooFew' }],
+    });
+  });
+
+  it('is absent from strings where the kind inside is, and has none to be written as', () => {
+    const size = field.optional(field.integer());
+    expect(readText(size, '3')).toStrictEqual({ value: 3, issues: [] });
+    for (const absent of [undefined, '', [], ['']]) {
+      expect(readText(size, absent)).toStrictEqual({
+        value: undefined,
+        issues: [],
+      });
+    }
+    expect(readText(field.optional(field.string()), '').value).toBe('');
+    const ids = field.optional(field.nullable(field.list(field.integer())));
+    expect(readText(ids, ['1', '2']).value).toStrictEqual([1, 2]);
+    expect(write(size, 3)).toBeNull();
+    expect(write(size, undefined)).toStrictEqual([]);
+  });
+});
+
 describe('readText', () => {
   it('reads a number only as a number input submits it', () => {
     const page = field.integer({ default: 1 });

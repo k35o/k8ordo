@@ -3,10 +3,11 @@ import type {
   ListData,
   NullableData,
   ObjectData,
+  OptionalData,
 } from '@k8ordo/field';
 
 export type Control = {
-  readonly field: Exclude<FieldData, ObjectData | NullableData>;
+  readonly field: Exclude<FieldData, ObjectData | NullableData | OptionalData>;
   readonly group: boolean;
 };
 
@@ -81,6 +82,11 @@ export const declaredOf = (
         rows.set(name, { path: name, list: field, item });
       } else if (field['~kind'] === 'nullable') {
         refuse(name, 'is nullable, and no form can submit null');
+      } else if (field['~kind'] === 'optional') {
+        refuse(
+          name,
+          'is optional, and a form submits an empty control as an empty value',
+        );
       } else {
         into.set(name, { field, group: false });
       }

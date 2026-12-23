@@ -15,6 +15,7 @@ export type {
   NullableData,
   NumberData,
   ObjectData,
+  OptionalData,
   ScalarData,
   TextData,
   TextKind,

@@ -93,11 +93,12 @@ describe('readEnv', () => {
     });
   });
 
-  it('refuses a list, an object or a nullable, which no variable holds', () => {
+  it('refuses a list, an object, a nullable or an optional, which no variable holds', () => {
     const server = field.object({
       HOSTS: field.list(field.string()),
       DB: field.object({ URL: field.string() }),
       ID: field.nullable(field.string()),
+      TAG: field.optional(field.string()),
     });
     expect(readEnv('server', server, {}, VITE)).toStrictEqual({
       problem: [
@@ -105,6 +106,7 @@ describe('readEnv', () => {
         '  HOSTS: is a list, and a variable holds one string',
         '  DB: is an object, and a variable holds one string',
         '  ID: is nullable, and a variable holds one string',
+        '  TAG: is optional, and an unset variable already reads as an empty value',
       ].join('\n'),
     });
   });

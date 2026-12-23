@@ -51,7 +51,9 @@ export type InputOf<F> = F extends {
     ? Array<InputOf<Item>>
     : F extends { readonly '~kind': 'nullable'; readonly inner: infer Inner }
       ? InputOf<Inner> | null
-      : Exclude<ValueOf<F>, undefined>;
+      : F extends { readonly '~kind': 'optional'; readonly inner: infer Inner }
+        ? InputOf<Inner> | undefined
+        : Exclude<ValueOf<F>, undefined>;
 
 // 印の無い宣言は省ける。オブジェクトは、中のキーが全部省けるときだけ省ける
 type IsRequired<F> = F extends { readonly '~kind': 'object' }
@@ -260,6 +262,8 @@ const constraintsOf = (
       return {
         anyOf: [constraintsOf(field.inner, side, path, true), { type: 'null' }],
       };
+    case 'optional':
+      return constraintsOf(field.inner, side, path, true);
     case 'file':
       throw new TypeError(
         `toStandardSchema: a file has no JSON Schema${path.length > 0 ? ` (at ${JSON.stringify(path.join('.'))})` : ''}`,
@@ -274,7 +278,7 @@ const constraintsOf = (
 };
 
 const descriptionOf = (field: FieldData): string | undefined =>
-  field['~kind'] === 'nullable'
+  field['~kind'] === 'nullable' || field['~kind'] === 'optional'
     ? descriptionOf(field.inner)
     : field.description;
 

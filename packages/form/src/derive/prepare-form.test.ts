@@ -435,6 +435,12 @@ describe('defineForm', () => {
       /^defineForm: field "note" is nullable, and no form can submit null$/u,
     );
     expect(() =>
+      // @ts-expect-error an empty control submits an empty value
+      defineForm({ fields: { note: field.optional(field.string()) } }),
+    ).toThrow(
+      /^defineForm: field "note" is optional, and a form submits an empty control as an empty value$/u,
+    );
+    expect(() =>
       defineForm({
         // @ts-expect-error nor does a repeated row
         fields: { ids: field.list(field.nullable(field.integer())) },

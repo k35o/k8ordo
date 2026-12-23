@@ -5,6 +5,7 @@ import type {
   NullableData,
   NumberData,
   ObjectData,
+  OptionalData,
   TextData,
   TimeData,
   TimeKind,
@@ -16,9 +17,9 @@ export type Issue = {
   readonly flag: Flag;
   /**
    * The declaration that refused it, for wording the refusal: the one inside,
-   * for a nullable.
+   * for a nullable or an optional.
    */
-  readonly field: Exclude<FieldData, NullableData>;
+  readonly field: Exclude<FieldData, NullableData | OptionalData>;
 };
 
 /**
@@ -155,6 +156,7 @@ export const fallbackOf = (field: FieldData): unknown => {
       );
     case 'nullable':
       return null;
+    case 'optional':
     case 'file':
       return undefined;
     default:
@@ -257,7 +259,10 @@ const checkNumber = (field: NumberData, input: unknown): Parsed => {
 };
 
 const checkScalar = (
-  field: Exclude<FieldData, ListData | ObjectData | NullableData>,
+  field: Exclude<
+    FieldData,
+    ListData | ObjectData | NullableData | OptionalData
+  >,
   input: unknown,
   wrapped: boolean,
 ): Parsed => {
@@ -314,7 +319,7 @@ const checkScalar = (
   }
 };
 
-type Wrapper = { readonly fallback: null };
+type Wrapper = { readonly fallback: null | undefined };
 
 const readAt = (
   field: FieldData,
@@ -324,6 +329,25 @@ const readAt = (
   issues: Issue[],
   wrapper?: Wrapper,
 ): unknown => {
+  if (field['~kind'] === 'optional') {
+    const { inner } = field;
+    const held = inner['~kind'] === 'nullable' ? inner.inner : inner;
+    // null は省略の別の書き方ではなくなる。値として読むのは nullable だけ
+    if (
+      input !== null &&
+      isAbsent(held, firstOf(held, input, source), source)
+    ) {
+      return undefined;
+    }
+    if (inner['~kind'] === 'nullable') {
+      return readAt(inner, input, source, path, issues);
+    }
+    if (input === null) {
+      issues.push({ path, flag: 'typeMismatch', field: inner });
+      return undefined;
+    }
+    return readAt(inner, input, source, path, issues, { fallback: undefined });
+  }
   if (field['~kind'] === 'nullable') {
     if (input === null) return null;
     const { inner } = field;
@@ -411,7 +435,8 @@ const readAt = (
  * history entry, a stored row — by the declaration's types: a number is a
  * `number` and a boolean `true` or `false`, never a string spelling one.
  * `undefined` and `null` are absent; `''` is a value, which only text
- * accepts. A nullable reads `null` as itself. Never throws.
+ * accepts. A nullable reads `null` as itself, and an optional refuses it.
+ * Never throws.
  */
 export const read = (field: FieldData, input: unknown): Reading => {
   const issues: Issue[] = [];
@@ -446,6 +471,7 @@ const spell = (field: FieldData, value: unknown): string | null => {
     case 'list':
     case 'object':
     case 'nullable':
+    case 'optional':
       return null;
     default:
       return typeof value === 'string' ? value : null;

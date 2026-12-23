@@ -5,6 +5,7 @@ import type {
   ListData,
   NullableData,
   ObjectData,
+  OptionalData,
 } from '@k8ordo/field';
 
 import { declaredOf } from '../declared';
@@ -15,7 +16,10 @@ import type { Rule } from './rules';
 type Submittable =
   | Field<
       unknown,
-      Exclude<FieldData, BooleanData | ListData | ObjectData | NullableData>
+      Exclude<
+        FieldData,
+        BooleanData | ListData | ObjectData | NullableData | OptionalData
+      >
     >
   | Field<unknown, BooleanData & { readonly default?: false }>
   | Field<unknown, ListData & { readonly item: Submittable }>
@@ -23,7 +27,8 @@ type Submittable =
 
 /**
  * The fields a form takes: declarations of `@k8ordo/field`, every kind, but
- * no `boolean` that defaults to `true` and nothing `nullable`.
+ * no `boolean` that defaults to `true` and nothing
+ * `nullable` or `optional`.
  */
 export type FormFieldsDeclaration = Readonly<Record<string, Submittable>>;
 

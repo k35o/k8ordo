@@ -155,6 +155,14 @@ describe('definePageState', () => {
     ).toThrow(
       /^definePageState: url field "note" is nullable, which a state never holds$/u,
     );
+    expect(() =>
+      definePageState('optional-field', {
+        // @ts-expect-error nor does it tell one from a value left out
+        entry: { note: field.optional(field.string()) },
+      }),
+    ).toThrow(
+      /^definePageState: entry field "note" is optional, which a state never holds$/u,
+    );
   });
 
   it('keeps a url field’s messages, for a GET form whose fields they are', () => {
