@@ -48,8 +48,10 @@ beforeAll(async () => {
     configFile: path.join(root, 'vite.config.ts'),
     logLevel: 'silent',
     // localhost は環境によって ::1 にも向き、preview が待ち受ける番地とブラウザが
-    // つなぐ番地が食い違うので、番地で名指す
-    preview: { port: 0, host: '127.0.0.1' },
+    // つなぐ番地が食い違うので、番地で名指す。
+    // cors は、公開先の _headers と同じ * を返させる。既定では Vary: Origin も付き、
+    // 先読みにだけ Origin を送る WebKit が、先読みしたフォントを使わずに読み直す
+    preview: { port: 0, host: '127.0.0.1', cors: true },
   });
   const url = server.resolvedUrls?.local.at(0);
   if (url === undefined) throw new Error('vite preview is not listening');
