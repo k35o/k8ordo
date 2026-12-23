@@ -65,6 +65,16 @@
     - field-read-split
     - field-standard-schema
     - field-step-rounding
+"@k8ordo/field@5.3.0":
+  dir: packages/field
+  intents:
+    - field-enum-numbers
+    - field-nullable
+    - field-optional
+    - field-record
+    - field-safe-integer
+    - field-union
+    - field-unknown
 "@k8ordo/form@0.1.1":
   dir: packages/form
   intents:
@@ -128,6 +138,15 @@
     - form-hidden-value-field
     - form-remove-aliases
     - form-testing
+"@k8ordo/form@5.3.0":
+  dir: packages/form
+  intents:
+    - field-nullable
+    - field-optional
+    - field-record
+    - field-safe-integer
+    - field-union
+    - field-unknown
 "@k8ordo/framework@1.0.0":
   dir: packages/framework
   intents:
@@ -259,6 +278,14 @@
   dir: packages/framework
   intents:
     - framework-payload-one-script
+"@k8ordo/framework@5.3.0":
+  dir: packages/framework
+  intents:
+    - field-nullable
+    - field-optional
+    - field-record
+    - field-union
+    - field-unknown
 "@k8ordo/i18n@1.0.0":
   dir: packages/i18n
   intents:
@@ -503,6 +530,14 @@
   dir: packages/state
   intents:
     - field-read-split
+"@k8ordo/state@5.3.0":
+  dir: packages/state
+  intents:
+    - field-nullable
+    - field-optional
+    - field-record
+    - field-union
+    - field-unknown
 "@k8ordo/ui@2.0.0":
   dir: packages/ui
   intents:
