@@ -97,10 +97,10 @@ jobs:
       - name: Generate the route types of the Next.js example
         run: pnpm --filter example-nextjs exec next typegen
 
-      # lint と整形に加えて、peer の表、ポリフィル、peer のコピー、パッケージ間の
+      # lint と整形と型に加えて、peer の表、ポリフィル、peer のコピー、パッケージ間の
       # 原則も見る（それぞれの理由は scripts/ の各ファイルの頭にある）。原則の
       # 検査は、上で生成した .k8ordo/ と install の段で build した dist/ を読む
-      - name: Run lint and format check
+      - name: Run lint, format and type check
         run: pnpm check
 
       # fixed グループは次のリリースで最高版にそろえるだけなので、manifest の

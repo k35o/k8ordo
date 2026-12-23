@@ -381,7 +381,7 @@ MCP Apps default when it declares none), and relays the messages both ways.
 - `pnpm build:mcp-app` - Build the MCP App into one HTML file (`dist/mcp-app/mcp-app.html`)
 - `pnpm test` - Run the tests (`vp test`): the `spec` project checks the glue, the demo spec and DSL, and the scripted replies against the AI SDK, and the `render` project mounts the demos, the playground, and the chats in headless Chromium, Firefox, and WebKit
 - `pnpm typecheck` - Run TypeScript type checking
-- `pnpm check` - Run Oxlint/Oxfmt linting/formatting checks (`vp check`)
+- `pnpm check` - Run Oxlint/Oxfmt linting/formatting/type checks (`vp check`)
 - `pnpm check:write` - Run `vp check --fix` to auto-fix issues
 
 ## Key Configuration

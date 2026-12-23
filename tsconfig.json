@@ -26,5 +26,7 @@
     "noUnusedParameters": true,
     "noUncheckedIndexedAccess": true,
     "types": ["node", "vite-plus/test/importMeta", "vite-plus/test/matchers"]
-  }
+  },
+  // `**` does not enter a directory whose name starts with a dot
+  "include": ["**/*", ".github/**/*"]
 }

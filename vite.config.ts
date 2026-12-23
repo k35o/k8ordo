@@ -39,6 +39,9 @@ export default defineConfig({
     ],
     options: {
       reportUnusedDisableDirectives: 'error',
+      // 生成される .k8ordo/ と .next/types/ は lint しないので、tsconfig ごとに
+      // 調べる typecheck も残す
+      typeCheck: true,
     },
     rules: {
       // 非セマンティック要素への意図的な role 付与を許容する。
