@@ -92,6 +92,11 @@ export type ObjectData = Described & {
   readonly fields: Readonly<Record<string, FieldData>>;
 };
 
+export type NullableData = {
+  readonly '~kind': 'nullable';
+  readonly inner: Exclude<FieldData, NullableData>;
+};
+
 /** A value one place carries, as the data a declaration is. */
 export type FieldData =
   | TextData
@@ -101,7 +106,8 @@ export type FieldData =
   | TimeData
   | FileData
   | ListData
-  | ObjectData;
+  | ObjectData
+  | NullableData;
 
 /**
  * A value a URL or an environment variable can spell: one string. A
@@ -109,7 +115,10 @@ export type FieldData =
  * a URL or kept in a variable is not hidden as one.
  */
 export type ScalarData =
-  | Exclude<FieldData, TextData | FileData | ListData | ObjectData>
+  | Exclude<
+      FieldData,
+      TextData | FileData | ListData | ObjectData | NullableData
+    >
   | (TextData & { readonly '~kind': Exclude<TextKind, 'password'> });
 
 /**

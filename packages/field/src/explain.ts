@@ -26,7 +26,10 @@ const NAMES = {
   date: 'a date (YYYY-MM-DD)',
   time: 'a time (HH:MM)',
   datetime: 'a date and time (YYYY-MM-DDTHH:MM)',
-} as const satisfies Record<Exclude<FieldData['~kind'], 'enum'>, string>;
+} as const satisfies Record<
+  Exclude<FieldData['~kind'], 'enum' | 'nullable'>,
+  string
+>;
 
 /**
  * What a refusal means, in English for the developer reading a log, without

@@ -93,16 +93,18 @@ describe('readEnv', () => {
     });
   });
 
-  it('refuses a list or an object, which no variable holds', () => {
+  it('refuses a list, an object or a nullable, which no variable holds', () => {
     const server = field.object({
       HOSTS: field.list(field.string()),
       DB: field.object({ URL: field.string() }),
+      ID: field.nullable(field.string()),
     });
     expect(readEnv('server', server, {}, VITE)).toStrictEqual({
       problem: [
         'src/env.ts: the server declaration declares what it cannot read:',
         '  HOSTS: is a list, and a variable holds one string',
         '  DB: is an object, and a variable holds one string',
+        '  ID: is nullable, and a variable holds one string',
       ].join('\n'),
     });
   });

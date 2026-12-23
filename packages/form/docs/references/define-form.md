@@ -38,6 +38,8 @@ A shape no form can submit throws a `TypeError` naming the field:
 | `defineForm: field "agree" is a boolean that defaults to true — an unchecked box submits nothing, which reads as the default, so false could never be sent` | A boolean with `default: true`. It is a type error too. |
 | `defineForm: field "tags" is a list inside a repeated row, which no form can submit`                                                                        | A list inside a row (a checkbox group is allowed).      |
 | `defineForm: field "grid" is a list of lists, which no form can submit`                                                                                     | A list of lists.                                        |
+| `defineForm: field "note" is nullable, and no form can submit null`                                                                                         | A `nullable`. It is a type error too.                   |
+| `defineForm: field "tags" is a list of nullable items, which no form can submit`                                                                            | A list of a `nullable`. It is a type error too.         |
 
 ### Example
 

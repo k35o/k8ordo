@@ -50,6 +50,8 @@ const KEYWORDS: Readonly<
         return isRecord(value);
       case 'integer':
         return Number.isInteger(value);
+      case 'null':
+        return value === null;
       default:
         return typeof value === given;
     }
@@ -348,6 +350,36 @@ describe('the JSON Schema of each kind', () => {
       maxItems: 3,
       default: [1],
     });
+  });
+
+  it('gives a nullable null beside the kind inside, which "" is no exception to', () => {
+    const note = field.nullable(
+      field.string({ minLength: 1, description: 'A note.' }),
+    );
+    const schema = {
+      description: 'A note.',
+      anyOf: [{ type: 'string', minLength: 1 }, { type: 'null' }],
+    };
+    expect(input(note)).toStrictEqual(schema);
+    expect(output(note)).toStrictEqual(schema);
+  });
+
+  it('keeps a constraint in words on what a nullable holds, apart from null', () => {
+    expect(
+      input(field.nullable(field.url({ description: 'The page.' }))),
+    ).toStrictEqual({
+      description: 'The page.',
+      anyOf: [
+        { type: 'string', format: 'uri', description: 'An absolute URL.' },
+        { type: 'null' },
+      ],
+    });
+  });
+
+  it('requires the key of a nullable on both sides', () => {
+    const row = field.object({ at: field.nullable(field.string()) });
+    expect(input(row).required).toStrictEqual(['at']);
+    expect(output(row).required).toStrictEqual(['at']);
   });
 
   it('requires of a caller what an absence is refused for, and of a value what is always there', () => {
@@ -723,6 +755,45 @@ describe('the JSON Schema and validate agree', () => {
       values: [[], [0], [0, 1], [0, 1, 2], [-1], [null], 'a', null],
     },
     {
+      name: 'nullable string',
+      declared: field.nullable(field.string({ minLength: 1 })),
+      values: [...TEXTS, null],
+    },
+    {
+      name: 'nullable email',
+      declared: field.nullable(field.email()),
+      values: ['a@b', '', 'a', null],
+    },
+    {
+      name: 'nullable integer',
+      declared: field.nullable(field.integer({ min: 0 })),
+      values: [...NUMBERS, null],
+    },
+    {
+      name: 'nullable enum',
+      declared: field.nullable(field.enum(['a', 'b'])),
+      values: [...TEXTS, null],
+    },
+    {
+      name: 'object of nullables',
+      declared: field.object({
+        at: field.nullable(field.string()),
+        last: field.nullable(
+          field.object({ sent: field.number({ required: true }) }),
+        ),
+        ids: field.list(field.nullable(field.integer())),
+      }),
+      values: [
+        { at: null, last: null, ids: [1, null] },
+        { at: '', last: { sent: 1 }, ids: [] },
+        { at: null, last: {}, ids: [] },
+        { at: null, last: [], ids: [] },
+        { at: null },
+        { last: null },
+        {},
+      ],
+    },
+    {
       name: 'object',
       declared: field.object({
         id: field.integer({ required: true }),
@@ -824,6 +895,27 @@ describe('the types', () => {
       tags: Array<'a' | 'b'>;
       nested: { on: boolean };
       loose: { on: boolean };
+    }>();
+  });
+
+  it('asks a caller for the key of a nullable, and takes null for it', () => {
+    const row = toStandardSchema(
+      field.object({
+        note: field.nullable(field.string()),
+        last: field.nullable(field.object({ at: field.date() })),
+        ids: field.list(field.nullable(field.integer())),
+      }),
+    );
+
+    expectTypeOf<InputType<typeof row>>().branded.toEqualTypeOf<{
+      note: string | null;
+      last: { at?: string | undefined } | null;
+      ids?: Array<number | null> | undefined;
+    }>();
+    expectTypeOf<OutputType<typeof row>>().toEqualTypeOf<{
+      note: string | null;
+      last: { at: string | undefined } | null;
+      ids: Array<number | null>;
     }>();
   });
 });

@@ -42,6 +42,14 @@ describe('defineLocalState', () => {
     ).toThrow(
       /^defineLocalState: local field "secret" is a password, which a state never holds$/u,
     );
+    expect(() =>
+      defineLocalState('nullable-local', {
+        // @ts-expect-error nor a nullable, at any depth
+        fields: { rows: field.list(field.nullable(field.string())) },
+      }),
+    ).toThrow(
+      /^defineLocalState: local field "rows\[\]" is nullable, which a state never holds$/u,
+    );
   });
 
   it('refuses a version without a migrate, and a migrate without a version', () => {

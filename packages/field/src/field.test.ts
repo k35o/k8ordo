@@ -51,6 +51,25 @@ describe('the value types builders declare', () => {
     }>();
   });
 
+  it('types a nullable as the value inside or null, never undefined', () => {
+    const score = field.nullable(field.integer());
+    expectTypeOf<ValueOf<typeof score>>().toEqualTypeOf<number | null>();
+    const declared = field.object({
+      note: field.nullable(field.string({ minLength: 1 })),
+      sort: field.nullable(field.enum(['new', 'old'])),
+      last: field.nullable(field.object({ at: field.date() })),
+      size: field.integer(),
+      ids: field.list(field.nullable(field.integer())),
+    });
+    expectTypeOf<ValueOf<typeof declared>>().toEqualTypeOf<{
+      note: string | null;
+      sort: 'new' | 'old' | null;
+      last: { at: string | undefined } | null;
+      size: number | undefined;
+      ids: Array<number | null>;
+    }>();
+  });
+
   it('types a file, and a required one without undefined', () => {
     const slides = field.file();
     expectTypeOf<ValueOf<typeof slides>>().toEqualTypeOf<File | undefined>();
@@ -156,6 +175,19 @@ describe('what the types refuse', () => {
     );
   });
 
+  it('types a written default as never undefined, which exactOptionalPropertyTypes asks of a Field', () => {
+    expectTypeOf(
+      field.string({ default: 'a' }).default,
+    ).toEqualTypeOf<string>();
+    expectTypeOf(field.integer({ default: 1 }).default).toEqualTypeOf<number>();
+    expectTypeOf(
+      field.enum(['a', 'b'], { default: 'a' }).default,
+    ).toEqualTypeOf<string>();
+    expectTypeOf(
+      field.date({ default: '2026-01-01' }).default,
+    ).toEqualTypeOf<string>();
+  });
+
   it('marks required, messages and a true default in the type, for a package to refuse', () => {
     // 受け取る側の型と同じく、種類を持つ型で確かめる（全部が省略可能な型は弱い型の検査に当たる）
     type Unrequired = { readonly '~kind': string; readonly required?: never };
@@ -177,6 +209,50 @@ describe('what the types refuse', () => {
     // @ts-expect-error a boolean that defaults to true is marked
     const checked: FalseByDefault = field.boolean({ default: true });
     expect([plain, required, worded, list, unchecked, checked]).toHaveLength(6);
+  });
+
+  it('refuses to wrap a default, a required or a nullable, which would mean nothing', () => {
+    const page = field.integer({ min: 1, default: 1 });
+    // @ts-expect-error the default would never be read
+    expect(() => field.nullable(page)).toThrow(
+      /^field\.nullable: takes no declaration with a default, which it would never read$/u,
+    );
+    // @ts-expect-error nor would a text's
+    expect(() => field.nullable(field.string({ default: 'a' }))).toThrow(
+      TypeError,
+    );
+    // @ts-expect-error nor a false
+    expect(() => field.nullable(field.boolean({ default: false }))).toThrow(
+      TypeError,
+    );
+    expect(() =>
+      // @ts-expect-error nor a list's
+      field.nullable(field.list(field.string(), { default: [] })),
+    ).toThrow(TypeError);
+    // @ts-expect-error nullable itself refuses an absent value
+    expect(() => field.nullable(field.string({ required: true }))).toThrow(
+      /^field\.nullable: takes no required declaration — nullable itself refuses an absent value$/u,
+    );
+    // @ts-expect-error null is null once
+    expect(() => field.nullable(field.nullable(field.string()))).toThrow(
+      /^field\.nullable: takes no nullable declaration$/u,
+    );
+  });
+
+  it('refuses options of a nullable, whose words belong inside', () => {
+    expect(() =>
+      // @ts-expect-error the description is the inner declaration's
+      field.nullable(field.string(), { description: 'A note.' }),
+    ).toThrow(/^field\.nullable: takes no "description"$/u);
+  });
+
+  it('leaves a nullable out of what a URL or a variable can spell', () => {
+    // @ts-expect-error no string is null
+    const note: ScalarData = field.nullable(field.string());
+    expect(note).toStrictEqual({
+      '~kind': 'nullable',
+      inner: { '~kind': 'string' },
+    });
   });
 
   it('leaves a password out of what a URL or a variable can spell', () => {

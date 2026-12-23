@@ -80,6 +80,58 @@ const range = field.object({
 });
 ```
 
+## `field.nullable`
+
+```ts
+function nullable<F extends Field>(inner: F): Field<ValueOf<F> | null>;
+```
+
+A value that may be `null`, such as a date nothing has set yet. The key is always there, and `null` is what it holds.
+
+### Parameters
+
+| Name    | Type    | Description                                |
+| ------- | ------- | ------------------------------------------ |
+| `inner` | `Field` | The declaration of every value but `null`. |
+
+It takes no options. The bounds and the `description` are the inner declaration's.
+
+### Returns
+
+A `Field` whose value is the inner one, without `undefined`, or `null`.
+
+### Behavior
+
+- `null` reads as `null`. An absent value is not filled in with it: it is `valueMissing`.
+- Every other value is read by `inner`, `''` included. Text alone takes `''` whatever its constraints; here `''` is `tooShort` for a `minLength`, and no e-mail or URL.
+- A refused value reads as `null`, and its issues name `inner` as the `field`. An object inside is still read field by field, and a list item by item.
+- In a list, `null` is then an item: `field.list(field.nullable(field.integer()))` reads `[1, null]`.
+- No string spells `null`, so `readText` never reads one, `write` gives `null`, and no state, form, route param or environment variable takes a nullable.
+
+### Errors
+
+Each is a type error as well, and a `TypeError` where the builder is called:
+
+| Message                                                                                   | When                                                         |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `field.nullable: takes no declaration with a default, which it would never read`          | `inner` has a `default`.                                     |
+| `field.nullable: takes no required declaration — nullable itself refuses an absent value` | `inner` is `required`. For text, use `minLength: 1` instead. |
+| `field.nullable: takes no nullable declaration`                                           | `inner` is a `nullable`.                                     |
+
+### Example
+
+```ts
+const send = field.object({
+  sentAt: field.nullable(field.string()),
+  result: field.nullable(
+    field.object({ succeeded: field.integer({ min: 0, required: true }) }),
+  ),
+});
+
+read(send, { sentAt: null, result: { succeeded: 3 } }).issues; // []
+read(send, { sentAt: null }).issues; // [{ path: ['result'], flag: 'valueMissing', … }]
+```
+
 ## `field.file`
 
 ```ts

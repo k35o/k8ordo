@@ -12,7 +12,7 @@ Start with the [guide](GUIDE.md), then open the reference for the kind you are d
 - [Declaring values](references/declaring.md): `field`, `default`, `required`, `messages`, `description`, builder errors
 - [Text and numbers](references/text-and-numbers.md): `field.string`, `field.email`, `field.url`, `field.tel`, `field.password`, `field.number`, `field.integer`
 - [Choices and dates](references/choices-and-dates.md): `field.boolean`, `field.enum`, `field.date`, `field.time`, `field.datetime`
-- [Lists, objects and files](references/lists-and-objects.md): `field.list`, `field.object`, `field.file`
+- [Lists, objects and files](references/lists-and-objects.md): `field.list`, `field.object`, `field.nullable`, `field.file`
 - [Reading](references/reading.md): `read`, `readText`, `write`, `explain`, the flags
 - [Standard Schema](references/standard-schema.md): `toStandardSchema` of `@k8ordo/field/standard`, for the MCP SDK, the AI SDK and Hono; the JSON Schema of each kind and where it differs from `read`
 - [Types](references/types.md): `Field`, `ValueOf`, `ValuesOf`, the data types

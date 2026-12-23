@@ -12,6 +12,7 @@ export type {
   FileData,
   Flag,
   ListData,
+  NullableData,
   NumberData,
   ObjectData,
   ScalarData,

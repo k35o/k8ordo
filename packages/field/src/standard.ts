@@ -49,14 +49,16 @@ export type InputOf<F> = F extends {
   ? InputsOf<Fields>
   : F extends { readonly '~kind': 'list'; readonly item: infer Item }
     ? Array<InputOf<Item>>
-    : Exclude<ValueOf<F>, undefined>;
+    : F extends { readonly '~kind': 'nullable'; readonly inner: infer Inner }
+      ? InputOf<Inner> | null
+      : Exclude<ValueOf<F>, undefined>;
 
 // 印の無い宣言は省ける。オブジェクトは、中のキーが全部省けるときだけ省ける
 type IsRequired<F> = F extends { readonly '~kind': 'object' }
   ? Partial<InputOf<F>> extends InputOf<F>
     ? false
     : true
-  : F extends { readonly required: true }
+  : F extends { readonly '~kind': 'nullable' } | { readonly required: true }
     ? true
     : false;
 
@@ -120,7 +122,11 @@ const described = (notes: readonly unknown[]): JsonSchema => {
   return description === '' ? {} : { description };
 };
 
-const textSchema = (field: TextData, side: Side): JsonSchema => {
+const textSchema = (
+  field: TextData,
+  side: Side,
+  wrapped: boolean,
+): JsonSchema => {
   const { '~kind': kind, maxLength, pattern } = field;
   const required = field.required === true;
   const least = Math.max(field.minLength ?? 0, required ? 1 : 0);
@@ -149,9 +155,10 @@ const textSchema = (field: TextData, side: Side): JsonSchema => {
     }),
     ...described(notes),
   };
-  // 必須でないテキストは、制約にかかわらず '' と読まれる
+  // 必須でないテキストは、包まれていなければ、制約にかかわらず '' と読まれる
   return side === 'output' &&
     !required &&
+    !wrapped &&
     (minLength > 0 || patterns.length > 0)
     ? { anyOf: [{ const: '' }, text] }
     : text;
@@ -217,6 +224,7 @@ const constraintsOf = (
   field: FieldData,
   side: Side,
   path: readonly string[],
+  wrapped = false,
 ): JsonSchema => {
   switch (field['~kind']) {
     case 'string':
@@ -224,7 +232,7 @@ const constraintsOf = (
     case 'url':
     case 'tel':
     case 'password':
-      return textSchema(field, side);
+      return textSchema(field, side, wrapped);
     case 'number':
     case 'integer':
       return numberSchema(field, side);
@@ -248,6 +256,10 @@ const constraintsOf = (
       };
     case 'object':
       return objectSchema(field, side, path);
+    case 'nullable':
+      return {
+        anyOf: [constraintsOf(field.inner, side, path, true), { type: 'null' }],
+      };
     case 'file':
       throw new TypeError(
         `toStandardSchema: a file has no JSON Schema${path.length > 0 ? ` (at ${JSON.stringify(path.join('.'))})` : ''}`,
@@ -261,6 +273,11 @@ const constraintsOf = (
   }
 };
 
+const descriptionOf = (field: FieldData): string | undefined =>
+  field['~kind'] === 'nullable'
+    ? descriptionOf(field.inner)
+    : field.description;
+
 function schemaOf(
   field: FieldData,
   side: Side,
@@ -269,7 +286,7 @@ function schemaOf(
   const constraints = constraintsOf(field, side, path);
   const schema = {
     ...constraints,
-    ...described([field.description, constraints.description]),
+    ...described([descriptionOf(field), constraints.description]),
   };
   const defaulted =
     side === 'input' &&

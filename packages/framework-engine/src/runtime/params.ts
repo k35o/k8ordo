@@ -24,6 +24,7 @@ const unheld = (declared: FieldData): string | null => {
   if (kind === 'file' || kind === 'password') {
     return `is a ${kind}, which only a form's control is`;
   }
+  if (kind === 'nullable') return 'is nullable, and a param is never null';
   if ('messages' in declared && declared.messages !== undefined) {
     return 'has messages — a refused param is a 404, which shows no words of its own';
   }

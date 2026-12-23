@@ -147,6 +147,14 @@ describe('definePageState', () => {
     ).toThrow(
       /^definePageState: url field "secret" is a password, which a state never holds$/u,
     );
+    expect(() =>
+      definePageState('nullable-field', {
+        // @ts-expect-error a state reads an absent value as its default
+        url: { note: field.nullable(field.string()) },
+      }),
+    ).toThrow(
+      /^definePageState: url field "note" is nullable, which a state never holds$/u,
+    );
   });
 
   it('keeps a url field’s messages, for a GET form whose fields they are', () => {
