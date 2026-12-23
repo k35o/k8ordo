@@ -3,26 +3,64 @@
  * 読み込むので、サイトはこれと自分のトークンだけを持つ。
  */
 @import '@k8ordo/ui/styles.css';
+
 /*
  * フォントは自前で配る。外部への <link> を置くと、HTML を書き換える経路
  * （Cloudflare Fonts など）が <head> を差し替えてしまい、document 全体を
  * hydrate するこの構成では hydration mismatch になる。書き換える材料を
  * 持たなければ起きない。
+ *
+ * npm で配られているものは 1 つの書体が 100 を超えるファイルに分かれていて、
+ * 1 つ届くたびにブラウザがページ全体を組み直す。そこで、サイトに出る字だけを
+ * scripts/generate-fonts.ts で切り出して読む。英数字と日本語の unicode-range を
+ * 重ねると、英数字だけのページも日本語のファイルを読む。
  */
-@import '@fontsource-variable/m-plus-2';
-@import '@fontsource-variable/noto-sans-jp';
-@import '@fontsource-variable/jetbrains-mono';
+@font-face {
+  font-family: 'M PLUS 2';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/generated/m-plus-2-latin.woff2') format('woff2');
+  unicode-range: U+0-2FFF;
+}
+
+@font-face {
+  font-family: 'M PLUS 2';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/generated/m-plus-2-japanese.woff2') format('woff2');
+  unicode-range: U+3000-FFEF;
+}
+
+@font-face {
+  font-family: 'Noto Sans JP';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/generated/noto-sans-jp-latin.woff2') format('woff2');
+  unicode-range: U+0-2FFF;
+}
+
+@font-face {
+  font-family: 'Noto Sans JP';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/generated/noto-sans-jp-japanese.woff2') format('woff2');
+  unicode-range: U+3000-FFEF;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/generated/jetbrains-mono.woff2') format('woff2');
+}
 
 /*
  * フォントを読み込むのは利用側なので、そのトークンもここで定義する。
- * 名前に Variable が付くのは fontsource の可変フォントの family 名。
  */
 :root {
-  --font-family-noto-sans-jp: 'Noto Sans JP Variable', sans-serif;
-  --font-family-m-plus-2:
-    'M PLUS 2 Variable', 'Noto Sans JP Variable', sans-serif;
-  --font-family-code:
-    'JetBrains Mono Variable', ui-monospace, 'Noto Sans JP Variable', monospace;
+  --font-family-noto-sans-jp: 'Noto Sans JP', sans-serif;
+  --font-family-m-plus-2: 'M PLUS 2', 'Noto Sans JP', sans-serif;
+  --font-family-code: 'JetBrains Mono', ui-monospace, 'Noto Sans JP', monospace;
 }
 
 /*

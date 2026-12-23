@@ -31,9 +31,9 @@ pnpm check:write       # Oxlint/Oxfmt lint/format auto-fix
 
 ## Test
 
-`tests/build.test.ts` is the site's one test, and the only check that sees a
-page fail to hydrate: typecheck, lint and the build all pass on one. It builds
-the site itself, as it is deployed (`NODE_ENV=production`) — so it never reads
+`tests/build.test.ts` is the only check that sees a page fail to hydrate:
+typecheck, lint and the build all pass on one. It builds the site itself, as
+it is deployed (`NODE_ENV=production`) — so it never reads
 a `dist/` left from before an edit — serves `dist/client` with `vite preview`,
 and opens every `index.html` the build wrote, plus one URL the build wrote
 nothing for (which answers with `404.html`), in Chromium, Firefox and WebKit.
@@ -71,6 +71,9 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
 - **A mismatch in an attribute is not seen.** A production build of React
   reports a mismatch in text or in elements, and keeps the server's value of
   an attribute without a word.
+- **It also checks the fonts of what it built**: that they hold every character
+  in the pages, scripts and styles, and that a page reads each file it needs
+  once. `tests/fonts.test.ts` checks the cutting itself (Fonts below).
 
 ## Architecture
 
@@ -220,7 +223,7 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   `better-css-modules check` (`better-css-modules.config.ts`; the modules go in
   the `components` layer, like ui's). `src/styles/globals.css` imports
   `@k8ordo/ui/styles.css` and declares the site's own tokens: `--color-page`
-  (the page ground) and the two font families. A component or a demo keeps its
+  (the page ground) and the font families. A component or a demo keeps its
   module next to it (`foo.tsx` + `foo.module.css`). A route file cannot —
   `routes/` holds only route files — so a page's module is
   `src/styles/pages/<URL path without [locale]>.module.css`
@@ -231,6 +234,21 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   `src/components/code-block.module.css` does to frame every `CodeBlock`
   (import `CodeBlock` from `src/components/code-block`, not from
   `@k8ordo/ui/code-block`, to get the frame)
+- **Fonts**: headings are M PLUS 2, body text Noto Sans JP and code JetBrains
+  Mono, served by the site itself and cut down to the characters it shows.
+  `src/styles/fonts/` holds the whole of the first two with their licences
+  (from google/fonts; JetBrains Mono comes from its fontsource package), and
+  `scripts/site-fonts.ts` cuts from them the five files `globals.css` reads,
+  Latin and Japanese apart so that an English page never reads Japanese.
+  `dev` and `build` write those files (`pnpm generate:fonts`) into
+  `src/styles/fonts/generated/`, git-ignored. The characters are the ones in
+  `src/`, in every package's shipped docs and in its `src/i18n/`; ASCII and
+  kana are always in, since a visitor may type them into a demo, and any
+  other kanji typed there is drawn in the visitor's own font. What a page
+  shows and no source spells, because `Intl` or the browser itself writes it,
+  is listed in `NOT_WRITTEN`. A kanji new to the site is drawn in the OS's
+  font under a running `vp dev` until `pnpm generate:fonts` cuts the files
+  again.
 - **Root provider**: the framework places `ToastProvider` around the
   whole page, since the site depends on `@k8ordo/ui`; nothing here
   renders one. Component
@@ -272,12 +290,15 @@ src/
   color-scheme.ts      # defineColorScheme — found by the framework, which places its script and provider
   i18n.ts              # defineLocales — the locale set (its Register is generated)
   links.ts             # SitePath, the patterns navigation data may name
-  styles/              # globals.css (the CSS entry), page.module.css, pages/<path>.module.css
+  styles/              # globals.css (the CSS entry), page.module.css, pages/<path>.module.css, fonts/
   theme/               # state.ts (writing-mode defineLocalState) + its context, design-tokens.ts (/design.md)
 scripts/
   copy-reference-docs.ts  # the markdown twins, into public/ (git-ignored)
+  site-fonts.ts        # which characters the fonts are cut to, and how
+  generate-fonts.ts    # the cut fonts, into src/styles/fonts/generated/ (git-ignored)
 tests/
   build.test.ts        # builds the site and opens every page in each engine
+  fonts.test.ts        # what the cut fonts hold
 ```
 
 ## Page Patterns
