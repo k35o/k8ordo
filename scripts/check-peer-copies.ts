@@ -19,10 +19,20 @@
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
+type Manifest = {
+  version: string;
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+  peerDependencies?: Record<string, string>;
+};
+
 const ROOT = new URL('..', import.meta.url).pathname;
 
 /** node と同じく node_modules を上に辿って最初に見つかった実体を返す。 */
-const resolvePackageDir = (fromDir, name) => {
+const resolvePackageDir = (
+  fromDir: string,
+  name: string,
+): string | undefined => {
   let dir = fromDir;
   for (;;) {
     const candidate = join(dir, 'node_modules', name);
@@ -33,8 +43,8 @@ const resolvePackageDir = (fromDir, name) => {
   }
 };
 
-const readPackage = (dir) =>
-  JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+const readPackage = (dir: string): Manifest =>
+  JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as Manifest;
 
 const consumers = ['apps', 'examples', 'packages'].flatMap((group) => {
   const abs = join(ROOT, group);
@@ -45,7 +55,7 @@ const consumers = ['apps', 'examples', 'packages'].flatMap((group) => {
     .filter((dir) => existsSync(join(dir, 'package.json')));
 });
 
-const findings = [];
+const findings: string[] = [];
 for (const consumerDir of consumers) {
   const consumer = readPackage(consumerDir);
   const declared = {
@@ -55,7 +65,7 @@ for (const consumerDir of consumers) {
   const libraries = Object.entries(declared)
     .filter(
       ([name, range]) =>
-        name.startsWith('@k8ordo/') && String(range).startsWith('workspace:'),
+        name.startsWith('@k8ordo/') && range.startsWith('workspace:'),
     )
     .map(([name]) => name);
 
@@ -90,4 +100,6 @@ if (findings.length > 0) {
   process.exit(1);
 }
 
-console.log(`共有 peer の単一コピーを確認しました (${consumers.length} workspaces)`);
+console.warn(
+  `共有 peer の単一コピーを確認しました (${consumers.length} workspaces)`,
+);

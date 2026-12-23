@@ -20,11 +20,16 @@
     // Best practices
     "strict": true,
     "forceConsistentCasingInFileNames": true,
-    "skipLibCheck": true,
+    // Lets `vp check` report the errors inside our own .d.ts files. `tsc` would
+    // report the dependencies' too, so a `typecheck` that reads a tsconfig with
+    // this off passes --skipLibCheck
+    "skipLibCheck": false,
     "noFallthroughCasesInSwitch": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noUncheckedIndexedAccess": true,
     "types": ["node", "vite-plus/test/importMeta", "vite-plus/test/matchers"]
-  }
+  },
+  // `**` does not enter a directory whose name starts with a dot
+  "include": ["**/*", ".github/**/*"]
 }

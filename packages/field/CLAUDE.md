@@ -8,7 +8,7 @@ It is neither a concern package nor the foundation; it sits below both, and impo
 
 ```bash
 pnpm test        # node only
-pnpm typecheck   # the only run that checks the expectTypeOf and @ts-expect-error assertions
+pnpm typecheck   # checks the expectTypeOf and @ts-expect-error assertions, which pnpm test does not
 pnpm build
 pnpm check       # check:write to auto-fix
 ```
@@ -56,7 +56,7 @@ pnpm check       # check:write to auto-fix
 
 ## Tests
 
-- Type-level guarantees are checked by `pnpm typecheck`, not `pnpm test`: `vite.config.ts` has no `test.typecheck`, so a broken type assertion passes `vp test`.
+- Type-level guarantees are checked by `pnpm typecheck` and `pnpm check`, not `pnpm test`: `vite.config.ts` has no `test.typecheck`, so a broken type assertion passes `vp test`.
 - Consumers resolve this package through `exports`, which means `dist/`. After changing `src/`, run `pnpm build` here before the tests of state, form, framework and the rest, or they read the old build.
 - A behaviour change here ripples into state's, form's and the framework's error texts and salvage rules; their tests are the integration check.
 - `standard.test.ts` runs each kind's JSON Schema with a small evaluator of the keywords the entry writes, against `validate`, and lists the values the two disagree on (`wider`, `narrower`). A keyword the evaluator does not know throws: teach it there when the entry writes a new one.

@@ -5,8 +5,9 @@ import { baseline, i18n, router } from '@k8ordo/lint';
 import { defineConfig } from 'vite-plus';
 
 // oxlint-tailwindcss v1 resolves `entryPoint` relative to oxlint's working
-// directory (each package dir under `vp run -r check`), so absolute paths
-// resolved from this config keep it portable across packages and machines.
+// directory (the root for the root's `check`, a package's own directory for
+// that package's), so absolute paths resolved from this config keep it portable
+// across packages and machines.
 const cssEntry = (path: string) =>
   fileURLToPath(new URL(path, import.meta.url));
 
@@ -38,6 +39,9 @@ export default defineConfig({
     ],
     options: {
       reportUnusedDisableDirectives: 'error',
+      // 生成される .k8ordo/ と .next/types/ は lint しないので、tsconfig ごとに
+      // 調べる typecheck も残す
+      typeCheck: true,
     },
     rules: {
       // 非セマンティック要素への意図的な role 付与を許容する。

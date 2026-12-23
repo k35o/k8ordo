@@ -54,10 +54,11 @@ declare module 'virtual:vite-rsc/assets-manifest' {
   export default manifest;
 }
 
-type ImportMetaEnv = {
+// oxlint-disable-next-line typescript/consistent-type-definitions -- augmentation needs a merge-open interface
+interface ImportMetaEnv {
   /** The mode the application chose in `framework({ mode })`. */
   readonly K8ORDO_MODE: 'static' | 'server';
   readonly K8ORDO_HEADERS: Readonly<Record<string, string>>;
   /** What `framework({ csp })` adds to the framework's policy. */
   readonly K8ORDO_CSP: Readonly<Record<string, readonly string[]>>;
-};
+}

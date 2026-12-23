@@ -47,6 +47,7 @@ export default function ProductPage({
 - A page answers `GET`, `HEAD` and `POST`, the last for Server Actions. Any other method gets `405`.
 - Each page is loaded when a request reaches it, so the client components and CSS it imports load only with it.
 - CSS once loaded is never taken out. What an earlier page loaded, and the client components' CSS that [fetching a link ahead](links.md#fetching-the-next-page-ahead) loaded, apply to every page the tab moves to, until a document loads.
+- In `<head>`, every Server Component's stylesheet comes before every client component's, the root layout's first, in either mode and however the page was reached. Where order alone decides between two rules, the client component's applies.
 - The order among the client components' stylesheets is not guaranteed. A static file lists them in the order the render named them, and a client navigation appends each as it loads, so no override between two of them may depend on it.
 - Under a server, a client component a prop only holds in a `Map`, a `Set`, a promise, an iterator, an async iterable or a `ReadableStream`, and nothing renders, has its CSS and JS linked in no HTML but that of the request that first loads its module in the process. The browser loads them once it reads the payload.
 - No route file receives the request as a prop. Read it with `cookies()` and `requestHeaders()` (server mode).

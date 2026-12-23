@@ -5,6 +5,12 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
+type Manifest = {
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+  peerDependencies?: Record<string, string>;
+};
+
 const ROOT = new URL('..', import.meta.url).pathname;
 
 const FORBIDDEN = [
@@ -28,7 +34,7 @@ const findings = [];
 for (const ws of ['.', ...workspaces]) {
   const file = join(ROOT, ws, 'package.json');
   if (!existsSync(file)) continue;
-  const pkg = JSON.parse(readFileSync(file, 'utf8'));
+  const pkg = JSON.parse(readFileSync(file, 'utf8')) as Manifest;
   const deps = {
     dependencies: pkg.dependencies,
     devDependencies: pkg.devDependencies,
@@ -43,7 +49,7 @@ for (const ws of ['.', ...workspaces]) {
 }
 
 if (findings.length === 0) {
-  console.log(
+  console.warn(
     `ポリフィル依存なし（${String(workspaces.length + 1)} ワークスペースを確認）`,
   );
   process.exit(0);

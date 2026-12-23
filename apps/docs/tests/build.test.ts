@@ -1,11 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { chromium, firefox, webkit } from 'playwright';
-import type { BrowserContext, Page } from 'playwright';
+import type { Browser, BrowserContext, Page } from 'playwright';
 import { preview } from 'vite';
 import { beforeAll, describe, expect, it } from 'vite-plus/test';
+
+import { siteCharacters } from '../scripts/site-fonts.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const client = path.join(root, 'dist', 'client');
@@ -20,6 +22,7 @@ const browserTypes = [chromium, firefox, webkit]
   .map((type) => ({ name: type.name(), type }));
 
 let origin = '';
+let files: string[] = [];
 let written: string[] = [];
 
 // 主張の対象がビルド成果物そのものなので、テストがビルドを走らせる。残っている
@@ -32,14 +35,12 @@ beforeAll(async () => {
     stdio: 'pipe',
     env: { ...process.env, NODE_ENV: 'production' },
   });
-  written = readdirSync(client, { recursive: true, encoding: 'utf8' })
+  files = readdirSync(client, { recursive: true, encoding: 'utf8' })
     // storybook/ は @k8ordo/ui の Storybook のビルドを置いたもので、サイトの
     // ページではない。サイトのヘッダーが無いので、data-scheme も無い
-    .filter(
-      (file) =>
-        path.basename(file) === 'index.html' &&
-        !file.startsWith(`storybook${path.sep}`),
-    )
+    .filter((file) => !file.startsWith(`storybook${path.sep}`));
+  written = files
+    .filter((file) => path.basename(file) === 'index.html')
     .map((file) => path.join('/', path.dirname(file)))
     .toSorted();
   const server = await preview({
@@ -47,8 +48,10 @@ beforeAll(async () => {
     configFile: path.join(root, 'vite.config.ts'),
     logLevel: 'silent',
     // localhost は環境によって ::1 にも向き、preview が待ち受ける番地とブラウザが
-    // つなぐ番地が食い違うので、番地で名指す
-    preview: { port: 0, host: '127.0.0.1' },
+    // つなぐ番地が食い違うので、番地で名指す。
+    // cors は、公開先の _headers と同じ * を返させる。既定では Vary: Origin も付き、
+    // 先読みにだけ Origin を送る WebKit が、先読みしたフォントを使わずに読み直す
+    preview: { port: 0, host: '127.0.0.1', cors: true },
   });
   const url = server.resolvedUrls?.local.at(0);
   if (url === undefined) throw new Error('vite preview is not listening');
@@ -94,10 +97,11 @@ const failed = (
   );
 
 describe.each(browserTypes)('the built site in $name', ({ type }) => {
+  let browser: Browser;
   let context: BrowserContext;
 
   beforeAll(async () => {
-    const browser = await type.launch();
+    browser = await type.launch();
     context = await browser.newContext();
     return async () => {
       await browser.close();
@@ -149,6 +153,25 @@ describe.each(browserTypes)('the built site in $name', ({ type }) => {
       }),
     );
     return Object.fromEntries(opened);
+  };
+
+  const fontsRead = async (pathname: string): Promise<string[]> => {
+    // 一度読んだフォントをブラウザが使い回すと要求が出ないので、ほかのテストと
+    // 分けて、何も読んでいない状態から開く
+    const fresh = await browser.newContext();
+    const page = await fresh.newPage();
+    const read: string[] = [];
+    page.on('request', (request) => {
+      const name = /([^/]+)-[\w-]{8}\.woff2$/.exec(request.url())?.at(1);
+      if (name !== undefined) read.push(name);
+    });
+    await page.goto(`${origin}${pathname}`);
+    await hydrated(page);
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    await fresh.close();
+    return read.toSorted();
   };
 
   it('hydrates every page the build wrote without an error', async () => {
@@ -204,6 +227,45 @@ describe.each(browserTypes)('the built site in $name', ({ type }) => {
         ),
     ).toStrictEqual([]);
   }, 300_000);
+
+  it.each([
+    [
+      '/ja/state',
+      [
+        'jetbrains-mono',
+        'm-plus-2-japanese',
+        'm-plus-2-latin',
+        'noto-sans-jp-japanese',
+        'noto-sans-jp-latin',
+      ],
+    ],
+    ['/en/state', ['jetbrains-mono', 'm-plus-2-latin', 'noto-sans-jp-latin']],
+  ])(
+    'reads each font %s needs once, and no other',
+    async (pathname, fonts) => {
+      expect(await fontsRead(pathname)).toStrictEqual(fonts);
+    },
+    60_000,
+  );
+});
+
+// 切り出す字は、サイトのソースとパッケージの docs から集める。部品のソースのような
+// 集めない場所に書いた字がページに出ると、その字だけが OS の書体になる
+describe('the fonts of the built site', () => {
+  const missingFrom = (cut: ReadonlySet<string>, file: string): string =>
+    [...new Set(readFileSync(path.join(client, file), 'utf8'))]
+      .filter((character) => character > '~' && !cut.has(character))
+      .join('');
+
+  it('hold every character its pages, scripts and styles can show', async () => {
+    const cut = await siteCharacters();
+    expect(
+      files
+        .filter((file) => /\.(?:html|js|css)$/.test(file))
+        .map((file) => ({ file, missing: missingFrom(cut, file) }))
+        .filter(({ missing }) => missing !== ''),
+    ).toStrictEqual([]);
+  });
 });
 
 describe('the @k8ordo/ui Storybook under /storybook/', () => {
