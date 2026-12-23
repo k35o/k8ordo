@@ -36,13 +36,13 @@ pnpm --filter './packages/*' build
 pnpm --filter example-nextjs dev
 ```
 
-| Script           |                                                                                   |
-| ---------------- | --------------------------------------------------------------------------------- |
-| `pnpm dev`       | Next.js's dev server (Turbopack)                                                  |
-| `pnpm build`     | A production build                                                                |
-| `pnpm test`      | Build, serve it with `next start` behind HTTPS, and open it in each engine        |
-| `pnpm typecheck` | `next typegen`, then `tsc`                                                        |
-| `pnpm check`     | Lint and format check; reads `.next/types/`, so build or run `next typegen` first |
+| Script           |                                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| `pnpm dev`       | Next.js's dev server (Turbopack)                                                        |
+| `pnpm build`     | A production build                                                                      |
+| `pnpm test`      | Build, serve it with `next start` behind HTTPS, and open it in each engine              |
+| `pnpm typecheck` | `next typegen`, then `tsc`                                                              |
+| `pnpm check`     | Lint, format and type check; reads `.next/types/`, so build or run `next typegen` first |
 
 The test serves the build over HTTPS because the Cookie Store API always marks
 the cookie it writes `Secure`, and WebKit drops a `Secure` cookie on

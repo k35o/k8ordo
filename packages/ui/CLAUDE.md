@@ -29,7 +29,7 @@ pnpm test --project=hooks src/internal/popover-focus.test.tsx # Single test file
 TEST_BROWSER=webkit pnpm test --project=hooks # One engine only (chromium / firefox / webkit)
 pnpm build                                   # vp pack + the DTCG tokens
 pnpm typecheck                               # Type check (no emit)
-pnpm check                                   # Oxlint/Oxfmt lint/format check + better-css-modules check
+pnpm check                                   # Oxlint/Oxfmt lint/format/type check + better-css-modules check
 pnpm check:write                             # Oxlint/Oxfmt lint/format auto-fix
 pnpm storybook                               # Storybook dev server (port 6006)
 ```

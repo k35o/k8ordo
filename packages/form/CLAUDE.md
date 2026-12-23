@@ -8,7 +8,7 @@ It does not own the kinds of value and how a value is read (`@k8ordo/field`), th
 
 ```bash
 pnpm test        # unit (node) + browser (chromium, firefox, webkit)
-pnpm typecheck   # the only run that enforces paths.test.ts and every @ts-expect-error
+pnpm typecheck   # enforces paths.test.ts and every @ts-expect-error, which pnpm test does not
 pnpm build
 pnpm check       # check:write to auto-fix
 ```
@@ -39,7 +39,7 @@ pnpm check       # check:write to auto-fix
 ## Tests
 
 - `@k8ordo/field`, `@k8ordo/i18n`, `@k8ordo/state` and `@k8ordo/contracts` resolve to their `dist/`; build them first on a fresh checkout.
-- The type tests run only under `pnpm typecheck`. `src/test-locales.d.ts` registers `ja`, `en` and `fr` for the whole compilation.
+- The type tests run under `pnpm typecheck` and `pnpm check`, not `pnpm test`. `src/test-locales.d.ts` registers `ja`, `en` and `fr` for the whole compilation.
 - Tests that register words or locales reset with `resetLocales()` and `resetMessages()` in `afterEach`.
 - A test that expects `reportValidity()` calls `preventDefault()` on `invalid`: Firefox's bubble outlives the field and steals later tests' input. The async-check tests sit last, since their answers land outside `act()`. The group-count submit test calls `form.requestSubmit()`, because the blur message moves the button.
 - Test names state a guarantee, in English. Comments and commits are Japanese, except `docs/` and this file.

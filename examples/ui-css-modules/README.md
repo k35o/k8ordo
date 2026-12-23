@@ -50,7 +50,7 @@ pnpm --filter example-ui-css-modules dev
 | `pnpm build`     | プロダクションビルド                      |
 | `pnpm test`      | ビルドして、配布 CSS の消費契約を確かめる |
 | `pnpm typecheck` | 型チェック                                |
-| `pnpm check`     | lint / format チェック                    |
+| `pnpm check`     | lint / format / 型チェック                |
 
 ## Structure
 
