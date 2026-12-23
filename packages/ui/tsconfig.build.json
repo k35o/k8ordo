@@ -3,6 +3,7 @@
   "exclude": [
     "node_modules",
     "dist",
+    ".storybook",
     "src/**/*.stories.tsx",
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
