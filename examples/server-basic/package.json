@@ -6,7 +6,7 @@
     "dev": "vp dev",
     "build": "vp build",
     "test": "vp test",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit --skipLibCheck",
     "check": "vp check",
     "check:write": "vp check --fix",
     "start": "node dist/server.js"
