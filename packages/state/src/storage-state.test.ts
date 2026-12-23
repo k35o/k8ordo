@@ -50,6 +50,14 @@ describe('defineLocalState', () => {
     ).toThrow(
       /^defineLocalState: local field "rows\[\]" is nullable, which a state never holds$/u,
     );
+    expect(() =>
+      defineLocalState('record-local', {
+        // @ts-expect-error nor a record
+        fields: { open: field.record(field.boolean()) },
+      }),
+    ).toThrow(
+      /^defineLocalState: local field "open" is a record, which a state never holds$/u,
+    );
   });
 
   it('refuses a version without a migrate, and a migrate without a version', () => {

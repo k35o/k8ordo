@@ -4,10 +4,14 @@ import type {
   NullableData,
   ObjectData,
   OptionalData,
+  RecordData,
 } from '@k8ordo/field';
 
 export type Control = {
-  readonly field: Exclude<FieldData, ObjectData | NullableData | OptionalData>;
+  readonly field: Exclude<
+    FieldData,
+    ObjectData | RecordData | NullableData | OptionalData
+  >;
   readonly group: boolean;
 };
 
@@ -76,10 +80,14 @@ export const declaredOf = (
           visit(item, '', field.item.fields, true);
         } else if (field.item['~kind'] === 'nullable') {
           refuse(name, 'is a list of nullable items, which no form can submit');
+        } else if (field.item['~kind'] === 'record') {
+          refuse(name, 'is a list of records, which no form can submit');
         } else {
           item.set('', { field: field.item, group: false });
         }
         rows.set(name, { path: name, list: field, item });
+      } else if (field['~kind'] === 'record') {
+        refuse(name, 'is a record, and a form has no control for its keys');
       } else if (field['~kind'] === 'nullable') {
         refuse(name, 'is nullable, and no form can submit null');
       } else if (field['~kind'] === 'optional') {

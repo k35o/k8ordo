@@ -20,6 +20,7 @@ const NAMES = {
   boolean: 'true or false',
   list: 'a list',
   object: 'an object',
+  record: 'an object',
   file: 'a file',
   number: 'a number',
   integer: 'a number',

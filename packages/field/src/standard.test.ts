@@ -74,6 +74,16 @@ const KEYWORDS: Readonly<
     !Array.isArray(value) || value.length >= given,
   maxItems: (value, given: number) =>
     !Array.isArray(value) || value.length <= given,
+  minProperties: (value, given: number) =>
+    !isRecord(value) || Object.keys(value).length >= given,
+  maxProperties: (value, given: number) =>
+    !isRecord(value) || Object.keys(value).length <= given,
+  additionalProperties: (value, given: Json, { properties = {} }) =>
+    !isRecord(value) ||
+    Object.entries(value).every(
+      ([key, each]) =>
+        Object.hasOwn(properties as Json, key) || accepts(given, each),
+    ),
   items: (value, given: Json) =>
     !Array.isArray(value) || value.every((each) => accepts(given, each)),
   required: (value, given: readonly string[]) =>
@@ -357,6 +367,48 @@ describe('the JSON Schema of each kind', () => {
       maxItems: 3,
       default: [1],
     });
+  });
+
+  it.each(['draft-2020-12', 'draft-07'])(
+    'describes the values of a record under any key in %s',
+    (dialect) => {
+      const { jsonSchema } = toStandardSchema(
+        field.record(
+          field.integer({ min: 0, max: 9, description: 'A count.' }),
+          {
+            min: 1,
+            max: 5,
+            description: 'Counts by name.',
+          },
+        ),
+      )['~standard'];
+      for (const schema of [
+        jsonSchema.input({ target: dialect }),
+        jsonSchema.output({ target: dialect }),
+      ]) {
+        expect(withoutDialect(schema)).toStrictEqual({
+          type: 'object',
+          additionalProperties: {
+            type: 'integer',
+            minimum: 0,
+            maximum: 9,
+            description: 'A count.',
+          },
+          minProperties: 1,
+          maxProperties: 5,
+          description: 'Counts by name.',
+        });
+      }
+    },
+  );
+
+  it('asks a caller for a record only when it has a min, and always returns one', () => {
+    const declared = field.object({
+      labels: field.record(field.string()),
+      times: field.record(field.string(), { min: 1 }),
+    });
+    expect(input(declared).required).toStrictEqual(['times']);
+    expect(output(declared).required).toStrictEqual(['labels', 'times']);
   });
 
   it('gives a nullable null beside the kind inside, which "" is no exception to', () => {
@@ -874,6 +926,27 @@ describe('the JSON Schema and validate agree', () => {
       ],
     },
     {
+      name: 'record',
+      declared: field.object({
+        times: field.record(field.string({ minLength: 2 }), { min: 1 }),
+        counts: field.record(field.nullable(field.integer()), { max: 2 }),
+      }),
+      values: [
+        { times: { a: 'ab' } },
+        { times: { a: '' } },
+        { times: { a: 'a' } },
+        { times: { a: null } },
+        { times: {} },
+        { times: [] },
+        {},
+        { times: { a: 'ab' }, counts: { a: null, b: 1 } },
+        { times: { a: 'ab' }, counts: { a: 1, b: 1, c: 1 } },
+        { times: { a: 'ab' }, counts: { a: '1' } },
+        { times: { a: 'ab' }, counts: null },
+      ],
+      narrower: [{ times: { a: '' } }, { times: { a: 'ab' }, counts: null }],
+    },
+    {
       name: 'optional string',
       declared: field.object({
         type: field.optional(field.string({ minLength: 1 })),
@@ -1027,6 +1100,28 @@ describe('the types', () => {
       type: string | undefined;
       note: string | null | undefined;
       range: { from: string } | undefined;
+    }>();
+  });
+
+  it('lets a caller leave out a record, and a key of the objects in it', () => {
+    const list = toStandardSchema(
+      field.object({
+        browsers: field.record(
+          field.object({
+            name: field.string({ required: true }),
+            note: field.string(),
+          }),
+        ),
+      }),
+    );
+
+    expectTypeOf<InputType<typeof list>>().branded.toEqualTypeOf<{
+      browsers?:
+        | Record<string, { name: string; note?: string | undefined }>
+        | undefined;
+    }>();
+    expectTypeOf<OutputType<typeof list>>().toEqualTypeOf<{
+      browsers: Record<string, { name: string; note: string }>;
     }>();
   });
 

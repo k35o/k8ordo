@@ -80,6 +80,56 @@ const range = field.object({
 });
 ```
 
+## `field.record`
+
+```ts
+function record<F extends Field>(
+  item: F,
+  options?: { min?: number; max?: number; description?: string },
+): Field<Record<string, ItemOf<F>>>;
+```
+
+An object whose keys are data: the release dates of a package by version, a message by locale. Where the keys are known, use [`field.object`](#fieldobject).
+
+### Parameters
+
+| Name          | Type     | Description                                                 |
+| ------------- | -------- | ----------------------------------------------------------- |
+| `item`        | `Field`  | The declaration of the value under each key.                |
+| `min`         | `number` | The fewest keys.                                            |
+| `max`         | `number` | The most keys.                                              |
+| `description` | `string` | What the value is, for a [JSON Schema](standard-schema.md). |
+
+### Returns
+
+A `Field` whose value is an object of the item's value under any string, without `undefined`. TypeScript types a missing key as the value too, unless `noUncheckedIndexedAccess` is on.
+
+### Behavior
+
+It is a list with keys in place of indexes:
+
+- An absent record reads as `{}`. To refuse one, write `min: 1`, or wrap it in a [`nullable`](#fieldnullable), which refuses an absence and still takes `{}`.
+- An array or a primitive is `typeMismatch` and reads as `{}`.
+- Each value is read by `item`. One with an issue is left out with its key, and its issues carry the key in `path`: `['releases', '19', 'status']`. A `null` is `typeMismatch`, unless `item` is a `nullable`.
+- After the values, `min` (`tooFew`) and `max` (`tooMany`) count the keys kept.
+- Every key is taken. `__proto__` is an own key of the value read, as `JSON.parse` makes it, and never its prototype. Assigning it to another object with `target[key] = value` would set that object's; `Object.entries`, a spread and `Object.fromEntries` are safe.
+- No string spells a record: `write` gives `null`, and no state, form, route param or environment variable takes one.
+
+### Errors
+
+`field.record: takes no optional item — a record has no absent one`, for an `item` that is an `optional`. It is a type error as well.
+
+### Example
+
+```ts
+const packument = field.object({
+  time: field.record(field.string(), { min: 1 }),
+});
+
+read(packument, { time: { '1.0.0': '2026-01-01T00:00:00.000Z' } }).issues; // []
+read(packument, {}).issues; // [{ path: ['time'], flag: 'tooFew', … }]
+```
+
 ## `field.nullable`
 
 ```ts

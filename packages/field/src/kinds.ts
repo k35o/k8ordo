@@ -1,8 +1,8 @@
 /**
  * What a value is refused for, named after the `ValidityState` flag the
  * browser sets for the same mistake, so a form shows one message for it on
- * either side. `tooFew` and `tooMany` count the items of a list, which no
- * control of HTML's does.
+ * either side. `tooFew` and `tooMany` count the items of a list or a record,
+ * which no control of HTML's does.
  */
 export type Flag =
   | 'valueMissing'
@@ -92,6 +92,13 @@ export type ObjectData = Described & {
   readonly fields: Readonly<Record<string, FieldData>>;
 };
 
+export type RecordData = Described & {
+  readonly '~kind': 'record';
+  readonly item: Exclude<FieldData, OptionalData>;
+  readonly min?: number;
+  readonly max?: number;
+};
+
 export type NullableData = {
   readonly '~kind': 'nullable';
   readonly inner: Exclude<FieldData, NullableData | OptionalData>;
@@ -112,6 +119,7 @@ export type FieldData =
   | FileData
   | ListData
   | ObjectData
+  | RecordData
   | NullableData
   | OptionalData;
 
@@ -123,7 +131,13 @@ export type FieldData =
 export type ScalarData =
   | Exclude<
       FieldData,
-      TextData | FileData | ListData | ObjectData | NullableData | OptionalData
+      | TextData
+      | FileData
+      | ListData
+      | ObjectData
+      | RecordData
+      | NullableData
+      | OptionalData
     >
   | (TextData & { readonly '~kind': Exclude<TextKind, 'password'> });
 

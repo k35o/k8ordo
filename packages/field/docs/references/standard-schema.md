@@ -36,7 +36,7 @@ An object with one key, `~standard`, which the library reads:
 - An issue's `message` is [`explain`](reading.md#explain)'s and its `path` is `read`'s. A declaration's `messages` are a form's, and are not used here.
 - `input` types and describes what a caller writes: a key is optional when leaving it out is accepted. `output` types and describes the value `validate` returns.
 - `null` stands for an absent value, as it does to `read`. Neither the input type nor the input schema offers it: leave the key out. In a [`nullable`](lists-and-objects.md#fieldnullable) it is a value, which both offer, and the key is required. An [`optional`](lists-and-objects.md#fieldoptional) refuses it, as its schema does.
-- A declaration's `description` is written in both schemas, at any depth: on the property of an object, the `items` of a list, and the object or the list itself.
+- A declaration's `description` is written in both schemas, at any depth: on the property of an object, the `items` of a list, the values of a record, and the object, the list or the record itself.
 - `field.file()` validates a `File`, but has no JSON Schema.
 
 ### Targets
@@ -114,12 +114,13 @@ The input schema it advertises:
 | `date`                      | `string` with `format: 'date'` and a `pattern` of the calendar, leap years included.                                              |
 | `time`, `datetime`          | `string` with a `pattern`. No `format`: JSON Schema's `time` and `date-time` want an offset.                                      |
 | `list`                      | `array` with `items`, `minItems` and `maxItems`.                                                                                  |
+| `record`                    | `object` with the schema of its values as `additionalProperties`, `minProperties` and `maxProperties`.                            |
 | `nullable`                  | `anyOf` of the schema of what it wraps and `{ type: 'null' }`.                                                                    |
 | `optional`                  | The schema of what it wraps. Its key is not in `required`.                                                                        |
 | `object`                    | `object` with `properties` and `required`. Other keys are allowed, as `read` ignores them.                                        |
 
 - The input schema carries `default`, unless the field is `required` and never reads it.
-- The input's `required` lists the keys whose absence is refused, a list with a `min` and no default included. The output's lists the keys that always hold a value: every key but one that can read as `undefined`.
+- The input's `required` lists the keys whose absence is refused, a list with a `min` and no default, and a record with a `min`, included. The output's lists the keys that always hold a value: every key but one that can read as `undefined`.
 - The output lets text that is not `required` be `''`, whatever its constraints, since that is what an absent one reads as. Text directly inside a `nullable` or an `optional` is held to them.
 
 ## Where the two differ
@@ -156,4 +157,4 @@ A value the input schema refuses can be taken by `validate`:
 | `InputOf<F>`                    | What a caller writes for a declaration.                                                 |
 | `InputsOf<Fields>`              | `InputOf` over a record of declarations.                                                |
 
-`InputOf` leaves a list optional even when it has a `min` and no default, which the type does not carry. The input schema and `validate` require it.
+`InputOf` leaves a list or a record optional even when it has a `min` and no default, which the type does not carry. The input schema and `validate` require it.

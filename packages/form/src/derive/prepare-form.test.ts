@@ -448,6 +448,20 @@ describe('defineForm', () => {
     ).toThrow(
       /^defineForm: field "ids" is a list of nullable items, which no form can submit$/u,
     );
+    expect(() =>
+      // @ts-expect-error no control submits a key of its own
+      defineForm({ fields: { labels: field.record(field.string()) } }),
+    ).toThrow(
+      /^defineForm: field "labels" is a record, and a form has no control for its keys$/u,
+    );
+    expect(() =>
+      defineForm({
+        // @ts-expect-error nor does a repeated row
+        fields: { rows: field.list(field.record(field.string())) },
+      }),
+    ).toThrow(
+      /^defineForm: field "rows" is a list of records, which no form can submit$/u,
+    );
     expect(() => defineForm({ fields: { 'a.b': field.string() } })).toThrow(
       /^defineForm: field "a\.b" has a name with \. \[ or \]/u,
     );

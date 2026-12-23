@@ -42,7 +42,7 @@ type Issue = {
 - A number or an integer takes a finite `number` only, and a boolean `true` or `false` only. A string spelling one, such as `'2'` or `'true'`, is `typeMismatch`.
 - `''` is a value, not an absence: text takes it, and every other kind refuses it as a value of the wrong type (a date or a time as `badInput`, a string it cannot read).
 - A list takes an array. A `null` item in it is `typeMismatch` at its index and is left out, unless the item is a `nullable`. A scalar handed an array is `typeMismatch`.
-- An object takes a plain object and reads only its declared keys. Other keys are ignored.
+- An object takes a plain object and reads only its declared keys. Other keys are ignored. A record takes a plain object and reads every key, leaving out a value it refuses.
 - `value` is typed `unknown`. A package that reads a declaration types it with `ValueOf`.
 
 ### Example
@@ -107,11 +107,11 @@ The strings, or `null` when the kind or the value cannot be written as strings.
 
 ### Behavior
 
-- `undefined` and the kind's empty value — `''` for text, `false` for a boolean, `[]` for a list — give `[]`, since an absent value reads as them when the declaration has no default.
+- `undefined` and the kind's empty value — `''` for text, `false` for a boolean, `[]` for a list, `{}` for a record — give `[]`, since an absent value reads as them when the declaration has no default.
 - A value equal to the default is written like any other. A place that reads an absent value as the default leaves it out itself, as `@k8ordo/state` does in a URL.
 - A number gives `String(value)`, a boolean `'true'` or `'false'`, and text, an enum, a date or a time the string itself.
 - A list gives one string per item, an empty item included. A list of lists or objects gives `null`.
-- A file, an object, a nullable, an optional, and a value of the wrong JavaScript type give `null`. The caller throws under its own name.
+- A file, an object, a record, a nullable, an optional, and a value of the wrong JavaScript type give `null`. The caller throws under its own name.
 - It does not check constraints: `write(field.integer({ min: 1 }), 0)` gives `['0']`. Read a value before writing it.
 
 ### Example
@@ -140,7 +140,7 @@ Words an issue in English for a developer's log, such as `is below 1` or `is mis
 
 ## Flags
 
-The flags are the names of HTML's `ValidityState`, plus two for list counts.
+The flags are the names of HTML's `ValidityState`, plus two for the counts of a list or a record.
 
 | Flag              | Set when                                                                    |
 | ----------------- | --------------------------------------------------------------------------- |
@@ -153,5 +153,5 @@ The flags are the names of HTML's `ValidityState`, plus two for list counts.
 | `rangeUnderflow`  | A number or a date below `min`, or an integer below the safe ones.          |
 | `rangeOverflow`   | A number or a date above `max`, or an integer above the safe ones.          |
 | `stepMismatch`    | A number off its `step`, or an integer with a fraction.                     |
-| `tooFew`          | A list with fewer items than `min`.                                         |
-| `tooMany`         | A list with more items than `max`.                                          |
+| `tooFew`          | A list or a record with fewer items than `min`.                             |
+| `tooMany`         | A list or a record with more items than `max`.                              |

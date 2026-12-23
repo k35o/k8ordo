@@ -47,6 +47,22 @@ describe('the value types builders declare', () => {
     expectTypeOf<ValueOf<typeof pages>>().toEqualTypeOf<number[]>();
   });
 
+  it('types a record as its items by any string, which are never undefined', () => {
+    const times = field.record(field.string());
+    expectTypeOf<ValueOf<typeof times>>().toEqualTypeOf<
+      Record<string, string>
+    >();
+    const counts = field.record(field.integer());
+    expectTypeOf<ValueOf<typeof counts>>().toEqualTypeOf<
+      Record<string, number>
+    >();
+    const last = field.nullable(field.record(field.nullable(field.date())));
+    expectTypeOf<ValueOf<typeof last>>().toEqualTypeOf<Record<
+      string,
+      string | null
+    > | null>();
+  });
+
   it('types an object as the values of its fields', () => {
     const filter = field.object({
       q: field.string(),
@@ -292,6 +308,26 @@ describe('what the types refuse', () => {
     );
   });
 
+  it('refuses an optional item of a record, whose absent one is no key', () => {
+    expect(() =>
+      // @ts-expect-error a key that is not there has no item
+      field.record(field.optional(field.string())),
+    ).toThrow(
+      /^field\.record: takes no optional item — a record has no absent one$/u,
+    );
+  });
+
+  it('refuses a default and required of a record, which is empty when absent', () => {
+    expect(() =>
+      // @ts-expect-error a record takes no default
+      field.record(field.string(), { default: {} }),
+    ).toThrow(/^field\.record: takes no "default"$/u);
+    expect(() =>
+      // @ts-expect-error min: 1 asks for a key
+      field.record(field.string(), { required: true }),
+    ).toThrow(/^field\.record: takes no "required"$/u);
+  });
+
   it('refuses options of a nullable, whose words belong inside', () => {
     expect(() =>
       // @ts-expect-error the description is the inner declaration's
@@ -306,6 +342,12 @@ describe('what the types refuse', () => {
       '~kind': 'nullable',
       inner: { '~kind': 'string' },
     });
+  });
+
+  it('leaves a record out of what a URL or a variable can spell', () => {
+    // @ts-expect-error no string spells the keys of a record
+    const scalar: Field<unknown, ScalarData> = field.record(field.string());
+    expect(scalar).toBeDefined();
   });
 
   it('leaves an optional out of what a URL or a variable can spell', () => {
@@ -389,6 +431,9 @@ describe('what a builder refuses as it is called', () => {
   });
 
   it('refuses a length or a count that is not a whole number from 0', () => {
+    expect(() => field.record(field.string(), { min: -1 })).toThrow(
+      /^field\.record: min -1 is not a non-negative integer$/u,
+    );
     expect(() => field.string({ minLength: -1 })).toThrow(
       /^field\.string: minLength -1 is not a non-negative integer$/u,
     );

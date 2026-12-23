@@ -389,6 +389,103 @@ describe('an object', () => {
   });
 });
 
+describe('a record', () => {
+  const releases = field.record(
+    field.object({ status: field.string({ required: true }) }),
+  );
+
+  it('reads whatever keys there are, each value by the one declaration', () => {
+    expect(
+      read(releases, {
+        '18': { status: 'current' },
+        '19 beta': { status: 'x' },
+      }),
+    ).toStrictEqual({
+      value: { '18': { status: 'current' }, '19 beta': { status: 'x' } },
+      issues: [],
+    });
+  });
+
+  it('leaves out a value it refuses, saying at which key', () => {
+    const reading = read(field.object({ releases }), {
+      releases: { '18': { status: 'current' }, '19': { status: 1 } },
+    });
+    expect(reading.value).toStrictEqual({
+      releases: { '18': { status: 'current' } },
+    });
+    expect(reading.issues.map(({ path, flag }) => [path, flag])).toStrictEqual([
+      [['releases', '19', 'status'], 'typeMismatch'],
+    ]);
+  });
+
+  it('refuses a null value rather than skipping its key, unless one may be null', () => {
+    expect(
+      flags(read(field.record(field.string()), { a: null })),
+    ).toStrictEqual(['a:typeMismatch']);
+    expect(
+      read(field.record(field.nullable(field.string())), { a: null }).value,
+    ).toStrictEqual({ a: null });
+  });
+
+  it('reads as empty when absent, and refuses what is not an object', () => {
+    expect(read(releases, undefined)).toStrictEqual({ value: {}, issues: [] });
+    expect(read(releases, null)).toStrictEqual({ value: {}, issues: [] });
+    for (const value of [[], 'a', 1]) {
+      expect(read(releases, value).value).toStrictEqual({});
+      expect(flags(read(releases, value))).toStrictEqual([
+        '(root):typeMismatch',
+      ]);
+    }
+  });
+
+  it('counts the keys it keeps against min and max', () => {
+    const one = field.record(field.integer(), { min: 1, max: 2 });
+    expect(flags(read(one, undefined))).toStrictEqual(['(root):tooFew']);
+    expect(flags(read(one, {}))).toStrictEqual(['(root):tooFew']);
+    expect(read(one, { a: 1, b: 2 }).issues).toStrictEqual([]);
+    expect(flags(read(one, { a: 1, b: 2, c: 3 }))).toStrictEqual([
+      '(root):tooMany',
+    ]);
+  });
+
+  it('keeps a key that names a member of every object as a key like any other', () => {
+    const input: unknown = JSON.parse(
+      '{"__proto__":"a","constructor":"b","toString":"c"}',
+    );
+    const { value, issues } = read(field.record(field.string()), input);
+    expect(issues).toStrictEqual([]);
+    expect(Object.entries(value as object)).toStrictEqual([
+      ['__proto__', 'a'],
+      ['constructor', 'b'],
+      ['toString', 'c'],
+    ]);
+    expect(Object.getPrototypeOf(value)).toBe(Object.prototype);
+  });
+
+  it('does not let a __proto__ key reach the prototype through a nested value', () => {
+    const input: unknown = JSON.parse('{"__proto__":{"status":"polluted"}}');
+    const { value } = read(releases, input);
+    expect(Object.keys(value as object)).toStrictEqual(['__proto__']);
+    expect((value as Record<string, unknown>).status).toBeUndefined();
+    expect(({} as Record<string, unknown>).status).toBeUndefined();
+  });
+
+  it('may be left out or null as a whole', () => {
+    const labels = field.object({
+      a: field.optional(field.record(field.string(), { min: 1 })),
+      b: field.nullable(field.record(field.string())),
+    });
+    expect(read(labels, { b: null })).toStrictEqual({
+      value: { a: undefined, b: null },
+      issues: [],
+    });
+    expect(flags(read(labels, { a: {}, b: [] }))).toStrictEqual([
+      'a:tooFew',
+      'b:typeMismatch',
+    ]);
+  });
+});
+
 describe('a nullable', () => {
   it('reads null as null, and anything else as the declaration inside', () => {
     const score = field.nullable(field.integer({ min: 0 }));
@@ -709,6 +806,7 @@ describe('write', () => {
     expect(write(field.enum(['1', '2']), 1)).toBeNull();
     expect(write(field.list(field.integer()), ['2'])).toBeNull();
     expect(write(field.object({ a: field.string() }), { a: 'x' })).toBeNull();
+    expect(write(field.record(field.string()), { a: 'x' })).toBeNull();
   });
 });
 

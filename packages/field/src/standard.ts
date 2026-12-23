@@ -49,11 +49,16 @@ export type InputOf<F> = F extends {
   ? InputsOf<Fields>
   : F extends { readonly '~kind': 'list'; readonly item: infer Item }
     ? Array<InputOf<Item>>
-    : F extends { readonly '~kind': 'nullable'; readonly inner: infer Inner }
-      ? InputOf<Inner> | null
-      : F extends { readonly '~kind': 'optional'; readonly inner: infer Inner }
-        ? InputOf<Inner> | undefined
-        : Exclude<ValueOf<F>, undefined>;
+    : F extends { readonly '~kind': 'record'; readonly item: infer Item }
+      ? { [key: string]: InputOf<Item> }
+      : F extends { readonly '~kind': 'nullable'; readonly inner: infer Inner }
+        ? InputOf<Inner> | null
+        : F extends {
+              readonly '~kind': 'optional';
+              readonly inner: infer Inner;
+            }
+          ? InputOf<Inner> | undefined
+          : Exclude<ValueOf<F>, undefined>;
 
 // 印の無い宣言は省ける。オブジェクトは、中のキーが全部省けるときだけ省ける
 type IsRequired<F> = F extends { readonly '~kind': 'object' }
@@ -258,6 +263,13 @@ const constraintsOf = (
       };
     case 'object':
       return objectSchema(field, side, path);
+    case 'record':
+      return {
+        type: 'object',
+        additionalProperties: schemaOf(field.item, side, [...path, '{}']),
+        ...(field.min !== undefined && { minProperties: field.min }),
+        ...(field.max !== undefined && { maxProperties: field.max }),
+      };
     case 'nullable':
       return {
         anyOf: [constraintsOf(field.inner, side, path, true), { type: 'null' }],

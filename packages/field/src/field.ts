@@ -10,6 +10,7 @@ import type {
   NumberData,
   ObjectData,
   OptionalData,
+  RecordData,
   TextData,
   TextKind,
   TimeData,
@@ -185,6 +186,20 @@ type ObjectBuilder = <const Fields extends Readonly<Record<string, Field>>>(
   Omit<ObjectData, 'fields'> & { readonly fields: Fields }
 >;
 
+type RecordBuilder = <
+  const F extends Field<unknown, Exclude<FieldData, OptionalData>>,
+>(
+  item: F,
+  options?: {
+    readonly min?: number;
+    readonly max?: number;
+    readonly description?: string;
+  },
+) => Field<
+  Record<string, Item<F>>,
+  Omit<RecordData, 'item'> & { readonly item: F }
+>;
+
 // 包んだ中の default は読まれず、required は包む側が決める
 type Wrappable<F> = F extends { readonly default: unknown }
   ? 'a wrapped declaration takes no default, which it never reads'
@@ -242,6 +257,7 @@ export type Builders = {
   readonly file: FileBuilder;
   readonly list: ListBuilder;
   readonly object: ObjectBuilder;
+  readonly record: RecordBuilder;
   readonly nullable: NullableBuilder;
   readonly optional: OptionalBuilder;
 };
@@ -263,6 +279,7 @@ const OPTIONS: Readonly<Record<FieldData['~kind'], readonly string[]>> = {
   file: ['required', 'messages', 'description', 'accept'],
   list: ['default', 'min', 'max', 'messages', 'description'],
   object: ['description'],
+  record: ['min', 'max', 'description'],
   nullable: [],
   optional: [],
 };
@@ -384,9 +401,12 @@ const refuseBounds = (
       }
       break;
     }
-    case 'list': {
+    case 'list':
+    case 'record': {
       if (kindOf(declared.item) === 'optional') {
-        refuse('takes no optional item — a list has no absent one');
+        refuse(
+          `takes no optional item — a ${declared['~kind']} has no absent one`,
+        );
       }
       refuseCounts({ min: declared.min, max: declared.max }, refuse);
       break;
@@ -508,6 +528,10 @@ export const field: Builders = {
     options?: Readonly<Record<string, unknown>>,
   ): ObjectData =>
     define(options, { ...options, '~kind': 'object', fields: { ...fields } }),
+  record: (
+    item: RecordData['item'],
+    options?: Readonly<Record<string, unknown>>,
+  ): RecordData => define(options, { ...options, '~kind': 'record', item }),
   nullable: (
     inner: NullableData['inner'],
     options?: Readonly<Record<string, unknown>>,

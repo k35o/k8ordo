@@ -60,6 +60,12 @@ describe('ParamsDeclarationFor', () => {
     const optional: ParamsDeclarationFor<'/posts/:id'> = field.object({
       id: field.optional(field.integer()),
     });
-    expect([id, path, secret, worded, nullable, optional]).toHaveLength(6);
+    // @ts-expect-error a param is one string
+    const record: ParamsDeclarationFor<'/posts/:id'> = field.object({
+      id: field.record(field.integer()),
+    });
+    expect([id, path, secret, worded, nullable, optional, record]).toHaveLength(
+      7,
+    );
   });
 });

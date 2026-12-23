@@ -93,10 +93,11 @@ describe('readEnv', () => {
     });
   });
 
-  it('refuses a list, an object, a nullable or an optional, which no variable holds', () => {
+  it('refuses a list, an object, a record, a nullable or an optional, which no variable holds', () => {
     const server = field.object({
       HOSTS: field.list(field.string()),
       DB: field.object({ URL: field.string() }),
+      LABELS: field.record(field.string()),
       ID: field.nullable(field.string()),
       TAG: field.optional(field.string()),
     });
@@ -105,6 +106,7 @@ describe('readEnv', () => {
         'src/env.ts: the server declaration declares what it cannot read:',
         '  HOSTS: is a list, and a variable holds one string',
         '  DB: is an object, and a variable holds one string',
+        '  LABELS: is a record, and a variable holds one string',
         '  ID: is nullable, and a variable holds one string',
         '  TAG: is optional, and an unset variable already reads as an empty value',
       ].join('\n'),
