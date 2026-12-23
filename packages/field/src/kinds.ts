@@ -1,8 +1,8 @@
 /**
  * What a value is refused for, named after the `ValidityState` flag the
  * browser sets for the same mistake, so a form shows one message for it on
- * either side. `tooFew` and `tooMany` count the items of a list, which no
- * control of HTML's does.
+ * either side. `tooFew` and `tooMany` count the items of a list or a record,
+ * which no control of HTML's does.
  */
 export type Flag =
   | 'valueMissing'
@@ -62,8 +62,8 @@ export type BooleanData = Common & {
 
 export type EnumData = Common & {
   readonly '~kind': 'enum';
-  readonly values: readonly string[];
-  readonly default?: string;
+  readonly values: readonly string[] | readonly number[];
+  readonly default?: string | number;
 };
 
 export type TimeData = Common & {
@@ -92,18 +92,37 @@ export type ObjectData = Described & {
   readonly fields: Readonly<Record<string, FieldData>>;
 };
 
+export type RecordData = Described & {
+  readonly '~kind': 'record';
+  readonly item: Exclude<FieldData, OptionalData>;
+  readonly min?: number;
+  readonly max?: number;
+};
+
+export type UnionData = Described & {
+  readonly '~kind': 'union';
+  /** The key whose string says which variant a value is. */
+  readonly key: string;
+  readonly variants: Readonly<Record<string, ObjectData>>;
+};
+
+export type UnknownData = Described & {
+  readonly '~kind': 'unknown';
+  readonly required?: boolean;
+};
+
 export type NullableData = {
   readonly '~kind': 'nullable';
-  readonly inner: Exclude<FieldData, NullableData | OptionalData>;
+  readonly inner: TypedData;
 };
 
 export type OptionalData = {
   readonly '~kind': 'optional';
-  readonly inner: Exclude<FieldData, OptionalData>;
+  readonly inner: TypedData | NullableData;
 };
 
-/** A value one place carries, as the data a declaration is. */
-export type FieldData =
+// 包める種類。FieldData から Exclude で作ると、包む種類の定義が自分を参照する
+type TypedData =
   | TextData
   | NumberData
   | BooleanData
@@ -112,8 +131,11 @@ export type FieldData =
   | FileData
   | ListData
   | ObjectData
-  | NullableData
-  | OptionalData;
+  | RecordData
+  | UnionData;
+
+/** A value one place carries, as the data a declaration is. */
+export type FieldData = TypedData | UnknownData | NullableData | OptionalData;
 
 /**
  * A value a URL or an environment variable can spell: one string. A
@@ -123,7 +145,15 @@ export type FieldData =
 export type ScalarData =
   | Exclude<
       FieldData,
-      TextData | FileData | ListData | ObjectData | NullableData | OptionalData
+      | TextData
+      | FileData
+      | ListData
+      | ObjectData
+      | RecordData
+      | UnionData
+      | UnknownData
+      | NullableData
+      | OptionalData
     >
   | (TextData & { readonly '~kind': Exclude<TextKind, 'password'> });
 
@@ -144,6 +174,17 @@ export type ValueOf<F> = F extends {
 }
   ? Value
   : never;
+
+/** The values a union reads as: each variant's, with the key that names it. */
+export type UnionOf<Key extends string, Variants> = {
+  [Tag in keyof Variants & (string | number)]: {
+    [Name in Key | keyof ValueOf<Variants[Tag]>]: Name extends keyof ValueOf<
+      Variants[Tag]
+    >
+      ? ValueOf<Variants[Tag]>[Name]
+      : `${Tag}`;
+  };
+}[keyof Variants & (string | number)];
 
 /** The values a record of declarations reads as. */
 export type ValuesOf<Fields> = {

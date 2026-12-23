@@ -191,6 +191,29 @@ describe('parseForm', () => {
     });
   });
 
+  it('reads the numbers of an enum from the options that submit them', () => {
+    const search = defineForm({
+      fields: {
+        perPage: field.enum([10, 20]),
+        ratings: field.list(field.enum([1, 2])),
+      },
+    });
+    const read = (perPage: string) =>
+      parseForm(
+        search,
+        form([
+          ['perPage', perPage],
+          ['ratings', '1'],
+          ['ratings', '2'],
+        ]),
+      );
+
+    expect(read('20').data).toStrictEqual({ perPage: 20, ratings: [1, 2] });
+    expect(read('30').state.errors).toStrictEqual({
+      perPage: '選択肢から選んでください',
+    });
+  });
+
   it('reads a checkbox group through its shared name, and words its count under that name', () => {
     const picks = defineForm({
       fields: { tags: field.list(field.enum(['a', 'b', 'c']), { max: 2 }) },

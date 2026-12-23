@@ -74,6 +74,16 @@ const KEYWORDS: Readonly<
     !Array.isArray(value) || value.length >= given,
   maxItems: (value, given: number) =>
     !Array.isArray(value) || value.length <= given,
+  minProperties: (value, given: number) =>
+    !isRecord(value) || Object.keys(value).length >= given,
+  maxProperties: (value, given: number) =>
+    !isRecord(value) || Object.keys(value).length <= given,
+  additionalProperties: (value, given: Json, { properties = {} }) =>
+    !isRecord(value) ||
+    Object.entries(value).every(
+      ([key, each]) =>
+        Object.hasOwn(properties as Json, key) || accepts(given, each),
+    ),
   items: (value, given: Json) =>
     !Array.isArray(value) || value.every((each) => accepts(given, each)),
   required: (value, given: readonly string[]) =>
@@ -323,6 +333,13 @@ describe('the JSON Schema of each kind', () => {
     );
   });
 
+  it('lists the numbers of an enum as numbers', () => {
+    expect(input(field.enum([1, 2]))).toStrictEqual({
+      type: 'number',
+      enum: [1, 2],
+    });
+  });
+
   it('describes the bounds of a date', () => {
     expect(
       input(field.date({ min: '2026-01-01', max: '2026-12-31' })),
@@ -350,6 +367,116 @@ describe('the JSON Schema of each kind', () => {
       maxItems: 3,
       default: [1],
     });
+  });
+
+  it.each(['draft-2020-12', 'draft-07'])(
+    'describes the values of a record under any key in %s',
+    (dialect) => {
+      const { jsonSchema } = toStandardSchema(
+        field.record(
+          field.integer({ min: 0, max: 9, description: 'A count.' }),
+          {
+            min: 1,
+            max: 5,
+            description: 'Counts by name.',
+          },
+        ),
+      )['~standard'];
+      for (const schema of [
+        jsonSchema.input({ target: dialect }),
+        jsonSchema.output({ target: dialect }),
+      ]) {
+        expect(withoutDialect(schema)).toStrictEqual({
+          type: 'object',
+          additionalProperties: {
+            type: 'integer',
+            minimum: 0,
+            maximum: 9,
+            description: 'A count.',
+          },
+          minProperties: 1,
+          maxProperties: 5,
+          description: 'Counts by name.',
+        });
+      }
+    },
+  );
+
+  it.each(['draft-2020-12', 'draft-07'])(
+    'describes each variant of a union with the value its key has in %s',
+    (dialect) => {
+      const { jsonSchema } = toStandardSchema(
+        field.union(
+          'kind',
+          {
+            text: field.object(
+              { quote: field.string({ required: true }) },
+              { description: 'A passage.' },
+            ),
+            block: field.object({ at: field.integer({ min: 0, max: 9 }) }),
+          },
+          { description: 'What is commented on.' },
+        ),
+      )['~standard'];
+      for (const schema of [
+        jsonSchema.input({ target: dialect }),
+        jsonSchema.output({ target: dialect }),
+      ]) {
+        expect(withoutDialect(schema)).toStrictEqual({
+          anyOf: [
+            {
+              type: 'object',
+              properties: {
+                kind: { type: 'string', enum: ['text'] },
+                quote: { type: 'string', minLength: 1 },
+              },
+              required: ['kind', 'quote'],
+              description: 'A passage.',
+            },
+            {
+              type: 'object',
+              properties: {
+                kind: { type: 'string', enum: ['block'] },
+                at: { type: 'integer', minimum: 0, maximum: 9 },
+              },
+              required: ['kind'],
+            },
+          ],
+          description: 'What is commented on.',
+        });
+      }
+    },
+  );
+
+  it('requires the key of a union on both sides', () => {
+    const declared = field.object({
+      target: field.union('kind', { a: field.object({}) }),
+    });
+    expect(input(declared).required).toStrictEqual(['target']);
+    expect(output(declared).required).toStrictEqual(['target']);
+  });
+
+  it('says nothing of an unknown but its description, and asks for a required one', () => {
+    const declared = field.object({
+      body: field.unknown({ description: 'What was sent.' }),
+      id: field.unknown({ required: true }),
+    });
+    for (const schema of [input(declared), output(declared)]) {
+      expect(schema).toStrictEqual({
+        type: 'object',
+        properties: { body: { description: 'What was sent.' }, id: {} },
+        required: ['id'],
+      });
+    }
+  });
+
+  it('asks a caller for a record only when it has a min, and always returns one', () => {
+    const declared = field.object({
+      labels: field.record(field.string()),
+      times: field.record(field.string(), { min: 1 }),
+    });
+    expect(input(declared).required).toStrictEqual(['times']);
+    expect(output(declared).required).toStrictEqual(['labels', 'times']);
   });
 
   it('gives a nullable null beside the kind inside, which "" is no exception to', () => {
@@ -793,6 +920,18 @@ describe('the JSON Schema and validate agree', () => {
       values: [true, false, null],
     },
     { name: 'enum', declared: field.enum(['a', 'b']), values: TEXTS },
+    {
+      name: 'enum of numbers',
+      declared: field.object({ rating: field.nullable(field.enum([1, 2])) }),
+      values: [
+        { rating: 1 },
+        { rating: 2 },
+        { rating: 3 },
+        { rating: '1' },
+        { rating: null },
+        {},
+      ],
+    },
     { name: 'date', declared: field.date(), values: DATES },
     {
       name: 'date with a min',
@@ -852,6 +991,68 @@ describe('the JSON Schema and validate agree', () => {
         { at: null },
         { last: null },
         {},
+      ],
+    },
+    {
+      name: 'record',
+      declared: field.object({
+        times: field.record(field.string({ minLength: 2 }), { min: 1 }),
+        counts: field.record(field.nullable(field.integer()), { max: 2 }),
+      }),
+      values: [
+        { times: { a: 'ab' } },
+        { times: { a: '' } },
+        { times: { a: 'a' } },
+        { times: { a: null } },
+        { times: {} },
+        { times: [] },
+        {},
+        { times: { a: 'ab' }, counts: { a: null, b: 1 } },
+        { times: { a: 'ab' }, counts: { a: 1, b: 1, c: 1 } },
+        { times: { a: 'ab' }, counts: { a: '1' } },
+        { times: { a: 'ab' }, counts: null },
+      ],
+      narrower: [{ times: { a: '' } }, { times: { a: 'ab' }, counts: null }],
+    },
+    {
+      name: 'union',
+      declared: field.object({
+        target: field.union('kind', {
+          text: field.object({ quote: field.string({ required: true }) }),
+          block: field.object({ label: field.string({ minLength: 2 }) }),
+        }),
+        rest: field.list(
+          field.nullable(field.union('kind', { a: field.object({}) })),
+        ),
+      }),
+      values: [
+        { target: { kind: 'text', quote: 'a' } },
+        { target: { kind: 'text' } },
+        { target: { kind: 'text', label: 'ab' } },
+        { target: { kind: 'block', label: 'ab', quote: 1 } },
+        { target: { kind: 'block' } },
+        { target: { kind: 'block', label: 'a' } },
+        { target: { kind: 'image' } },
+        { target: {} },
+        { target: null },
+        { target: [] },
+        {},
+        { target: { kind: 'block' }, rest: [null, { kind: 'a', b: 1 }] },
+        { target: { kind: 'block' }, rest: [{ kind: 'b' }] },
+      ],
+    },
+    {
+      name: 'unknown',
+      declared: field.object({
+        body: field.record(field.unknown()),
+        id: field.unknown({ required: true }),
+        rest: field.list(field.unknown()),
+      }),
+      values: [
+        { id: null },
+        { id: 1, body: { a: null, b: [1] }, rest: [null, 'a'] },
+        { body: {} },
+        { id: 1, body: [] },
       ],
     },
     {
@@ -1008,6 +1209,82 @@ describe('the types', () => {
       type: string | undefined;
       note: string | null | undefined;
       range: { from: string } | undefined;
+    }>();
+  });
+
+  it('asks a caller for a union, its key and what its variant requires', () => {
+    const comment = toStandardSchema(
+      field.object({
+        target: field.union('kind', {
+          text: field.object({
+            quote: field.string({ required: true }),
+            at: field.integer(),
+          }),
+          block: field.object({ label: field.string() }),
+        }),
+      }),
+    );
+
+    type Target = InputType<typeof comment>['target'];
+    expectTypeOf<Extract<Target, { kind: 'text' }>>().branded.toEqualTypeOf<{
+      kind: 'text';
+      quote: string;
+      at?: number | undefined;
+    }>();
+    expectTypeOf<Extract<Target, { kind: 'block' }>>().branded.toEqualTypeOf<{
+      kind: 'block';
+      label?: string | undefined;
+    }>();
+    expectTypeOf<OutputType<typeof comment>>().toEqualTypeOf<{
+      target:
+        | { kind: 'text'; quote: string; at: number | undefined }
+        | { kind: 'block'; label: string };
+    }>();
+  });
+
+  it('asks a caller for a required unknown alone', () => {
+    const report = toStandardSchema(
+      field.object({
+        body: field.unknown(),
+        id: field.unknown({ required: true }),
+      }),
+    );
+
+    expectTypeOf<InputType<typeof report>>().branded.toEqualTypeOf<{
+      id: unknown;
+      body?: unknown;
+    }>();
+    expectTypeOf<OutputType<typeof report>>().toEqualTypeOf<{
+      body: unknown;
+      id: unknown;
+    }>();
+  });
+
+  it('lets a caller leave out a record, and a key of the objects in it', () => {
+    const list = toStandardSchema(
+      field.object({
+        browsers: field.record(
+          field.object({
+            name: field.string({ required: true }),
+            note: field.string(),
+          }),
+        ),
+      }),
+    );
+
+    type Input = InputType<typeof list>;
+    const nothing: Input = {};
+    expect(list['~standard'].validate(nothing)).toStrictEqual({
+      value: { browsers: {} },
+    });
+    expectTypeOf<
+      NonNullable<Input['browsers']>[string]
+    >().branded.toEqualTypeOf<{
+      name: string;
+      note?: string | undefined;
+    }>();
+    expectTypeOf<OutputType<typeof list>>().toEqualTypeOf<{
+      browsers: Record<string, { name: string; note: string }>;
     }>();
   });
 

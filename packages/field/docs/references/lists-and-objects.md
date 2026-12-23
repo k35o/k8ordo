@@ -1,6 +1,6 @@
 # Lists, objects and files
 
-The kinds that hold other declarations, and the file a form submits.
+The kinds that hold other declarations, the value nothing is known of, and the file a form submits.
 
 ## `field.list`
 
@@ -77,6 +77,164 @@ A `Field` whose value holds each field's value. `description` is the only option
 const range = field.object({
   min: field.integer({ min: 0 }),
   max: field.integer({ min: 0 }),
+});
+```
+
+## `field.record`
+
+```ts
+function record<F extends Field>(
+  item: F,
+  options?: { min?: number; max?: number; description?: string },
+): Field<Record<string, ItemOf<F>>>;
+```
+
+An object whose keys are data: the release dates of a package by version, a message by locale. Where the keys are known, use [`field.object`](#fieldobject).
+
+### Parameters
+
+| Name          | Type     | Description                                                 |
+| ------------- | -------- | ----------------------------------------------------------- |
+| `item`        | `Field`  | The declaration of the value under each key.                |
+| `min`         | `number` | The fewest keys.                                            |
+| `max`         | `number` | The most keys.                                              |
+| `description` | `string` | What the value is, for a [JSON Schema](standard-schema.md). |
+
+### Returns
+
+A `Field` whose value is an object of the item's value under any string, without `undefined`. TypeScript types a missing key as the value too, unless `noUncheckedIndexedAccess` is on.
+
+### Behavior
+
+It is a list with keys in place of indexes:
+
+- An absent record reads as `{}`. To refuse one, write `min: 1`, or wrap it in a [`nullable`](#fieldnullable), which refuses an absence and still takes `{}`.
+- An array or a primitive is `typeMismatch` and reads as `{}`.
+- Each value is read by `item`. One with an issue is left out with its key, and its issues carry the key in `path`: `['releases', '19', 'status']`. A `null` is `typeMismatch`, unless `item` is a `nullable`.
+- After the values, `min` (`tooFew`) and `max` (`tooMany`) count the keys kept.
+- Every key is taken. `__proto__` is an own key of the value read, as `JSON.parse` makes it, and never its prototype. Assigning it to another object with `target[key] = value` would set that object's; `Object.entries`, a spread and `Object.fromEntries` are safe.
+- No string spells a record: `write` gives `null`, and no state, form, route param or environment variable takes one.
+
+### Errors
+
+`field.record: takes no optional item — a record has no absent one`, for an `item` that is an `optional`. It is a type error as well.
+
+### Example
+
+```ts
+const packument = field.object({
+  time: field.record(field.string(), { min: 1 }),
+});
+
+read(packument, { time: { '1.0.0': '2026-01-01T00:00:00.000Z' } }).issues; // []
+read(packument, {}).issues; // [{ path: ['time'], flag: 'tooFew', … }]
+```
+
+## `field.union`
+
+```ts
+function union<Key extends string, Variants extends Record<string, Field>>(
+  key: Key,
+  variants: Variants, // each a field.object(), without Key
+  options?: { description?: string },
+): Field<UnionOf<Key, Variants>>;
+```
+
+An object of one shape or another, where the string under one key says which: a comment on a passage or on a block, a message by its author.
+
+### Parameters
+
+| Name          | Type                          | Description                                                                                         |
+| ------------- | ----------------------------- | --------------------------------------------------------------------------------------------------- |
+| `key`         | `string`                      | The key that tells the variants apart.                                                              |
+| `variants`    | a record of `field.object()`s | What the rest of the object is, by the string under `key`. A variant does not declare `key` itself. |
+| `description` | `string`                      | What the value is, for a [JSON Schema](standard-schema.md).                                         |
+
+### Returns
+
+A `Field` whose value is the union of the variants, each with `key` as a literal, so TypeScript narrows on it. The value has no `undefined`: an absent one is refused.
+
+### Behavior
+
+- The string under `key` picks the variant, and the rest is read by it as an object is. Keys of the other variants are dropped.
+- A `key` that is absent is `valueMissing`, and one that names no variant is `typeMismatch`, both at the path of the key: `['target', 'kind']`. Nothing else of the value is then read.
+- An absent union, `undefined` or `null`, is an object without the key, so it is `valueMissing` there too. Wrap it in a [`nullable`](#fieldnullable) or an [`optional`](#fieldoptional) to take one.
+- An array or a primitive is `typeMismatch` at the union itself.
+- A union that is refused has no empty value to fall back to, and reads as `undefined`, or as what its wrapper says. A list or a record leaves it out. A refusal inside a known variant is salvaged as an object's is.
+- No string spells one: `write` gives `null`, and no state, form, route param or environment variable takes a union.
+
+A union without such a key is not offered: which shape was meant, and so what is wrong with a value that fits none, could only be guessed.
+
+### Errors
+
+Each is a type error as well, but the first, and a `TypeError` where the builder is called:
+
+| Message                                                                       | When                                       |
+| ----------------------------------------------------------------------------- | ------------------------------------------ |
+| `field.union: needs at least one variant`                                     | `variants` is empty.                       |
+| `field.union: variant "a" is field.string(), and each is a field.object()`    | A variant of another kind.                 |
+| `field.union: variant "a" declares "kind", whose value is the variant's name` | A variant that has `key` among its fields. |
+
+### Example
+
+```ts
+const target = field.union('kind', {
+  text: field.object({ quote: field.string({ required: true }) }),
+  block: field.object({ label: field.string({ required: true }) }),
+});
+// { kind: 'text'; quote: string } | { kind: 'block'; label: string }
+
+read(target, { kind: 'image' }).issues; // [{ path: ['kind'], flag: 'typeMismatch', … }]
+```
+
+Variants of one shape share the declaration:
+
+```ts
+const text = field.object({ lines: field.list(field.string()) });
+const block = field.union('tag', {
+  img: field.object({ alt: field.string() }),
+  h1: text,
+  p: text,
+});
+```
+
+## `field.unknown`
+
+```ts
+function unknown(options?: {
+  required?: boolean;
+  description?: string;
+}): Field<unknown>;
+```
+
+A value whose content is not the application's to know: a report a browser wrote, a payload it only passes on.
+
+### Returns
+
+A `Field<unknown>`, `required` or not.
+
+### Behavior
+
+- Any value is read as it is, the same object and not a copy. `null` and `''` are values.
+- An absent value, which is `undefined` alone, reads as `undefined`. With `required` it is `valueMissing`.
+- It is never refused for its type, so nothing a visitor or another service puts in it has been checked. Narrow it before use.
+- A string holds a value of some kind, so no state, form, route param or environment variable takes one, and `write` gives `null`. `readText` returns what it is handed.
+
+### Errors
+
+Each is a type error as well, and a `TypeError` where the builder is called:
+
+| Message                                                                                          | When                           |
+| ------------------------------------------------------------------------------------------------ | ------------------------------ |
+| `field.nullable: takes no unknown declaration, which takes null already`                         | An `unknown` in a `nullable`.  |
+| `field.optional: takes no unknown declaration, which reads an absent value as undefined already` | An `unknown` in an `optional`. |
+
+### Example
+
+```ts
+const report = field.object({
+  type: field.string({ required: true }),
+  body: field.record(field.unknown()), // Record<string, unknown>
 });
 ```
 

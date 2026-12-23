@@ -50,6 +50,30 @@ describe('defineLocalState', () => {
     ).toThrow(
       /^defineLocalState: local field "rows\[\]" is nullable, which a state never holds$/u,
     );
+    expect(() =>
+      defineLocalState('record-local', {
+        // @ts-expect-error nor a record
+        fields: { open: field.record(field.boolean()) },
+      }),
+    ).toThrow(
+      /^defineLocalState: local field "open" is a record, which a state never holds$/u,
+    );
+    expect(() =>
+      defineLocalState('union-local', {
+        // @ts-expect-error nor a union, which has no value to start from
+        fields: { target: field.union('kind', { a: field.object({}) }) },
+      }),
+    ).toThrow(
+      /^defineLocalState: local field "target" is a union, which a state never holds$/u,
+    );
+    expect(() =>
+      defineLocalState('unknown-local', {
+        // @ts-expect-error nor what it could not check
+        fields: { draft: field.object({ body: field.unknown() }) },
+      }),
+    ).toThrow(
+      /^defineLocalState: local field "draft\.body" is unknown, which a state never holds$/u,
+    );
   });
 
   it('refuses a version without a migrate, and a migrate without a version', () => {

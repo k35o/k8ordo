@@ -40,6 +40,12 @@ A shape no form can submit throws a `TypeError` naming the field:
 | `defineForm: field "grid" is a list of lists, which no form can submit`                                                                                     | A list of lists.                                        |
 | `defineForm: field "note" is nullable, and no form can submit null`                                                                                         | A `nullable`. It is a type error too.                   |
 | `defineForm: field "note" is optional, and a form submits an empty control as an empty value`                                                               | An `optional`. It is a type error too.                  |
+| `defineForm: field "labels" is a record, and a form has no control for its keys`                                                                            | A `record`. It is a type error too.                     |
+| `defineForm: field "rows" is a list of records, which no form can submit`                                                                                   | A list of a `record`. It is a type error too.           |
+| `defineForm: field "body" is unknown, and a control submits a value of some kind`                                                                           | An `unknown`. It is a type error too.                   |
+| `defineForm: field "rows" is a list of unknown items, which no form can submit`                                                                             | A list of an `unknown`. It is a type error too.         |
+| `defineForm: field "target" is a union, and a form has one set of controls`                                                                                 | A `union`. It is a type error too.                      |
+| `defineForm: field "rows" is a list of unions, which no form can submit`                                                                                    | A list of a `union`. It is a type error too.            |
 | `defineForm: field "tags" is a list of nullable items, which no form can submit`                                                                            | A list of a `nullable`. It is a type error too.         |
 
 ### Example

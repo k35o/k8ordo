@@ -10,10 +10,14 @@ import type {
   NumberData,
   ObjectData,
   OptionalData,
+  RecordData,
   TextData,
   TextKind,
   TimeData,
   TimeKind,
+  UnionData,
+  UnionOf,
+  UnknownData,
   ValueOf,
   ValuesOf,
 } from './kinds';
@@ -112,7 +116,9 @@ type BooleanBuilder = <
 >;
 
 type EnumBuilder = <
-  const Values extends readonly [string, ...string[]],
+  const Values extends
+    | readonly [string, ...string[]]
+    | readonly [number, ...number[]],
   const Default extends Values[number] | undefined = undefined,
   const Required extends boolean = false,
   const Messages extends FieldMessages | undefined = undefined,
@@ -183,6 +189,49 @@ type ObjectBuilder = <const Fields extends Readonly<Record<string, Field>>>(
   Omit<ObjectData, 'fields'> & { readonly fields: Fields }
 >;
 
+type RecordBuilder = <
+  const F extends Field<unknown, Exclude<FieldData, OptionalData>>,
+>(
+  item: F,
+  options?: {
+    readonly min?: number;
+    readonly max?: number;
+    readonly description?: string;
+  },
+) => Field<
+  Record<string, Item<F>>,
+  Omit<RecordData, 'item'> & { readonly item: F }
+>;
+
+// 判別キーの値は variants のキーが決める。中でも宣言すると、決める所が2つになる
+type Untagged<Key extends string, Variants> = {
+  readonly [Tag in keyof Variants]: Variants[Tag] extends {
+    readonly fields: Readonly<Record<Key, unknown>>;
+  }
+    ? 'a variant does not declare the key of its union, which its name is the value of'
+    : unknown;
+};
+
+type UnionBuilder = <
+  const Key extends string,
+  const Variants extends Readonly<Record<string, Field<unknown, ObjectData>>>,
+>(
+  key: Key,
+  variants: Variants & Untagged<Key, Variants>,
+  options?: { readonly description?: string },
+) => Field<
+  UnionOf<Key, Variants>,
+  Omit<UnionData, 'key' | 'variants'> & {
+    readonly key: Key;
+    readonly variants: Variants;
+  }
+>;
+
+type UnknownBuilder = <const Required extends boolean = false>(options?: {
+  readonly required?: Required;
+  readonly description?: string;
+}) => Field<unknown, Omit<UnknownData, 'required'> & RequiredMark<Required>>;
+
 // 包んだ中の default は読まれず、required は包む側が決める
 type Wrappable<F> = F extends { readonly default: unknown }
   ? 'a wrapped declaration takes no default, which it never reads'
@@ -193,14 +242,17 @@ type Wrappable<F> = F extends { readonly default: unknown }
 type NullableBuilder = <
   const F extends Field<
     unknown,
-    Exclude<FieldData, NullableData | OptionalData>
+    Exclude<FieldData, UnknownData | NullableData | OptionalData>
   >,
 >(
   inner: F & Wrappable<F>,
 ) => Field<Item<F> | null, Omit<NullableData, 'inner'> & { readonly inner: F }>;
 
 type OptionalBuilder = <
-  const F extends Field<unknown, Exclude<FieldData, OptionalData>>,
+  const F extends Field<
+    unknown,
+    Exclude<FieldData, UnknownData | OptionalData>
+  >,
 >(
   inner: F & Wrappable<F>,
 ) => Field<
@@ -240,6 +292,9 @@ export type Builders = {
   readonly file: FileBuilder;
   readonly list: ListBuilder;
   readonly object: ObjectBuilder;
+  readonly record: RecordBuilder;
+  readonly union: UnionBuilder;
+  readonly unknown: UnknownBuilder;
   readonly nullable: NullableBuilder;
   readonly optional: OptionalBuilder;
 };
@@ -261,6 +316,9 @@ const OPTIONS: Readonly<Record<FieldData['~kind'], readonly string[]>> = {
   file: ['required', 'messages', 'description', 'accept'],
   list: ['default', 'min', 'max', 'messages', 'description'],
   object: ['description'],
+  record: ['min', 'max', 'description'],
+  union: ['description'],
+  unknown: ['required', 'description'],
   nullable: [],
   optional: [],
 };
@@ -293,6 +351,13 @@ const refuseUnread = (
       'takes no optional declaration — write field.optional(field.nullable(…))',
     );
   }
+  if (wrapped === 'unknown') {
+    refuse(
+      kind === 'nullable'
+        ? 'takes no unknown declaration, which takes null already'
+        : 'takes no unknown declaration, which reads an absent value as undefined already',
+    );
+  }
   if ('default' in inner && inner.default !== undefined) {
     refuse('takes no declaration with a default, which it would never read');
   }
@@ -302,6 +367,49 @@ const refuseUnread = (
         ? 'takes no required declaration — nullable itself refuses an absent value'
         : 'takes no required declaration — optional reads an absent value as undefined',
     );
+  }
+};
+
+const refuseChoices = (
+  values: ReadonlyArray<string | number>,
+  refuse: (problem: string) => never,
+): void => {
+  if (values.length === 0) refuse('needs at least one value');
+  if (new Set(values.map((value) => typeof value)).size > 1) {
+    refuse(`mixes strings and numbers: ${JSON.stringify(values)}`);
+  }
+  if (new Set(values).size !== values.length) {
+    refuse(`lists a value twice: ${JSON.stringify(values)}`);
+  }
+  for (const value of values) {
+    if (typeof value !== 'number') continue;
+    if (!Number.isFinite(value)) {
+      refuse(`value ${String(value)} is not a finite number`);
+    }
+    if (Number.isInteger(value) && !Number.isSafeInteger(value)) {
+      refuse(`value ${String(value)} is not a safe integer`);
+    }
+  }
+};
+
+const refuseVariants = (
+  { key, variants }: UnionData,
+  refuse: (problem: string) => never,
+): void => {
+  const named = Object.entries(variants);
+  if (named.length === 0) refuse('needs at least one variant');
+  for (const [name, variant] of named) {
+    const variantKind = kindOf(variant);
+    if (variantKind !== 'object') {
+      refuse(
+        `variant ${JSON.stringify(name)} is field.${variantKind}(), and each is a field.object()`,
+      );
+    }
+    if (Object.hasOwn(variant.fields, key)) {
+      refuse(
+        `variant ${JSON.stringify(name)} declares ${JSON.stringify(key)}, whose value is the variant's name`,
+      );
+    }
   }
 };
 
@@ -360,17 +468,26 @@ const refuseBounds = (
       }
       break;
     }
-    case 'list': {
+    case 'list':
+    case 'record': {
       if (kindOf(declared.item) === 'optional') {
-        refuse('takes no optional item — a list has no absent one');
+        refuse(
+          `takes no optional item — a ${declared['~kind']} has no absent one`,
+        );
       }
       refuseCounts({ min: declared.min, max: declared.max }, refuse);
       break;
     }
-    case 'boolean':
     case 'enum':
+      refuseChoices(declared.values, refuse);
+      break;
+    case 'union':
+      refuseVariants(declared, refuse);
+      break;
+    case 'boolean':
     case 'file':
     case 'object':
+    case 'unknown':
       break;
     case 'nullable':
     case 'optional':
@@ -405,13 +522,6 @@ const define = <Data extends FieldData>(
     (min as number) > (max as number)
   ) {
     refuse(`min ${JSON.stringify(min)} is above max ${JSON.stringify(max)}`);
-  }
-  if (data['~kind'] === 'enum') {
-    const { values } = data;
-    if (values.length === 0) refuse('needs at least one value');
-    if (new Set(values).size !== values.length) {
-      refuse(`lists a value twice: ${JSON.stringify(values)}`);
-    }
   }
   if ('pattern' in data && data.pattern !== undefined) {
     try {
@@ -467,10 +577,14 @@ export const field: Builders = {
   boolean: (options?: Readonly<Record<string, unknown>>): BooleanData =>
     define(options, { ...options, '~kind': 'boolean' }),
   enum: (
-    values: readonly string[],
+    values: EnumData['values'],
     options?: Readonly<Record<string, unknown>>,
   ): EnumData =>
-    define(options, { ...options, '~kind': 'enum', values: [...values] }),
+    define(options, {
+      ...options,
+      '~kind': 'enum',
+      values: [...values] as EnumData['values'],
+    }),
   date: time('date'),
   time: time('time'),
   datetime: time('datetime'),
@@ -485,6 +599,23 @@ export const field: Builders = {
     options?: Readonly<Record<string, unknown>>,
   ): ObjectData =>
     define(options, { ...options, '~kind': 'object', fields: { ...fields } }),
+  record: (
+    item: RecordData['item'],
+    options?: Readonly<Record<string, unknown>>,
+  ): RecordData => define(options, { ...options, '~kind': 'record', item }),
+  union: (
+    key: string,
+    variants: UnionData['variants'],
+    options?: Readonly<Record<string, unknown>>,
+  ): UnionData =>
+    define(options, {
+      ...options,
+      '~kind': 'union',
+      key,
+      variants: { ...variants },
+    }),
+  unknown: (options?: Readonly<Record<string, unknown>>): UnknownData =>
+    define(options, { ...options, '~kind': 'unknown' }),
   nullable: (
     inner: NullableData['inner'],
     options?: Readonly<Record<string, unknown>>,

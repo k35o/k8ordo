@@ -32,6 +32,8 @@ type Issue = {
 };
 ```
 
+A refusal of a `union`'s key carries an `enum` of the variants' names as its `field`.
+
 `value` is the reading with every refused part replaced by its fallback. `issues` lists every refusal, depth first, with the path from the value read. `field` is the declaration that refused, which for a `nullable` or an `optional` is the one inside.
 
 ### Behavior
@@ -40,9 +42,10 @@ type Issue = {
 - A place that salvages, such as a stored state, takes `value`. A place that refuses, such as an API's input, looks at `issues` first.
 - `undefined` and `null` are absent, except that a [`nullable`](lists-and-objects.md#fieldnullable) reads `null` as itself and an [`optional`](lists-and-objects.md#fieldoptional) refuses it: the value reads as the default, or is refused as `valueMissing` when required.
 - A number or an integer takes a finite `number` only, and a boolean `true` or `false` only. A string spelling one, such as `'2'` or `'true'`, is `typeMismatch`.
+- An `unknown` returns the input as it is, and only `undefined` is absent to it.
 - `''` is a value, not an absence: text takes it, and every other kind refuses it as a value of the wrong type (a date or a time as `badInput`, a string it cannot read).
-- A list takes an array. A `null` item in it is `typeMismatch` at its index and is left out, unless the item is a `nullable`. A scalar handed an array is `typeMismatch`.
-- An object takes a plain object and reads only its declared keys. Other keys are ignored.
+- A list takes an array. A `null` item in it is `typeMismatch` at its index and is left out, unless the item is a `nullable` or an `unknown`. A scalar handed an array is `typeMismatch`.
+- An object takes a plain object and reads only its declared keys. Other keys are ignored. A record takes a plain object and reads every key, leaving out a value it refuses. A union reads the variant its key names.
 - `value` is typed `unknown`. A package that reads a declaration types it with `ValueOf`.
 
 ### Example
@@ -107,11 +110,11 @@ The strings, or `null` when the kind or the value cannot be written as strings.
 
 ### Behavior
 
-- `undefined` and the kind's empty value — `''` for text, `false` for a boolean, `[]` for a list — give `[]`, since an absent value reads as them when the declaration has no default.
+- `undefined` and the kind's empty value — `''` for text, `false` for a boolean, `[]` for a list, `{}` for a record — give `[]`, since an absent value reads as them when the declaration has no default.
 - A value equal to the default is written like any other. A place that reads an absent value as the default leaves it out itself, as `@k8ordo/state` does in a URL.
 - A number gives `String(value)`, a boolean `'true'` or `'false'`, and text, an enum, a date or a time the string itself.
 - A list gives one string per item, an empty item included. A list of lists or objects gives `null`.
-- A file, an object, a nullable, an optional, and a value of the wrong JavaScript type give `null`. The caller throws under its own name.
+- A file, an object, a record, a union, an unknown, a nullable, an optional, and a value of the wrong JavaScript type give `null`. The caller throws under its own name.
 - It does not check constraints: `write(field.integer({ min: 1 }), 0)` gives `['0']`. Read a value before writing it.
 
 ### Example
@@ -140,18 +143,18 @@ Words an issue in English for a developer's log, such as `is below 1` or `is mis
 
 ## Flags
 
-The flags are the names of HTML's `ValidityState`, plus two for list counts.
+The flags are the names of HTML's `ValidityState`, plus two for the counts of a list or a record.
 
-| Flag              | Set when                                                                    |
-| ----------------- | --------------------------------------------------------------------------- |
-| `valueMissing`    | A required or a nullable value is absent, or a required boolean is `false`. |
-| `typeMismatch`    | The input is not the kind's type, or not an enum's value.                   |
-| `badInput`        | A number or a date that cannot be read from its string.                     |
-| `patternMismatch` | Text that does not match `pattern`.                                         |
-| `tooShort`        | Text shorter than `minLength`.                                              |
-| `tooLong`         | Text longer than `maxLength`.                                               |
-| `rangeUnderflow`  | A number or a date below `min`, or an integer below the safe ones.          |
-| `rangeOverflow`   | A number or a date above `max`, or an integer above the safe ones.          |
-| `stepMismatch`    | A number off its `step`, or an integer with a fraction.                     |
-| `tooFew`          | A list with fewer items than `min`.                                         |
-| `tooMany`         | A list with more items than `max`.                                          |
+| Flag              | Set when                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------- |
+| `valueMissing`    | A required or a nullable value or the key of a union is absent, or a required boolean is `false`. |
+| `typeMismatch`    | The input is not the kind's type, not an enum's value, or not the name of a union's variant.      |
+| `badInput`        | A number or a date that cannot be read from its string.                                           |
+| `patternMismatch` | Text that does not match `pattern`.                                                               |
+| `tooShort`        | Text shorter than `minLength`.                                                                    |
+| `tooLong`         | Text longer than `maxLength`.                                                                     |
+| `rangeUnderflow`  | A number or a date below `min`, or an integer below the safe ones.                                |
+| `rangeOverflow`   | A number or a date above `max`, or an integer above the safe ones.                                |
+| `stepMismatch`    | A number off its `step`, or an integer with a fraction.                                           |
+| `tooFew`          | A list or a record with fewer items than `min`.                                                   |
+| `tooMany`         | A list or a record with more items than `max`.                                                    |

@@ -1,4 +1,5 @@
 import type {
+  EnumData,
   FieldData,
   Flag,
   ListData,
@@ -6,9 +7,12 @@ import type {
   NumberData,
   ObjectData,
   OptionalData,
+  RecordData,
   TextData,
   TimeData,
   TimeKind,
+  UnionData,
+  UnknownData,
 } from './kinds';
 
 export type Issue = {
@@ -17,14 +21,15 @@ export type Issue = {
   readonly flag: Flag;
   /**
    * The declaration that refused it, for wording the refusal: the one inside,
-   * for a nullable or an optional.
+   * for a nullable or an optional, and an enum of the variants for the key of
+   * a union.
    */
   readonly field: Exclude<FieldData, NullableData | OptionalData>;
 };
 
 /**
  * What a reading produced: the value with every refused part replaced by
- * its fallback (a list keeps only the items it accepted), and what was
+ * its fallback (a list or a record keeps only the items it accepted), and what was
  * refused. A place that salvages takes `value`; one that refuses looks at
  * `issues` first.
  */
@@ -132,6 +137,8 @@ const emptyOf = (field: FieldData): unknown => {
   switch (field['~kind']) {
     case 'list':
       return [];
+    case 'record':
+      return {};
     case 'boolean':
       return false;
     default:
@@ -141,8 +148,8 @@ const emptyOf = (field: FieldData): unknown => {
 
 /**
  * What an absent value reads as: the `default`, else the kind's empty value
- * — `''` for text, `false` for a boolean, `[]` for a list, each field's own
- * for an object, `null` for a nullable — or `undefined` for a kind that has
+ * — `''` for text, `false` for a boolean, `[]` for a list, `{}` for a
+ * record, each field's own for an object, `null` for a nullable — or `undefined` for a kind that has
  * none.
  */
 export const fallbackOf = (field: FieldData): unknown => {
@@ -158,7 +165,11 @@ export const fallbackOf = (field: FieldData): unknown => {
       return null;
     case 'optional':
     case 'file':
+    case 'union':
+    case 'unknown':
       return undefined;
+    case 'record':
+      return emptyOf(field);
     default:
       return field.default ?? emptyOf(field);
   }
@@ -183,11 +194,15 @@ const firstOf = (field: FieldData, input: unknown, source: Source): unknown =>
   source === 'text' &&
   field['~kind'] !== 'list' &&
   field['~kind'] !== 'object' &&
+  field['~kind'] !== 'record' &&
+  field['~kind'] !== 'union' &&
   Array.isArray(input)
     ? input[0]
     : input;
 
 type Parsed = { readonly value: unknown } | Flag;
+
+const choicesOf = ({ values }: EnumData): readonly unknown[] => values;
 
 /** A string as the kind it spells, or the flag a browser control would raise. */
 const fromText = (field: FieldData, input: unknown): Parsed => {
@@ -204,6 +219,10 @@ const fromText = (field: FieldData, input: unknown): Parsed => {
         : input === 'false'
           ? { value: false }
           : 'typeMismatch';
+    case 'enum': {
+      const value = choicesOf(field).find((each) => String(each) === input);
+      return value === undefined ? 'typeMismatch' : { value };
+    }
     default:
       return { value: input };
   }
@@ -261,7 +280,13 @@ const checkNumber = (field: NumberData, input: unknown): Parsed => {
 const checkScalar = (
   field: Exclude<
     FieldData,
-    ListData | ObjectData | NullableData | OptionalData
+    | ListData
+    | ObjectData
+    | RecordData
+    | UnionData
+    | UnknownData
+    | NullableData
+    | OptionalData
   >,
   input: unknown,
   wrapped: boolean,
@@ -276,7 +301,7 @@ const checkScalar = (
         ? 'valueMissing'
         : { value: input };
     case 'enum':
-      return typeof input === 'string' && field.values.includes(input)
+      return choicesOf(field).includes(input)
         ? { value: input }
         : 'typeMismatch';
     case 'date':
@@ -319,16 +344,57 @@ const checkScalar = (
   }
 };
 
+const isRecord = (input: unknown): input is Readonly<Record<string, unknown>> =>
+  typeof input === 'object' && input !== null && !Array.isArray(input);
+
+/** The key of a union, as the value it is read by. */
+export const tagOf = (
+  { variants }: UnionData,
+  values: readonly string[] = Object.keys(variants),
+): EnumData => ({ '~kind': 'enum', values, required: true });
+
+/** The items a list or a record keeps, each with its index or key. */
+const readItems = (
+  item: ListData['item'],
+  entries: Iterable<[number | string, unknown]>,
+  source: Source,
+  path: ReadonlyArray<string | number>,
+  issues: Issue[],
+): Array<[number | string, unknown]> => {
+  const kept: Array<[number | string, unknown]> = [];
+  for (const [key, each] of entries) {
+    const at = [...path, key];
+    if (
+      item['~kind'] !== 'object' &&
+      item['~kind'] !== 'union' &&
+      item['~kind'] !== 'nullable' &&
+      item['~kind'] !== 'unknown' &&
+      isAbsent(item, each, source)
+    ) {
+      // フォームと URL の空の欄は項目にしない。JSON の null は欄ではなく
+      // 値なので、項目の種類に合わない値として拒む
+      if (source === 'json') {
+        issues.push({ path: at, flag: 'typeMismatch', field: item });
+      }
+      continue;
+    }
+    const before = issues.length;
+    const value = readAt(item, each, source, at, issues);
+    if (issues.length === before) kept.push([key, value]);
+  }
+  return kept;
+};
+
 type Wrapper = { readonly fallback: null | undefined };
 
-const readAt = (
+function readAt(
   field: FieldData,
   input: unknown,
   source: Source,
   path: ReadonlyArray<string | number>,
   issues: Issue[],
   wrapper?: Wrapper,
-): unknown => {
+): unknown {
   if (field['~kind'] === 'optional') {
     const { inner } = field;
     const held = inner['~kind'] === 'nullable' ? inner.inner : inner;
@@ -357,16 +423,38 @@ const readAt = (
     }
     return readAt(inner, input, source, path, issues, { fallback: null });
   }
+  if (field['~kind'] === 'unknown') {
+    if (field.required === true && input === undefined) {
+      issues.push({ path, flag: 'valueMissing', field });
+    }
+    return input;
+  }
   const fallback = (): unknown =>
     wrapper === undefined ? fallbackOf(field) : wrapper.fallback;
-  if (field['~kind'] === 'object') {
-    const record =
-      typeof input === 'object' && input !== null && !Array.isArray(input)
-        ? (input as Readonly<Record<string, unknown>>)
-        : {};
+  if (field['~kind'] === 'object' || field['~kind'] === 'union') {
+    const record = isRecord(input) ? input : {};
     if (input !== undefined && input !== null && record !== input) {
       issues.push({ path, flag: 'typeMismatch', field });
-      if (wrapper !== undefined) return wrapper.fallback;
+      // どの変種か分からない値に、判別キーが無いとは重ねて言わない
+      if (wrapper !== undefined || field['~kind'] === 'union') {
+        return fallback();
+      }
+    }
+    if (field['~kind'] === 'union') {
+      const { key, variants } = field;
+      const tag = readAt(
+        tagOf(field),
+        record[key],
+        source,
+        [...path, key],
+        issues,
+      ) as string | undefined;
+      const variant = tag === undefined ? undefined : variants[tag];
+      if (variant === undefined) return fallback();
+      return {
+        [key]: tag,
+        ...(readAt(variant, record, source, path, issues) as object),
+      };
     }
     return Object.fromEntries(
       Object.entries(field.fields).map(([key, child]) => [
@@ -375,33 +463,23 @@ const readAt = (
       ]),
     );
   }
-  if (field['~kind'] === 'list') {
+  if (field['~kind'] === 'list' || field['~kind'] === 'record') {
     const absent = isAbsent(field, input, source);
-    if (absent && field.default !== undefined) return field.default;
-    if (!absent && !Array.isArray(input)) {
+    if (absent && 'default' in field && field.default !== undefined) {
+      return field.default;
+    }
+    const isList = field['~kind'] === 'list';
+    if (!absent && !(isList ? Array.isArray(input) : isRecord(input))) {
       issues.push({ path, flag: 'typeMismatch', field });
       return fallback();
     }
-    const items: readonly unknown[] = Array.isArray(input) ? input : [];
-    const kept: unknown[] = [];
-    for (const [index, each] of items.entries()) {
-      const at = [...path, index];
-      if (
-        field.item['~kind'] !== 'object' &&
-        field.item['~kind'] !== 'nullable' &&
-        isAbsent(field.item, each, source)
-      ) {
-        // フォームと URL の空の欄は項目にしない。JSON の配列の null は欄ではなく
-        // 値なので、項目の種類に合わない値として拒む
-        if (source === 'json') {
-          issues.push({ path: at, flag: 'typeMismatch', field: field.item });
-        }
-        continue;
-      }
-      const before = issues.length;
-      const value = readAt(field.item, each, source, at, issues);
-      if (issues.length === before) kept.push(value);
-    }
+    const kept = readItems(
+      field.item,
+      Array.isArray(input) ? input.entries() : Object.entries(input ?? {}),
+      source,
+      path,
+      issues,
+    );
     if (field.min !== undefined && kept.length < field.min) {
       issues.push({ path, flag: 'tooFew', field });
       return fallback();
@@ -410,7 +488,8 @@ const readAt = (
       issues.push({ path, flag: 'tooMany', field });
       return fallback();
     }
-    return kept;
+    // 代入だと __proto__ のキーが値にならず、プロトタイプを差し替える
+    return isList ? kept.map(([, value]) => value) : Object.fromEntries(kept);
   }
   const one = firstOf(field, input, source);
   if (isAbsent(field, one, source)) {
@@ -428,7 +507,7 @@ const readAt = (
     return fallback();
   }
   return parsed.value;
-};
+}
 
 /**
  * Reads a value as JSON holds it — a request body, a tool's input, a
@@ -467,9 +546,14 @@ const spell = (field: FieldData, value: unknown): string | null => {
       return typeof value === 'number' ? String(value) : null;
     case 'boolean':
       return typeof value === 'boolean' ? String(value) : null;
+    case 'enum':
+      return typeof value === typeof field.values[0] ? String(value) : null;
     case 'file':
     case 'list':
     case 'object':
+    case 'record':
+    case 'union':
+    case 'unknown':
     case 'nullable':
     case 'optional':
       return null;
@@ -481,7 +565,7 @@ const spell = (field: FieldData, value: unknown): string | null => {
 /**
  * The strings a value is written as where a place holds strings (a URL, a
  * form's echo): one per item of a list, and none for `undefined` or the
- * kind's empty value — `''`, `false`, `[]` — which an absent value reads as
+ * kind's empty value — `''`, `false`, `[]`, `{}` — which an absent value reads as
  * without a default. A value equal to the default is written: whether to
  * leave it out is the place's. `null` when the value is not one the
  * declaration can spell — a value of another kind, or a kind no string

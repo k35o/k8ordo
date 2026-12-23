@@ -40,13 +40,13 @@ On `?page=abc`, the state reads `page` as its default, `1`. The GET form built f
 
 ## Who reads a declaration
 
-| Package                | Reads it as                                           | Refuses                                                                              |
-| ---------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `@k8ordo/state`        | values in the URL, a history entry, storage, a cookie | `password`, `file`, `nullable`, `optional`, `required`, and `messages` outside `url` |
-| `@k8ordo/form`         | a form's fields                                       | a `boolean` whose default is `true`, `nullable` and `optional`                       |
-| `@k8ordo/framework`    | route `params` and `src/env.ts`                       | `password`, `file`, `nullable`, `optional` and `messages`                            |
-| `@k8ordo/i18n`         | the `[locale]` param it builds                        | —                                                                                    |
-| `@k8ordo/color-scheme` | the stored preference it declares                     | —                                                                                    |
+| Package                | Reads it as                                           | Refuses                                                                                                            |
+| ---------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `@k8ordo/state`        | values in the URL, a history entry, storage, a cookie | `password`, `file`, `record`, `union`, `unknown`, `nullable`, `optional`, `required`, and `messages` outside `url` |
+| `@k8ordo/form`         | a form's fields                                       | a `boolean` whose default is `true`, `record`, `union`, `unknown`, `nullable` and `optional`                       |
+| `@k8ordo/framework`    | route `params` and `src/env.ts`                       | `password`, `file`, `record`, `union`, `unknown`, `nullable`, `optional` and `messages`                            |
+| `@k8ordo/i18n`         | the `[locale]` param it builds                        | —                                                                                                                  |
+| `@k8ordo/color-scheme` | the stored preference it declares                     | —                                                                                                                  |
 
 A library outside the family that takes a [Standard Schema](https://standardschema.dev), such as the MCP TypeScript SDK, the AI SDK or Hono's validator, is handed `toStandardSchema(declaration)` from `@k8ordo/field/standard`.
 
@@ -54,7 +54,7 @@ A library outside the family that takes a [Standard Schema](https://standardsche
 
 - Import `field` from `@k8ordo/field` alone. No other package exports one.
 - A declaration is frozen plain data made by a builder. Never write one by hand.
-- An absent value reads as the default, or as the kind's empty value: `''` for text, `false` for a boolean, `[]` for a list, `undefined` for the rest. A `nullable` refuses it, and an `optional` reads it as `undefined` whatever the kind.
+- An absent value reads as the default, or as the kind's empty value: `''` for text, `false` for a boolean, `[]` for a list, `{}` for a record, `undefined` for the rest. A `nullable` and a `union` refuse it, and an `optional` reads it as `undefined` whatever the kind.
 - A value is read by where it comes from. `read` reads a value as JSON holds it, by type: `2` is a number and `'2'` is not. `readText` reads the strings a URL, a form, an environment variable or a route param holds, spelling `'2'` into a number as a number input does. The checks after that, and the names of the refusals, are the same.
 - Input from outside is never thrown on. `read` and `readText` return the value with every refused part replaced by its fallback, and the list of what was refused. A place that salvages takes the value; a place that refuses looks at the issues.
 - A mistake in a declaration throws by name where the builder is called: `field.integer: min 2 is above max 1`.
@@ -72,7 +72,7 @@ A library outside the family that takes a [Standard Schema](https://standardsche
 - [Declaring values](references/declaring.md): `field`, the shared options, absence and the errors a builder throws
 - [Text and numbers](references/text-and-numbers.md): `string`, `email`, `url`, `tel`, `password`, `number`, `integer`
 - [Choices and dates](references/choices-and-dates.md): `boolean`, `enum`, `date`, `time`, `datetime`
-- [Lists, objects and files](references/lists-and-objects.md): `list`, `object`, `nullable`, `optional`, `file`
+- [Lists, objects and files](references/lists-and-objects.md): `list`, `object`, `record`, `union`, `unknown`, `nullable`, `optional`, `file`
 - [Reading](references/reading.md): `read`, `readText`, `write`, `explain` and the flags
 - [Standard Schema](references/standard-schema.md): `toStandardSchema`, and the JSON Schema of each kind
 - [Types](references/types.md): `Field`, `ValueOf`, `ValuesOf` and the data types

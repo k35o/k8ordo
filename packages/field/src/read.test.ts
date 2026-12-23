@@ -229,6 +229,18 @@ describe('a boolean, an enum and a time', () => {
     expect(flags(read(sort, 'old'))).toStrictEqual(['(root):typeMismatch']);
   });
 
+  it('reads an enum of numbers by type, never from a string spelling one', () => {
+    const rating = field.enum([1, 2]);
+    expect(read(rating, 1)).toStrictEqual({ value: 1, issues: [] });
+    expect(
+      [3, 1.5, '1'].map((value) => flags(read(rating, value))),
+    ).toStrictEqual([
+      ['(root):typeMismatch'],
+      ['(root):typeMismatch'],
+      ['(root):typeMismatch'],
+    ]);
+  });
+
   it('reads a date, a time and a local date and time inside their range', () => {
     expect(read(field.date({ min: '2026-01-01' }), '2026-02-28').value).toBe(
       '2026-02-28',
@@ -374,6 +386,247 @@ describe('an object', () => {
     );
     read(field.object({ PORT: field.integer({ default: 3000 }) }), source);
     expect(asked).toStrictEqual(['PORT']);
+  });
+});
+
+describe('a record', () => {
+  const releases = field.record(
+    field.object({ status: field.string({ required: true }) }),
+  );
+
+  it('reads whatever keys there are, each value by the one declaration', () => {
+    expect(
+      read(releases, {
+        '18': { status: 'current' },
+        '19 beta': { status: 'x' },
+      }),
+    ).toStrictEqual({
+      value: { '18': { status: 'current' }, '19 beta': { status: 'x' } },
+      issues: [],
+    });
+  });
+
+  it('leaves out a value it refuses, saying at which key', () => {
+    const reading = read(field.object({ releases }), {
+      releases: { '18': { status: 'current' }, '19': { status: 1 } },
+    });
+    expect(reading.value).toStrictEqual({
+      releases: { '18': { status: 'current' } },
+    });
+    expect(reading.issues.map(({ path, flag }) => [path, flag])).toStrictEqual([
+      [['releases', '19', 'status'], 'typeMismatch'],
+    ]);
+  });
+
+  it('refuses a null value rather than skipping its key, unless one may be null', () => {
+    expect(
+      flags(read(field.record(field.string()), { a: null })),
+    ).toStrictEqual(['a:typeMismatch']);
+    expect(
+      read(field.record(field.nullable(field.string())), { a: null }).value,
+    ).toStrictEqual({ a: null });
+  });
+
+  it('reads as empty when absent, and refuses what is not an object', () => {
+    expect(read(releases, undefined)).toStrictEqual({ value: {}, issues: [] });
+    expect(read(releases, null)).toStrictEqual({ value: {}, issues: [] });
+    for (const value of [[], 'a', 1]) {
+      expect(read(releases, value).value).toStrictEqual({});
+      expect(flags(read(releases, value))).toStrictEqual([
+        '(root):typeMismatch',
+      ]);
+    }
+  });
+
+  it('counts the keys it keeps against min and max', () => {
+    const one = field.record(field.integer(), { min: 1, max: 2 });
+    expect(flags(read(one, undefined))).toStrictEqual(['(root):tooFew']);
+    expect(flags(read(one, {}))).toStrictEqual(['(root):tooFew']);
+    expect(read(one, { a: 1, b: 2 }).issues).toStrictEqual([]);
+    expect(flags(read(one, { a: 1, b: 2, c: 3 }))).toStrictEqual([
+      '(root):tooMany',
+    ]);
+  });
+
+  it('keeps a key that names a member of every object as a key like any other', () => {
+    const input: unknown = JSON.parse(
+      '{"__proto__":"a","constructor":"b","toString":"c"}',
+    );
+    const { value, issues } = read(field.record(field.string()), input);
+    expect(issues).toStrictEqual([]);
+    expect(Object.entries(value as object)).toStrictEqual([
+      ['__proto__', 'a'],
+      ['constructor', 'b'],
+      ['toString', 'c'],
+    ]);
+    expect(Object.getPrototypeOf(value)).toBe(Object.prototype);
+  });
+
+  it('does not let a __proto__ key reach the prototype through a nested value', () => {
+    const input: unknown = JSON.parse('{"__proto__":{"status":"polluted"}}');
+    const { value } = read(releases, input);
+    expect(Object.keys(value as object)).toStrictEqual(['__proto__']);
+    expect((value as Record<string, unknown>).status).toBeUndefined();
+    expect(({} as Record<string, unknown>).status).toBeUndefined();
+  });
+
+  it('may be left out or null as a whole', () => {
+    const labels = field.object({
+      a: field.optional(field.record(field.string(), { min: 1 })),
+      b: field.nullable(field.record(field.string())),
+    });
+    expect(read(labels, { b: null })).toStrictEqual({
+      value: { a: undefined, b: null },
+      issues: [],
+    });
+    expect(flags(read(labels, { a: {}, b: [] }))).toStrictEqual([
+      'a:tooFew',
+      'b:typeMismatch',
+    ]);
+  });
+});
+
+describe('a union', () => {
+  const target = field.union('kind', {
+    text: field.object({ quote: field.string({ required: true }) }),
+    block: field.object({ label: field.string({ maxLength: 3 }) }),
+  });
+
+  it('reads the object its key names, and no key of another', () => {
+    expect(
+      read(target, { kind: 'text', quote: 'a', label: 'too long' }),
+    ).toStrictEqual({ value: { kind: 'text', quote: 'a' }, issues: [] });
+    expect(read(target, { kind: 'block', label: 'b' }).value).toStrictEqual({
+      kind: 'block',
+      label: 'b',
+    });
+  });
+
+  it('refuses at the key a value that is absent or names no variant', () => {
+    const held = field.object({ target });
+    for (const value of [undefined, null, {}, { kind: null }]) {
+      expect(read(held, { target: value })).toMatchObject({
+        value: { target: undefined },
+        issues: [{ path: ['target', 'kind'], flag: 'valueMissing' }],
+      });
+    }
+    for (const kind of ['image', '', 1, 'constructor', '__proto__']) {
+      expect(read(held, { target: { kind, quote: 'a' } })).toMatchObject({
+        value: { target: undefined },
+        issues: [{ path: ['target', 'kind'], flag: 'typeMismatch' }],
+      });
+    }
+  });
+
+  it('refuses what is not an object as a whole', () => {
+    for (const value of [[], 'text', 1]) {
+      expect(flags(read(target, value))).toStrictEqual(['(root):typeMismatch']);
+    }
+  });
+
+  it('refuses inside the variant at the path it would have alone', () => {
+    const reading = read(field.object({ target }), {
+      target: { kind: 'block', label: 'long' },
+    });
+    expect(flags(reading)).toStrictEqual(['target.label:tooLong']);
+    expect(reading.value).toStrictEqual({
+      target: { kind: 'block', label: '' },
+    });
+  });
+
+  it('is an item of a list and a record, which leave out one they refuse', () => {
+    expect(
+      read(field.list(target), [
+        { kind: 'text', quote: 'a' },
+        { kind: 'image' },
+        null,
+        { kind: 'text' },
+      ]),
+    ).toMatchObject({
+      value: [{ kind: 'text', quote: 'a' }],
+      issues: [
+        { path: [1, 'kind'], flag: 'typeMismatch' },
+        { path: [2, 'kind'], flag: 'valueMissing' },
+        { path: [3, 'quote'], flag: 'valueMissing' },
+      ],
+    });
+    expect(
+      read(field.record(target), { a: { kind: 'block', label: 'b' } }).value,
+    ).toStrictEqual({ a: { kind: 'block', label: 'b' } });
+  });
+
+  it('may be null or left out as a whole, and holds another union', () => {
+    const tree = field.object({
+      last: field.nullable(target),
+      next: field.optional(target),
+      item: field.union('type', { leaf: field.object({ target }) }),
+    });
+    const item = { type: 'leaf', target: { kind: 'block', label: 'b' } };
+    expect(read(tree, { last: null, item })).toStrictEqual({
+      value: { last: null, next: undefined, item },
+      issues: [],
+    });
+    expect(
+      flags(read(tree, { last: { kind: 'x' }, next: [], item })),
+    ).toStrictEqual(['last.kind:typeMismatch', 'next:typeMismatch']);
+  });
+
+  it('lists the variants in words, and has no string to be written as', () => {
+    expect(read(target, { kind: 'image' }).issues.map(explain)).toStrictEqual([
+      'is not one of "text", "block"',
+    ]);
+    expect(write(target, { kind: 'text', quote: 'a' })).toBeNull();
+  });
+});
+
+describe('an unknown', () => {
+  it('returns any value as it is, null and "" included', () => {
+    const nested = { a: [1, { b: null }] };
+    for (const value of [nested, [], 'a', '', 0, false, null]) {
+      expect(read(field.unknown(), value)).toStrictEqual({ value, issues: [] });
+    }
+    expect(read(field.unknown(), nested).value).toBe(nested);
+  });
+
+  it('reads an absent value as undefined, or refuses it when required', () => {
+    const report = field.object({
+      body: field.unknown(),
+      id: field.unknown({ required: true }),
+    });
+    expect(read(report, { id: 1 })).toStrictEqual({
+      value: { body: undefined, id: 1 },
+      issues: [],
+    });
+    expect(flags(read(report, {}))).toStrictEqual(['id:valueMissing']);
+    expect(read(report, { id: null }).issues).toStrictEqual([]);
+  });
+
+  it('keeps an item that is undefined, unless one is required', () => {
+    const input = { a: undefined };
+    expect(read(field.record(field.unknown()), input)).toStrictEqual({
+      value: { a: undefined },
+      issues: [],
+    });
+    expect(
+      flags(read(field.record(field.unknown({ required: true })), input)),
+    ).toStrictEqual(['a:valueMissing']);
+  });
+
+  it('keeps every value of a list and a record, null included', () => {
+    expect(
+      read(field.list(field.unknown(), { min: 3 }), [1, null, '']),
+    ).toStrictEqual({ value: [1, null, ''], issues: [] });
+    expect(
+      read(field.record(field.unknown()), { a: null, b: { c: 1 } }),
+    ).toStrictEqual({ value: { a: null, b: { c: 1 } }, issues: [] });
+  });
+
+  it('is not spelled as a string, which only a value of some kind is', () => {
+    expect(readText(field.unknown(), '')).toStrictEqual({
+      value: '',
+      issues: [],
+    });
+    expect(write(field.unknown(), 'a')).toBeNull();
   });
 });
 
@@ -605,6 +858,21 @@ describe('readText', () => {
     ).toStrictEqual(['(root):valueMissing']);
   });
 
+  it('reads an enum of numbers from the string each is written as', () => {
+    const size = field.enum([10, 0.5]);
+    expect(readText(size, '10')).toStrictEqual({ value: 10, issues: [] });
+    expect(readText(size, '0.5').value).toBe(0.5);
+    expect(
+      ['1e1', '10.0', ' 10', '20'].map((text) => flags(readText(size, text))),
+    ).toStrictEqual([
+      ['(root):typeMismatch'],
+      ['(root):typeMismatch'],
+      ['(root):typeMismatch'],
+      ['(root):typeMismatch'],
+    ]);
+    expect(readText(size, '')).toStrictEqual({ value: undefined, issues: [] });
+  });
+
   it('reads an empty string as absent for every kind but text', () => {
     expect(readText(field.integer({ default: 1 }), '').value).toBe(1);
     expect(readText(field.date(), '').value).toBeUndefined();
@@ -648,6 +916,7 @@ describe('write', () => {
       write(field.enum(['new', 'old'], { default: 'new' }), 'new'),
     ).toStrictEqual(['new']);
     expect(write(field.boolean(), true)).toStrictEqual(['true']);
+    expect(write(field.enum([10, 20]), 10)).toStrictEqual(['10']);
     expect(write(field.list(field.string()), ['a', 'b'])).toStrictEqual([
       'a',
       'b',
@@ -677,8 +946,11 @@ describe('write', () => {
 
   it('says null for a value of another kind or a kind no string holds', () => {
     expect(write(field.integer(), '2')).toBeNull();
+    expect(write(field.enum([1, 2]), '1')).toBeNull();
+    expect(write(field.enum(['1', '2']), 1)).toBeNull();
     expect(write(field.list(field.integer()), ['2'])).toBeNull();
     expect(write(field.object({ a: field.string() }), { a: 'x' })).toBeNull();
+    expect(write(field.record(field.string()), { a: 'x' })).toBeNull();
   });
 });
 
@@ -688,6 +960,11 @@ describe('explain', () => {
     expect(port).toStrictEqual(['is below 1']);
     const url = read(field.url({ required: true }), undefined).issues;
     expect(url.map(explain)).toStrictEqual(['is missing']);
+  });
+
+  it('names the numbers of an enum as they are written', () => {
+    const rating = read(field.enum([1, 2]), 3).issues;
+    expect(rating.map(explain)).toStrictEqual(['is not one of 1, 2']);
   });
 
   it('names the end an integer stops at without a bound', () => {

@@ -26,7 +26,11 @@ A `Field<boolean>`. Without a default, an absent value reads as `false`.
 ## `field.enum`
 
 ```ts
-function enum<Values extends readonly [string, ...string[]]>(
+function enum<
+  Values extends
+    | readonly [string, ...string[]]
+    | readonly [number, ...number[]],
+>(
   values: Values,
   options?: {
     default?: Values[number];
@@ -39,13 +43,13 @@ function enum<Values extends readonly [string, ...string[]]>(
 
 ### Parameters
 
-| Name          | Type                    | Description                                                 |
-| ------------- | ----------------------- | ----------------------------------------------------------- |
-| `values`      | `[string, ...string[]]` | The values it accepts. At least one, none repeated.         |
-| `default`     | one of `values`         | What an absent value reads as.                              |
-| `required`    | `boolean`               | Refuses an absent value.                                    |
-| `messages`    | `FieldMessages`         | The words for each flag.                                    |
-| `description` | `string`                | What the value is, for a [JSON Schema](standard-schema.md). |
+| Name          | Type               | Description                                                                     |
+| ------------- | ------------------ | ------------------------------------------------------------------------------- |
+| `values`      | strings or numbers | The values it accepts. At least one, none repeated, all strings or all numbers. |
+| `default`     | one of `values`    | What an absent value reads as.                                                  |
+| `required`    | `boolean`          | Refuses an absent value.                                                        |
+| `messages`    | `FieldMessages`    | The words for each flag.                                                        |
+| `description` | `string`           | What the value is, for a [JSON Schema](standard-schema.md).                     |
 
 ### Returns
 
@@ -53,13 +57,15 @@ A `Field` whose value is the union of `values`, plus `undefined` unless there is
 
 ### Behavior
 
-- A string in `values` passes. Anything else is `typeMismatch`.
+- A value in `values` passes. Anything else is `typeMismatch`: to `read`, `'1'` is not the number `1`.
+- To `readText`, a number is read from the string `String` writes it as: `field.enum([10, 20])` takes `'10'`, not `'10.0'` or `'1e1'`. `write` gives that string back, so a URL or a select can hold one.
 - To `readText`, `''` is absence for an enum, so it reads as the default or `undefined`; to `read`, it is a value like any other. Do not list `''` as a value of an enum a form or a URL reads.
 
 ### Example
 
 ```ts
 const sort = field.enum(['new', 'old'], { default: 'new' });
+const perPage = field.enum([10, 20, 50], { default: 20 }); // 10 | 20 | 50
 ```
 
 ## `field.date`, `field.time`, `field.datetime`

@@ -31,11 +31,84 @@ describe('the value types builders declare', () => {
     expectTypeOf<ValueOf<typeof tab>>().toEqualTypeOf<'a' | 'b'>();
   });
 
+  it('types an enum of numbers as those numbers', () => {
+    const rating = field.enum([1, 2]);
+    expectTypeOf<ValueOf<typeof rating>>().toEqualTypeOf<1 | 2 | undefined>();
+    const size = field.enum([10, 20, 50], { default: 20 });
+    expectTypeOf<ValueOf<typeof size>>().toEqualTypeOf<10 | 20 | 50>();
+    const given = field.nullable(rating);
+    expectTypeOf<ValueOf<typeof given>>().toEqualTypeOf<1 | 2 | null>();
+  });
+
   it('types a list as its items, which are never undefined', () => {
     const tags = field.list(field.enum(['sale', 'new']));
     expectTypeOf<ValueOf<typeof tags>>().toEqualTypeOf<Array<'sale' | 'new'>>();
     const pages = field.list(field.integer());
     expectTypeOf<ValueOf<typeof pages>>().toEqualTypeOf<number[]>();
+  });
+
+  it('types a record as its items by any string, which are never undefined', () => {
+    const times = field.record(field.string());
+    expectTypeOf<ValueOf<typeof times>>().toEqualTypeOf<
+      Record<string, string>
+    >();
+    const counts = field.record(field.integer());
+    expectTypeOf<ValueOf<typeof counts>>().toEqualTypeOf<
+      Record<string, number>
+    >();
+    const last = field.nullable(field.record(field.nullable(field.date())));
+    expectTypeOf<ValueOf<typeof last>>().toEqualTypeOf<Record<
+      string,
+      string | null
+    > | null>();
+  });
+
+  it('types a union as its variants, told apart by the key', () => {
+    const target = field.union('kind', {
+      text: field.object({ quote: field.string(), at: field.integer() }),
+      block: field.object({ label: field.string() }),
+    });
+    type Target = ValueOf<typeof target>;
+    expectTypeOf<Target>().toEqualTypeOf<
+      | { kind: 'text'; quote: string; at: number | undefined }
+      | { kind: 'block'; label: string }
+    >();
+    expectTypeOf<Extract<Target, { kind: 'block' }>>().toEqualTypeOf<{
+      kind: 'block';
+      label: string;
+    }>();
+
+    const held = field.object({
+      one: field.nullable(target),
+      all: field.list(target),
+    });
+    expectTypeOf<ValueOf<typeof held>>().toEqualTypeOf<{
+      one: Target | null;
+      all: Target[];
+    }>();
+  });
+
+  it('types a union whose variants share an object by each name', () => {
+    const text = field.object({ line: field.string() });
+    const block = field.union('tag', {
+      img: field.object({ alt: field.string() }),
+      h1: text,
+      p: text,
+    });
+    expectTypeOf<ValueOf<typeof block>>().toEqualTypeOf<
+      | { tag: 'img'; alt: string }
+      | { tag: 'h1'; line: string }
+      | { tag: 'p'; line: string }
+    >();
+  });
+
+  it('types an unknown as unknown, required or not', () => {
+    const body = field.record(field.unknown());
+    expectTypeOf<ValueOf<typeof body>>().toEqualTypeOf<
+      Record<string, unknown>
+    >();
+    const payload = field.object({ data: field.unknown({ required: true }) });
+    expectTypeOf<ValueOf<typeof payload>>().toEqualTypeOf<{ data: unknown }>();
   });
 
   it('types an object as the values of its fields', () => {
@@ -190,6 +263,10 @@ describe('what the types refuse', () => {
     expect(() => field.enum(['new', 'old'], { default: 'top' })).toThrow(
       /^field\.enum: default "top" is refused by its own constraints \(typeMismatch\)$/u,
     );
+    // @ts-expect-error 3 is not a value
+    expect(() => field.enum([1, 2], { default: 3 })).toThrow(
+      /^field\.enum: default 3 is refused by its own constraints \(typeMismatch\)$/u,
+    );
   });
 
   it('types a written default as never undefined, which exactOptionalPropertyTypes asks of a Field', () => {
@@ -199,7 +276,7 @@ describe('what the types refuse', () => {
     expectTypeOf(field.integer({ default: 1 }).default).toEqualTypeOf<number>();
     expectTypeOf(
       field.enum(['a', 'b'], { default: 'a' }).default,
-    ).toEqualTypeOf<string>();
+    ).toEqualTypeOf<string | number>();
     expectTypeOf(
       field.date({ default: '2026-01-01' }).default,
     ).toEqualTypeOf<string>();
@@ -279,6 +356,71 @@ describe('what the types refuse', () => {
     );
   });
 
+  it('refuses an optional item of a record, whose absent one is no key', () => {
+    expect(() =>
+      // @ts-expect-error a key that is not there has no item
+      field.record(field.optional(field.string())),
+    ).toThrow(
+      /^field\.record: takes no optional item — a record has no absent one$/u,
+    );
+  });
+
+  it('refuses a default and required of a record, which is empty when absent', () => {
+    expect(() =>
+      // @ts-expect-error a record takes no default
+      field.record(field.string(), { default: {} }),
+    ).toThrow(/^field\.record: takes no "default"$/u);
+    expect(() =>
+      // @ts-expect-error min: 1 asks for a key
+      field.record(field.string(), { required: true }),
+    ).toThrow(/^field\.record: takes no "required"$/u);
+  });
+
+  it('refuses a variant that is not an object, or declares the key itself', () => {
+    expect(() =>
+      // @ts-expect-error a string has no key to be told apart by
+      field.union('kind', { a: field.string() }),
+    ).toThrow(
+      /^field\.union: variant "a" is field\.string\(\), and each is a field\.object\(\)$/u,
+    );
+    expect(() =>
+      field.union('kind', {
+        // @ts-expect-error the name of the variant is the value of kind
+        a: field.object({ kind: field.enum(['a']) }),
+      }),
+    ).toThrow(
+      /^field\.union: variant "a" declares "kind", whose value is the variant's name$/u,
+    );
+  });
+
+  it('refuses a union of nothing, and options a union does not take', () => {
+    expect(() => field.union('kind', {})).toThrow(
+      /^field\.union: needs at least one variant$/u,
+    );
+    expect(() =>
+      // @ts-expect-error a union is refused when absent, required or not
+      field.union('kind', { a: field.object({}) }, { required: true }),
+    ).toThrow(/^field\.union: takes no "required"$/u);
+  });
+
+  it('refuses to wrap an unknown, which takes null and an absent value already', () => {
+    // @ts-expect-error null is an unknown value
+    expect(() => field.nullable(field.unknown())).toThrow(
+      /^field\.nullable: takes no unknown declaration, which takes null already$/u,
+    );
+    // @ts-expect-error so is an absent one
+    expect(() => field.optional(field.unknown())).toThrow(
+      /^field\.optional: takes no unknown declaration, which reads an absent value as undefined already$/u,
+    );
+  });
+
+  it('refuses a default of an unknown, whose value it could not check', () => {
+    // @ts-expect-error an unknown takes no default
+    expect(() => field.unknown({ default: 1 })).toThrow(
+      /^field\.unknown: takes no "default"$/u,
+    );
+  });
+
   it('refuses options of a nullable, whose words belong inside', () => {
     expect(() =>
       // @ts-expect-error the description is the inner declaration's
@@ -293,6 +435,26 @@ describe('what the types refuse', () => {
       '~kind': 'nullable',
       inner: { '~kind': 'string' },
     });
+  });
+
+  it('leaves a record out of what a URL or a variable can spell', () => {
+    // @ts-expect-error no string spells the keys of a record
+    const scalar: Field<unknown, ScalarData> = field.record(field.string());
+    expect(scalar).toBeDefined();
+  });
+
+  it('leaves a union out of what a URL or a variable can spell', () => {
+    // @ts-expect-error no string spells an object
+    const scalar: Field<unknown, ScalarData> = field.union('kind', {
+      a: field.object({}),
+    });
+    expect(scalar).toBeDefined();
+  });
+
+  it('leaves an unknown out of what a URL or a variable can spell', () => {
+    // @ts-expect-error a string is not any value
+    const scalar: Field<unknown, ScalarData> = field.unknown();
+    expect(scalar).toBeDefined();
   });
 
   it('leaves an optional out of what a URL or a variable can spell', () => {
@@ -376,6 +538,9 @@ describe('what a builder refuses as it is called', () => {
   });
 
   it('refuses a length or a count that is not a whole number from 0', () => {
+    expect(() => field.record(field.string(), { min: -1 })).toThrow(
+      /^field\.record: min -1 is not a non-negative integer$/u,
+    );
     expect(() => field.string({ minLength: -1 })).toThrow(
       /^field\.string: minLength -1 is not a non-negative integer$/u,
     );
@@ -397,6 +562,23 @@ describe('what a builder refuses as it is called', () => {
     // @ts-expect-error an enum has a value
     expect(() => field.enum([])).toThrow(/needs at least one value/u);
     expect(() => field.enum(['a', 'a'])).toThrow(/lists a value twice/u);
+    expect(() => field.enum([1, 1])).toThrow(/lists a value twice/u);
+  });
+
+  it('refuses an enum of strings and numbers, which one string could spell twice', () => {
+    // @ts-expect-error the values are all strings or all numbers
+    expect(() => field.enum([1, '1'])).toThrow(
+      /^field\.enum: mixes strings and numbers: \[1,"1"\]$/u,
+    );
+  });
+
+  it('refuses a number in an enum that no JSON value equals exactly', () => {
+    expect(() => field.enum([1, Number.NaN])).toThrow(
+      /^field\.enum: value NaN is not a finite number$/u,
+    );
+    expect(() => field.enum([2 ** 53])).toThrow(
+      /^field\.enum: value 9007199254740992 is not a safe integer$/u,
+    );
   });
 
   it('refuses a pattern the v flag does not accept', () => {
