@@ -1,11 +1,11 @@
 {
   "compilerOptions": {
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
     "target": "ES2023",
     "lib": ["ES2023", "DOM"],
     "module": "ESNext",
     "types": ["node"],
-    "skipLibCheck": true,
+    // Off for the reason the root tsconfig.json gives
+    "skipLibCheck": false,
 
     /* Bundler mode */
     "moduleResolution": "bundler",

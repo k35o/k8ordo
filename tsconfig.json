@@ -21,8 +21,8 @@
     "strict": true,
     "forceConsistentCasingInFileNames": true,
     // Lets `vp check` report the errors inside our own .d.ts files. `tsc` would
-    // report the dependencies' too, so the `typecheck` of every workspace that
-    // extends this file passes --skipLibCheck
+    // report the dependencies' too, so a `typecheck` that reads a tsconfig with
+    // this off passes --skipLibCheck
     "skipLibCheck": false,
     "noFallthroughCasesInSwitch": true,
     "noUnusedLocals": true,
