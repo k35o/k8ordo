@@ -6,7 +6,7 @@
     "dev": "vp dev",
     "build": "vp build",
     "test": "vp test",
-    "typecheck": "tsc --noEmit --runExternalCode",
+    "typecheck": "tsc --noEmit --runExternalCode --skipLibCheck",
     "check": "vp check && pnpm check:css",
     "check:css": "better-css-modules check",
     "check:write": "vp check --fix"

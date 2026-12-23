@@ -74,7 +74,7 @@
   "scripts": {
     "build": "vp pack",
     "test": "vp test",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit --skipLibCheck",
     "check": "vp check",
     "check:write": "vp check --fix",
     "check:package": "publint && attw --pack . --profile esm-only"

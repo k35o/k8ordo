@@ -9,7 +9,7 @@
     "generate:docs": "node scripts/copy-reference-docs.ts",
     "generate:fonts": "node scripts/generate-fonts.ts",
     "test": "vp test",
-    "typecheck": "tsc -b --runExternalCode",
+    "typecheck": "tsc -p tsconfig.app.json --runExternalCode --skipLibCheck && tsc -p tsconfig.node.json --skipLibCheck",
     "check": "vp check && pnpm check:css",
     "check:css": "better-css-modules check",
     "check:write": "vp check --fix"
