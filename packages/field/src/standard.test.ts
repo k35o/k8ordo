@@ -261,6 +261,7 @@ describe('the JSON Schema of each kind', () => {
     expect(input(field.integer({ min: 1, step: 1e10 }))).toStrictEqual({
       type: 'integer',
       minimum: 1,
+      maximum: Number.MAX_SAFE_INTEGER,
       description: 'In steps of 10000000000 from 1.',
     });
   });
@@ -275,6 +276,7 @@ describe('the JSON Schema of each kind', () => {
     expect(input(field.integer({ min: 1, step: 2 }))).toStrictEqual({
       type: 'integer',
       minimum: 1,
+      maximum: Number.MAX_SAFE_INTEGER,
       description: 'In steps of 2 from 1.',
     });
     expect(input(field.number({ step: 0.1 }))).toStrictEqual({
@@ -284,6 +286,21 @@ describe('the JSON Schema of each kind', () => {
     expect(output(field.number({ step: 0.1 }))).toStrictEqual({
       type: 'number',
       description: 'In steps of 0.1 from 0.',
+    });
+  });
+
+  it('gives an integer the ends it stops at, on both sides', () => {
+    const ends = {
+      type: 'integer',
+      minimum: -9_007_199_254_740_991,
+      maximum: 9_007_199_254_740_991,
+    };
+    expect(input(field.integer())).toStrictEqual(ends);
+    expect(output(field.integer())).toStrictEqual(ends);
+    expect(input(field.integer({ min: 1, max: 9 }))).toStrictEqual({
+      type: 'integer',
+      minimum: 1,
+      maximum: 9,
     });
   });
 
@@ -323,10 +340,10 @@ describe('the JSON Schema of each kind', () => {
 
   it('counts the items of a list', () => {
     expect(
-      input(field.list(field.integer(), { min: 1, max: 3, default: [1] })),
+      input(field.list(field.number(), { min: 1, max: 3, default: [1] })),
     ).toStrictEqual({
       type: 'array',
-      items: { type: 'integer' },
+      items: { type: 'number' },
       minItems: 1,
       maxItems: 3,
       default: [1],
@@ -356,15 +373,15 @@ describe('the JSON Schema of each kind', () => {
   });
 
   it('writes a default for a caller alone, and none that a required field never reads', () => {
-    expect(input(field.integer({ default: 1 }))).toStrictEqual({
-      type: 'integer',
+    expect(input(field.number({ default: 1 }))).toStrictEqual({
+      type: 'number',
       default: 1,
     });
-    expect(output(field.integer({ default: 1 }))).toStrictEqual({
-      type: 'integer',
+    expect(output(field.number({ default: 1 }))).toStrictEqual({
+      type: 'number',
     });
-    expect(input(field.integer({ default: 1, required: true }))).toStrictEqual({
-      type: 'integer',
+    expect(input(field.number({ default: 1, required: true }))).toStrictEqual({
+      type: 'number',
     });
   });
 
@@ -632,7 +649,18 @@ describe('the JSON Schema and validate agree', () => {
       values: [0.1, 0.2, 0.25, 0.1 + 0.2],
       narrower: [0.1 + 0.2],
     },
-    { name: 'integer', declared: field.integer(), values: NUMBERS },
+    {
+      name: 'integer',
+      declared: field.integer(),
+      values: [
+        ...NUMBERS,
+        Number.MIN_SAFE_INTEGER,
+        Number.MAX_SAFE_INTEGER,
+        2 ** 53,
+        -(2 ** 53),
+        1e300,
+      ],
+    },
     {
       name: 'integer with a step',
       declared: field.integer({ min: 2, step: 2 }),

@@ -238,6 +238,18 @@ describe('what a builder refuses as it is called', () => {
     );
   });
 
+  it('refuses an integer bound, step or default a number cannot hold exactly', () => {
+    expect(() => field.integer({ max: 2 ** 53 })).toThrow(
+      /^field\.integer: max 9007199254740992 is not a safe integer$/u,
+    );
+    expect(() => field.integer({ step: 1e20 })).toThrow(
+      /^field\.integer: step 100000000000000000000 is not a safe integer$/u,
+    );
+    expect(() => field.integer({ default: 2 ** 53 })).toThrow(
+      /^field\.integer: default 9007199254740992 is refused by its own constraints \(rangeOverflow\)$/u,
+    );
+  });
+
   it('refuses a length or a count that is not a whole number from 0', () => {
     expect(() => field.string({ minLength: -1 })).toThrow(
       /^field\.string: minLength -1 is not a non-negative integer$/u,

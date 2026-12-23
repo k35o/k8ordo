@@ -2,8 +2,8 @@ import type {
   FieldData,
   Flag,
   ListData,
+  NumberData,
   ObjectData,
-  ScalarData,
   TextData,
   TimeData,
   TimeKind,
@@ -204,15 +204,30 @@ export const isOnStep = (value: number, step: number, from = 0): boolean => {
   return !(Math.abs(steps - Math.round(steps)) > slack);
 };
 
-const checkNumber = (
-  field: ScalarData & { readonly '~kind': 'number' | 'integer' },
-  input: unknown,
-): Parsed => {
+/**
+ * The range a number is read in. An integer without a bound of its own stops
+ * at the safe ones: past them a double no longer holds the number that was
+ * written, so two different ones would read as the same value.
+ */
+export const boundsOf = ({
+  '~kind': kind,
+  min,
+  max,
+}: NumberData): Pick<NumberData, 'min' | 'max'> =>
+  kind === 'integer'
+    ? {
+        min: min ?? Number.MIN_SAFE_INTEGER,
+        max: max ?? Number.MAX_SAFE_INTEGER,
+      }
+    : { min, max };
+
+const checkNumber = (field: NumberData, input: unknown): Parsed => {
   if (typeof input !== 'number' || !Number.isFinite(input)) {
     return 'typeMismatch';
   }
-  if (field.min !== undefined && input < field.min) return 'rangeUnderflow';
-  if (field.max !== undefined && input > field.max) return 'rangeOverflow';
+  const { min: least, max: most } = boundsOf(field);
+  if (least !== undefined && input < least) return 'rangeUnderflow';
+  if (most !== undefined && input > most) return 'rangeOverflow';
   if (field['~kind'] === 'integer' && !Number.isInteger(input)) {
     return 'stepMismatch';
   }

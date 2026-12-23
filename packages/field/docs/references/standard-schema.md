@@ -90,7 +90,12 @@ The input schema it advertises:
       "maxLength": 100,
       "description": "Words to look for in the title."
     },
-    "page": { "type": "integer", "minimum": 1, "default": 1 }
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "default": 1
+    }
   },
   "required": ["q"]
 }
@@ -98,18 +103,18 @@ The input schema it advertises:
 
 ## The JSON Schema of each kind
 
-| Kind                        | JSON Schema                                                                                  |
-| --------------------------- | -------------------------------------------------------------------------------------------- |
-| `string`, `tel`, `password` | `string`, with `minLength`, `maxLength` and `pattern`. `required` gives a `minLength` of 1.  |
-| `email`                     | The same, with the `pattern` of HTML's e-mail definition. The input adds `format: 'email'`.  |
-| `url`                       | The same, with a `description`. The input adds `format: 'uri'`.                              |
-| `number`, `integer`         | `number` or `integer`, with `minimum`, `maximum` and, where it means the same, `multipleOf`. |
-| `boolean`                   | `boolean`. `required` gives `const: true`, since `false` is refused.                         |
-| `enum`                      | `string` with `enum`.                                                                        |
-| `date`                      | `string` with `format: 'date'` and a `pattern` of the calendar, leap years included.         |
-| `time`, `datetime`          | `string` with a `pattern`. No `format`: JSON Schema's `time` and `date-time` want an offset. |
-| `list`                      | `array` with `items`, `minItems` and `maxItems`.                                             |
-| `object`                    | `object` with `properties` and `required`. Other keys are allowed, as `read` ignores them.   |
+| Kind                        | JSON Schema                                                                                                                       |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `string`, `tel`, `password` | `string`, with `minLength`, `maxLength` and `pattern`. `required` gives a `minLength` of 1.                                       |
+| `email`                     | The same, with the `pattern` of HTML's e-mail definition. The input adds `format: 'email'`.                                       |
+| `url`                       | The same, with a `description`. The input adds `format: 'uri'`.                                                                   |
+| `number`, `integer`         | `number` or `integer`, with `minimum`, `maximum` and, where it means the same, `multipleOf`. An `integer` always has both bounds. |
+| `boolean`                   | `boolean`. `required` gives `const: true`, since `false` is refused.                                                              |
+| `enum`                      | `string` with `enum`.                                                                                                             |
+| `date`                      | `string` with `format: 'date'` and a `pattern` of the calendar, leap years included.                                              |
+| `time`, `datetime`          | `string` with a `pattern`. No `format`: JSON Schema's `time` and `date-time` want an offset.                                      |
+| `list`                      | `array` with `items`, `minItems` and `maxItems`.                                                                                  |
+| `object`                    | `object` with `properties` and `required`. Other keys are allowed, as `read` ignores them.                                        |
 
 - The input schema carries `default`, unless the field is `required` and never reads it.
 - The input's `required` lists the keys whose absence is refused, a list with a `min` and no default included. The output's lists the keys that always hold a value: every key but one that can read as `undefined`.

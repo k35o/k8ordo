@@ -244,6 +244,9 @@ const refuseBounds = (
         if (declared['~kind'] === 'integer' && !Number.isInteger(value)) {
           refuse(`${key} ${String(value)} is not an integer`);
         }
+        if (declared['~kind'] === 'integer' && !Number.isSafeInteger(value)) {
+          refuse(`${key} ${String(value)} is not a safe integer`);
+        }
       }
       if (declared.step !== undefined && declared.step <= 0) {
         refuse(`step ${String(declared.step)} is not above 0`);

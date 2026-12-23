@@ -1,5 +1,15 @@
 import type { FieldData } from './kinds';
+import { boundsOf } from './read';
 import type { Issue } from './read';
+
+const boundOf = (field: FieldData, key: 'min' | 'max'): string => {
+  if (field['~kind'] === 'number' || field['~kind'] === 'integer') {
+    return String(boundsOf(field)[key]);
+  }
+  return key in field
+    ? String((field as Partial<Record<'min' | 'max', string | number>>)[key])
+    : '';
+};
 
 const NAMES = {
   string: 'text',
@@ -39,9 +49,9 @@ export const explain = ({ field, flag }: Issue): string => {
     case 'tooShort':
       return `is shorter than ${'minLength' in field ? String(field.minLength) : ''} characters`;
     case 'rangeUnderflow':
-      return `is below ${'min' in field ? String(field.min) : ''}`;
+      return `is below ${boundOf(field, 'min')}`;
     case 'rangeOverflow':
-      return `is above ${'max' in field ? String(field.max) : ''}`;
+      return `is above ${boundOf(field, 'max')}`;
     case 'stepMismatch':
       return kind === 'integer'
         ? 'is not a whole number'

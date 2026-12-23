@@ -142,16 +142,16 @@ Words an issue in English for a developer's log, such as `is below 1` or `is mis
 
 The flags are the names of HTML's `ValidityState`, plus two for list counts.
 
-| Flag              | Set when                                                      |
-| ----------------- | ------------------------------------------------------------- |
-| `valueMissing`    | A required value is absent, or a required boolean is `false`. |
-| `typeMismatch`    | The input is not the kind's type, or not an enum's value.     |
-| `badInput`        | A number or a date that cannot be read from its string.       |
-| `patternMismatch` | Text that does not match `pattern`.                           |
-| `tooShort`        | Text shorter than `minLength`.                                |
-| `tooLong`         | Text longer than `maxLength`.                                 |
-| `rangeUnderflow`  | A number or a date below `min`.                               |
-| `rangeOverflow`   | A number or a date above `max`.                               |
-| `stepMismatch`    | A number off its `step`, or an integer with a fraction.       |
-| `tooFew`          | A list with fewer items than `min`.                           |
-| `tooMany`         | A list with more items than `max`.                            |
+| Flag              | Set when                                                           |
+| ----------------- | ------------------------------------------------------------------ |
+| `valueMissing`    | A required value is absent, or a required boolean is `false`.      |
+| `typeMismatch`    | The input is not the kind's type, or not an enum's value.          |
+| `badInput`        | A number or a date that cannot be read from its string.            |
+| `patternMismatch` | Text that does not match `pattern`.                                |
+| `tooShort`        | Text shorter than `minLength`.                                     |
+| `tooLong`         | Text longer than `maxLength`.                                      |
+| `rangeUnderflow`  | A number or a date below `min`, or an integer below the safe ones. |
+| `rangeOverflow`   | A number or a date above `max`, or an integer above the safe ones. |
+| `stepMismatch`    | A number off its `step`, or an integer with a fraction.            |
+| `tooFew`          | A list with fewer items than `min`.                                |
+| `tooMany`         | A list with more items than `max`.                                 |

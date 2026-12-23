@@ -102,6 +102,50 @@ describe('a number', () => {
   });
 });
 
+describe('an integer without a bound of its own', () => {
+  it('stops where a number no longer holds each integer', () => {
+    const id = field.integer();
+    for (const edge of [Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER]) {
+      expect(read(id, edge)).toStrictEqual({ value: edge, issues: [] });
+    }
+    for (const above of [2 ** 53, 1e300]) {
+      expect(flags(read(id, above))).toStrictEqual(['(root):rangeOverflow']);
+    }
+    expect(flags(read(id, -(2 ** 53)))).toStrictEqual([
+      '(root):rangeUnderflow',
+    ]);
+  });
+
+  it('stops there from text too, where digits past it are lost as it is read', () => {
+    const id = field.integer();
+    expect(readText(id, '9007199254740991').value).toBe(9_007_199_254_740_991);
+    for (const above of ['9007199254740993', '1e300']) {
+      expect(flags(readText(id, above))).toStrictEqual([
+        '(root):rangeOverflow',
+      ]);
+    }
+  });
+
+  it('keeps the end it does not bound', () => {
+    expect(flags(read(field.integer({ min: 1 }), 2 ** 53))).toStrictEqual([
+      '(root):rangeOverflow',
+    ]);
+    expect(flags(read(field.integer({ max: 1 }), -(2 ** 53)))).toStrictEqual([
+      '(root):rangeUnderflow',
+    ]);
+  });
+
+  it('is told from a fraction, and from a number, which has no such end', () => {
+    expect(flags(read(field.integer(), 1.5))).toStrictEqual([
+      '(root):stepMismatch',
+    ]);
+    expect(read(field.number(), 1e300)).toStrictEqual({
+      value: 1e300,
+      issues: [],
+    });
+  });
+});
+
 describe('a step', () => {
   const takes = (declared: Field, value: number): boolean => {
     const json = read(declared, value).issues.length === 0;
@@ -455,6 +499,16 @@ describe('explain', () => {
     expect(port).toStrictEqual(['is below 1']);
     const url = read(field.url({ required: true }), undefined).issues;
     expect(url.map(explain)).toStrictEqual(['is missing']);
+  });
+
+  it('names the end an integer stops at without a bound', () => {
+    const words = [2 ** 53, -(2 ** 53)].flatMap((value) =>
+      read(field.integer(), value).issues.map(explain),
+    );
+    expect(words).toStrictEqual([
+      'is above 9007199254740991',
+      'is below -9007199254740991',
+    ]);
   });
 
   it('names a list as what a value that is not an array should have been', () => {

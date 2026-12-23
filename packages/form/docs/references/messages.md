@@ -46,6 +46,8 @@ export const talkForm = defineForm({
 | `tooFew`          | "Choose at least {min}." / "Add at least {min}."                                                   | {min}個以上選んでください / {min}件以上入力してください                                                          |
 | `tooMany`         | "Choose no more than {max}." / "Add no more than {max}."                                           | {max}個以内で選んでください / {max}件以内にしてください                                                          |
 
+An `integer` with no `min` or `max` of its own is still refused past the integers a JavaScript number holds exactly, and `{min}` and `{max}` are then `-9007199254740991` and `9007199254740991`. The input has no such attribute, so the refusal comes from the server.
+
 ## `registerMessages`
 
 ```ts
