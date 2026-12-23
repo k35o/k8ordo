@@ -158,7 +158,7 @@ for (const { readme, manifest } of packages) {
       text,
     ];
   });
-  const after = before.replace(
+  const after = before.replaceAll(
     BLOCK,
     () => `<!-- peers -->\n\n${table(rows)}\n\n<!-- /peers -->\n`,
   );

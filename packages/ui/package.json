@@ -98,7 +98,8 @@
     "test:ui": "TEST_BROWSER=chromium vitest --ui --coverage",
     "test:coverage": "TEST_BROWSER=chromium vitest run --coverage",
     "typecheck": "tsc --noEmit --runExternalCode",
-    "check": "vp check && better-css-modules check",
+    "check": "vp check && pnpm check:css",
+    "check:css": "better-css-modules check",
     "check:write": "vp check --fix"
   },
   "dependencies": {
