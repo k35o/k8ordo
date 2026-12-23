@@ -248,7 +248,7 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   shows and no source spells, because `Intl` or the browser itself writes it,
   is listed in `NOT_WRITTEN`. A kanji new to the site is drawn in the OS's
   font under a running `vp dev` until `pnpm generate:fonts` cuts the files
-  again.
+  again. The root layout preloads the two Latin files and nothing else.
 - **Root provider**: the framework places `ToastProvider` around the
   whole page, since the site depends on `@k8ordo/ui`; nothing here
   renders one. Component
