@@ -1,7 +1,13 @@
-import type { FieldData, ListData, ObjectData } from '@k8ordo/field';
+import type {
+  FieldData,
+  ListData,
+  NullableData,
+  ObjectData,
+  OptionalData,
+} from '@k8ordo/field';
 
 export type Control = {
-  readonly field: Exclude<FieldData, ObjectData>;
+  readonly field: Exclude<FieldData, ObjectData | NullableData | OptionalData>;
   readonly group: boolean;
 };
 
@@ -68,10 +74,19 @@ export const declaredOf = (
         const item = new Map<string, Control>();
         if (field.item['~kind'] === 'object') {
           visit(item, '', field.item.fields, true);
+        } else if (field.item['~kind'] === 'nullable') {
+          refuse(name, 'is a list of nullable items, which no form can submit');
         } else {
           item.set('', { field: field.item, group: false });
         }
         rows.set(name, { path: name, list: field, item });
+      } else if (field['~kind'] === 'nullable') {
+        refuse(name, 'is nullable, and no form can submit null');
+      } else if (field['~kind'] === 'optional') {
+        refuse(
+          name,
+          'is optional, and a form submits an empty control as an empty value',
+        );
       } else {
         into.set(name, { field, group: false });
       }

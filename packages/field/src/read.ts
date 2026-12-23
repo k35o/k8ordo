@@ -2,8 +2,10 @@ import type {
   FieldData,
   Flag,
   ListData,
+  NullableData,
+  NumberData,
   ObjectData,
-  ScalarData,
+  OptionalData,
   TextData,
   TimeData,
   TimeKind,
@@ -13,8 +15,11 @@ export type Issue = {
   /** Keys and list indexes from the value read down to the one refused. */
   readonly path: ReadonlyArray<string | number>;
   readonly flag: Flag;
-  /** The declaration that refused it, for wording the refusal. */
-  readonly field: FieldData;
+  /**
+   * The declaration that refused it, for wording the refusal: the one inside,
+   * for a nullable or an optional.
+   */
+  readonly field: Exclude<FieldData, NullableData | OptionalData>;
 };
 
 /**
@@ -137,7 +142,8 @@ const emptyOf = (field: FieldData): unknown => {
 /**
  * What an absent value reads as: the `default`, else the kind's empty value
  * — `''` for text, `false` for a boolean, `[]` for a list, each field's own
- * for an object — or `undefined` for a kind that has none.
+ * for an object, `null` for a nullable — or `undefined` for a kind that has
+ * none.
  */
 export const fallbackOf = (field: FieldData): unknown => {
   switch (field['~kind']) {
@@ -148,6 +154,9 @@ export const fallbackOf = (field: FieldData): unknown => {
           fallbackOf(child),
         ]),
       );
+    case 'nullable':
+      return null;
+    case 'optional':
     case 'file':
       return undefined;
     default:
@@ -168,6 +177,15 @@ const isAbsent = (field: FieldData, input: unknown, source: Source): boolean =>
     : input === undefined ||
       (input === '' && !isText(field)) ||
       (input instanceof File && input.size === 0 && input.name === '');
+
+// 繰り返された param は 1 つ目を読む。JSON の配列は 1 つの値ではない
+const firstOf = (field: FieldData, input: unknown, source: Source): unknown =>
+  source === 'text' &&
+  field['~kind'] !== 'list' &&
+  field['~kind'] !== 'object' &&
+  Array.isArray(input)
+    ? input[0]
+    : input;
 
 type Parsed = { readonly value: unknown } | Flag;
 
@@ -204,15 +222,30 @@ export const isOnStep = (value: number, step: number, from = 0): boolean => {
   return !(Math.abs(steps - Math.round(steps)) > slack);
 };
 
-const checkNumber = (
-  field: ScalarData & { readonly '~kind': 'number' | 'integer' },
-  input: unknown,
-): Parsed => {
+/**
+ * The range a number is read in. An integer without a bound of its own stops
+ * at the safe ones: past them a double no longer holds the number that was
+ * written, so two different ones would read as the same value.
+ */
+export const boundsOf = ({
+  '~kind': kind,
+  min,
+  max,
+}: NumberData): Pick<NumberData, 'min' | 'max'> =>
+  kind === 'integer'
+    ? {
+        min: min ?? Number.MIN_SAFE_INTEGER,
+        max: max ?? Number.MAX_SAFE_INTEGER,
+      }
+    : { min, max };
+
+const checkNumber = (field: NumberData, input: unknown): Parsed => {
   if (typeof input !== 'number' || !Number.isFinite(input)) {
     return 'typeMismatch';
   }
-  if (field.min !== undefined && input < field.min) return 'rangeUnderflow';
-  if (field.max !== undefined && input > field.max) return 'rangeOverflow';
+  const { min: least, max: most } = boundsOf(field);
+  if (least !== undefined && input < least) return 'rangeUnderflow';
+  if (most !== undefined && input > most) return 'rangeOverflow';
   if (field['~kind'] === 'integer' && !Number.isInteger(input)) {
     return 'stepMismatch';
   }
@@ -226,8 +259,12 @@ const checkNumber = (
 };
 
 const checkScalar = (
-  field: Exclude<FieldData, ListData | ObjectData>,
+  field: Exclude<
+    FieldData,
+    ListData | ObjectData | NullableData | OptionalData
+  >,
   input: unknown,
+  wrapped: boolean,
 ): Parsed => {
   switch (field['~kind']) {
     case 'number':
@@ -260,7 +297,8 @@ const checkScalar = (
       return input instanceof File ? { value: input } : 'typeMismatch';
     default: {
       if (typeof input !== 'string') return 'typeMismatch';
-      if (input === '') {
+      // 値なしは包む側が表すので、包んだ中の '' は値として制約にかける
+      if (input === '' && !wrapped) {
         return field.required === true ? 'valueMissing' : { value: input };
       }
       if (field['~kind'] === 'email' && !EMAIL.test(input)) {
@@ -281,13 +319,46 @@ const checkScalar = (
   }
 };
 
+type Wrapper = { readonly fallback: null | undefined };
+
 const readAt = (
   field: FieldData,
   input: unknown,
   source: Source,
   path: ReadonlyArray<string | number>,
   issues: Issue[],
+  wrapper?: Wrapper,
 ): unknown => {
+  if (field['~kind'] === 'optional') {
+    const { inner } = field;
+    const held = inner['~kind'] === 'nullable' ? inner.inner : inner;
+    // null は省略の別の書き方ではなくなる。値として読むのは nullable だけ
+    if (
+      input !== null &&
+      isAbsent(held, firstOf(held, input, source), source)
+    ) {
+      return undefined;
+    }
+    if (inner['~kind'] === 'nullable') {
+      return readAt(inner, input, source, path, issues);
+    }
+    if (input === null) {
+      issues.push({ path, flag: 'typeMismatch', field: inner });
+      return undefined;
+    }
+    return readAt(inner, input, source, path, issues, { fallback: undefined });
+  }
+  if (field['~kind'] === 'nullable') {
+    if (input === null) return null;
+    const { inner } = field;
+    if (isAbsent(inner, firstOf(inner, input, source), source)) {
+      issues.push({ path, flag: 'valueMissing', field: inner });
+      return null;
+    }
+    return readAt(inner, input, source, path, issues, { fallback: null });
+  }
+  const fallback = (): unknown =>
+    wrapper === undefined ? fallbackOf(field) : wrapper.fallback;
   if (field['~kind'] === 'object') {
     const record =
       typeof input === 'object' && input !== null && !Array.isArray(input)
@@ -295,6 +366,7 @@ const readAt = (
         : {};
     if (input !== undefined && input !== null && record !== input) {
       issues.push({ path, flag: 'typeMismatch', field });
+      if (wrapper !== undefined) return wrapper.fallback;
     }
     return Object.fromEntries(
       Object.entries(field.fields).map(([key, child]) => [
@@ -308,7 +380,7 @@ const readAt = (
     if (absent && field.default !== undefined) return field.default;
     if (!absent && !Array.isArray(input)) {
       issues.push({ path, flag: 'typeMismatch', field });
-      return fallbackOf(field);
+      return fallback();
     }
     const items: readonly unknown[] = Array.isArray(input) ? input : [];
     const kept: unknown[] = [];
@@ -316,6 +388,7 @@ const readAt = (
       const at = [...path, index];
       if (
         field.item['~kind'] !== 'object' &&
+        field.item['~kind'] !== 'nullable' &&
         isAbsent(field.item, each, source)
       ) {
         // フォームと URL の空の欄は項目にしない。JSON の配列の null は欄ではなく
@@ -331,29 +404,28 @@ const readAt = (
     }
     if (field.min !== undefined && kept.length < field.min) {
       issues.push({ path, flag: 'tooFew', field });
-      return fallbackOf(field);
+      return fallback();
     }
     if (field.max !== undefined && kept.length > field.max) {
       issues.push({ path, flag: 'tooMany', field });
-      return fallbackOf(field);
+      return fallback();
     }
     return kept;
   }
-  // 繰り返された param は 1 つ目を読む。JSON の配列は 1 つの値ではない
-  const one: unknown =
-    source === 'text' && Array.isArray(input) ? input[0] : input;
+  const one = firstOf(field, input, source);
   if (isAbsent(field, one, source)) {
     if (field.required === true) {
       issues.push({ path, flag: 'valueMissing', field });
     }
-    return fallbackOf(field);
+    return fallback();
   }
   let parsed: Parsed = { value: one };
   if (source === 'text') parsed = fromText(field, one);
-  if (typeof parsed !== 'string') parsed = checkScalar(field, parsed.value);
+  if (typeof parsed !== 'string')
+    parsed = checkScalar(field, parsed.value, wrapper !== undefined);
   if (typeof parsed === 'string') {
     issues.push({ path, flag: parsed, field });
-    return fallbackOf(field);
+    return fallback();
   }
   return parsed.value;
 };
@@ -363,7 +435,8 @@ const readAt = (
  * history entry, a stored row — by the declaration's types: a number is a
  * `number` and a boolean `true` or `false`, never a string spelling one.
  * `undefined` and `null` are absent; `''` is a value, which only text
- * accepts. Never throws.
+ * accepts. A nullable reads `null` as itself, and an optional refuses it.
+ * Never throws.
  */
 export const read = (field: FieldData, input: unknown): Reading => {
   const issues: Issue[] = [];
@@ -397,6 +470,8 @@ const spell = (field: FieldData, value: unknown): string | null => {
     case 'file':
     case 'list':
     case 'object':
+    case 'nullable':
+    case 'optional':
       return null;
     default:
       return typeof value === 'string' ? value : null;

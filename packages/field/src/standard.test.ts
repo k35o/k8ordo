@@ -50,6 +50,8 @@ const KEYWORDS: Readonly<
         return isRecord(value);
       case 'integer':
         return Number.isInteger(value);
+      case 'null':
+        return value === null;
       default:
         return typeof value === given;
     }
@@ -261,6 +263,7 @@ describe('the JSON Schema of each kind', () => {
     expect(input(field.integer({ min: 1, step: 1e10 }))).toStrictEqual({
       type: 'integer',
       minimum: 1,
+      maximum: Number.MAX_SAFE_INTEGER,
       description: 'In steps of 10000000000 from 1.',
     });
   });
@@ -275,6 +278,7 @@ describe('the JSON Schema of each kind', () => {
     expect(input(field.integer({ min: 1, step: 2 }))).toStrictEqual({
       type: 'integer',
       minimum: 1,
+      maximum: Number.MAX_SAFE_INTEGER,
       description: 'In steps of 2 from 1.',
     });
     expect(input(field.number({ step: 0.1 }))).toStrictEqual({
@@ -284,6 +288,21 @@ describe('the JSON Schema of each kind', () => {
     expect(output(field.number({ step: 0.1 }))).toStrictEqual({
       type: 'number',
       description: 'In steps of 0.1 from 0.',
+    });
+  });
+
+  it('gives an integer the ends it stops at, on both sides', () => {
+    const ends = {
+      type: 'integer',
+      minimum: -9_007_199_254_740_991,
+      maximum: 9_007_199_254_740_991,
+    };
+    expect(input(field.integer())).toStrictEqual(ends);
+    expect(output(field.integer())).toStrictEqual(ends);
+    expect(input(field.integer({ min: 1, max: 9 }))).toStrictEqual({
+      type: 'integer',
+      minimum: 1,
+      maximum: 9,
     });
   });
 
@@ -323,14 +342,105 @@ describe('the JSON Schema of each kind', () => {
 
   it('counts the items of a list', () => {
     expect(
-      input(field.list(field.integer(), { min: 1, max: 3, default: [1] })),
+      input(field.list(field.number(), { min: 1, max: 3, default: [1] })),
     ).toStrictEqual({
       type: 'array',
-      items: { type: 'integer' },
+      items: { type: 'number' },
       minItems: 1,
       maxItems: 3,
       default: [1],
     });
+  });
+
+  it('gives a nullable null beside the kind inside, which "" is no exception to', () => {
+    const note = field.nullable(
+      field.string({ minLength: 1, description: 'A note.' }),
+    );
+    const schema = {
+      description: 'A note.',
+      anyOf: [{ type: 'string', minLength: 1 }, { type: 'null' }],
+    };
+    expect(input(note)).toStrictEqual(schema);
+    expect(output(note)).toStrictEqual(schema);
+  });
+
+  it('keeps a constraint in words on what a nullable holds, apart from null', () => {
+    expect(
+      input(field.nullable(field.url({ description: 'The page.' }))),
+    ).toStrictEqual({
+      description: 'The page.',
+      anyOf: [
+        { type: 'string', format: 'uri', description: 'An absolute URL.' },
+        { type: 'null' },
+      ],
+    });
+  });
+
+  it('requires the key of a nullable on both sides', () => {
+    const row = field.object({ at: field.nullable(field.string()) });
+    expect(input(row).required).toStrictEqual(['at']);
+    expect(output(row).required).toStrictEqual(['at']);
+  });
+
+  it('writes an optional as the kind inside, and leaves its key out of required', () => {
+    const search = field.object({
+      type: field.optional(
+        field.string({ minLength: 1, description: 'A kind.' }),
+      ),
+    });
+    const schema = {
+      type: 'object',
+      properties: {
+        type: { type: 'string', minLength: 1, description: 'A kind.' },
+      },
+    };
+    expect(input(search)).toStrictEqual(schema);
+    expect(output(search)).toStrictEqual(schema);
+  });
+
+  it('writes an optional nullable as the nullable, its key left out of required', () => {
+    const row = field.object({
+      note: field.optional(
+        field.nullable(field.string({ description: 'A note.' })),
+      ),
+    });
+    expect(output(row)).toStrictEqual({
+      type: 'object',
+      properties: {
+        note: {
+          description: 'A note.',
+          anyOf: [{ type: 'string' }, { type: 'null' }],
+        },
+      },
+    });
+  });
+
+  it('writes a nullable and an optional alike in both dialects', () => {
+    const { jsonSchema } = toStandardSchema(
+      field.object({
+        note: field.nullable(field.string()),
+        type: field.optional(field.string({ minLength: 1 })),
+        id: field.optional(field.integer()),
+      }),
+    )['~standard'];
+    const { $schema: _, ...draft07 } = jsonSchema.input({ target: 'draft-07' });
+
+    expect(draft07).toStrictEqual({
+      type: 'object',
+      properties: {
+        note: { anyOf: [{ type: 'string' }, { type: 'null' }] },
+        type: { type: 'string', minLength: 1 },
+        id: {
+          type: 'integer',
+          minimum: -9_007_199_254_740_991,
+          maximum: 9_007_199_254_740_991,
+        },
+      },
+      required: ['note'],
+    });
+    expect(
+      withoutDialect(jsonSchema.input({ target: 'draft-2020-12' })),
+    ).toStrictEqual(draft07);
   });
 
   it('requires of a caller what an absence is refused for, and of a value what is always there', () => {
@@ -356,15 +466,15 @@ describe('the JSON Schema of each kind', () => {
   });
 
   it('writes a default for a caller alone, and none that a required field never reads', () => {
-    expect(input(field.integer({ default: 1 }))).toStrictEqual({
-      type: 'integer',
+    expect(input(field.number({ default: 1 }))).toStrictEqual({
+      type: 'number',
       default: 1,
     });
-    expect(output(field.integer({ default: 1 }))).toStrictEqual({
-      type: 'integer',
+    expect(output(field.number({ default: 1 }))).toStrictEqual({
+      type: 'number',
     });
-    expect(input(field.integer({ default: 1, required: true }))).toStrictEqual({
-      type: 'integer',
+    expect(input(field.number({ default: 1, required: true }))).toStrictEqual({
+      type: 'number',
     });
   });
 
@@ -632,7 +742,18 @@ describe('the JSON Schema and validate agree', () => {
       values: [0.1, 0.2, 0.25, 0.1 + 0.2],
       narrower: [0.1 + 0.2],
     },
-    { name: 'integer', declared: field.integer(), values: NUMBERS },
+    {
+      name: 'integer',
+      declared: field.integer(),
+      values: [
+        ...NUMBERS,
+        Number.MIN_SAFE_INTEGER,
+        Number.MAX_SAFE_INTEGER,
+        2 ** 53,
+        -(2 ** 53),
+        1e300,
+      ],
+    },
     {
       name: 'integer with a step',
       declared: field.integer({ min: 2, step: 2 }),
@@ -693,6 +814,74 @@ describe('the JSON Schema and validate agree', () => {
       name: 'list',
       declared: field.list(field.integer({ min: 0 }), { min: 1, max: 2 }),
       values: [[], [0], [0, 1], [0, 1, 2], [-1], [null], 'a', null],
+    },
+    {
+      name: 'nullable string',
+      declared: field.nullable(field.string({ minLength: 1 })),
+      values: [...TEXTS, null],
+    },
+    {
+      name: 'nullable email',
+      declared: field.nullable(field.email()),
+      values: ['a@b', '', 'a', null],
+    },
+    {
+      name: 'nullable integer',
+      declared: field.nullable(field.integer({ min: 0 })),
+      values: [...NUMBERS, null],
+    },
+    {
+      name: 'nullable enum',
+      declared: field.nullable(field.enum(['a', 'b'])),
+      values: [...TEXTS, null],
+    },
+    {
+      name: 'object of nullables',
+      declared: field.object({
+        at: field.nullable(field.string()),
+        last: field.nullable(
+          field.object({ sent: field.number({ required: true }) }),
+        ),
+        ids: field.list(field.nullable(field.integer())),
+      }),
+      values: [
+        { at: null, last: null, ids: [1, null] },
+        { at: '', last: { sent: 1 }, ids: [] },
+        { at: null, last: {}, ids: [] },
+        { at: null, last: [], ids: [] },
+        { at: null },
+        { last: null },
+        {},
+      ],
+    },
+    {
+      name: 'optional string',
+      declared: field.object({
+        type: field.optional(field.string({ minLength: 1 })),
+      }),
+      values: [{}, { type: 'a' }, { type: '' }, { type: null }, { type: 1 }],
+    },
+    {
+      name: 'object of optionals',
+      declared: field.object({
+        email: field.optional(field.email()),
+        note: field.optional(field.nullable(field.string({ minLength: 1 }))),
+        range: field.optional(
+          field.object({ from: field.date({ required: true }) }),
+        ),
+        tags: field.optional(field.list(field.string(), { min: 1 })),
+      }),
+      values: [
+        {},
+        { email: '' },
+        { email: 'a@b', note: null },
+        { note: '' },
+        { range: {} },
+        { range: null },
+        { range: { from: '2026-01-01' }, tags: ['a'] },
+        { tags: [] },
+        { tags: null },
+      ],
     },
     {
       name: 'object',
@@ -796,6 +985,50 @@ describe('the types', () => {
       tags: Array<'a' | 'b'>;
       nested: { on: boolean };
       loose: { on: boolean };
+    }>();
+  });
+
+  it('lets a caller leave out an optional, and returns it as undefined', () => {
+    const search = toStandardSchema(
+      field.object({
+        type: field.optional(field.string({ minLength: 1 })),
+        note: field.optional(field.nullable(field.string())),
+        range: field.optional(
+          field.object({ from: field.date({ required: true }) }),
+        ),
+      }),
+    );
+
+    expectTypeOf<InputType<typeof search>>().branded.toEqualTypeOf<{
+      type?: string | undefined;
+      note?: string | null | undefined;
+      range?: { from: string } | undefined;
+    }>();
+    expectTypeOf<OutputType<typeof search>>().toEqualTypeOf<{
+      type: string | undefined;
+      note: string | null | undefined;
+      range: { from: string } | undefined;
+    }>();
+  });
+
+  it('asks a caller for the key of a nullable, and takes null for it', () => {
+    const row = toStandardSchema(
+      field.object({
+        note: field.nullable(field.string()),
+        last: field.nullable(field.object({ at: field.date() })),
+        ids: field.list(field.nullable(field.integer())),
+      }),
+    );
+
+    expectTypeOf<InputType<typeof row>>().branded.toEqualTypeOf<{
+      note: string | null;
+      last: { at?: string | undefined } | null;
+      ids?: Array<number | null> | undefined;
+    }>();
+    expectTypeOf<OutputType<typeof row>>().toEqualTypeOf<{
+      note: string | null;
+      last: { at: string | undefined } | null;
+      ids: Array<number | null>;
     }>();
   });
 });

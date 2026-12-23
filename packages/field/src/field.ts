@@ -6,8 +6,10 @@ import type {
   FieldMessages,
   FileData,
   ListData,
+  NullableData,
   NumberData,
   ObjectData,
+  OptionalData,
   TextData,
   TextKind,
   TimeData,
@@ -29,6 +31,15 @@ type MessagesMark<Messages> = [Messages] extends [undefined]
   ? unknown
   : { readonly messages: FieldMessages };
 
+// nullable と optional は中の default を読まないので、書いた宣言を型で拒めるように印を残す。
+// 印に Default を書くと、object や list に渡した宣言の Default が、受け取る側の
+// 型から推論されて、書いていない default があることになる。
+// unknown だと default が「undefined かもしれない必須の値」になり、
+// exactOptionalPropertyTypes のアプリで Field に代入できない
+type DefaultMark<Default> = undefined extends Default
+  ? unknown
+  : { readonly default: string | number | object };
+
 type Present<Value, Default, Required> = [Default] extends [undefined]
   ? [Required] extends [true]
     ? Value
@@ -36,10 +47,11 @@ type Present<Value, Default, Required> = [Default] extends [undefined]
   : Value;
 
 type TextBuilder<Kind extends TextKind> = <
+  const Default extends string | undefined = undefined,
   const Required extends boolean = false,
   const Messages extends FieldMessages | undefined = undefined,
 >(options?: {
-  readonly default?: string;
+  readonly default?: Default;
   readonly minLength?: number;
   readonly maxLength?: number;
   readonly pattern?: string;
@@ -50,7 +62,8 @@ type TextBuilder<Kind extends TextKind> = <
   string,
   Omit<TextData, 'required' | 'messages'> & {
     readonly '~kind': Kind;
-  } & RequiredMark<Required> &
+  } & DefaultMark<Default> &
+    RequiredMark<Required> &
     MessagesMark<Messages>
 >;
 
@@ -70,7 +83,8 @@ type NumberBuilder<Kind extends 'number' | 'integer'> = <
   Present<number, Default, Required>,
   Omit<NumberData, 'required' | 'messages'> & {
     readonly '~kind': Kind;
-  } & RequiredMark<Required> &
+  } & DefaultMark<Default> &
+    RequiredMark<Required> &
     MessagesMark<Messages>
 >;
 
@@ -88,7 +102,11 @@ type BooleanBuilder = <
 }) => Field<
   boolean,
   Omit<BooleanData, 'required' | 'messages' | 'default'> &
-    ([Default] extends [true] ? { readonly default: true } : unknown) &
+    ([Default] extends [true]
+      ? { readonly default: true }
+      : [Default] extends [false]
+        ? { readonly default: false }
+        : unknown) &
     RequiredMark<Required> &
     MessagesMark<Messages>
 >;
@@ -109,6 +127,7 @@ type EnumBuilder = <
 ) => Field<
   Present<Values[number], Default, Required>,
   Omit<EnumData, 'required' | 'messages'> &
+    DefaultMark<Default> &
     RequiredMark<Required> &
     MessagesMark<Messages>
 >;
@@ -128,19 +147,21 @@ type TimeBuilder<Kind extends TimeKind> = <
   Present<string, Default, Required>,
   Omit<TimeData, 'required' | 'messages'> & {
     readonly '~kind': Kind;
-  } & RequiredMark<Required> &
+  } & DefaultMark<Default> &
+    RequiredMark<Required> &
     MessagesMark<Messages>
 >;
 
 type Item<F> = Exclude<ValueOf<F>, undefined>;
 
 type ListBuilder = <
-  const F extends Field,
+  const F extends Field<unknown, Exclude<FieldData, OptionalData>>,
+  const Default extends ReadonlyArray<Item<F>> | undefined = undefined,
   const Messages extends FieldMessages | undefined = undefined,
 >(
   item: F,
   options?: {
-    readonly default?: ReadonlyArray<Item<F>>;
+    readonly default?: Default;
     readonly min?: number;
     readonly max?: number;
     readonly messages?: Messages;
@@ -150,7 +171,8 @@ type ListBuilder = <
   Array<Item<F>>,
   Omit<ListData, 'item' | 'messages'> & {
     readonly item: F;
-  } & MessagesMark<Messages>
+  } & DefaultMark<Default> &
+    MessagesMark<Messages>
 >;
 
 type ObjectBuilder = <const Fields extends Readonly<Record<string, Field>>>(
@@ -159,6 +181,31 @@ type ObjectBuilder = <const Fields extends Readonly<Record<string, Field>>>(
 ) => Field<
   ValuesOf<Fields>,
   Omit<ObjectData, 'fields'> & { readonly fields: Fields }
+>;
+
+// 包んだ中の default は読まれず、required は包む側が決める
+type Wrappable<F> = F extends { readonly default: unknown }
+  ? 'a wrapped declaration takes no default, which it never reads'
+  : F extends { readonly required: true }
+    ? 'a wrapped declaration takes no required — the wrapper says what an absent value is'
+    : unknown;
+
+type NullableBuilder = <
+  const F extends Field<
+    unknown,
+    Exclude<FieldData, NullableData | OptionalData>
+  >,
+>(
+  inner: F & Wrappable<F>,
+) => Field<Item<F> | null, Omit<NullableData, 'inner'> & { readonly inner: F }>;
+
+type OptionalBuilder = <
+  const F extends Field<unknown, Exclude<FieldData, OptionalData>>,
+>(
+  inner: F & Wrappable<F>,
+) => Field<
+  Item<F> | undefined,
+  Omit<OptionalData, 'inner'> & { readonly inner: F }
 >;
 
 type FileBuilder = <
@@ -193,6 +240,8 @@ export type Builders = {
   readonly file: FileBuilder;
   readonly list: ListBuilder;
   readonly object: ObjectBuilder;
+  readonly nullable: NullableBuilder;
+  readonly optional: OptionalBuilder;
 };
 
 const COMMON = ['default', 'required', 'messages', 'description'];
@@ -212,6 +261,8 @@ const OPTIONS: Readonly<Record<FieldData['~kind'], readonly string[]>> = {
   file: ['required', 'messages', 'description', 'accept'],
   list: ['default', 'min', 'max', 'messages', 'description'],
   object: ['description'],
+  nullable: [],
+  optional: [],
 };
 
 const isCount = (value: number): boolean =>
@@ -225,6 +276,32 @@ const refuseCounts = (
     if (value !== undefined && !isCount(value)) {
       refuse(`${key} ${String(value)} is not a non-negative integer`);
     }
+  }
+};
+
+// 置けない種類を型が除いていても、型の外から来た宣言は持っていることがある
+const kindOf = (field: FieldData): FieldData['~kind'] => field['~kind'];
+
+const refuseUnread = (
+  { '~kind': kind, inner }: NullableData | OptionalData,
+  refuse: (problem: string) => never,
+): void => {
+  const wrapped = kindOf(inner);
+  if (wrapped === kind) refuse(`takes no ${kind} declaration`);
+  if (wrapped === 'optional') {
+    refuse(
+      'takes no optional declaration — write field.optional(field.nullable(…))',
+    );
+  }
+  if ('default' in inner && inner.default !== undefined) {
+    refuse('takes no declaration with a default, which it would never read');
+  }
+  if ('required' in inner && inner.required === true) {
+    refuse(
+      kind === 'nullable'
+        ? 'takes no required declaration — nullable itself refuses an absent value'
+        : 'takes no required declaration — optional reads an absent value as undefined',
+    );
   }
 };
 
@@ -243,6 +320,9 @@ const refuseBounds = (
         }
         if (declared['~kind'] === 'integer' && !Number.isInteger(value)) {
           refuse(`${key} ${String(value)} is not an integer`);
+        }
+        if (declared['~kind'] === 'integer' && !Number.isSafeInteger(value)) {
+          refuse(`${key} ${String(value)} is not a safe integer`);
         }
       }
       if (declared.step !== undefined && declared.step <= 0) {
@@ -280,13 +360,21 @@ const refuseBounds = (
       }
       break;
     }
-    case 'list':
+    case 'list': {
+      if (kindOf(declared.item) === 'optional') {
+        refuse('takes no optional item — a list has no absent one');
+      }
       refuseCounts({ min: declared.min, max: declared.max }, refuse);
       break;
+    }
     case 'boolean':
     case 'enum':
     case 'file':
     case 'object':
+      break;
+    case 'nullable':
+    case 'optional':
+      refuseUnread(declared, refuse);
       break;
     default: {
       const unexpected: never = declared;
@@ -389,7 +477,7 @@ export const field: Builders = {
   file: (options?: Readonly<Record<string, unknown>>): FileData =>
     define(options, { ...options, '~kind': 'file' }),
   list: (
-    item: FieldData,
+    item: ListData['item'],
     options?: Readonly<Record<string, unknown>>,
   ): ListData => define(options, { ...options, '~kind': 'list', item }),
   object: (
@@ -397,4 +485,12 @@ export const field: Builders = {
     options?: Readonly<Record<string, unknown>>,
   ): ObjectData =>
     define(options, { ...options, '~kind': 'object', fields: { ...fields } }),
+  nullable: (
+    inner: NullableData['inner'],
+    options?: Readonly<Record<string, unknown>>,
+  ): NullableData => define(options, { '~kind': 'nullable', inner }),
+  optional: (
+    inner: OptionalData['inner'],
+    options?: Readonly<Record<string, unknown>>,
+  ): OptionalData => define(options, { '~kind': 'optional', inner }),
 } as Builders;

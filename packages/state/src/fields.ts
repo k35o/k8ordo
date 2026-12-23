@@ -7,7 +7,8 @@ import type {
   ValuesOf,
 } from '@k8ordo/field';
 
-// 型で拒むもの：password と file（フォームの入力欄の種類）と required の印。
+// 型で拒むもの：password と file（フォームの入力欄の種類）、nullable、
+// optional、required の印。
 // url のほかでは messages の印も拒む。訪問者に文言を見せるのは、url の宣言を
 // 欄にした GET フォームだけ
 type Unrequired = { readonly required?: never };
@@ -39,6 +40,8 @@ export type StoredFields = Readonly<Record<string, StoredField>>;
 const isScalar = (declared: FieldData): boolean =>
   declared['~kind'] !== 'list' &&
   declared['~kind'] !== 'object' &&
+  declared['~kind'] !== 'nullable' &&
+  declared['~kind'] !== 'optional' &&
   declared['~kind'] !== 'file' &&
   declared['~kind'] !== 'password';
 
@@ -54,6 +57,9 @@ export const refuseUnheld = (
   const kind = declared['~kind'];
   if (kind === 'file' || kind === 'password') {
     refuse(`is a ${kind}, which a state never holds`);
+  }
+  if (kind === 'nullable' || kind === 'optional') {
+    refuse(`is ${kind}, which a state never holds`);
   }
   if ('required' in declared && declared.required === true) {
     refuse('is required — a state reads an absent value as its default');

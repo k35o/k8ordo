@@ -11,8 +11,18 @@ const isTime = (field: FieldData): boolean =>
 const isGroup = (field: FieldData): boolean =>
   field['~kind'] === 'list' && field.item['~kind'] === 'enum';
 
-const bound = (field: FieldData, key: 'min' | 'max'): string =>
-  key in field ? String((field as Partial<Record<string, unknown>>)[key]) : '';
+// 上限や下限を書いていない integer は、正確に表せる整数の端で拒まれる
+const bound = (field: FieldData, key: 'min' | 'max'): string => {
+  const declared =
+    key in field
+      ? (field as Partial<Record<'min' | 'max', string | number>>)[key]
+      : undefined;
+  if (declared !== undefined) return String(declared);
+  if (field['~kind'] !== 'integer') return '';
+  return String(
+    key === 'min' ? Number.MIN_SAFE_INTEGER : Number.MAX_SAFE_INTEGER,
+  );
+};
 
 export const en: Messages = {
   valueMissing: (field) => {

@@ -80,7 +80,7 @@ export type FileData = Common & {
 
 export type ListData = Described & {
   readonly '~kind': 'list';
-  readonly item: FieldData;
+  readonly item: Exclude<FieldData, OptionalData>;
   readonly default?: readonly unknown[];
   readonly min?: number;
   readonly max?: number;
@@ -92,6 +92,16 @@ export type ObjectData = Described & {
   readonly fields: Readonly<Record<string, FieldData>>;
 };
 
+export type NullableData = {
+  readonly '~kind': 'nullable';
+  readonly inner: Exclude<FieldData, NullableData | OptionalData>;
+};
+
+export type OptionalData = {
+  readonly '~kind': 'optional';
+  readonly inner: Exclude<FieldData, OptionalData>;
+};
+
 /** A value one place carries, as the data a declaration is. */
 export type FieldData =
   | TextData
@@ -101,7 +111,9 @@ export type FieldData =
   | TimeData
   | FileData
   | ListData
-  | ObjectData;
+  | ObjectData
+  | NullableData
+  | OptionalData;
 
 /**
  * A value a URL or an environment variable can spell: one string. A
@@ -109,7 +121,10 @@ export type FieldData =
  * a URL or kept in a variable is not hidden as one.
  */
 export type ScalarData =
-  | Exclude<FieldData, TextData | FileData | ListData | ObjectData>
+  | Exclude<
+      FieldData,
+      TextData | FileData | ListData | ObjectData | NullableData | OptionalData
+    >
   | (TextData & { readonly '~kind': Exclude<TextKind, 'password'> });
 
 /**

@@ -102,6 +102,50 @@ describe('a number', () => {
   });
 });
 
+describe('an integer without a bound of its own', () => {
+  it('stops where a number no longer holds each integer', () => {
+    const id = field.integer();
+    for (const edge of [Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER]) {
+      expect(read(id, edge)).toStrictEqual({ value: edge, issues: [] });
+    }
+    for (const above of [2 ** 53, 1e300]) {
+      expect(flags(read(id, above))).toStrictEqual(['(root):rangeOverflow']);
+    }
+    expect(flags(read(id, -(2 ** 53)))).toStrictEqual([
+      '(root):rangeUnderflow',
+    ]);
+  });
+
+  it('stops there from text too, where digits past it are lost as it is read', () => {
+    const id = field.integer();
+    expect(readText(id, '9007199254740991').value).toBe(9_007_199_254_740_991);
+    for (const above of ['9007199254740993', '1e300']) {
+      expect(flags(readText(id, above))).toStrictEqual([
+        '(root):rangeOverflow',
+      ]);
+    }
+  });
+
+  it('keeps the end it does not bound', () => {
+    expect(flags(read(field.integer({ min: 1 }), 2 ** 53))).toStrictEqual([
+      '(root):rangeOverflow',
+    ]);
+    expect(flags(read(field.integer({ max: 1 }), -(2 ** 53)))).toStrictEqual([
+      '(root):rangeUnderflow',
+    ]);
+  });
+
+  it('is told from a fraction, and from a number, which has no such end', () => {
+    expect(flags(read(field.integer(), 1.5))).toStrictEqual([
+      '(root):stepMismatch',
+    ]);
+    expect(read(field.number(), 1e300)).toStrictEqual({
+      value: 1e300,
+      issues: [],
+    });
+  });
+});
+
 describe('a step', () => {
   const takes = (declared: Field, value: number): boolean => {
     const json = read(declared, value).issues.length === 0;
@@ -333,6 +377,195 @@ describe('an object', () => {
   });
 });
 
+describe('a nullable', () => {
+  it('reads null as null, and anything else as the declaration inside', () => {
+    const score = field.nullable(field.integer({ min: 0 }));
+    expect(read(score, null)).toStrictEqual({ value: null, issues: [] });
+    expect(read(score, 3)).toStrictEqual({ value: 3, issues: [] });
+    expect(flags(read(score, '3'))).toStrictEqual(['(root):typeMismatch']);
+    expect(flags(read(score, -1))).toStrictEqual(['(root):rangeUnderflow']);
+  });
+
+  it('refuses an absent value rather than filling it in with null', () => {
+    const row = field.object({ note: field.nullable(field.string()) });
+    expect(flags(read(row, {}))).toStrictEqual(['note:valueMissing']);
+    expect(read(row, { note: null })).toStrictEqual({
+      value: { note: null },
+      issues: [],
+    });
+  });
+
+  it('checks "" as a value, which the constraints of text then hold for', () => {
+    expect(read(field.nullable(field.string()), '')).toStrictEqual({
+      value: '',
+      issues: [],
+    });
+    for (const [declared, flag] of [
+      [field.string({ minLength: 1 }), 'tooShort'],
+      [field.string({ pattern: 'a+' }), 'patternMismatch'],
+      [field.email(), 'typeMismatch'],
+      [field.url(), 'typeMismatch'],
+    ] as const) {
+      expect(flags(read(field.nullable(declared), ''))).toStrictEqual([
+        `(root):${flag}`,
+      ]);
+    }
+  });
+
+  it('salvages a refused value to null', () => {
+    for (const declared of [
+      field.nullable(field.string({ minLength: 1 })),
+      field.nullable(field.list(field.integer(), { min: 1 })),
+      field.nullable(field.object({ on: field.boolean() })),
+    ]) {
+      expect(read(declared, '')).toMatchObject({
+        value: null,
+        issues: [{ path: [] }],
+      });
+      expect(read(declared, undefined).value).toBeNull();
+    }
+    expect(
+      read(field.nullable(field.list(field.integer(), { min: 1 })), []),
+    ).toMatchObject({ value: null, issues: [{ flag: 'tooFew' }] });
+  });
+
+  it('reads the object inside field by field, as it would alone', () => {
+    const last = field.nullable(
+      field.object({
+        at: field.string({ minLength: 1 }),
+        count: field.integer({ min: 0, default: 0 }),
+      }),
+    );
+    expect(read(last, { at: '', count: -1 })).toMatchObject({
+      value: { at: '', count: 0 },
+      issues: [{ path: ['count'], flag: 'rangeUnderflow' }],
+    });
+    expect(flags(read(last, []))).toStrictEqual(['(root):typeMismatch']);
+  });
+
+  it('is an item of a list that may be null', () => {
+    const scores = field.list(field.nullable(field.integer()));
+    expect(read(scores, [1, null, 2])).toStrictEqual({
+      value: [1, null, 2],
+      issues: [],
+    });
+    expect(read(scores, [1, 'a', undefined])).toMatchObject({
+      value: [1],
+      issues: [
+        { path: [1], flag: 'typeMismatch' },
+        { path: [2], flag: 'valueMissing' },
+      ],
+    });
+  });
+
+  it('is never null from strings, and has none to be written as', () => {
+    const score = field.nullable(field.integer());
+    expect(readText(score, '3')).toStrictEqual({ value: 3, issues: [] });
+    expect(readText(score, ['3', '4']).value).toBe(3);
+    for (const absent of [undefined, '', [], ['']]) {
+      expect(flags(readText(score, absent))).toStrictEqual([
+        '(root):valueMissing',
+      ]);
+    }
+    expect(write(score, 3)).toBeNull();
+    expect(write(score, null)).toBeNull();
+  });
+
+  it('names the declaration inside as what refused, for its words', () => {
+    const score = field.nullable(field.integer({ min: 1 }));
+    expect(
+      [undefined, 0, 'a'].flatMap((value) =>
+        read(score, value).issues.map(explain),
+      ),
+    ).toStrictEqual(['is missing', 'is below 1', 'is not a number']);
+  });
+});
+
+describe('an optional', () => {
+  it('reads an absent value as undefined, and a present one as the declaration inside', () => {
+    const search = field.object({
+      type: field.optional(field.string({ minLength: 1 })),
+    });
+    for (const input of [{}, { type: undefined }]) {
+      expect(read(search, input)).toStrictEqual({
+        value: { type: undefined },
+        issues: [],
+      });
+    }
+    expect(read(search, { type: 'csp' }).value).toStrictEqual({ type: 'csp' });
+    expect(flags(read(search, { type: '' }))).toStrictEqual(['type:tooShort']);
+    expect(flags(read(search, { type: 1 }))).toStrictEqual([
+      'type:typeMismatch',
+    ]);
+  });
+
+  it('tells "" from an absent text', () => {
+    const note = field.optional(field.string());
+    expect(read(note, '')).toStrictEqual({ value: '', issues: [] });
+    expect(read(note, undefined)).toStrictEqual({
+      value: undefined,
+      issues: [],
+    });
+  });
+
+  it('refuses null, which only a nullable inside takes', () => {
+    for (const declared of [
+      field.string(),
+      field.integer(),
+      field.list(field.string()),
+      field.object({ on: field.boolean() }),
+    ]) {
+      expect(read(field.optional(declared), null)).toStrictEqual({
+        value: undefined,
+        issues: [{ path: [], flag: 'typeMismatch', field: declared }],
+      });
+    }
+    const note = field.optional(field.nullable(field.string({ minLength: 1 })));
+    expect(read(note, null)).toStrictEqual({ value: null, issues: [] });
+    expect(read(note, undefined)).toStrictEqual({
+      value: undefined,
+      issues: [],
+    });
+    expect(flags(read(note, ''))).toStrictEqual(['(root):tooShort']);
+  });
+
+  it('leaves out an object or a list as a whole, with what they require', () => {
+    const range = field.optional(
+      field.object({ from: field.date({ required: true }) }),
+    );
+    expect(read(range, undefined)).toStrictEqual({
+      value: undefined,
+      issues: [],
+    });
+    expect(flags(read(range, {}))).toStrictEqual(['from:valueMissing']);
+    const tags = field.optional(field.list(field.string(), { min: 1 }));
+    expect(read(tags, undefined)).toStrictEqual({
+      value: undefined,
+      issues: [],
+    });
+    expect(read(tags, [])).toMatchObject({
+      value: undefined,
+      issues: [{ flag: 'tooFew' }],
+    });
+  });
+
+  it('is absent from strings where the kind inside is, and has none to be written as', () => {
+    const size = field.optional(field.integer());
+    expect(readText(size, '3')).toStrictEqual({ value: 3, issues: [] });
+    for (const absent of [undefined, '', [], ['']]) {
+      expect(readText(size, absent)).toStrictEqual({
+        value: undefined,
+        issues: [],
+      });
+    }
+    expect(readText(field.optional(field.string()), '').value).toBe('');
+    const ids = field.optional(field.nullable(field.list(field.integer())));
+    expect(readText(ids, ['1', '2']).value).toStrictEqual([1, 2]);
+    expect(write(size, 3)).toBeNull();
+    expect(write(size, undefined)).toStrictEqual([]);
+  });
+});
+
 describe('readText', () => {
   it('reads a number only as a number input submits it', () => {
     const page = field.integer({ default: 1 });
@@ -455,6 +688,16 @@ describe('explain', () => {
     expect(port).toStrictEqual(['is below 1']);
     const url = read(field.url({ required: true }), undefined).issues;
     expect(url.map(explain)).toStrictEqual(['is missing']);
+  });
+
+  it('names the end an integer stops at without a bound', () => {
+    const words = [2 ** 53, -(2 ** 53)].flatMap((value) =>
+      read(field.integer(), value).issues.map(explain),
+    );
+    expect(words).toStrictEqual([
+      'is above 9007199254740991',
+      'is below -9007199254740991',
+    ]);
   });
 
   it('names a list as what a value that is not an array should have been', () => {

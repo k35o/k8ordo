@@ -32,7 +32,7 @@ A page or a layout exports `params`, a `field.object({ … })` from `@k8ordo/fie
 ### Errors
 
 - `params: a route file exports <kind> as params, which takes field.object({ … }) from '@k8ordo/field'`
-- `params: param "<name>" …`, for a field a segment cannot spell: a `password`, a `file`, or one with `messages`. The generated table refuses the same as a type error.
+- `params: param "<name>" …`, for a field a segment cannot spell: a `password`, a `file`, a `nullable`, an `optional`, or one with `messages`. The generated table refuses the same as a type error.
 
 ## `[locale]`
 

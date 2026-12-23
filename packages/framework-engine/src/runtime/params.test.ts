@@ -101,6 +101,16 @@ describe('parseParams', () => {
     ).toThrow(
       /^params: param "id" has messages — a refused param is a 404, which shows no words of its own$/u,
     );
+    expect(() =>
+      parseParams([field.object({ id: field.nullable(field.integer()) })], {
+        id: '1',
+      }),
+    ).toThrow(/^params: param "id" is nullable, and a param is never null$/u);
+    expect(() =>
+      parseParams([field.object({ id: field.optional(field.integer()) })], {
+        id: '1',
+      }),
+    ).toThrow(/^params: param "id" is optional, and a param is always there$/u);
   });
 
   it('keeps the locale a declaration accepted for the render of the stack that answered, and from the caller', async () => {

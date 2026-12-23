@@ -1,6 +1,6 @@
 # Declaring values
 
-`field` holds one builder per kind of value. Each returns a declaration: frozen plain data that a package reads.
+`field` holds one builder per kind of value, and `nullable` and `optional`, which wrap one. Each returns a declaration: frozen plain data that a package reads.
 
 ## `field`
 
@@ -11,6 +11,7 @@ const field: {
   boolean; enum;
   date; time; datetime;
   file; list; object;
+  nullable; optional;
 };
 ```
 
@@ -31,7 +32,7 @@ A frozen object holding the options and `'~kind'`. `field.integer({ min: 1, defa
 
 ### Behavior
 
-- Absence depends on where a value comes from: to `read`, `undefined` and `null`; to `readText`, `undefined`, `''` for every kind but text, and an empty `File`. An absent value reads as `default`, else as the kind's empty value: `''` for text, `false` for a boolean, `[]` for a list, each field's own for an object, and `undefined` for the rest.
+- Absence depends on where a value comes from: to `read`, `undefined` and `null`; to `readText`, `undefined`, `''` for every kind but text, and an empty `File`. An absent value reads as `default`, else as the kind's empty value: `''` for text, `false` for a boolean, `[]` for a list, each field's own for an object, and `undefined` for the rest. A [`nullable`](lists-and-objects.md#fieldnullable) refuses an absent value instead, and an [`optional`](lists-and-objects.md#fieldoptional) reads it as `undefined`, whatever the kind, and `null` not as one.
 - `''` is a value for text, not absence. It reads as `''` even when there is a default.
 - The value type has no `undefined` when the kind has an empty value (text, boolean, list, object), or when there is a `default` or `required: true`.
 - Enum values and defaults are typed as literals without `as const`.
@@ -44,20 +45,21 @@ A frozen object holding the options and `'~kind'`. `field.integer({ min: 1, defa
 
 Every builder throws a `TypeError` that starts with `field.<kind>:`, for the first problem it finds:
 
-| Message                                                                       | When                                                               |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `field.string: takes no "min"`                                                | An option the kind does not take. All of them are listed.          |
-| `field.date: min "tomorrow" is not a date the input submits`                  | A date, time or datetime bound the input could not submit.         |
-| `field.number: step NaN is not a finite number`                               | A number's `min`, `max` or `step` that is not finite.              |
-| `field.integer: min 1.5 is not an integer`                                    | An integer's `min`, `max` or `step` that is not whole.             |
-| `field.number: step 0 is not above 0`                                         | A `step` of 0 or below.                                            |
-| `field.string: minLength -1 is not a non-negative integer`                    | A length, or a list's `min` or `max`, below 0 or not whole.        |
-| `field.integer: min 2 is above max 1`                                         | `min` is above `max`.                                              |
-| `field.string: minLength 5 is above maxLength 3`                              | `minLength` is above `maxLength`.                                  |
-| `field.enum: needs at least one value`                                        | An enum with no values.                                            |
-| `field.enum: lists a value twice: ["a","b","a"]`                              | An enum with a repeated value.                                     |
-| `field.string: pattern "(" is not a regular expression the v flag accepts`    | A `pattern` the `v` flag refuses.                                  |
-| `field.integer: default 0 is refused by its own constraints (rangeUnderflow)` | A default the declaration's own constraints refuse, with the flag. |
+| Message                                                                       | When                                                                  |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `field.string: takes no "min"`                                                | An option the kind does not take. All of them are listed.             |
+| `field.date: min "tomorrow" is not a date the input submits`                  | A date, time or datetime bound the input could not submit.            |
+| `field.number: step NaN is not a finite number`                               | A number's `min`, `max` or `step` that is not finite.                 |
+| `field.integer: min 1.5 is not an integer`                                    | An integer's `min`, `max` or `step` that is not whole.                |
+| `field.integer: max 9007199254740992 is not a safe integer`                   | An integer's `min`, `max` or `step` beyond `Number.MAX_SAFE_INTEGER`. |
+| `field.number: step 0 is not above 0`                                         | A `step` of 0 or below.                                               |
+| `field.string: minLength -1 is not a non-negative integer`                    | A length, or a list's `min` or `max`, below 0 or not whole.           |
+| `field.integer: min 2 is above max 1`                                         | `min` is above `max`.                                                 |
+| `field.string: minLength 5 is above maxLength 3`                              | `minLength` is above `maxLength`.                                     |
+| `field.enum: needs at least one value`                                        | An enum with no values.                                               |
+| `field.enum: lists a value twice: ["a","b","a"]`                              | An enum with a repeated value.                                        |
+| `field.string: pattern "(" is not a regular expression the v flag accepts`    | A `pattern` the `v` flag refuses.                                     |
+| `field.integer: default 0 is refused by its own constraints (rangeUnderflow)` | A default the declaration's own constraints refuse, with the flag.    |
 
 An unknown option in an object literal, an enum default outside its values, `required` on a list and `default` on a file are type errors as well.
 

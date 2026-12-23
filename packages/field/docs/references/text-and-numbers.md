@@ -66,19 +66,19 @@ function number(options?: {
 }): Field<number | undefined>;
 ```
 
-`integer` has the same signature and refuses a fraction.
+`integer` has the same signature. It refuses a fraction, and an integer a JavaScript number cannot tell from its neighbours.
 
 ### Parameters
 
-| Name          | Type            | Description                                                 |
-| ------------- | --------------- | ----------------------------------------------------------- |
-| `default`     | `number`        | What an absent value reads as.                              |
-| `min`         | `number`        | The smallest value.                                         |
-| `max`         | `number`        | The largest value.                                          |
-| `step`        | `number`        | The step, counted from `min` (else from 0).                 |
-| `required`    | `boolean`       | Refuses an absent value.                                    |
-| `messages`    | `FieldMessages` | The words for each flag.                                    |
-| `description` | `string`        | What the value is, for a [JSON Schema](standard-schema.md). |
+| Name          | Type            | Description                                                        |
+| ------------- | --------------- | ------------------------------------------------------------------ |
+| `default`     | `number`        | What an absent value reads as.                                     |
+| `min`         | `number`        | The smallest value. For `integer`, `-9007199254740991` without it. |
+| `max`         | `number`        | The largest value. For `integer`, `9007199254740991` without it.   |
+| `step`        | `number`        | The step, counted from `min` (else from 0).                        |
+| `required`    | `boolean`       | Refuses an absent value.                                           |
+| `messages`    | `FieldMessages` | The words for each flag.                                           |
+| `description` | `string`        | What the value is, for a [JSON Schema](standard-schema.md).        |
 
 ### Returns
 
@@ -88,6 +88,7 @@ A `Field<number | undefined>`, or `Field<number>` with a `default` or `required:
 
 - `read` takes a finite JavaScript number. A string, `NaN`, `Infinity` and any other value are `typeMismatch`.
 - `readText` takes a string in HTML's floating-point spelling: `'2e1'`, `'-0.5'` and `'.5'` are read, while `'0x10'`, `' 2'`, `'+1'`, `'1.'`, `'Infinity'` and `'1e999'` are `badInput`.
+- An `integer` stops at the safe integers, `Number.MIN_SAFE_INTEGER` and `Number.MAX_SAFE_INTEGER`, where it declares no nearer bound: `2 ** 53` and `1e300` are `rangeOverflow`, by `read` and by `readText`. An id with more digits is a string. `number` has no such end.
 - The checks run in this order: `min` (`rangeUnderflow`), `max` (`rangeOverflow`), a fraction for `integer` (`stepMismatch`), then `step` (`stepMismatch`). With `min: 1, step: 2`, 5 passes and 4 fails.
 
 ### Example

@@ -428,6 +428,26 @@ describe('defineForm', () => {
     expect(() =>
       defineForm({ fields: { grid: field.list(field.list(field.string())) } }),
     ).toThrow(/^defineForm: field "grid" is a list of lists/u);
+    expect(() =>
+      // @ts-expect-error no control submits null
+      defineForm({ fields: { note: field.nullable(field.string()) } }),
+    ).toThrow(
+      /^defineForm: field "note" is nullable, and no form can submit null$/u,
+    );
+    expect(() =>
+      // @ts-expect-error an empty control submits an empty value
+      defineForm({ fields: { note: field.optional(field.string()) } }),
+    ).toThrow(
+      /^defineForm: field "note" is optional, and a form submits an empty control as an empty value$/u,
+    );
+    expect(() =>
+      defineForm({
+        // @ts-expect-error nor does a repeated row
+        fields: { ids: field.list(field.nullable(field.integer())) },
+      }),
+    ).toThrow(
+      /^defineForm: field "ids" is a list of nullable items, which no form can submit$/u,
+    );
     expect(() => defineForm({ fields: { 'a.b': field.string() } })).toThrow(
       /^defineForm: field "a\.b" has a name with \. \[ or \]/u,
     );

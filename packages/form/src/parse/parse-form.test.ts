@@ -21,6 +21,22 @@ const talkForm = defineForm({
   },
 });
 
+describe('an integer without a bound of its own', () => {
+  it('is refused past the integers a number holds, with the end it stops at', () => {
+    const order = defineForm({ fields: { id: field.integer() } });
+    const errorOf = (id: string) =>
+      parseForm(order, form([['id', id]])).state.errors?.id;
+
+    expect(errorOf('9007199254740991')).toBeUndefined();
+    expect(errorOf('9007199254740993')).toBe(
+      '9007199254740991以下の値を入力してください',
+    );
+    expect(errorOf('-1e300')).toBe(
+      '-9007199254740991以上の値を入力してください',
+    );
+  });
+});
+
 describe('parseForm', () => {
   it('reads a submission into the values the fields declare', () => {
     const result = parseForm(
