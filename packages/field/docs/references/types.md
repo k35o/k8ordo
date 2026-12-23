@@ -24,6 +24,14 @@ type Filter = ValuesOf<typeof filter>;
 // { q: string; page: number; sort: 'new' | 'old' }
 ```
 
+## `UnionOf`
+
+```ts
+type UnionOf<Key extends string, Variants> = /* each variant's value, with Key as its name */;
+```
+
+The value a [`field.union`](lists-and-objects.md#fieldunion) reads as. `ValueOf` gives it from the declaration; it is exported for the types a declaration is emitted with.
+
 ## `Field`
 
 ```ts
@@ -36,22 +44,23 @@ What a builder returns. `~types` carries the value type and is never set at run 
 
 ## Data types
 
-| Type           | What it is                                                                                                                                                                   |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `FieldData`    | Any declaration's data: the union of the kinds below.                                                                                                                        |
-| `TextData`     | `string`, `email`, `url`, `tel`, `password`.                                                                                                                                 |
-| `NumberData`   | `number`, `integer`.                                                                                                                                                         |
-| `BooleanData`  | `boolean`.                                                                                                                                                                   |
-| `EnumData`     | `enum`, with its `values`: all strings or all numbers.                                                                                                                       |
-| `TimeData`     | `date`, `time`, `datetime`.                                                                                                                                                  |
-| `FileData`     | `file`.                                                                                                                                                                      |
-| `ListData`     | `list`, with its `item`.                                                                                                                                                     |
-| `ObjectData`   | `object`, with its `fields`.                                                                                                                                                 |
-| `RecordData`   | `record`, with its `item`.                                                                                                                                                   |
-| `UnknownData`  | `unknown`.                                                                                                                                                                   |
-| `NullableData` | `nullable`, with its `inner`.                                                                                                                                                |
-| `OptionalData` | `optional`, with its `inner`.                                                                                                                                                |
-| `ScalarData`   | A declaration a URL or an environment variable can spell as one string: every kind but `password`, `file`, `list`, `object`, `record`, `unknown`, `nullable` and `optional`. |
+| Type           | What it is                                                                                                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FieldData`    | Any declaration's data: the union of the kinds below.                                                                                                                                 |
+| `TextData`     | `string`, `email`, `url`, `tel`, `password`.                                                                                                                                          |
+| `NumberData`   | `number`, `integer`.                                                                                                                                                                  |
+| `BooleanData`  | `boolean`.                                                                                                                                                                            |
+| `EnumData`     | `enum`, with its `values`: all strings or all numbers.                                                                                                                                |
+| `TimeData`     | `date`, `time`, `datetime`.                                                                                                                                                           |
+| `FileData`     | `file`.                                                                                                                                                                               |
+| `ListData`     | `list`, with its `item`.                                                                                                                                                              |
+| `ObjectData`   | `object`, with its `fields`.                                                                                                                                                          |
+| `RecordData`   | `record`, with its `item`.                                                                                                                                                            |
+| `UnionData`    | `union`, with its `key` and `variants`.                                                                                                                                               |
+| `UnknownData`  | `unknown`.                                                                                                                                                                            |
+| `NullableData` | `nullable`, with its `inner`.                                                                                                                                                         |
+| `OptionalData` | `optional`, with its `inner`.                                                                                                                                                         |
+| `ScalarData`   | A declaration a URL or an environment variable can spell as one string: every kind but `password`, `file`, `list`, `object`, `record`, `union`, `unknown`, `nullable` and `optional`. |
 
 ## Other types
 

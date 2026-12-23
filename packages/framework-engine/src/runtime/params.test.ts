@@ -117,6 +117,16 @@ describe('parseParams', () => {
       }),
     ).toThrow(/^params: param "id" is a record, and a param is one string$/u);
     expect(() =>
+      parseParams(
+        [
+          field.object({
+            id: field.union('kind', { a: field.object({}) }),
+          }),
+        ],
+        { id: '1' },
+      ),
+    ).toThrow(/^params: param "id" is a union, and a param is one string$/u);
+    expect(() =>
       parseParams([field.object({ id: field.unknown() })], { id: '1' }),
     ).toThrow(/^params: param "id" is unknown, and a param is one string$/u);
   });

@@ -476,6 +476,21 @@ describe('defineForm', () => {
     ).toThrow(
       /^defineForm: field "rows" is a list of unknown items, which no form can submit$/u,
     );
+    const target = field.union('kind', {
+      text: field.object({ quote: field.string() }),
+    });
+    expect(() =>
+      // @ts-expect-error which controls there are is not known until it is submitted
+      defineForm({ fields: { target } }),
+    ).toThrow(
+      /^defineForm: field "target" is a union, and a form has one set of controls$/u,
+    );
+    expect(() =>
+      // @ts-expect-error nor does a repeated row
+      defineForm({ fields: { rows: field.list(target) } }),
+    ).toThrow(
+      /^defineForm: field "rows" is a list of unions, which no form can submit$/u,
+    );
     expect(() => defineForm({ fields: { 'a.b': field.string() } })).toThrow(
       /^defineForm: field "a\.b" has a name with \. \[ or \]/u,
     );

@@ -7,6 +7,7 @@ import type {
   ObjectData,
   OptionalData,
   RecordData,
+  UnionData,
   UnknownData,
 } from '@k8ordo/field';
 
@@ -24,6 +25,7 @@ type Submittable =
         | ListData
         | ObjectData
         | RecordData
+        | UnionData
         | UnknownData
         | NullableData
         | OptionalData
@@ -35,7 +37,7 @@ type Submittable =
 
 /**
  * The fields a form takes: declarations of `@k8ordo/field`, every kind but
- * `record` and `unknown`, no `boolean` that defaults to `true` and nothing
+ * `record`, `union` and `unknown`, no `boolean` that defaults to `true` and nothing
  * `nullable` or `optional`.
  */
 export type FormFieldsDeclaration = Readonly<Record<string, Submittable>>;

@@ -8,7 +8,7 @@ import type {
   TimeData,
   ValueOf,
 } from './kinds';
-import { boundsOf, EMAIL, isOnStep, read, TIME } from './read';
+import { boundsOf, EMAIL, isOnStep, read, tagOf, TIME } from './read';
 
 type JsonSchema = Record<string, unknown>;
 
@@ -51,21 +51,35 @@ export type InputOf<F> = F extends {
     ? Array<InputOf<Item>>
     : F extends { readonly '~kind': 'record'; readonly item: infer Item }
       ? { [key: string]: InputOf<Item> }
-      : F extends { readonly '~kind': 'nullable'; readonly inner: infer Inner }
-        ? InputOf<Inner> | null
+      : F extends {
+            readonly '~kind': 'union';
+            readonly key: infer Key extends string;
+            readonly variants: infer Variants;
+          }
+        ? {
+            [Tag in keyof Variants & (string | number)]: Record<Key, `${Tag}`> &
+              InputOf<Variants[Tag]>;
+          }[keyof Variants & (string | number)]
         : F extends {
-              readonly '~kind': 'optional';
+              readonly '~kind': 'nullable';
               readonly inner: infer Inner;
             }
-          ? InputOf<Inner> | undefined
-          : Exclude<ValueOf<F>, undefined>;
+          ? InputOf<Inner> | null
+          : F extends {
+                readonly '~kind': 'optional';
+                readonly inner: infer Inner;
+              }
+            ? InputOf<Inner> | undefined
+            : Exclude<ValueOf<F>, undefined>;
 
 // 印の無い宣言は省ける。オブジェクトは、中のキーが全部省けるときだけ省ける
 type IsRequired<F> = F extends { readonly '~kind': 'object' }
   ? Partial<InputOf<F>> extends InputOf<F>
     ? false
     : true
-  : F extends { readonly '~kind': 'nullable' } | { readonly required: true }
+  : F extends
+        | { readonly '~kind': 'nullable' | 'union' }
+        | { readonly required: true }
     ? true
     : false;
 
@@ -269,6 +283,21 @@ const constraintsOf = (
         additionalProperties: schemaOf(field.item, side, [...path, '{}']),
         ...(field.min !== undefined && { minProperties: field.min }),
         ...(field.max !== undefined && { maxProperties: field.max }),
+      };
+    // type: 'object' を外側に書くと、AI SDK がそこに additionalProperties: false を
+    // 足し、どの値も通らなくなる
+    case 'union':
+      return {
+        anyOf: Object.entries(field.variants).map(([name, variant]) =>
+          schemaOf(
+            {
+              ...variant,
+              fields: { [field.key]: tagOf(field, [name]), ...variant.fields },
+            },
+            side,
+            path,
+          ),
+        ),
       };
     case 'unknown':
       return {};

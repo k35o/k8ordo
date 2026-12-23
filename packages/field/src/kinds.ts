@@ -99,6 +99,13 @@ export type RecordData = Described & {
   readonly max?: number;
 };
 
+export type UnionData = Described & {
+  readonly '~kind': 'union';
+  /** The key whose string says which variant a value is. */
+  readonly key: string;
+  readonly variants: Readonly<Record<string, ObjectData>>;
+};
+
 export type UnknownData = Described & {
   readonly '~kind': 'unknown';
   readonly required?: boolean;
@@ -124,7 +131,8 @@ type TypedData =
   | FileData
   | ListData
   | ObjectData
-  | RecordData;
+  | RecordData
+  | UnionData;
 
 /** A value one place carries, as the data a declaration is. */
 export type FieldData = TypedData | UnknownData | NullableData | OptionalData;
@@ -142,6 +150,7 @@ export type ScalarData =
       | ListData
       | ObjectData
       | RecordData
+      | UnionData
       | UnknownData
       | NullableData
       | OptionalData
@@ -165,6 +174,17 @@ export type ValueOf<F> = F extends {
 }
   ? Value
   : never;
+
+/** The values a union reads as: each variant's, with the key that names it. */
+export type UnionOf<Key extends string, Variants> = {
+  [Tag in keyof Variants & (string | number)]: {
+    [Name in Key | keyof ValueOf<Variants[Tag]>]: Name extends keyof ValueOf<
+      Variants[Tag]
+    >
+      ? ValueOf<Variants[Tag]>[Name]
+      : `${Tag}`;
+  };
+}[keyof Variants & (string | number)];
 
 /** The values a record of declarations reads as. */
 export type ValuesOf<Fields> = {

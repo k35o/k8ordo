@@ -92,8 +92,8 @@ export const readEnv = (
           ? 'is a list, and a variable holds one string'
           : field['~kind'] === 'object'
             ? 'is an object, and a variable holds one string'
-            : field['~kind'] === 'record'
-              ? 'is a record, and a variable holds one string'
+            : field['~kind'] === 'record' || field['~kind'] === 'union'
+              ? `is a ${field['~kind']}, and a variable holds one string`
               : field['~kind'] === 'unknown'
                 ? 'is unknown, and a variable holds one string'
                 : field['~kind'] === 'nullable'

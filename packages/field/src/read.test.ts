@@ -486,6 +486,99 @@ describe('a record', () => {
   });
 });
 
+describe('a union', () => {
+  const target = field.union('kind', {
+    text: field.object({ quote: field.string({ required: true }) }),
+    block: field.object({ label: field.string({ maxLength: 3 }) }),
+  });
+
+  it('reads the object its key names, and no key of another', () => {
+    expect(
+      read(target, { kind: 'text', quote: 'a', label: 'too long' }),
+    ).toStrictEqual({ value: { kind: 'text', quote: 'a' }, issues: [] });
+    expect(read(target, { kind: 'block', label: 'b' }).value).toStrictEqual({
+      kind: 'block',
+      label: 'b',
+    });
+  });
+
+  it('refuses at the key a value that is absent or names no variant', () => {
+    const held = field.object({ target });
+    for (const value of [undefined, null, {}, { kind: null }]) {
+      expect(read(held, { target: value })).toMatchObject({
+        value: { target: undefined },
+        issues: [{ path: ['target', 'kind'], flag: 'valueMissing' }],
+      });
+    }
+    for (const kind of ['image', '', 1, 'constructor', '__proto__']) {
+      expect(read(held, { target: { kind, quote: 'a' } })).toMatchObject({
+        value: { target: undefined },
+        issues: [{ path: ['target', 'kind'], flag: 'typeMismatch' }],
+      });
+    }
+  });
+
+  it('refuses what is not an object as a whole', () => {
+    for (const value of [[], 'text', 1]) {
+      expect(flags(read(target, value))).toStrictEqual(['(root):typeMismatch']);
+    }
+  });
+
+  it('refuses inside the variant at the path it would have alone', () => {
+    const reading = read(field.object({ target }), {
+      target: { kind: 'block', label: 'long' },
+    });
+    expect(flags(reading)).toStrictEqual(['target.label:tooLong']);
+    expect(reading.value).toStrictEqual({
+      target: { kind: 'block', label: '' },
+    });
+  });
+
+  it('is an item of a list and a record, which leave out one they refuse', () => {
+    expect(
+      read(field.list(target), [
+        { kind: 'text', quote: 'a' },
+        { kind: 'image' },
+        null,
+        { kind: 'text' },
+      ]),
+    ).toMatchObject({
+      value: [{ kind: 'text', quote: 'a' }],
+      issues: [
+        { path: [1, 'kind'], flag: 'typeMismatch' },
+        { path: [2, 'kind'], flag: 'valueMissing' },
+        { path: [3, 'quote'], flag: 'valueMissing' },
+      ],
+    });
+    expect(
+      read(field.record(target), { a: { kind: 'block', label: 'b' } }).value,
+    ).toStrictEqual({ a: { kind: 'block', label: 'b' } });
+  });
+
+  it('may be null or left out as a whole, and holds another union', () => {
+    const tree = field.object({
+      last: field.nullable(target),
+      next: field.optional(target),
+      item: field.union('type', { leaf: field.object({ target }) }),
+    });
+    const item = { type: 'leaf', target: { kind: 'block', label: 'b' } };
+    expect(read(tree, { last: null, item })).toStrictEqual({
+      value: { last: null, next: undefined, item },
+      issues: [],
+    });
+    expect(
+      flags(read(tree, { last: { kind: 'x' }, next: [], item })),
+    ).toStrictEqual(['last.kind:typeMismatch', 'next:typeMismatch']);
+  });
+
+  it('lists the variants in words, and has no string to be written as', () => {
+    expect(read(target, { kind: 'image' }).issues.map(explain)).toStrictEqual([
+      'is not one of "text", "block"',
+    ]);
+    expect(write(target, { kind: 'text', quote: 'a' })).toBeNull();
+  });
+});
+
 describe('an unknown', () => {
   it('returns any value as it is, null and "" included', () => {
     const nested = { a: [1, { b: null }] };

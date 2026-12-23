@@ -130,6 +130,74 @@ read(packument, { time: { '1.0.0': '2026-01-01T00:00:00.000Z' } }).issues; // []
 read(packument, {}).issues; // [{ path: ['time'], flag: 'tooFew', … }]
 ```
 
+## `field.union`
+
+```ts
+function union<Key extends string, Variants extends Record<string, Field>>(
+  key: Key,
+  variants: Variants, // each a field.object(), without Key
+  options?: { description?: string },
+): Field<UnionOf<Key, Variants>>;
+```
+
+An object of one shape or another, where the string under one key says which: a comment on a passage or on a block, a message by its author.
+
+### Parameters
+
+| Name          | Type                          | Description                                                                                         |
+| ------------- | ----------------------------- | --------------------------------------------------------------------------------------------------- |
+| `key`         | `string`                      | The key that tells the variants apart.                                                              |
+| `variants`    | a record of `field.object()`s | What the rest of the object is, by the string under `key`. A variant does not declare `key` itself. |
+| `description` | `string`                      | What the value is, for a [JSON Schema](standard-schema.md).                                         |
+
+### Returns
+
+A `Field` whose value is the union of the variants, each with `key` as a literal, so TypeScript narrows on it. The value has no `undefined`: an absent one is refused.
+
+### Behavior
+
+- The string under `key` picks the variant, and the rest is read by it as an object is. Keys of the other variants are dropped.
+- A `key` that is absent is `valueMissing`, and one that names no variant is `typeMismatch`, both at the path of the key: `['target', 'kind']`. Nothing else of the value is then read.
+- An absent union, `undefined` or `null`, is an object without the key, so it is `valueMissing` there too. Wrap it in a [`nullable`](#fieldnullable) or an [`optional`](#fieldoptional) to take one.
+- An array or a primitive is `typeMismatch` at the union itself.
+- A union that is refused has no empty value to fall back to, and reads as `undefined`, or as what its wrapper says. A list or a record leaves it out. A refusal inside a known variant is salvaged as an object's is.
+- No string spells one: `write` gives `null`, and no state, form, route param or environment variable takes a union.
+
+A union without such a key is not offered: which shape was meant, and so what is wrong with a value that fits none, could only be guessed.
+
+### Errors
+
+Each is a type error as well, but the first, and a `TypeError` where the builder is called:
+
+| Message                                                                       | When                                       |
+| ----------------------------------------------------------------------------- | ------------------------------------------ |
+| `field.union: needs at least one variant`                                     | `variants` is empty.                       |
+| `field.union: variant "a" is field.string(), and each is a field.object()`    | A variant of another kind.                 |
+| `field.union: variant "a" declares "kind", whose value is the variant's name` | A variant that has `key` among its fields. |
+
+### Example
+
+```ts
+const target = field.union('kind', {
+  text: field.object({ quote: field.string({ required: true }) }),
+  block: field.object({ label: field.string({ required: true }) }),
+});
+// { kind: 'text'; quote: string } | { kind: 'block'; label: string }
+
+read(target, { kind: 'image' }).issues; // [{ path: ['kind'], flag: 'typeMismatch', … }]
+```
+
+Variants of one shape share the declaration:
+
+```ts
+const text = field.object({ lines: field.list(field.string()) });
+const block = field.union('tag', {
+  img: field.object({ alt: field.string() }),
+  h1: text,
+  p: text,
+});
+```
+
 ## `field.unknown`
 
 ```ts
