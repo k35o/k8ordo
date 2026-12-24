@@ -8,12 +8,9 @@ off-brand.
 
 The library ties itself to no format. json-render, OpenUI, A2UI, or your own
 format each needs a small piece of glue that maps over the catalog — see
-[Connecting a format](#connecting-a-format). `zod` is the only peer the catalog
-needs:
-
-```bash
-pnpm add zod
-```
+[Connecting a format](#connecting-a-format). The props are declared with
+`@k8ordo/field`, which `@k8ordo/ui` requires already, so the catalog needs
+nothing more installed.
 
 ## The two entries
 
@@ -25,8 +22,8 @@ pnpm add zod
 import {
   catalog,
   catalogRules,
-  catalogPropIssues,
   catalogValueIssues,
+  parseCatalogProps,
 } from '@k8ordo/ui/catalog';
 ```
 
@@ -40,19 +37,20 @@ import { renderers } from '@k8ordo/ui/catalog/render';
 `catalog` maps each component's name to an entry:
 
 - `description`: what the component is, for the model.
-- `props`: a zod object of the props the model writes.
+- `props`: the props the model writes, as a `field.object` of
+  `@k8ordo/field`: plain data, with one declaration per prop in
+  `props.fields`.
 - `children: true`: the component lays out children of its own (`Stack`,
   `Card`, `Dialog`, …). Absent for every other component.
 - `value`: present on a field. `value.prop` is the prop that carries the value
   the field starts from (`defaultValue` or `defaultChecked`), and
   `value.initial(props)` is what it starts from when nothing is bound to it.
-  `value.schema` is a zod schema of what the format's state may hold for the
-  field, the `value` its renderer takes: a string for a `TextField`, a number
+  `value.schema` declares what the format's state may hold for the field, the `value` its renderer takes: a string for a `TextField`, a number
   or `null` for a `NumberField`, an array of strings for a `CheckboxGroup`.
   It checks the type alone: a date's format, or whether the value is one of
   the `options`, is not asked of a value bound to state, which the user
   edits. A value prop the format only reads from state is a prop like the
-  others, checked with them by the `props` schema (see
+  others, checked with them by `parseCatalogProps` (see
   [Checking what a model wrote](#checking-what-a-model-wrote)).
 - `events`: present on a component the user acts on in a way the application
   should hear about. It maps each event's name to a description for the model.
@@ -62,11 +60,11 @@ import { renderers } from '@k8ordo/ui/catalog/render';
 catalog.TextField;
 // {
 //   description: 'Single-line text input. type picks the kind of value: …',
-//   props: z.object({ name, label, placeholder, … }),
+//   props: field.object({ name, label, placeholder, … }),
 //   value: {
 //     prop: 'defaultValue',
 //     initial: (props) => props.defaultValue ?? '',
-//     schema: z.string(),
+//     schema: field.present(field.string()),
 //   },
 // }
 ```
@@ -76,24 +74,41 @@ The types follow the table: `CatalogName` is the union of the names,
 the value of one field (`never` for a component that is not a field), and
 `CatalogEventOf<'Card'>` the events of one component (`never` for none).
 
-The key order of every `props` schema is part of the contract. A format with
+The key order of every `props.fields` is part of the contract. A format with
 positional arguments (OpenUI Lang) maps the arguments back to props by that
 order, so an optional key is only ever appended. A new required key breaks every
 saved string of its entry anyway, so it goes where it reads best: a field's
 `label` comes right after its `name`.
 
-Some entries' `props` also check props against each other (see
-[Checking what a model wrote](#checking-what-a-model-wrote)). zod keeps such a
-check only on the schema it was written on: `.omit()`, `.pick()`, and
-`.partial()` throw on these entries, and `.extend()` throws when it replaces a
-key, so a glue that derives a schema from one uses `.safeExtend()`. The checks
-do not reach JSON Schema either (`z.toJSONSchema` leaves them out): only a zod
-parse, or `catalogPropIssues`, applies them.
+`props` describes the props to a format; it is not the whole check. Reading it
+with `@k8ordo/field` alone, or validating against a JSON Schema made from it,
+misses an unknown key and the props that do not fit each other. Check with
+`parseCatalogProps` (see
+[Checking what a model wrote](#checking-what-a-model-wrote)), which does all of
+it.
+
+A format that takes a JSON Schema gets one from
+[`toStandardSchema`](https://github.com/k35o/k8ordo/blob/main/packages/field/docs/references/standard-schema.md)
+of `@k8ordo/field/standard`:
+
+```ts
+import { toStandardSchema } from '@k8ordo/field/standard';
+import { catalog } from '@k8ordo/ui/catalog';
+
+toStandardSchema(catalog.Button.props)['~standard'].jsonSchema.input({
+  target: 'draft-2020-12',
+});
+// { type: 'object', properties: { label: { type: 'string' }, … }, required: ['label'] }
+```
+
+An object of that schema takes any further key. A format whose validator should
+refuse an unknown one adds `additionalProperties: false` to each object, as the
+A2UI glue of the example does.
 
 ## Drawing
 
 `renderers` has the same names as `catalog`. Call one with props that fit the
-entry's schema (see below) and the children the format drew — one node per
+entry's `props` (see below) and the children the format drew — one node per
 child, keyed; `Children.toArray` keys them. A component without children takes
 none. A field also takes its value and a setter, so the format decides
 where the value lives: in its own state, or in the component's. A component
@@ -117,25 +132,28 @@ renderers.TextField({
 });
 ```
 
-The props a renderer takes are values that fit the entry's `props` schema, with
-no `null`: a prop the model left out is absent or `undefined`. A renderer does
+The props a renderer takes are the ones `parseCatalogProps` returns, with no
+`null`: a prop the model left out is absent or `undefined`. A renderer does
 not tidy up what a format wrote; the glue does, before it calls one. It drops
 every `null` key, nested ones included (OpenUI Lang, for one, writes an omitted
-positional argument as `null`), parses the rest with the entry's `props`
-schema, and hands the renderer what the parse returns. A format's own
-validation is not enough: JSON Schema leaves zod's own checks out, and OpenUI
-does not check `pattern`. An element whose props do not parse is drawn as
-nothing; while a spec streams in, it appears once they do. That includes an
-element with an unknown key inside an object nested in its props (a `Table`
-column, an `Accordion` item, an option): the schema refuses the key. An
-unknown prop at the top of the props is dropped instead, and the element is
-drawn without it.
+positional argument as `null`), passes the rest through `parseCatalogProps`, and
+hands the renderer the `props` it returns. A format's own validation is not
+enough: JSON Schema says nothing of props against each other, and OpenUI does
+not check `pattern`. An element whose props do not parse is drawn as nothing;
+while a spec streams in, it appears once they do. That includes an element with
+an unknown key inside an object nested in its props (a `Table` column, an
+`Accordion` item, an option).
+
+`parseCatalogProps` refuses an unknown prop at the top of the props too, so
+that the model hears of it. A glue that would rather draw a stored element
+without such a prop than not at all keeps only the keys of
+`catalog[name].props.fields` before it calls.
 
 A field's value bound to the format's state is left out of that parse: the
 state holds it, and it changes without the props changing. The model writes
 what it starts from (the `state` of a json-render spec, the data model an A2UI
-agent sends), and the user what it holds after. The glue parses what the state
-holds with the entry's `value.schema` before it hands it to the renderer as
+agent sends), and the user what it holds after. The glue checks what the state
+holds with `catalogValueIssues` before it hands it to the renderer as
 `value`, and draws nothing for a field whose state holds something else, such
 as a `NumberField` bound to the string `"2"`. Several renderers throw on a
 value of the wrong type, so one left unchecked can take the whole screen down.
@@ -157,8 +175,8 @@ same limit, as the application's own. Outside one, drawing a `Toast` fails with
 The glue for a format does three things, each by mapping over `catalog`:
 
 1. **Register** every component with the format, by name, with its
-   `description` and its `props` schema. A component with `children: true`
-   gets the format's way of holding children — json-render's `slots`, a
+   `description` and its `props`, turned into the schema the format takes. A
+   component with `children: true` gets the format's way of holding children — json-render's `slots`, a
    `children` prop in OpenUI.
 2. **Bind** each field: read the format's state at `value.prop` (json-render's
    `$bindState`, OpenUI's form state by `name`, A2UI's `{"@path": ...}` into
@@ -167,10 +185,10 @@ The glue for a format does three things, each by mapping over `catalog`:
    json-render's `on`, an OpenUI action prop — and hand the bound ones to the
    renderer as `on`. What an action does then (report to the agent, or change
    the format's own state) is the format's.
-3. **Draw** each component through `renderers`: drop the `null` keys, parse
-   the rest with the entry's `props` schema, and hand the renderer what the
-   parse returns. For a field, parse what the state holds with
-   `value.schema` too. Draw nothing for an element that fails either (see
+3. **Draw** each component through `renderers`: drop the `null` keys, pass the
+   rest through `parseCatalogProps`, and hand the renderer the `props` it
+   returns. For a field, check what the state holds with `catalogValueIssues`
+   too. Draw nothing for an element that fails either (see
    [Drawing](#drawing)).
 
 Since no step names a component, a component added to `@k8ordo/ui` reaches
@@ -190,7 +208,11 @@ a format's registry needs no cast either.
 
 ```tsx
 'use client';
-import { catalog } from '@k8ordo/ui/catalog';
+import {
+  catalog,
+  catalogValueIssues,
+  parseCatalogProps,
+} from '@k8ordo/ui/catalog';
 import type { AnyCatalogEntry, CatalogName } from '@k8ordo/ui/catalog';
 import { rendererOf } from '@k8ordo/ui/catalog/render';
 import type { AnyRenderArgs } from '@k8ordo/ui/catalog/render';
@@ -198,12 +220,14 @@ import type { AnyRenderArgs } from '@k8ordo/ui/catalog/render';
 // args.props: what the format resolved, its null keys dropped
 const draw = (name: CatalogName, args: AnyRenderArgs) => {
   const entry: AnyCatalogEntry = catalog[name];
-  const parsed = entry.props.safeParse(args.props);
+  const parsed = parseCatalogProps(name, args.props);
   if (!parsed.success) return null;
-  // args.value: what the format's state holds for a field, if anything
-  const value = args.value ?? entry.value?.initial(parsed.data);
-  if (entry.value?.schema.safeParse(value).success === false) return null;
-  return rendererOf(name)({ ...args, props: parsed.data, value });
+  const { props } = parsed;
+  if (entry.value === undefined) return rendererOf(name)({ ...args, props });
+  // args.value: what the format's state holds for the field, if anything
+  const value = args.value ?? entry.value.initial(props);
+  if (catalogValueIssues(name, value).length > 0) return null;
+  return rendererOf(name)({ ...args, props, value });
 };
 ```
 
@@ -214,19 +238,26 @@ application and own it: the glue depends on the format's own release cycle, not
 on `@k8ordo/ui`'s.
 
 json-render, for example, is registered like this (the full glue adds the
-system prompt, validation, and a ready-wired `<JsonRenderUI spec={spec} />`):
+system prompt, validation, and a ready-wired `<JsonRenderUI spec={spec} />`).
+json-render takes zod schemas, so its glue turns the declarations into them with
+`toZodObject`, a file of the example to copy along
+([`to-zod.ts`](https://github.com/k35o/k8ordo/blob/main/examples/ui-integrations/src/to-zod.ts)),
+and OpenUI's does the same; `zod` is then a dependency of the glue, not of
+`@k8ordo/ui`:
 
 ```ts
 import { defineCatalog } from '@json-render/core';
 import { schema } from '@json-render/react/schema';
 import { catalog as k8ordo } from '@k8ordo/ui/catalog';
 
+import { toZodObject } from './to-zod';
+
 export const catalog = defineCatalog(schema, {
   components: Object.fromEntries(
     Object.entries(k8ordo).map(([name, entry]) => [
       name,
       {
-        props: entry.props,
+        props: toZodObject(entry.props),
         description:
           entry.value === undefined
             ? entry.description
@@ -241,34 +272,40 @@ export const catalog = defineCatalog(schema, {
 
 ## Checking what a model wrote
 
-`catalogPropIssues(type, props)` checks one component the model wrote and
-returns what is wrong with it, in English, ready to send back to the model. An
-empty array means the component exists and its props are valid.
+`parseCatalogProps(type, props)` checks one component the model wrote. It
+returns `{ success: true, props }`, the props its renderer takes, or
+`{ success: false, issues }`, everything wrong with them in English, ready to
+send back to the model.
 
 ```ts
-catalogPropIssues('Anchor', {
+parseCatalogProps('Anchor', { label: 'Docs', href: '/docs' });
+// { success: true, props: { label: 'Docs', href: '/docs', … } }
+
+parseCatalogProps('Anchor', {
   label: 'Docs',
   href: 'ftp://example.com',
   rel: 'x',
 });
-// [
-//   'Anchor.href: …',
-//   'Anchor: Unknown prop "rel". Allowed props: label, href, …',
-// ]
+// {
+//   success: false,
+//   issues: [
+//     'Anchor.href: Only an http:// or https:// URL, or a path starting with a single /, is allowed',
+//     'Anchor: Unknown prop "rel". Allowed props: label, href, openInNewTab.',
+//   ],
+// }
 ```
 
-Unknown props are reported too. zod drops a key the schema does not know rather
-than failing, so a prop the model invented would otherwise pass and render as if
-it were not there. An object nested in the props — a `Table` column, an
-`Accordion` item, an option — refuses a key it does not know, and the issue
-names the path of that object:
+Unknown props are reported too: the model invented them, and they would
+otherwise draw as if they were not there. For a key inside an object nested in
+the props — a `Table` column, an `Accordion` item, an option — the issue names
+the path of that object:
 
 ```ts
-catalogPropIssues('Table', {
+parseCatalogProps('Table', {
   columns: [{ label: 'Name' }, { label: 'Qty', width: 80 }],
   rows: [['Apple', '3']],
 });
-// ['Table.columns.1: Unknown prop "width". Allowed props: label, align.']
+// issues: ['Table.columns.1: Unknown prop "width". Allowed props: label, align.']
 ```
 
 Run it on every element of a spec, after the format's own structural check,
@@ -291,17 +328,17 @@ choice holds while nothing is chosen; the issue says so, and names
 `placeholder` as how a `Select` offers no choice:
 
 ```ts
-catalogPropIssues('Table', {
+parseCatalogProps('Table', {
   caption: 3,
   columns: [{ label: 'Name' }, { label: 'Qty' }],
   rows: [['Apple', '3'], ['Orange']],
 });
-// [
-//   'Table.caption: Invalid input: expected string, received number',
+// issues: [
+//   'Table.caption: is not text',
 //   'Table.rows.1: Expected 2 cells (one per column), received 1',
 // ]
 
-catalogPropIssues('CheckboxGroup', {
+parseCatalogProps('CheckboxGroup', {
   name: 'tags',
   label: 'Tags',
   options: [
@@ -310,9 +347,9 @@ catalogPropIssues('CheckboxGroup', {
   ],
   defaultValue: ['news', 'Blog'],
 });
-// ['CheckboxGroup.defaultValue.1: Expected the value of an option ("news" | "blog"), received "Blog"']
+// issues: ['CheckboxGroup.defaultValue.1: Expected the value of an option ("news" | "blog"), received "Blog"']
 
-catalogPropIssues('Select', {
+parseCatalogProps('Select', {
   name: 'plan',
   label: 'Plan',
   options: [
@@ -320,16 +357,17 @@ catalogPropIssues('Select', {
     { value: 'pro', label: 'Pro' },
   ],
 });
-// ['Select.options.0.value: Expected a non-empty value: an empty string stands for no choice, which a Select offers with placeholder']
+// issues: ['Select.options.0.value: Expected a non-empty value: an empty string stands for no choice, which a Select offers with placeholder']
 ```
 
 A prop the format resolves later, such as one a json-render spec binds with
 `{ "$bindState": "/form/name" }`, cannot be checked as a value yet. Name it in
 `unresolved`: its name is still checked, its value is not, and a required one
-is not reported missing. A check across props that needs it is not made.
+is not reported missing. `props` leaves it out, and a check across props that
+needs it is not made.
 
 ```ts
-catalogPropIssues(
+parseCatalogProps(
   'TextField',
   {
     name: 'nickname',
@@ -338,7 +376,7 @@ catalogPropIssues(
   },
   { unresolved: ['defaultValue'] },
 );
-// []
+// { success: true, props: { name: 'nickname', label: 'Nickname', … } }
 ```
 
 What a bound prop starts from is still something the model wrote: the `state`
@@ -351,27 +389,27 @@ that carries the value. That checks the type alone: a `DatePicker` bound to
 
 ```ts
 catalogValueIssues('NumberField', '2');
-// ['NumberField.defaultValue: Invalid input: expected number, received string']
+// ['NumberField.defaultValue: is not a number']
 ```
 
 Any other prop the format replaces with what the state holds, such as a
 `Badge`'s `label` read with `{ "$state": "/status" }`, is a prop like the ones
 the model wrote, and the glue parses it with them before drawing. Put what
-the state holds in its place and hand `catalogPropIssues` the props together,
+the state holds in its place and hand `parseCatalogProps` the props together,
 so the checks across props run too. Add to each issue under such a prop where
 the value came from, since the model has to fix the state and not the
 element. A path that holds nothing yet has nothing to check: leave the prop in
 `unresolved`.
 
 ```ts
-catalogPropIssues('Badge', { label: 3, tone: 'info' });
-// ['Badge.label: Invalid input: expected string, received number']
+parseCatalogProps('Badge', { label: 3, tone: 'info' });
+// issues: ['Badge.label: is not text']
 ```
 
 ## Prompt language
 
-Everything the catalog hands the model — the descriptions, the schemas'
-descriptions, `catalogRules`, and the issues `catalogPropIssues` and
+Everything the catalog hands the model — the descriptions, the props'
+descriptions, `catalogRules`, and the issues `parseCatalogProps` and
 `catalogValueIssues` return — is English, whatever your application's locale.
 The model reads it; your users never see it.
 
@@ -531,7 +569,7 @@ These exports are left out on purpose, so a model cannot place them:
 
 | Export                      | Kind           | Contents                                                                                                                                                                           |
 | --------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@k8ordo/ui/catalog`        | server-safe    | `catalog`, `catalogNames`, `isCatalogName`, `catalogRules`, `catalogPropIssues`, `catalogValueIssues`, types (`CatalogName`, `CatalogProps`, `CatalogEntry`, `AnyCatalogEntry`, …) |
+| `@k8ordo/ui/catalog`        | server-safe    | `catalog`, `catalogNames`, `isCatalogName`, `catalogRules`, `parseCatalogProps`, `catalogValueIssues`, types (`CatalogName`, `CatalogProps`, `CatalogEntry`, `AnyCatalogEntry`, …) |
 | `@k8ordo/ui/catalog/render` | `'use client'` | `renderers`, `rendererOf`, types (`RenderArgs`, `Renderer`, `AnyRenderArgs`, `AnyRenderer`)                                                                                        |
 
 > The drawn components assume you have loaded `@k8ordo/ui/styles.css` (or

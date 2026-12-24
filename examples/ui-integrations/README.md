@@ -7,7 +7,7 @@ This example belongs to `@k8ordo/ui` and keeps the **glue** between its catalog 
 This example showcases:
 
 - k8ordo UI setup in a Vite project (Vite+ / `vp` toolchain)
-- **A2UI glue** (`src/a2ui/`): the A2UI 1.0 catalog document, built from `@k8ordo/ui/catalog` with zod's JSON Schema, the React catalog for `@a2ui/react`'s `MessageProcessor`, and a screen as the input of a tool (`screen.ts`), which the chat and the MCP server share; scripted messages rendered with a field bound to the data model
+- **A2UI glue** (`src/a2ui/`): the A2UI 1.0 catalog document, built from `@k8ordo/ui/catalog` with the JSON Schema of `@k8ordo/field/standard` (no zod), the React catalog for `@a2ui/react`'s `MessageProcessor`, and a screen as the input of a tool (`screen.ts`), which the chat and the MCP server share; scripted messages rendered with a field bound to the data model
 - **json-render glue** (`src/json-render/`): the catalog, the registry, and `validateGeneratedSpec`, built by mapping over `@k8ordo/ui/catalog`; a typed `UISpec` rendered with `<JsonRenderUI />`
 - **OpenUI glue** (`src/openui/`): the library and the React-free `prompt()`, built the same way; an OpenUI-Lang DSL string rendered with `library` + `Renderer`
 - **AI SDK glue** (`src/ai-sdk/map-parts.ts`): `mapMessageParts`, which maps `useChat` messages onto the chat components — tool approval, attachments, sources, and copy / regenerate / feedback — driven by a scripted transport, so no server or API key is needed
@@ -92,6 +92,7 @@ examples/ui-integrations/
 │   ├── app.tsx                    # The page: the playground, the chat, and the MCP Apps chat, in three tabs
 │   ├── read-json.ts               # Reads a JSON request body on the dev server
 │   ├── catalog-checks.ts          # Glue: what validation and drawing both check, with no React: null keys dropped, and what a format's state holds for a prop
+│   ├── to-zod.ts                  # Glue: the catalog's declarations as zod, for json-render and OpenUI
 │   ├── catalog-props.ts           # Glue: what a format resolved, parsed into the props a renderer takes, or drawn as nothing
 │   ├── prompt-language.test.ts    # The prompts the glue builds are English and say how a field binds
 │   ├── a2ui/
@@ -193,13 +194,15 @@ knows a component's name only at run time, so it reads the entry as an
 the renderer up with `rendererOf(name)`, which returns an `AnyRenderer`: the
 views `@k8ordo/ui` exports with each component's types erased, so no piece of
 glue casts an entry or a renderer. A renderer
-takes props that fit the schema and hold no `null`, so every glue passes what
-the format resolved through `parseCatalogProps` (`src/catalog-props.ts`) first:
+takes props that fit the declaration and hold no `null`, so every glue passes
+what the format resolved through `drawableProps` (`src/catalog-props.ts`) first:
 it drops every `null` key, nested ones included (OpenUI Lang writes an omitted
-argument as `null`), and parses the rest with the entry's `props` schema,
-leaving out a field's value bound to the format's state. The format's own
-validation lets more through: JSON Schema carries none of zod's own checks, and
-OpenUI does not check `pattern`. An element whose props do not parse is drawn
+argument as `null`), and checks the rest with `parseCatalogProps`, leaving out a
+field's value bound to the format's state. The format's own validation lets more
+through: JSON Schema says nothing of props against each other, and OpenUI does
+not check `pattern`. json-render and OpenUI take zod schemas, which
+`toZodObject` (`src/to-zod.ts`) makes from the declarations; A2UI takes JSON
+Schema and needs no zod. An element whose props do not parse is drawn
 as nothing (`<Unparsed />`), and its issues reach an `UnparsedContext` if one
 is provided, which the playground shows beside the format's own. What the
 state holds for a field goes through `heldValueIssues`
@@ -370,7 +373,8 @@ MCP Apps default when it declares none), and relays the messages both ways.
 - `@openuidev/react-lang`, `@openuidev/lang-core` (OpenUI glue)
 - `ai`, `@ai-sdk/react` (AI SDK glue)
 - `@modelcontextprotocol/ext-apps`, `@modelcontextprotocol/client`, `@modelcontextprotocol/core` (the App), `@modelcontextprotocol/server`, `@modelcontextprotocol/node` (the MCP server), `@ai-sdk/mcp` (the chat's MCP client), `@ai-sdk/anthropic` (the chats' endpoints, dev only), `vite-plugin-singlefile` (the App's build)
-- `zod` (the catalog's schemas)
+- `@k8ordo/field` (workspace; the JSON Schema of the A2UI catalog)
+- `zod` (the schemas json-render, OpenUI and the tools take)
 - `tailwindcss`, `@tailwindcss/vite` (Tailwind CSS 4)
 
 ## Available Scripts

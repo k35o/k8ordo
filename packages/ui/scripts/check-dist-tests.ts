@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const DIST_DIR = fileURLToPath(new URL('../dist', import.meta.url));
 
-// `.describe(` (zod) は除外し、裸の呼び出しだけを拾う。
+// `x.test(`（正規表現など）のようなメソッドは除外し、裸の呼び出しだけを拾う。
 const TEST_CALL = /(?<![\w$.])(?:describe|it|test)\(/u;
 
 const entries = await readdir(DIST_DIR, {

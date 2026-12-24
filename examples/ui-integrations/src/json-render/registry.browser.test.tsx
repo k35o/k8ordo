@@ -212,7 +212,7 @@ it('state の値が入力欄の受け取る型でなければ、その欄だけ�
   await expect
     .poll(() => unparsed.mock.calls.map(([, issues]) => issues))
     .toContainEqual([
-      'NumberField.defaultValue: Invalid input: expected number, received string (the value the state holds at "/form/quantity")',
+      'NumberField.defaultValue: is not a number (the value the state holds at "/form/quantity")',
     ]);
   expect(screen.getByLabelText('数量').elements()).toHaveLength(0);
   expect(consoleError).not.toHaveBeenCalled();

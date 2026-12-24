@@ -23,41 +23,13 @@ describe('catalogValueIssues', () => {
   });
 
   it.each([
-    [
-      'TextField',
-      5,
-      'TextField.defaultValue: Invalid input: expected string, received number',
-    ],
-    [
-      'NumberField',
-      '2',
-      'NumberField.defaultValue: Invalid input: expected number, received string',
-    ],
-    [
-      'Checkbox',
-      'yes',
-      'Checkbox.defaultChecked: Invalid input: expected boolean, received string',
-    ],
-    [
-      'Pagination',
-      '2',
-      'Pagination.defaultValue: Invalid input: expected number, received string',
-    ],
-    [
-      'MultiCombobox',
-      'news',
-      'MultiCombobox.defaultValue: Invalid input: expected array, received string',
-    ],
-    [
-      'CheckboxGroup',
-      ['news', 3],
-      'CheckboxGroup.defaultValue.1: Invalid input: expected string, received number',
-    ],
-    [
-      'RangeSlider',
-      40,
-      'RangeSlider.defaultValue: Invalid input: expected tuple, received number',
-    ],
+    ['TextField', 5, 'TextField.defaultValue: is not text'],
+    ['NumberField', '2', 'NumberField.defaultValue: is not a number'],
+    ['Checkbox', 'yes', 'Checkbox.defaultChecked: is not true or false'],
+    ['Pagination', '2', 'Pagination.defaultValue: is not a number'],
+    ['MultiCombobox', 'news', 'MultiCombobox.defaultValue: is not a list'],
+    ['CheckboxGroup', ['news', 3], 'CheckboxGroup.defaultValue.1: is not text'],
+    ['RangeSlider', 40, 'RangeSlider.defaultValue: is not a list'],
   ])(
     '%s が受け取れない値 %j を、値を持つ prop の位置で報告する',
     (type, value, issue) => {
@@ -94,7 +66,7 @@ const propsOf = (name: CatalogName): Record<string, unknown> => {
     OWN[name] ?? {
       name: 'field',
       label: 'Field',
-      ...('options' in entry.props.shape && { options }),
+      ...('options' in entry.props.fields && { options }),
     }
   );
 };
@@ -134,9 +106,7 @@ const throwsOnDraw = (name: CatalogName, value: unknown): boolean => {
 const startsOutsideSchema = (): string[] =>
   fields.filter((name) => {
     const { value }: AnyCatalogEntry = catalog[name];
-    return (
-      value?.schema.safeParse(value.initial(propsOf(name))).success !== true
-    );
+    return catalogValueIssues(name, value?.initial(propsOf(name))).length > 0;
   });
 
 const acceptedButThrowing = (): string[] =>

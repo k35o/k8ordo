@@ -1,5 +1,9 @@
-import { z } from 'zod';
+import { explain, field, read } from '@k8ordo/field';
+import type { Field, FieldData, Issue, ObjectData } from '@k8ordo/field';
+import type { InputOf } from '@k8ordo/field/standard';
 
+import { crossChecks } from './cross-checks';
+import type { PropIssue } from './cross-checks';
 import * as s from './schemas';
 
 /**
@@ -13,31 +17,35 @@ export type CatalogValue<P, V> = {
   initial: (props: P) => V;
   /**
    * What the format's state may hold for the field: the `value` its renderer
-   * takes. It checks the type alone. The `props` schema asks more of what the
+   * takes. It checks the type alone. `props` asks more of what the
    * model writes at `prop` (a date's format, the value of an option), which
    * the state need not keep while the user edits the field.
    */
-  schema: z.ZodType<V>;
+  schema: Field<V>;
 };
 
 /** One component of the catalog, described without any generative-UI format. */
-export type CatalogEntry<P extends z.ZodObject = z.ZodObject, V = never> = {
+export type CatalogEntry<
+  P extends Field<unknown, ObjectData> = Field<unknown, ObjectData>,
+  V = never,
+> = {
   /** What the component is, for the model. English, whatever the app's locale. */
   description: string;
   /**
-   * The props a model may write. The key order is part of the contract (see `schemas.ts`).
+   * The props a model may write, as a `field.object` of `@k8ordo/field`:
+   * plain data, a declaration per prop in `props.fields`. The order of the
+   * keys is part of the contract (see `schemas.ts`).
    *
-   * Some entries also check props against each other (a `Table` row against
-   * its columns, a date `TextField`'s `defaultValue` against its `type`). zod keeps such a check only on this schema, and JSON Schema
-   * leaves it out: derive a schema from it with `.safeExtend()` (`.omit()`,
-   * `.pick()`, and `.partial()` throw), and apply the checks with a zod parse
-   * or `catalogPropIssues`.
+   * It describes the props to a format; `parseCatalogProps` is what checks
+   * them. A declaration says nothing of an unknown key, nor of props against
+   * each other (a `Table` row against its columns, a date `TextField`'s
+   * `defaultValue` against its `type`).
    */
   props: P;
   /** Present when the component lays out children of its own (Stack, Card, Dialog…). */
   children?: true;
   /** Present when the component is a field whose value a format can bind to its state. */
-  value?: CatalogValue<z.infer<P>, V>;
+  value?: CatalogValue<InputOf<P>, V>;
   /**
    * What the user can do to the component that the application hears about,
    * by name, each described for the model. A format binds an event to its own
@@ -48,7 +56,7 @@ export type CatalogEntry<P extends z.ZodObject = z.ZodObject, V = never> = {
 };
 
 const entry = <
-  P extends z.ZodObject,
+  const P extends Field<unknown, ObjectData>,
   V = never,
   const E extends Readonly<Record<string, string>> = never,
 >(
@@ -138,7 +146,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? 1,
-      schema: z.number(),
+      schema: field.number({ required: true }),
     },
   }),
   Stepper: entry({
@@ -262,7 +270,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
-      schema: z.string(),
+      schema: field.present(field.string()),
     },
   }),
   Textarea: entry({
@@ -271,7 +279,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
-      schema: z.string(),
+      schema: field.present(field.string()),
     },
   }),
   PasswordInput: entry({
@@ -280,7 +288,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
-      schema: z.string(),
+      schema: field.present(field.string()),
     },
   }),
   NumberField: entry({
@@ -289,7 +297,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props): number | null => props.defaultValue ?? null,
-      schema: z.number().nullable(),
+      schema: field.nullable(field.number()),
     },
   }),
   Slider: entry({
@@ -298,7 +306,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? props.min ?? 0,
-      schema: z.number(),
+      schema: field.number({ required: true }),
     },
   }),
   RangeSlider: entry({
@@ -307,9 +315,11 @@ export const catalog = {
     props: s.rangeSliderProps,
     value: {
       prop: 'defaultValue',
-      initial: (props): readonly [number, number] =>
+      initial: (props): number[] =>
         props.defaultValue ?? [props.min ?? 0, props.max ?? 100],
-      schema: z.tuple([z.number(), z.number()]).readonly(),
+      schema: field.present(
+        field.list(field.number({ required: true }), { min: 2, max: 2 }),
+      ),
     },
   }),
   DatePicker: entry({
@@ -319,7 +329,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
-      schema: z.string(),
+      schema: field.present(field.string()),
     },
   }),
   Calendar: entry({
@@ -329,7 +339,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
-      schema: z.string(),
+      schema: field.present(field.string()),
     },
   }),
   ColorPicker: entry({
@@ -339,7 +349,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
-      schema: z.string(),
+      schema: field.present(field.string()),
     },
   }),
   Combobox: entry({
@@ -349,7 +359,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
-      schema: z.string(),
+      schema: field.present(field.string()),
     },
   }),
   Checkbox: entry({
@@ -358,7 +368,7 @@ export const catalog = {
     value: {
       prop: 'defaultChecked',
       initial: (props) => props.defaultChecked ?? false,
-      schema: z.boolean(),
+      schema: field.present(field.boolean()),
     },
   }),
   Switch: entry({
@@ -367,7 +377,7 @@ export const catalog = {
     value: {
       prop: 'defaultChecked',
       initial: (props) => props.defaultChecked ?? false,
-      schema: z.boolean(),
+      schema: field.present(field.boolean()),
     },
   }),
   Select: entry({
@@ -381,7 +391,7 @@ export const catalog = {
         (props.placeholder === undefined
           ? (props.options[0]?.value ?? '')
           : ''),
-      schema: z.string(),
+      schema: field.present(field.string()),
     },
   }),
   Radio: entry({
@@ -391,7 +401,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
-      schema: z.string(),
+      schema: field.present(field.string()),
     },
   }),
   RadioCard: entry({
@@ -401,7 +411,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
-      schema: z.string(),
+      schema: field.present(field.string()),
     },
   }),
   CheckboxCard: entry({
@@ -410,7 +420,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props): string[] => props.defaultValue ?? [],
-      schema: z.array(z.string()),
+      schema: field.present(field.list(field.present(field.string()))),
     },
   }),
   CheckboxGroup: entry({
@@ -419,7 +429,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props): string[] => props.defaultValue ?? [],
-      schema: z.array(z.string()),
+      schema: field.present(field.list(field.present(field.string()))),
     },
   }),
   MultiCombobox: entry({
@@ -429,7 +439,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props): string[] => props.defaultValue ?? [],
-      schema: z.array(z.string()),
+      schema: field.present(field.list(field.present(field.string()))),
     },
   }),
   FileField: entry({
@@ -443,7 +453,7 @@ export const catalog = {
 export type CatalogName = keyof typeof catalog;
 
 /** The props a model writes for the component `N`. */
-export type CatalogProps<N extends CatalogName> = z.infer<
+export type CatalogProps<N extends CatalogName> = InputOf<
   (typeof catalog)[N]['props']
 >;
 
@@ -474,7 +484,7 @@ export type CatalogValueOf<N extends CatalogName> =
  */
 export type AnyCatalogEntry = {
   description: string;
-  props: z.ZodObject;
+  props: Field<unknown, ObjectData>;
   children?: true;
   value?: {
     prop: string;
@@ -482,7 +492,7 @@ export type AnyCatalogEntry = {
     // どれもそのまま代入できる。関数型のプロパティで書くと 1 つも代入できない
     // oxlint-disable-next-line typescript/method-signature-style -- 上のとおり
     initial(props: Record<string, unknown>): unknown;
-    schema: z.ZodType;
+    schema: Field;
   };
   events?: Readonly<Record<string, string>>;
 };
@@ -509,123 +519,170 @@ export const catalogNames: readonly CatalogName[] =
 const unknownType = (type: string): string =>
   `Unknown component type "${type}". Use one of: ${catalogNames.join(', ')}.`;
 
-const dotted = (path: readonly PropertyKey[]): string =>
-  path.map((key) => `.${String(key)}`).join('');
+const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const unknownProps = (
-  at: string,
-  given: readonly string[],
-  allowed: readonly string[],
-): string[] =>
-  given
-    .filter((key) => !allowed.includes(key))
-    .map(
-      (key) =>
-        `${at}: Unknown prop "${key}". Allowed props: ${allowed.join(', ')}.`,
-    );
+type Path = Issue['path'];
 
-// zod の unrecognized_keys の issue は許すキーを持たないので、issue の位置まで
-// スキーマをたどり、そこにあるオブジェクトのキーを読む
-const keysAt = (schema: unknown, path: readonly PropertyKey[]): string[] => {
-  if (schema instanceof z.ZodOptional) {
-    return keysAt(schema.unwrap(), path);
-  }
-  const [key, ...rest] = path;
-  if (schema instanceof z.ZodArray && typeof key === 'number') {
-    return keysAt(schema.element, rest);
-  }
-  if (schema instanceof z.ZodObject) {
-    if (key === undefined) {
-      return Object.keys(schema.shape);
-    }
-    return typeof key === 'string' ? keysAt(schema.shape[key], rest) : [];
-  }
-  return [];
+const worded = (type: string, { path, message }: PropIssue): string =>
+  `${[type, ...path].join('.')}: ${message}`;
+
+const isInside = (path: Path, outer: Path): boolean =>
+  path.length > outer.length &&
+  outer.every((key, index) => key === path[index]);
+
+// 型の違う値の中は、read が空の値として読み進めるので、必須のキーがどれも
+// 「無い」になる。項目が断られた配列は、残りの数で「少なすぎる」になる。
+// どちらも 1 つの誤りの言い直しなので、モデルには元の誤りだけを返す
+const withoutEchoes = (issues: readonly Issue[]): Issue[] =>
+  issues.filter(
+    (issue) =>
+      !issues.some(
+        (other) =>
+          (other.flag === 'typeMismatch' && isInside(issue.path, other.path)) ||
+          (issue.flag === 'tooFew' && isInside(other.path, issue.path)),
+      ),
+  );
+
+const messageOf = (issue: Issue): string => {
+  const own =
+    'messages' in issue.field ? issue.field.messages?.[issue.flag] : undefined;
+  return (typeof own === 'function' ? own() : own) ?? explain(issue);
 };
 
-// 後で解決する prop は、取り除かずにこの印を検査へ渡す。取り除くと、prop を
-// またぐ検査が「書かれていない」と見分けられない（Select の placeholder は、
-// 書かれていないときだけ defaultValue の '' を誤りにする）
-const UNRESOLVED = Symbol('unresolved');
+const readIssues = (issues: readonly Issue[]): PropIssue[] =>
+  withoutEchoes(issues).map((issue) => ({
+    path: issue.path,
+    message: messageOf(issue),
+  }));
 
-/** Options of `catalogPropIssues`. */
-export type CatalogPropIssuesOptions = {
+// read は宣言に無いキーを見ない。宣言と値を並べて歩き、入れ子の中も数える
+const unknownKeys = (
+  declared: FieldData,
+  value: unknown,
+  path: Path = [],
+): PropIssue[] => {
+  switch (declared['~kind']) {
+    case 'optional':
+    case 'nullable':
+    case 'present':
+      return unknownKeys(declared.inner, value, path);
+    case 'list':
+      return Array.isArray(value)
+        ? value.flatMap((item: unknown, index) =>
+            unknownKeys(declared.item, item, [...path, index]),
+          )
+        : [];
+    case 'object': {
+      if (!isObject(value)) {
+        return [];
+      }
+      const { fields } = declared;
+      const allowed = Object.keys(fields);
+      return [
+        ...Object.entries(fields).flatMap(([key, child]) =>
+          unknownKeys(child, value[key], [...path, key]),
+        ),
+        ...Object.keys(value)
+          .filter((key) => !allowed.includes(key))
+          .map((key) => ({
+            path,
+            message: `Unknown prop "${key}". Allowed props: ${allowed.join(', ')}.`,
+          })),
+      ];
+    }
+    default:
+      return [];
+  }
+};
+
+/** Options of `parseCatalogProps`. */
+export type ParseCatalogPropsOptions = {
   /**
    * Props whose value the format resolves later, such as one a json-render
    * spec binds with `{ "$bindState": "/form/name" }`. Their names are still
-   * checked; their values are not, and a required one may be among them. A
-   * check across props that needs one of them, such as a `Table` row against
-   * the columns, is not made.
+   * checked; their values are not, a required one may be among them, and
+   * `props` leaves them out. A check across props that needs one of them,
+   * such as a `Table` row against the columns, is not made.
    */
   unresolved?: readonly string[];
 };
 
+/** What `parseCatalogProps` returns: the props to draw with, or every issue. */
+export type ParsedCatalogProps =
+  | { success: true; props: Record<string, unknown> }
+  | { success: false; issues: string[] };
+
 /**
- * Checks what a model wrote for one component and returns what is wrong with
- * it, in English, ready to send back to the model. An empty array means the
- * component exists and its props are valid.
+ * Checks what a model wrote for one component and returns the props its
+ * renderer takes, or everything wrong with them, in English, ready to send
+ * back to the model. It is the whole check: reading an entry's `props` with
+ * `@k8ordo/field` alone misses the last two of these.
  *
- * Unknown props are reported as well: zod drops a key the schema does not
- * know instead of failing, so a prop the model invented would otherwise pass
- * and render as if it were not there. An unknown key inside an object nested
- * in the props (a `Table` column, an `Accordion` item, an option) is reported
- * the same way, under the path of that object
- * (`Table.columns.0: Unknown prop "width". Allowed props: label, align.`).
- * The schema refuses such a key, so a zod parse of the props fails on it too.
- *
- * Props are also checked against each other, each issue under the path it is
- * at and along with the other issues, once the props a check reads are valid:
- * every row of a `Table` or `DataTable` against the columns
- * (`Table.rows.2: …`), the `defaultValue` of a `TextField` with a date or
- * time `type` against that kind's input format (`TextField.defaultValue: …`),
- * and the `defaultValue` of `Select`, `Radio`, `RadioCard`,
- * `CheckboxGroup`, and `CheckboxCard` against the values of the options
- * (`CheckboxGroup.defaultValue.1: …`), where a `Select` with a `placeholder`
- * also takes `''`, the value of the option the placeholder draws.
+ * - Each prop against its declaration (`Button.size: is not one of "sm", …`).
+ * - Unknown props, and unknown keys inside an object nested in the props (a
+ *   `Table` column, an `Accordion` item, an option), under the path of that
+ *   object
+ *   (`Table.columns.0: Unknown prop "width". Allowed props: label, align.`).
+ *   The model invented them, and they would otherwise draw as if they were not
+ *   there.
+ * - Props against each other, along with the other issues, once the props a
+ *   check reads are valid: every row of a `Table` or `DataTable` against the
+ *   columns (`Table.rows.2: …`), the `defaultValue` of a `TextField` with a
+ *   date or time `type` against that kind's input format
+ *   (`TextField.defaultValue: …`), and the `defaultValue` of `Select`,
+ *   `Radio`, `RadioCard`, `CheckboxGroup`, and `CheckboxCard` against the
+ *   values of the options (`CheckboxGroup.defaultValue.1: …`), where a
+ *   `Select` with a `placeholder` also takes `''`, the value of the option the
+ *   placeholder draws.
  *
  * @example
- * catalogPropIssues('Button', { label: 'OK', colour: 'primary' });
- * // ['Button: Unknown prop "colour". Allowed props: label, variant, …']
+ * parseCatalogProps('Button', { label: 'OK', colour: 'primary' });
+ * // { success: false,
+ * //   issues: ['Button: Unknown prop "colour". Allowed props: label, variant, …'] }
  */
-export const catalogPropIssues = (
+export const parseCatalogProps = (
   type: string,
   props: unknown,
-  options: CatalogPropIssuesOptions = {},
-): string[] => {
+  options: ParseCatalogPropsOptions = {},
+): ParsedCatalogProps => {
   if (!isCatalogName(type)) {
-    return [unknownType(type)];
+    return { success: false, issues: [unknownType(type)] };
   }
-  const full: z.ZodObject = catalog[type].props;
-  const unresolved = (options.unresolved ?? []).filter((key) =>
-    Object.hasOwn(full.shape, key),
+  if (!isObject(props)) {
+    return { success: false, issues: [`${type}: is not an object`] };
+  }
+  const { props: declared }: AnyCatalogEntry = catalog[type];
+  const unresolved = new Set<string | number | undefined>(
+    options.unresolved?.filter((key) => Object.hasOwn(declared.fields, key)),
   );
-  // z.object で組み直すと、prop をまたぐ検査（Table の行と列など）まで落ちる
-  const schema = full.safeExtend(
-    Object.fromEntries(unresolved.map((key) => [key, z.unknown().optional()])),
+  const given = Object.fromEntries(
+    Object.entries(props).filter(([key]) => !unresolved.has(key)),
   );
-  const values =
-    typeof props === 'object' && props !== null
-      ? {
-          ...Object.fromEntries(
-            Object.entries(props).filter(([key]) => !unresolved.includes(key)),
-          ),
-          ...Object.fromEntries(unresolved.map((key) => [key, UNRESOLVED])),
-        }
-      : props;
-  const parsed = schema.safeParse(values);
-  const issues = parsed.success
-    ? []
-    : parsed.error.issues.flatMap((issue) => {
-        const at = `${type}${dotted(issue.path)}`;
-        return issue.code === 'unrecognized_keys'
-          ? unknownProps(at, issue.keys, keysAt(full, issue.path))
-          : [`${at}: ${issue.message}`];
-      });
+  const { value, issues: refused } = read(declared, given);
+  const parsed = Object.fromEntries(
+    Object.entries(value as Record<string, unknown>).filter(
+      ([key]) => !unresolved.has(key),
+    ),
+  );
 
-  const given =
-    typeof props === 'object' && props !== null ? Object.keys(props) : [];
-  issues.push(...unknownProps(type, given, Object.keys(full.shape)));
-  return issues;
+  const issues = [
+    ...readIssues(refused.filter(({ path }) => !unresolved.has(path[0]))),
+    ...unknownKeys(declared, given),
+  ];
+  const wrong = new Set(issues.map(({ path }) => path[0]));
+  const check = crossChecks[type];
+  if (check !== undefined && !check.reads.some((key) => wrong.has(key))) {
+    issues.push(
+      ...check.issuesOf(
+        parsed,
+        (key) => unresolved.has(key) || parsed[key] !== undefined,
+      ),
+    );
+  }
+  return issues.length === 0
+    ? { success: true, props: parsed }
+    : { success: false, issues: issues.map((issue) => worded(type, issue)) };
 };
 
 /**
@@ -633,7 +690,7 @@ export const catalogPropIssues = (
  * is wrong with it, in English, ready to send back to the model. An empty
  * array means the field's renderer takes the value.
  *
- * A value bound to state is not among the props `catalogPropIssues` checks:
+ * A value bound to state is not among the props `parseCatalogProps` checks:
  * the state holds it, first as the model wrote it and then as the user enters
  * it. Check it here instead, both when validating what the model wrote and
  * before drawing the field. Each issue is under the prop that carries the
@@ -641,21 +698,17 @@ export const catalogPropIssues = (
  *
  * @example
  * catalogValueIssues('NumberField', '2');
- * // ['NumberField.defaultValue: Invalid input: expected number, received string']
+ * // ['NumberField.defaultValue: is not a number']
  */
 export const catalogValueIssues = (type: string, value: unknown): string[] => {
   if (!isCatalogName(type)) {
     return [unknownType(type)];
   }
-  const { value: field }: AnyCatalogEntry = catalog[type];
-  if (field === undefined) {
+  const { value: held }: AnyCatalogEntry = catalog[type];
+  if (held === undefined) {
     return [`${type} is not a field: it holds no value.`];
   }
-  const parsed = field.schema.safeParse(value);
-  return parsed.success
-    ? []
-    : parsed.error.issues.map(
-        (issue) =>
-          `${type}.${field.prop}${dotted(issue.path)}: ${issue.message}`,
-      );
+  return readIssues(read(held.schema, value).issues).map(({ path, message }) =>
+    worded(type, { path: [held.prop, ...path], message }),
+  );
 };

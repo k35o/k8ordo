@@ -384,9 +384,6 @@ importers:
       shiki:
         specifier: 'catalog:'
         version: 4.6.0
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
     devDependencies:
       '@better-css-modules/cli':
         specifier: 'catalog:'
@@ -613,6 +610,9 @@ importers:
 
   examples/ui-css-modules:
     dependencies:
+      '@k8ordo/field':
+        specifier: workspace:^
+        version: link:../../packages/field
       '@k8ordo/ui':
         specifier: workspace:^
         version: link:../../packages/ui
@@ -671,6 +671,9 @@ importers:
       '@json-render/react':
         specifier: 'catalog:'
         version: 0.23.2(react@19.3.1)(zod@4.6.7)
+      '@k8ordo/field':
+        specifier: workspace:^
+        version: link:../../packages/field
       '@k8ordo/ui':
         specifier: workspace:^
         version: link:../../packages/ui
@@ -1405,9 +1408,6 @@ importers:
       web-features:
         specifier: 'catalog:'
         version: 3.51.0
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
 
 packages:
 

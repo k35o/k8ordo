@@ -15,7 +15,7 @@ import { Children, useEffect, useMemo, useRef, useState } from 'react';
 import type { FC, ReactNode } from 'react';
 
 import { heldValueIssues } from '../catalog-checks';
-import { parseCatalogProps, Unparsed } from '../catalog-props';
+import { drawableProps, Unparsed } from '../catalog-props';
 import { componentsCatalog, TO_ASSISTANT } from './catalog';
 
 type Handler = () => void;
@@ -42,7 +42,7 @@ const componentOf = (name: CatalogName): ComponentFn => {
   const eventNames = Object.keys(events);
   if (value === undefined) {
     const Element: ComponentFn = ({ props, children, on }) => {
-      const parsed = parseCatalogProps(name, props);
+      const parsed = drawableProps(name, props);
       return parsed.success ? (
         render({
           props: parsed.props,
@@ -87,7 +87,7 @@ const componentOf = (name: CatalogName): ComponentFn => {
   const FieldElement: ComponentFn = ({ props, children, bindings, on }) => {
     const binding = bindings?.[value.prop];
     const path = binding === '' ? undefined : binding;
-    const parsed = parseCatalogProps(
+    const parsed = drawableProps(
       name,
       props,
       path === undefined ? undefined : value.prop,

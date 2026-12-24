@@ -5,10 +5,10 @@ React components drawn in one visual language: soft where you touch, precise whe
 ## Install
 
 ```bash
-pnpm add @k8ordo/ui
+pnpm add @k8ordo/ui @k8ordo/field
 ```
 
-It needs React 19.3 or later. `@k8ordo/i18n` (the components' wording in the current locale), `shiki` (`@k8ordo/ui/code-block`), `streamdown` (`@k8ordo/ui/ai/response`) and `zod` (`@k8ordo/ui/catalog`) are optional, each for the entry that uses it.
+It needs React 19.3 or later, and `@k8ordo/field`, which `@k8ordo/ui/catalog` declares its props with. `@k8ordo/i18n` (the components' wording in the current locale), `shiki` (`@k8ordo/ui/code-block`) and `streamdown` (`@k8ordo/ui/ai/response`) are optional, each for the entry that uses it.
 
 Aim the bundler's CSS at the browsers the styles are written for, or Lightning CSS rewrites `light-dark()`, `:dir()` and `@scope` into rules that mean something else:
 

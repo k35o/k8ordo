@@ -9,8 +9,8 @@ import type { Spec, UIElement } from '@json-render/core';
 import { schema } from '@json-render/react/schema';
 import {
   catalog as k8ordo,
-  catalogPropIssues,
   isCatalogName,
+  parseCatalogProps,
 } from '@k8ordo/ui/catalog';
 import type {
   AnyCatalogEntry,
@@ -20,9 +20,10 @@ import type {
 import { z } from 'zod';
 
 import { heldValueIssues, withoutNulls } from '../catalog-checks';
+import { toZodObject } from '../to-zod';
 
-type JsonRenderComponent<N extends CatalogName> = {
-  props: (typeof k8ordo)[N]['props'];
+type JsonRenderComponent = {
+  props: z.ZodObject;
   description: string;
   slots?: string[];
   events?: string[];
@@ -39,7 +40,7 @@ const components = Object.fromEntries(
   Object.entries(k8ordo).map(([name, entry]) => [
     name,
     {
-      props: entry.props,
+      props: toZodObject(entry.props),
       description: describe(entry),
       ...(entry.children === true ? { slots: ['default'] } : {}),
       ...(entry.events === undefined
@@ -47,7 +48,7 @@ const components = Object.fromEntries(
         : { events: Object.keys(entry.events) }),
     },
   ]),
-) as { [N in CatalogName]: JsonRenderComponent<N> };
+) as Record<CatalogName, JsonRenderComponent>;
 
 /** The action that reports what the user did to the assistant. */
 export const TO_ASSISTANT = 'toAssistant';
@@ -151,7 +152,7 @@ const elementIssuesOf = (
   const resolved = reads.filter(
     (read) => !read.bound && read.held !== undefined && read.held !== null,
   );
-  const propIssues = catalogPropIssues(
+  const parsed = parseCatalogProps(
     type,
     withoutNulls({
       ...props,
@@ -165,7 +166,8 @@ const elementIssuesOf = (
         )
         .map(([key]) => key),
     },
-  ).map((issue) => {
+  );
+  const propIssues = (parsed.success ? [] : parsed.issues).map((issue) => {
     const read = resolved.find(({ prop }) => isAt(issue, type, prop));
     return read === undefined ? issue : `${issue} (the value ${read.from})`;
   });

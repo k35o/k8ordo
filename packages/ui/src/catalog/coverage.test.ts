@@ -177,11 +177,11 @@ const NOT_REQUIRABLE: ReadonlyMap<string, string> = new Map([
 
 const keysOf = (name: string): string[] =>
   Object.entries(catalog).flatMap(([entryName, entry]) =>
-    entryName === name ? Object.keys(entry.props.shape) : [],
+    entryName === name ? Object.keys(entry.props.fields) : [],
   );
 
 const fields = Object.entries(catalog)
-  .filter(([, entry]) => 'value' in entry || 'helpText' in entry.props.shape)
+  .filter(([, entry]) => 'value' in entry || 'helpText' in entry.props.fields)
   .map(([name]) => name);
 
 const takesRequired = (name: string): boolean =>

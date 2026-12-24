@@ -13,7 +13,7 @@ import { Fragment } from 'react';
 import type { FC, ReactNode } from 'react';
 
 import { heldValueIssues } from '../catalog-checks';
-import { parseCatalogProps, Unparsed } from '../catalog-props';
+import { drawableProps, Unparsed } from '../catalog-props';
 import { buildLibrary } from './defs';
 
 type Handler = () => void | Promise<void>;
@@ -85,7 +85,7 @@ const componentOf = (name: CatalogName): ComponentRenderer<OpenUIProps> => {
 
   const Component: ComponentRenderer<OpenUIProps> = ({ props, renderNode }) => {
     const { children = [], ...rest } = props;
-    const parsed = parseCatalogProps(
+    const parsed = drawableProps(
       name,
       Object.fromEntries(
         Object.entries(rest).filter(([key]) => !eventNames.includes(key)),

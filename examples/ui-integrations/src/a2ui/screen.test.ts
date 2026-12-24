@@ -220,7 +220,7 @@ describe('screenIssues', () => {
 
   it('データモデルの最初の値が、結んだ入力欄の受け取る型でなければ、位置を付けて返す', () => {
     expect(screenIssues(order('2'))).toStrictEqual([
-      '[quantity] NumberField.defaultValue: Invalid input: expected number, received string (the value the data model holds at "/quantity")',
+      '[quantity] NumberField.defaultValue: is not a number (the value the data model holds at "/quantity")',
     ]);
   });
 
@@ -239,7 +239,7 @@ describe('screenIssues', () => {
         [order(2)],
       ),
     ).toStrictEqual([
-      '[quantity] NumberField.defaultValue: Invalid input: expected number, received string (the value the data model holds at "/quantity")',
+      '[quantity] NumberField.defaultValue: is not a number (the value the data model holds at "/quantity")',
     ]);
   });
 
@@ -286,7 +286,7 @@ describe('screenIssues', () => {
       expect(
         screenIssues(showing(['quantity', 'note']), [ordered]),
       ).toStrictEqual([
-        '[quantity] NumberField.defaultValue: Invalid input: expected number, received string (the value the data model holds at "/qty")',
+        '[quantity] NumberField.defaultValue: is not a number (the value the data model holds at "/qty")',
       ]);
     });
   });
@@ -315,7 +315,7 @@ describe('screenIssues', () => {
         },
       }),
     ).toStrictEqual([
-      '[quantity] NumberField.defaultValue: Invalid input: expected number, received string (the value the data model holds at "/quantity")',
+      '[quantity] NumberField.defaultValue: is not a number (the value the data model holds at "/quantity")',
     ]);
   });
 

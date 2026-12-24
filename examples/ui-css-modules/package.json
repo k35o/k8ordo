@@ -12,6 +12,7 @@
     "check:write": "vp check --fix"
   },
   "dependencies": {
+    "@k8ordo/field": "workspace:^",
     "@k8ordo/ui": "workspace:^"
   },
   "devDependencies": {

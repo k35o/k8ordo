@@ -1,10 +1,10 @@
+import { toStandardSchema } from '@k8ordo/field/standard';
 import {
   catalog as k8ordo,
   catalogNames,
   catalogRules,
 } from '@k8ordo/ui/catalog';
 import type { AnyCatalogEntry, CatalogName } from '@k8ordo/ui/catalog';
-import { z } from 'zod';
 
 /** The A2UI catalog ID of `@k8ordo/ui`. A2UI needs it to be unique, not to resolve. */
 export const CATALOG_ID = 'https://ordo.k8o.me/a2ui/v1/catalog.json';
@@ -15,6 +15,7 @@ type JsonSchema = {
   description?: string;
   properties?: Record<string, JsonSchema>;
   required?: string[];
+  additionalProperties?: boolean;
 };
 
 const COMMON_TYPES = 'common_types.json#/$defs';
@@ -37,9 +38,29 @@ const dynamicTypeOf = (field: JsonSchema | undefined): string => {
   }
 };
 
+// 宣言は知らないキーを読み飛ばすので、JSON Schema にも書かない。parseCatalogProps
+// は入れ子の知らないキーを断るので、モデルに渡す文書でも閉じておく
+const closed = (schema: JsonSchema): JsonSchema => ({
+  ...schema,
+  ...(schema.items !== undefined && { items: closed(schema.items) }),
+  ...(schema.properties !== undefined && {
+    properties: Object.fromEntries(
+      Object.entries(schema.properties).map(([key, child]) => [
+        key,
+        closed(child),
+      ]),
+    ),
+    additionalProperties: false,
+  }),
+});
+
 const componentOf = (name: CatalogName) => {
   const entry: AnyCatalogEntry = k8ordo[name];
-  const json = z.toJSONSchema(entry.props, { io: 'input' }) as JsonSchema;
+  const json: JsonSchema = closed(
+    toStandardSchema(entry.props)['~standard'].jsonSchema.input({
+      target: 'draft-2020-12',
+    }),
+  );
   const properties: Record<string, unknown> = {
     component: { const: name },
     ...json.properties,

@@ -740,7 +740,12 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
       />
     )),
   // 両方のつまみが同じ name で送るので、FormData では [下側, 上側] の配列になる
-  RangeSlider: ({ props, value, setValue }) =>
+  // 値の宣言が 2 つと確かめている。型は個数を持たないので、無いときは端に置く
+  RangeSlider: ({
+    props,
+    value: [lower = props.min ?? 0, upper = props.max ?? 100],
+    setValue,
+  }) =>
     drawField(
       props,
       (wiring) => (
@@ -752,7 +757,7 @@ export const renderers: { [N in CatalogName]: Renderer<N> } = {
           name={[props.name, props.name]}
           onChange={setValue}
           step={props.step}
-          value={value}
+          value={[lower, upper]}
         />
       ),
       'group',

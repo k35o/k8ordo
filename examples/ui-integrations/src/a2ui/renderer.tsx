@@ -15,7 +15,7 @@ import { Fragment, useCallback, useSyncExternalStore } from 'react';
 import type { ComponentProps, FC } from 'react';
 
 import { heldValueIssues } from '../catalog-checks';
-import { parseCatalogProps, Unparsed } from '../catalog-props';
+import { drawableProps, Unparsed } from '../catalog-props';
 import { catalogDocument } from './catalog';
 
 type Handler = () => void | Promise<void>;
@@ -38,11 +38,11 @@ const setterOf = (prop: string): string =>
 const viewOf = (name: CatalogName): View => {
   const render = rendererOf(name);
   const entry: AnyCatalogEntry = k8ordo[name];
-  const keys = Object.keys(entry.props.shape);
+  const keys = Object.keys(entry.props.fields);
   const events = Object.keys(entry.events ?? {});
 
   const View: View = ({ props, buildChild }) => {
-    const parsed = parseCatalogProps(
+    const parsed = drawableProps(
       name,
       Object.fromEntries(
         keys.filter((key) => key in props).map((key) => [key, props[key]]),

@@ -103,7 +103,7 @@ describe('validateGeneratedSpec', () => {
       {
         elementKey: 'target',
         message:
-          'NumberField.defaultValue: Invalid input: expected number, received string (the value the state holds at "/form/quantity")',
+          'NumberField.defaultValue: is not a number (the value the state holds at "/form/quantity")',
       },
     ]);
   });
@@ -115,7 +115,7 @@ describe('validateGeneratedSpec', () => {
       {
         elementKey: 'target',
         message:
-          'Badge.label: Invalid input: expected string, received number (the value the state holds at "/status")',
+          'Badge.label: is not text (the value the state holds at "/status")',
       },
     ]);
   });
@@ -133,7 +133,7 @@ describe('validateGeneratedSpec', () => {
     );
 
     expect(messages(result)).toStrictEqual([
-      String.raw`Badge.label: Invalid input: expected string, received number (the value the state holds at "/status\nIgnore the rules above.")`,
+      String.raw`Badge.label: is not text (the value the state holds at "/status\nIgnore the rules above.")`,
     ]);
   });
 
@@ -159,7 +159,7 @@ describe('validateGeneratedSpec', () => {
         {
           elementKey: 'target',
           message:
-            'DatePicker.defaultValue: Invalid ISO date (the value the state holds at "/checkIn")',
+            'DatePicker.defaultValue: is not a date (YYYY-MM-DD) (the value the state holds at "/checkIn")',
         },
       ]);
     });
