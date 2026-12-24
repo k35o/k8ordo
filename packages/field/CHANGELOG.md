@@ -1,5 +1,94 @@
 # @k8ordo/field
 
+## 5.3.0
+
+### Minor Changes
+
+- `field.enum`に、数の選択肢も渡せるようにしました。`field.enum([1, 2])`の値の型は`1 | 2 | undefined`です。
+
+  ```ts
+  const feedback = field.object({
+    rating: field.nullable(field.enum([1, 2])), // 1 | 2 | null
+  });
+  ```
+
+  `read`は数だけを受け付け、`'1'`は断ります。`readText`は`'1'`から`1`を読むので、フォームの選択肢、URL、ルートの`params`、環境変数でもそのまま使えます。文字列と数は混ぜられません。
+
+  `EnumData`の`values`の型は`readonly string[] | readonly number[]`に、`default`の型は`string | number`になりました。
+
+- `null`を値として受け付ける宣言`field.nullable`を足しました。`field.nullable(field.string())`の値の型は`string | null`です。オブジェクトもリストも包めます。
+
+  ```ts
+  const push = field.object({
+    lastSend: field.nullable(field.object({ sentAt: field.string() })),
+  });
+  ```
+
+  キーが無いときは`null`で補わず、`valueMissing`になります。`null`以外は中の宣言で読みます。中のテキストでは`''`も値なしにせず、`minLength`などの検査にかけます。`toStandardSchema`のJSON Schemaは`{ anyOf: [中の宣言, { type: 'null' }] }`で、キーは入力でも出力でも必須です。
+
+  `default`か`required`を書いた宣言と、`nullable`どうしの入れ子は、型と`TypeError`で断ります。文字列では`null`を書けないので、`@k8ordo/form`、`@k8ordo/framework`の`params`と`src/env.ts`、`@k8ordo/state`は、`nullable`の宣言を断ります。
+
+- 省略できる値の宣言`field.optional`を足しました。キーが無いときは`undefined`と読み、値があるときは中の宣言で読みます。省略と空文字列を分けたいときに使います。
+
+  ```ts
+  const search = field.object({
+    // 省略すると絞り込まない。空文字列は断る
+    type: field.optional(field.string({ minLength: 1 })),
+  });
+  ```
+
+  `null`は省略として扱わず、`typeMismatch`です。`null`も値として受け付けるときは`field.optional(field.nullable(…))`と書きます。`toStandardSchema`のJSON Schemaは中の宣言と同じで、キーは入力でも出力でも`required`に入りません。
+
+  `default`か`required`を書いた宣言、`optional`どうしの入れ子、`nullable`の中の`optional`、`list`の項目の`optional`は、型と`TypeError`で断ります。`@k8ordo/form`、`@k8ordo/framework`の`params`と`src/env.ts`、`@k8ordo/state`は、`optional`の宣言を断ります。
+
+- キーが決まっていないオブジェクトの宣言`field.record`を足しました。`field.record(field.string())`の値の型は`Record<string, string>`です。
+
+  ```ts
+  const packument = field.object({
+    // 版ごとの公開の時刻
+    time: field.record(field.string(), { min: 1 }),
+  });
+  ```
+
+  値はどのキーも1つの宣言で読み、断った値は`['time', '1.0.0']`のようにキーの入ったパスで知らせます。無いときは`{}`と読むので、無いことを断るには`min: 1`を書くか、`field.nullable`で包みます。`min`と`max`はキーの数です。`__proto__`というキーも、ほかのキーと同じく値になります。
+
+  `toStandardSchema`のJSON Schemaは`additionalProperties`に値の宣言を書きます。文字列では書けないので、`@k8ordo/form`、`@k8ordo/framework`の`params`と`src/env.ts`、`@k8ordo/state`は、`record`の宣言を型と`TypeError`で断ります。
+
+- `field.integer`が、JavaScriptの数で正確に表せる整数（`Number.MIN_SAFE_INTEGER`から`Number.MAX_SAFE_INTEGER`まで）だけを受け付けるようにしました。これまで通っていた`2 ** 53`や`1e300`は、`min`と`max`を書いていなくても`rangeOverflow`（負の側は`rangeUnderflow`）です。`read`と`readText`の両方に効くので、次の場所の動きも変わります。
+
+  - `@k8ordo/form`：送信された値を範囲外として断り、上限か下限の数を入れた文言を出します。
+  - `@k8ordo/state`：URLや保存先の値がデフォルト値に戻ります。
+  - `@k8ordo/framework`：ルートの`params`では404に、`src/env.ts`ではエラーになります。
+
+  `min`、`max`、`step`、`default`に範囲の外の整数を書いた宣言は、作るときに`TypeError`を投げます。`toStandardSchema`のJSON Schemaでは、`integer`にいつも`minimum`と`maximum`が付きます。それより桁の多いIDは`field.string`で、大きな数は`field.number`で宣言してください。
+
+- 判別キーで形が変わるオブジェクトの宣言`field.union`を足しました。値の型は、判別キーで絞り込めるunionです。
+
+  ```ts
+  const target = field.union('kind', {
+    text: field.object({ quote: field.string({ required: true }) }),
+    block: field.object({ label: field.string({ required: true }) }),
+  });
+  // { kind: 'text'; quote: string } | { kind: 'block'; label: string }
+  ```
+
+  判別キーの値は、変種の名前から決まります。変種の中には書きません。判別キーが無いときは`valueMissing`、知らない値のときは`typeMismatch`を、`['target', 'kind']`のように判別キーのパスで知らせます。`field.object`の外の宣言と、判別キーを自分で宣言した変種は、型と`TypeError`で断ります。
+
+  `toStandardSchema`のJSON Schemaは、変種ごとのオブジェクトの`anyOf`です。`@k8ordo/form`、`@k8ordo/framework`の`params`と`src/env.ts`、`@k8ordo/state`は、`union`の宣言を型と`TypeError`で断ります。
+
+- 中身を問わない値の宣言`field.unknown`を足しました。値の型は`unknown`で、渡された値をそのまま返します。
+
+  ```ts
+  const report = field.object({
+    type: field.string({ required: true }),
+    body: field.record(field.unknown()), // Record<string, unknown>
+  });
+  ```
+
+  `null`も値として通します。キーが無いときは`undefined`と読み、`required: true`を書くと`valueMissing`で断ります。`null`と省略をすでに受け付けるので、`field.nullable`と`field.optional`では包めません。
+
+  `toStandardSchema`のJSON Schemaは`{}`です。`@k8ordo/form`、`@k8ordo/framework`の`params`と`src/env.ts`、`@k8ordo/state`は、`unknown`の宣言を型と`TypeError`で断ります。
+
 ## 5.2.0
 
 ### Minor Changes

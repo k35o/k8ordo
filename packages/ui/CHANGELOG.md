@@ -1,5 +1,7 @@
 # @k8ordo/ui
 
+## 5.3.0
+
 ## 5.2.0
 
 ### Patch Changes
