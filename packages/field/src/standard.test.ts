@@ -542,6 +542,46 @@ describe('the JSON Schema of each kind', () => {
     });
   });
 
+  it('writes an either as an anyOf of its declarations, each with its words', () => {
+    const report = field.object({
+      message: field.either(
+        [
+          field.string({ minLength: 1, description: 'One line.' }),
+          field.list(field.string(), { description: 'Several.' }),
+        ],
+        { description: 'What to say.' },
+      ),
+      cols: field.optional(
+        field.either([field.enum([1, 2]), field.enum(['auto'])]),
+      ),
+    });
+    const schema = {
+      type: 'object',
+      properties: {
+        message: {
+          anyOf: [
+            { type: 'string', minLength: 1, description: 'One line.' },
+            {
+              type: 'array',
+              items: { type: 'string' },
+              description: 'Several.',
+            },
+          ],
+          description: 'What to say.',
+        },
+        cols: {
+          anyOf: [
+            { type: 'number', enum: [1, 2] },
+            { type: 'string', enum: ['auto'] },
+          ],
+        },
+      },
+      required: ['message'],
+    };
+    expect(input(report)).toStrictEqual(schema);
+    expect(output(report)).toStrictEqual(schema);
+  });
+
   it('writes a present as the kind inside on both sides, its key required', () => {
     const report = field.object({
       type: field.present(field.string({ description: 'A kind.' })),
@@ -1082,6 +1122,41 @@ describe('the JSON Schema and validate agree', () => {
       values: [{}, { type: 'a' }, { type: '' }, { type: null }, { type: 1 }],
     },
     {
+      name: 'object of eithers',
+      declared: field.object({
+        id: field.either([field.integer(), field.string({ minLength: 2 })]),
+        cols: field.optional(
+          field.either([field.enum([1, 2]), field.enum(['auto'])]),
+        ),
+        when: field.nullable(
+          field.either([
+            field.date(),
+            field.object({ from: field.date({ required: true }) }),
+          ]),
+        ),
+        lines: field.list(field.either([field.string(), field.boolean()])),
+      }),
+      values: [
+        {},
+        { id: 1, when: null },
+        { id: 'ab', cols: 2, when: '2026-01-01', lines: ['', false] },
+        { id: 'ab', cols: 'auto', when: { from: '2026-01-01' } },
+        { id: 1.5, when: null },
+        { id: '', when: null },
+        { id: 'a', when: null },
+        { id: true, when: null },
+        { id: null, when: null },
+        { id: 1, cols: 3, when: null },
+        { id: 1, cols: 'none', when: null },
+        { id: 1, cols: null, when: null },
+        { id: 1, when: 'today' },
+        { id: 1, when: {} },
+        { id: 1, when: 1 },
+        { id: 1, when: null, lines: [1] },
+        { id: 1, when: null, lines: [null] },
+      ],
+    },
+    {
       name: 'object of presents',
       declared: field.object({
         note: field.present(field.string({ pattern: 'a*' })),
@@ -1252,6 +1327,27 @@ describe('the types', () => {
       type: string | undefined;
       note: string | null | undefined;
       range: { from: string } | undefined;
+    }>();
+  });
+
+  it('asks a caller for an either as each of its declarations does', () => {
+    const report = toStandardSchema(
+      field.object({
+        target: field.either([
+          field.string(),
+          field.object({ from: field.date() }),
+        ]),
+        id: field.optional(field.either([field.integer(), field.string()])),
+      }),
+    );
+
+    expectTypeOf<InputType<typeof report>>().branded.toEqualTypeOf<{
+      target: string | { from?: string | undefined };
+      id?: number | string | undefined;
+    }>();
+    expectTypeOf<OutputType<typeof report>>().toEqualTypeOf<{
+      target: string | { from: string | undefined };
+      id: number | string | undefined;
     }>();
   });
 

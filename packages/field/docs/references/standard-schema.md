@@ -36,7 +36,7 @@ An object with one key, `~standard`, which the library reads:
 - An issue's `message` is [`explain`](reading.md#explain)'s and its `path` is `read`'s. A declaration's `messages` are a form's, and are not used here.
 - `input` types and describes what a caller writes: a key is optional when leaving it out is accepted. `output` types and describes the value `validate` returns.
 - `null` stands for an absent value, as it does to `read`. Neither the input type nor the input schema offers it: leave the key out. In a [`nullable`](lists-and-objects.md#fieldnullable) it is a value, which both offer, and the key is required. An [`optional`](lists-and-objects.md#fieldoptional) refuses it, as its schema does.
-- A declaration's `description` is written in both schemas, at any depth: on the property of an object, the `items` of a list, the values of a record, a variant of a union, and the object, the list, the record or the union itself.
+- A declaration's `description` is written in both schemas, at any depth: on the property of an object, the `items` of a list, the values of a record, a variant of a union, a declaration of an either, and the object, the list, the record, the union or the either itself.
 - `field.file()` validates a `File`, but has no JSON Schema.
 
 ### Targets
@@ -117,6 +117,7 @@ The input schema it advertises:
 | `record`                    | `object` with the schema of its values as `additionalProperties`, `minProperties` and `maxProperties`.                                                     |
 | `nullable`                  | `anyOf` of the schema of what it wraps and `{ type: 'null' }`.                                                                                             |
 | `union`                     | `anyOf` of the `object` of each variant, whose key is an `enum` of its one name. There is no `type` beside the `anyOf`: the MCP SDK adds the one it needs. |
+| `either`                    | `anyOf` of the schema of each declaration. Text is held to its constraints, `''` included.                                                                 |
 | `unknown`                   | `{}`, which takes any value.                                                                                                                               |
 | `optional`                  | The schema of what it wraps. Its key is not in `required`.                                                                                                 |
 | `present`                   | The schema of what it wraps, held to its constraints alone: nothing is added against an empty value. Its key is in `required`.                             |
@@ -124,7 +125,7 @@ The input schema it advertises:
 
 - The input schema carries `default`, unless the field is `required` and never reads it.
 - The input's `required` lists the keys whose absence is refused, a list with a `min` and no default, and a record with a `min`, included. The output's lists the keys that always hold a value: every key but one that can read as `undefined`.
-- The output lets text that is not `required` be `''`, whatever its constraints, since that is what an absent one reads as. Text directly inside a `nullable`, an `optional` or a `present` is held to them.
+- The output lets text that is not `required` be `''`, whatever its constraints, since that is what an absent one reads as. Text directly inside a `nullable`, an `optional`, a `present` or an `either` is held to them.
 
 ## Where the two differ
 
@@ -147,7 +148,7 @@ A value the input schema takes can still be refused by `validate`:
 
 A value the input schema refuses can be taken by `validate`:
 
-- outside a `nullable`, an `optional` and a `present`, `null`, and `''` for text that is not `required` but has constraints
+- outside a `nullable`, an `optional`, a `present` and an `either`, `null`, and `''` for text that is not `required` but has constraints
 - an e-mail or a URL that RFC 5321 or RFC 3986 refuses, such as `a..b@c.d` or `https://例え.jp`, where the validator checks `format`
 - text whose `minLength` is met in UTF-16 code units alone. The output's `minLength` is halved for it
 - a multiple of a fractional `step`, such as `0.3` for `0.1`, where the validator divides without a tolerance

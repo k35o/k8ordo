@@ -106,6 +106,22 @@ export type UnionData = Described & {
   readonly variants: Readonly<Record<string, ObjectData>>;
 };
 
+export type EitherData = Described & {
+  readonly '~kind': 'either';
+  /** The declarations a value is read by, each of its own JSON type. */
+  readonly branches: ReadonlyArray<
+    | TextData
+    | NumberData
+    | BooleanData
+    | EnumData
+    | TimeData
+    | ListData
+    | ObjectData
+    | RecordData
+    | UnionData
+  >;
+};
+
 export type UnknownData = Described & {
   readonly '~kind': 'unknown';
   readonly required?: boolean;
@@ -137,7 +153,8 @@ type TypedData =
   | ListData
   | ObjectData
   | RecordData
-  | UnionData;
+  | UnionData
+  | EitherData;
 
 /** A value one place carries, as the data a declaration is. */
 export type FieldData =
@@ -161,6 +178,7 @@ export type ScalarData =
       | ObjectData
       | RecordData
       | UnionData
+      | EitherData
       | UnknownData
       | NullableData
       | OptionalData

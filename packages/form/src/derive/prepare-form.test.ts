@@ -490,6 +490,19 @@ describe('defineForm', () => {
     ).toThrow(
       /^defineForm: field "rows" is a list of unknown items, which no form can submit$/u,
     );
+    const id = field.either([field.integer(), field.string()]);
+    expect(() =>
+      // @ts-expect-error a control has one type
+      defineForm({ fields: { id } }),
+    ).toThrow(
+      /^defineForm: field "id" is an either, and a field of a form is one kind$/u,
+    );
+    expect(() =>
+      // @ts-expect-error nor does a repeated row
+      defineForm({ fields: { ids: field.list(id) } }),
+    ).toThrow(
+      /^defineForm: field "ids" is a list of eithers, which no form can submit$/u,
+    );
     const target = field.union('kind', {
       text: field.object({ quote: field.string() }),
     });

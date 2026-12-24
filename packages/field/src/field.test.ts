@@ -177,6 +177,26 @@ describe('the value types builders declare', () => {
     }>();
   });
 
+  it('types an either as the value of whichever declaration reads it', () => {
+    const declared = field.object({
+      cols: field.either([field.enum([1, 2]), field.enum(['auto'])]),
+      message: field.either([field.string(), field.list(field.string())]),
+      size: field.optional(field.either([field.integer(), field.boolean()])),
+      target: field.nullable(
+        field.either([
+          field.date(),
+          field.union('kind', { a: field.object({}) }),
+        ]),
+      ),
+    });
+    expectTypeOf<ValueOf<typeof declared>>().toEqualTypeOf<{
+      cols: 1 | 2 | 'auto';
+      message: string | string[];
+      size: number | boolean | undefined;
+      target: string | { kind: 'a' } | null;
+    }>();
+  });
+
   it('types a file, and a required one without undefined', () => {
     const slides = field.file();
     expectTypeOf<ValueOf<typeof slides>>().toEqualTypeOf<File | undefined>();
@@ -429,6 +449,110 @@ describe('what the types refuse', () => {
     },
   );
 
+  it('refuses an either of two declarations one JSON type cannot tell apart', () => {
+    // @ts-expect-error a number fits both
+    expect(() => field.either([field.integer(), field.number()])).toThrow(
+      /^field\.either: cannot tell field\.integer\(\) from field\.number\(\), since JSON holds each as a number$/u,
+    );
+    // @ts-expect-error a date is a string
+    expect(() => field.either([field.string(), field.date()])).toThrow(
+      /^field\.either: cannot tell field\.string\(\) from field\.date\(\), since JSON holds each as a string$/u,
+    );
+    expect(() =>
+      // @ts-expect-error so is a choice of strings
+      field.either([field.enum(['a']), field.boolean(), field.url()]),
+    ).toThrow(
+      /^field\.either: cannot tell field\.enum\(\) from field\.url\(\)/u,
+    );
+    expect(() =>
+      // @ts-expect-error and a choice of numbers is a number
+      field.either([field.enum([1]), field.integer()]),
+    ).toThrow(
+      /^field\.either: cannot tell field\.enum\(\) from field\.integer\(\)/u,
+    );
+    expect(() =>
+      field.either([
+        field.list(field.string()),
+        // @ts-expect-error the items do not tell two lists apart
+        field.list(field.number()),
+      ]),
+    ).toThrow(/since JSON holds each as an array$/u);
+    const object = field.object({});
+    expect(() =>
+      // @ts-expect-error a record is an object
+      field.either([object, field.record(field.string())]),
+    ).toThrow(/since JSON holds each as an object$/u);
+    expect(() =>
+      // @ts-expect-error and so is a union
+      field.either([object, field.union('kind', { a: object })]),
+    ).toThrow(/since JSON holds each as an object$/u);
+  });
+
+  it('refuses in an either what says what an absent value is', () => {
+    const flag = field.boolean();
+    expect(() =>
+      // @ts-expect-error the either refuses an absent value itself
+      field.either([field.string({ required: true }), flag]),
+    ).toThrow(
+      /^field\.either: takes no required declaration — either itself refuses an absent value$/u,
+    );
+    expect(() =>
+      // @ts-expect-error the default would never be read
+      field.either([field.string({ default: 'a' }), flag]),
+    ).toThrow(
+      /^field\.either: takes no declaration with a default, which it would never read$/u,
+    );
+    expect(() =>
+      // @ts-expect-error the either as a whole may be null
+      field.either([field.nullable(field.string()), flag]),
+    ).toThrow(
+      /^field\.either: takes no nullable declaration — write field\.nullable\(field\.either\(…\)\)$/u,
+    );
+    expect(() =>
+      // @ts-expect-error the either as a whole may be left out
+      field.either([field.optional(field.string()), flag]),
+    ).toThrow(
+      /^field\.either: takes no optional declaration — write field\.optional\(field\.either\(…\)\)$/u,
+    );
+    expect(() =>
+      // @ts-expect-error the either refuses an absent value itself
+      field.either([field.present(field.string()), flag]),
+    ).toThrow(
+      /^field\.either: takes no present declaration — either itself refuses an absent value$/u,
+    );
+    const either = field.either([field.string(), flag]);
+    // @ts-expect-error it is there already
+    expect(() => field.present(either)).toThrow(
+      /^field\.present: takes no either declaration, which refuses an absent value already$/u,
+    );
+  });
+
+  it('refuses in an either what no JSON type stands for, and fewer than two', () => {
+    const text = field.string();
+    // @ts-expect-error every value fits an unknown
+    expect(() => field.either([text, field.unknown()])).toThrow(
+      /^field\.either: takes no unknown declaration, which takes a value of every type$/u,
+    );
+    // @ts-expect-error JSON holds no file
+    expect(() => field.either([text, field.file()])).toThrow(
+      /^field\.either: takes no file declaration, which JSON does not hold$/u,
+    );
+    expect(() =>
+      // @ts-expect-error one either says it once
+      field.either([text, field.either([field.integer(), field.boolean()])]),
+    ).toThrow(
+      /^field\.either: takes no either declaration — list its declarations in this one$/u,
+    );
+    // @ts-expect-error one declaration says it alone
+    expect(() => field.either([text])).toThrow(
+      /^field\.either: needs at least two declarations$/u,
+    );
+    expect(() =>
+      // @ts-expect-error an either is refused when absent, required or not
+      field.either([text, field.boolean()], { required: true }),
+    ).toThrow(/^field\.either: takes no "required"$/u);
+  });
+
   it('refuses an optional item of a record, whose absent one is no key', () => {
     expect(() =>
       // @ts-expect-error a key that is not there has no item
@@ -528,6 +652,12 @@ describe('what the types refuse', () => {
     // @ts-expect-error a string is not any value
     const scalar: Field<unknown, ScalarData> = field.unknown();
     expect(scalar).toBeDefined();
+  });
+
+  it('leaves an either out of what a URL or a variable can spell', () => {
+    // @ts-expect-error a string has one JSON type
+    const type: ScalarData = field.either([field.string(), field.integer()]);
+    expect(type['~kind']).toBe('either');
   });
 
   it('leaves a present out of what a URL or a variable can spell', () => {

@@ -819,6 +819,110 @@ describe('an optional', () => {
   });
 });
 
+describe('an either', () => {
+  const cols = field.either([
+    field.enum([1, 2, 3]),
+    field.enum(['auto-fill', 'auto-fit']),
+  ]);
+  const message = field.either([
+    field.string({ maxLength: 3 }),
+    field.list(field.string({ maxLength: 3 }), { min: 1 }),
+  ]);
+
+  it.each([
+    { declared: cols, value: 2 },
+    { declared: cols, value: 'auto-fit' },
+    { declared: message, value: '' },
+    { declared: message, value: 'a' },
+    { declared: message, value: ['a', ''] },
+    { declared: field.either([field.boolean(), field.date()]), value: false },
+  ])('reads $value by the declaration of its type', ({ declared, value }) => {
+    expect(read(declared, value)).toStrictEqual({ value, issues: [] });
+  });
+
+  it('names every declaration in refusing a value that fits none', () => {
+    for (const given of [4, 'auto', true, [1], {}, Number.NaN]) {
+      const { value, issues } = read(cols, given);
+      expect(value).toBeUndefined();
+      expect(issues).toStrictEqual([
+        { path: [], flag: 'typeMismatch', field: cols },
+      ]);
+      expect(issues.map(explain)).toStrictEqual([
+        'is not one of 1, 2, 3 or one of "auto-fill", "auto-fit"',
+      ]);
+    }
+    expect(read(message, 1).issues.map(explain)).toStrictEqual([
+      'is not text or a list',
+    ]);
+  });
+
+  it('refuses a value of a type it takes as the declaration of that type does', () => {
+    expect(flags(read(message, 'abcd'))).toStrictEqual(['(root):tooLong']);
+    expect(flags(read(message, []))).toStrictEqual(['(root):tooFew']);
+    expect(read(message, ['a', 1, 'abcd'])).toMatchObject({
+      value: ['a'],
+      issues: [
+        { path: [1], flag: 'typeMismatch' },
+        { path: [2], flag: 'tooLong' },
+      ],
+    });
+    const target = field.either([
+      field.string({ pattern: 'a+' }),
+      field.union('kind', { a: field.object({ on: field.boolean() }) }),
+    ]);
+    expect(flags(read(target, ''))).toStrictEqual(['(root):patternMismatch']);
+    expect(flags(read(target, { kind: 'b' }))).toStrictEqual([
+      'kind:typeMismatch',
+    ]);
+    expect(flags(read(target, { kind: 'a', on: 1 }))).toStrictEqual([
+      'on:typeMismatch',
+    ]);
+  });
+
+  it('refuses an absent value, but where it is wrapped', () => {
+    const row = field.object({ message });
+    for (const absent of [{}, { message: undefined }, { message: null }]) {
+      expect(read(row, absent)).toStrictEqual({
+        value: { message: undefined },
+        issues: [{ path: ['message'], flag: 'valueMissing', field: message }],
+      });
+    }
+    expect(read(field.optional(message), undefined)).toStrictEqual({
+      value: undefined,
+      issues: [],
+    });
+    const nullable = field.nullable(message);
+    expect(read(nullable, null)).toStrictEqual({ value: null, issues: [] });
+    expect(read(nullable, 1)).toMatchObject({
+      value: null,
+      issues: [{ path: [], flag: 'typeMismatch' }],
+    });
+    expect(read(nullable, 'abcd')).toMatchObject({
+      value: null,
+      issues: [{ path: [], flag: 'tooLong' }],
+    });
+  });
+
+  it('is the item of a list or a record, which leaves out one it refuses', () => {
+    const id = field.either([field.integer(), field.string()]);
+    expect(read(field.list(id), [1, 'a', null, true, ''])).toMatchObject({
+      value: [1, 'a', ''],
+      issues: [
+        { path: [2], flag: 'typeMismatch', field: id },
+        { path: [3], flag: 'typeMismatch', field: id },
+      ],
+    });
+    expect(read(field.record(id), { a: 1, b: 'c', d: 1.5 })).toMatchObject({
+      value: { a: 1, b: 'c' },
+      issues: [{ path: ['d'], flag: 'stepMismatch' }],
+    });
+  });
+
+  it('has no string to be written as', () => {
+    expect(write(message, 'a')).toBeNull();
+  });
+});
+
 describe('a present', () => {
   it.each([
     { declared: field.string(), empty: '' },

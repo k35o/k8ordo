@@ -132,6 +132,16 @@ describe('parseParams', () => {
       ),
     ).toThrow(/^params: param "id" is a union, and a param is one string$/u);
     expect(() =>
+      parseParams(
+        [
+          field.object({
+            id: field.either([field.integer(), field.string()]),
+          }),
+        ],
+        { id: '1' },
+      ),
+    ).toThrow(/^params: param "id" is an either, and a param is one string$/u);
+    expect(() =>
       parseParams([field.object({ id: field.unknown() })], { id: '1' }),
     ).toThrow(/^params: param "id" is unknown, and a param is one string$/u);
   });

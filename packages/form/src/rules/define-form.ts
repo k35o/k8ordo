@@ -1,5 +1,6 @@
 import type {
   BooleanData,
+  EitherData,
   Field,
   FieldData,
   ListData,
@@ -27,6 +28,7 @@ type Submittable =
         | ObjectData
         | RecordData
         | UnionData
+        | EitherData
         | UnknownData
         | NullableData
         | OptionalData
@@ -39,8 +41,8 @@ type Submittable =
 
 /**
  * The fields a form takes: declarations of `@k8ordo/field`, every kind but
- * `record`, `union` and `unknown`, no `boolean` that defaults to `true` and nothing
- * `nullable`, `optional` or `present`.
+ * `record`, `union`, `either` and `unknown`, no `boolean` that defaults to `true`
+ * and nothing `nullable`, `optional` or `present`.
  */
 export type FormFieldsDeclaration = Readonly<Record<string, Submittable>>;
 

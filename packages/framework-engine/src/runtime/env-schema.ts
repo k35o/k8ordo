@@ -90,8 +90,8 @@ export const readEnv = (
         misplaced(side, name, envPrefix) ??
         (field['~kind'] === 'list'
           ? 'is a list, and a variable holds one string'
-          : field['~kind'] === 'object'
-            ? 'is an object, and a variable holds one string'
+          : field['~kind'] === 'object' || field['~kind'] === 'either'
+            ? `is an ${field['~kind']}, and a variable holds one string`
             : field['~kind'] === 'record' || field['~kind'] === 'union'
               ? `is a ${field['~kind']}, and a variable holds one string`
               : field['~kind'] === 'unknown'

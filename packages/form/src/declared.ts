@@ -1,4 +1,5 @@
 import type {
+  EitherData,
   FieldData,
   ListData,
   NullableData,
@@ -16,6 +17,7 @@ export type Control = {
     | ObjectData
     | RecordData
     | UnionData
+    | EitherData
     | UnknownData
     | NullableData
     | OptionalData
@@ -95,6 +97,8 @@ export const declaredOf = (
           refuse(name, 'is a list of records, which no form can submit');
         } else if (field.item['~kind'] === 'union') {
           refuse(name, 'is a list of unions, which no form can submit');
+        } else if (field.item['~kind'] === 'either') {
+          refuse(name, 'is a list of eithers, which no form can submit');
         } else if (field.item['~kind'] === 'unknown') {
           refuse(name, 'is a list of unknown items, which no form can submit');
         } else {
@@ -105,6 +109,8 @@ export const declaredOf = (
         refuse(name, 'is a record, and a form has no control for its keys');
       } else if (field['~kind'] === 'union') {
         refuse(name, 'is a union, and a form has one set of controls');
+      } else if (field['~kind'] === 'either') {
+        refuse(name, 'is an either, and a field of a form is one kind');
       } else if (field['~kind'] === 'unknown') {
         refuse(name, 'is unknown, and a control submits a value of some kind');
       } else if (field['~kind'] === 'nullable') {

@@ -75,7 +75,13 @@ export type InputOf<F> = F extends {
                   readonly inner: infer Inner;
                 }
               ? InputOf<Inner>
-              : Exclude<ValueOf<F>, undefined>;
+              : F extends {
+                    readonly '~kind': 'either';
+                    readonly branches: infer Branches extends
+                      readonly unknown[];
+                  }
+                ? InputOf<Branches[number]>
+                : Exclude<ValueOf<F>, undefined>;
 
 // 印の無い宣言は省ける。オブジェクトは、中のキーが全部省けるときだけ省ける
 type IsRequired<F> = F extends { readonly '~kind': 'object' }
@@ -83,7 +89,7 @@ type IsRequired<F> = F extends { readonly '~kind': 'object' }
     ? false
     : true
   : F extends
-        | { readonly '~kind': 'nullable' | 'present' | 'union' }
+        | { readonly '~kind': 'nullable' | 'present' | 'union' | 'either' }
         | { readonly required: true }
     ? true
     : false;
@@ -304,6 +310,10 @@ const constraintsOf = (
           ),
         ),
       };
+    case 'either':
+      return {
+        anyOf: field.branches.map((each) => schemaOf(each, side, path, true)),
+      };
     case 'unknown':
       return {};
     case 'nullable':
@@ -337,8 +347,9 @@ function schemaOf(
   field: FieldData,
   side: Side,
   path: readonly string[],
+  wrapped = false,
 ): JsonSchema {
-  const constraints = constraintsOf(field, side, path);
+  const constraints = constraintsOf(field, side, path, wrapped);
   const schema = {
     ...constraints,
     ...described([descriptionOf(field), constraints.description]),

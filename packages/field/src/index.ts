@@ -5,6 +5,7 @@ export type { Issue, Reading } from './read';
 export { explain } from './explain';
 export type {
   BooleanData,
+  EitherData,
   EnumData,
   Field,
   FieldData,
