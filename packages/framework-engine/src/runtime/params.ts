@@ -27,6 +27,7 @@ const unheld = (declared: FieldData): string | null => {
   if (kind === 'record' || kind === 'union') {
     return `is a ${kind}, and a param is one string`;
   }
+  if (kind === 'either') return 'is an either, and a param is one string';
   if (kind === 'unknown') return 'is unknown, and a param is one string';
   if (kind === 'nullable') return 'is nullable, and a param is never null';
   if (kind === 'optional' || kind === 'present') {

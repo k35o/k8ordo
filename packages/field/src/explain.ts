@@ -11,7 +11,7 @@ const boundOf = (field: FieldData, key: 'min' | 'max'): string => {
     : '';
 };
 
-const NAMES = {
+const NOUNS = {
   string: 'text',
   email: 'an email address',
   url: 'a URL',
@@ -30,9 +30,23 @@ const NAMES = {
   time: 'a time (HH:MM)',
   datetime: 'a date and time (YYYY-MM-DDTHH:MM)',
 } as const satisfies Record<
-  Exclude<FieldData['~kind'], 'enum' | 'nullable' | 'optional' | 'present'>,
+  Exclude<
+    FieldData['~kind'],
+    'enum' | 'either' | 'nullable' | 'optional' | 'present'
+  >,
   string
 >;
+
+const nounOf = (field: Issue['field']): string => {
+  switch (field['~kind']) {
+    case 'enum':
+      return `one of ${field.values.map((value) => JSON.stringify(value)).join(', ')}`;
+    case 'either':
+      return field.branches.map(nounOf).join(' or ');
+    default:
+      return NOUNS[field['~kind']];
+  }
+};
 
 /**
  * What a refusal means, in English for the developer reading a log, without
@@ -45,9 +59,7 @@ export const explain = ({ field, flag }: Issue): string => {
       return 'is missing';
     case 'typeMismatch':
     case 'badInput':
-      return kind === 'enum'
-        ? `is not one of ${field.values.map((value) => JSON.stringify(value)).join(', ')}`
-        : `is not ${NAMES[kind]}`;
+      return `is not ${nounOf(field)}`;
     case 'patternMismatch':
       return `does not match the pattern ${'pattern' in field ? String(field.pattern) : ''}`;
     case 'tooLong':

@@ -163,7 +163,7 @@ A `Field` whose value is the union of the variants, each with `key` as a literal
 - A union that is refused has no empty value to fall back to, and reads as `undefined`, or as what its wrapper says. A list or a record leaves it out. A refusal inside a known variant is salvaged as an object's is.
 - No string spells one: `write` gives `null`, and no state, form, route param or environment variable takes a union.
 
-A union without such a key is not offered: which shape was meant, and so what is wrong with a value that fits none, could only be guessed.
+A union without such a key is not offered: which shape was meant, and so what is wrong with a value that fits none, could only be guessed. Values of different JSON types need no key: see [`field.either`](#fieldeither).
 
 ### Errors
 
@@ -196,6 +196,80 @@ const block = field.union('tag', {
   h1: text,
   p: text,
 });
+```
+
+## `field.either`
+
+```ts
+function either<Branches extends readonly [Field, Field, ...Field[]]>(
+  branches: Branches,
+  options?: { description?: string },
+): Field<ValueOf<Branches[number]>>;
+```
+
+A value of one JSON type or another: an id that is a number or a string, a message of one line or a list of them, a count or `'auto'`.
+
+### Parameters
+
+| Name          | Type      | Description                                                                               |
+| ------------- | --------- | ----------------------------------------------------------------------------------------- |
+| `branches`    | `Field[]` | Two declarations or more, each of a JSON type of its own.                                 |
+| `description` | `string`  | What the value is, for a [JSON Schema](standard-schema.md). Each declaration has its own. |
+
+The JSON type of each kind:
+
+| JSON type | Kinds                                                                                         |
+| --------- | --------------------------------------------------------------------------------------------- |
+| string    | `string`, `email`, `url`, `tel`, `password`, `date`, `time`, `datetime`, an `enum` of strings |
+| number    | `number`, `integer`, an `enum` of numbers                                                     |
+| boolean   | `boolean`                                                                                     |
+| array     | `list`                                                                                        |
+| object    | `object`, `record`, `union`                                                                   |
+
+### Returns
+
+A `Field` whose value is that of any of the declarations. The value has no `undefined`: an absent one is refused.
+
+### Behavior
+
+- The JSON type of a value picks the declaration, and that one alone reads it. Its order among the others means nothing.
+- A value none of them takes is `typeMismatch` at the either itself, with the either as the issue's `field`, so `explain` names every choice: `is not one of 1, 2 or one of "auto"`.
+- A value of a type one of them takes is held to that one's constraints: `tooLong`, `rangeOverflow`, an item of its list at its index. `''` and `false` are values, and `''` is held to the constraints of its text as in a [`nullable`](#fieldnullable).
+- An absent value, `undefined` or `null`, is `valueMissing`. Wrap the either in a [`nullable`](#fieldnullable) or an [`optional`](#fieldoptional) to take one.
+- A refused value reads as `undefined`, or as what its wrapper says. A list or a record leaves it out. A list or an object inside is salvaged as one is anywhere.
+- No string has more than one JSON type: `write` gives `null`, and no state, form, route param or environment variable takes an either.
+
+Two shapes of an object are a [`union`](#fieldunion), and two ranges of one number are one declaration or a check of the application's own.
+
+### Errors
+
+Each is a type error as well, and a `TypeError` where the builder is called:
+
+| Message                                                                                         | When                                                               |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `field.either: cannot tell field.string() from field.date(), since JSON holds each as a string` | Two declarations of one JSON type.                                 |
+| `field.either: needs at least two declarations`                                                 | Fewer than two.                                                    |
+| `field.either: takes no declaration with a default, which it would never read`                  | A declaration has a `default`.                                     |
+| `field.either: takes no required declaration — either itself refuses an absent value`           | A declaration is `required`. For text, use `minLength: 1` instead. |
+| `field.either: takes no nullable declaration — write field.nullable(field.either(…))`           | A `nullable` or an `optional` inside.                              |
+| `field.either: takes no present declaration — either itself refuses an absent value`            | A `present` inside.                                                |
+| `field.either: takes no either declaration — list its declarations in this one`                 | An `either` inside.                                                |
+| `field.either: takes no unknown declaration, which takes a value of every type`                 | An `unknown` inside.                                               |
+| `field.either: takes no file declaration, which JSON does not hold`                             | A `file` inside.                                                   |
+
+### Example
+
+```ts
+const grid = field.object({
+  cols: field.either([field.enum([1, 2, 3]), field.enum(['auto'])]),
+  note: field.optional(
+    field.either([field.string(), field.list(field.string())]),
+  ),
+});
+// { cols: 1 | 2 | 3 | 'auto'; note: string | string[] | undefined }
+
+read(grid, { cols: 'auto', note: ['a', 'b'] }).issues; // []
+read(grid, { cols: 4 }).issues; // [{ path: ['cols'], flag: 'typeMismatch', … }]
 ```
 
 ## `field.unknown`
@@ -385,7 +459,7 @@ Each is a type error as well, and a `TypeError` where the builder is called:
 | `field.present: takes no declaration with a default, which it would never read`                  | `inner` has a `default`.                                                  |
 | `field.present: takes no required declaration — present itself refuses an absent value`          | `inner` is `required`.                                                    |
 | `field.present: takes no integer declaration, which refuses an absent value with required: true` | `inner` is a number, an `enum`, a date, a time, a `file` or an `unknown`. |
-| `field.present: takes no union declaration, which refuses an absent value already`               | `inner` is a `union` or a `nullable`.                                     |
+| `field.present: takes no union declaration, which refuses an absent value already`               | `inner` is a `union`, an `either` or a `nullable`.                        |
 | `field.present: takes no optional declaration, which reads an absent value as undefined`         | `inner` is an `optional`.                                                 |
 | `field.present: takes no present declaration`                                                    | `inner` is a `present`.                                                   |
 | `field.nullable: takes no present declaration — nullable itself refuses an absent value`         | A `present` in a `nullable`.                                              |

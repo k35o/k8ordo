@@ -1,5 +1,6 @@
 import type {
   BooleanData,
+  EitherData,
   EnumData,
   Field,
   FieldData,
@@ -22,7 +23,7 @@ import type {
   ValueOf,
   ValuesOf,
 } from './kinds';
-import { isTimeText, patternOf, read } from './read';
+import { isTimeText, jsonTypeOf, patternOf, read } from './read';
 
 // 型には required と messages を、渡されたときだけ印として残す。種類の data
 // 型のまま（required?: boolean）だと、宣言を受け取るパッケージが「required で
@@ -265,6 +266,41 @@ type PresentBuilder = <const F extends Field<unknown, PresentData['inner']>>(
   inner: F & Wrappable<F>,
 ) => Field<Item<F>, Omit<PresentData, 'inner'> & { readonly inner: F }>;
 
+type JsonTypeOf<F> = F extends { readonly '~kind': 'list' }
+  ? 'array'
+  : F extends { readonly '~kind': 'object' | 'record' | 'union' }
+    ? 'object'
+    : Item<F> extends string
+      ? 'string'
+      : Item<F> extends number
+        ? 'number'
+        : 'boolean';
+
+// 値の JSON の型が、どの宣言で読むかを決める
+type Apart<Branches, Seen = never> = Branches extends readonly [
+  infer F,
+  ...infer Rest,
+]
+  ? readonly [
+      JsonTypeOf<F> extends Seen
+        ? 'an either tells its declarations apart by their JSON type, and one before has this one'
+        : Wrappable<F>,
+      ...Apart<Rest, Seen | JsonTypeOf<F>>,
+    ]
+  : readonly [];
+
+type Branch = Field<unknown, EitherData['branches'][number]>;
+
+type EitherBuilder = <
+  const Branches extends readonly [Branch, Branch, ...Branch[]],
+>(
+  branches: Branches & Apart<Branches>,
+  options?: { readonly description?: string },
+) => Field<
+  Item<Branches[number]>,
+  Omit<EitherData, 'branches'> & { readonly branches: Branches }
+>;
+
 type FileBuilder = <
   const Required extends boolean = false,
   const Messages extends FieldMessages | undefined = undefined,
@@ -299,6 +335,7 @@ export type Builders = {
   readonly object: ObjectBuilder;
   readonly record: RecordBuilder;
   readonly union: UnionBuilder;
+  readonly either: EitherBuilder;
   readonly unknown: UnknownBuilder;
   readonly nullable: NullableBuilder;
   readonly optional: OptionalBuilder;
@@ -324,6 +361,7 @@ const OPTIONS: Readonly<Record<FieldData['~kind'], readonly string[]>> = {
   object: ['description'],
   record: ['min', 'max', 'description'],
   union: ['description'],
+  either: ['description'],
   unknown: ['required', 'description'],
   nullable: [],
   optional: [],
@@ -352,6 +390,7 @@ const SAYS = {
   nullable: 'nullable itself refuses an absent value',
   optional: 'optional reads an absent value as undefined',
   present: 'present itself refuses an absent value',
+  either: 'either itself refuses an absent value',
 } as const;
 
 const refuseMarks = (
@@ -411,6 +450,7 @@ const refuseUnfilled = (
       );
       break;
     case 'union':
+    case 'either':
     case 'nullable':
       refuse(
         `takes no ${wrapped} declaration, which refuses an absent value already`,
@@ -469,6 +509,51 @@ const refuseVariants = (
         `variant ${JSON.stringify(name)} declares ${JSON.stringify(key)}, whose value is the variant's name`,
       );
     }
+  }
+};
+
+const refuseBranches = (
+  { branches }: EitherData,
+  refuse: (problem: string) => never,
+): void => {
+  if (branches.length < 2) refuse('needs at least two declarations');
+  const seen = new Map<string, string>();
+  for (const branch of branches) {
+    const kind = kindOf(branch);
+    switch (kind) {
+      case 'nullable':
+      case 'optional':
+        refuse(
+          `takes no ${kind} declaration — write field.${kind}(field.either(…))`,
+        );
+        break;
+      case 'present':
+        refuse(`takes no present declaration — ${SAYS.either}`);
+        break;
+      case 'either':
+        refuse(
+          'takes no either declaration — list its declarations in this one',
+        );
+        break;
+      case 'unknown':
+        refuse(
+          'takes no unknown declaration, which takes a value of every type',
+        );
+        break;
+      case 'file':
+        refuse('takes no file declaration, which JSON does not hold');
+        break;
+      default:
+        refuseMarks('either', branch, refuse);
+    }
+    const type = jsonTypeOf(branch);
+    const before = seen.get(type);
+    if (before !== undefined) {
+      refuse(
+        `cannot tell field.${before}() from field.${kind}(), since JSON holds each as ${type === 'array' || type === 'object' ? 'an' : 'a'} ${type}`,
+      );
+    }
+    seen.set(type, kind);
   }
 };
 
@@ -542,6 +627,9 @@ const refuseBounds = (
       break;
     case 'union':
       refuseVariants(declared, refuse);
+      break;
+    case 'either':
+      refuseBranches(declared, refuse);
       break;
     case 'boolean':
     case 'file':
@@ -675,6 +763,15 @@ export const field: Builders = {
       '~kind': 'union',
       key,
       variants: { ...variants },
+    }),
+  either: (
+    branches: EitherData['branches'],
+    options?: Readonly<Record<string, unknown>>,
+  ): EitherData =>
+    define(options, {
+      ...options,
+      '~kind': 'either',
+      branches: [...branches],
     }),
   unknown: (options?: Readonly<Record<string, unknown>>): UnknownData =>
     define(options, { ...options, '~kind': 'unknown' }),

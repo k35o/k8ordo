@@ -1,4 +1,5 @@
 import type {
+  EitherData,
   EnumData,
   FieldData,
   Flag,
@@ -46,6 +47,29 @@ export const EMAIL =
 const FLOAT = /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][-+]?\d+)?$/u;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/u;
 export const TIME = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?$/u;
+
+type JsonType = 'string' | 'number' | 'boolean' | 'array' | 'object';
+
+/** The JSON type every value of a declaration has. */
+export const jsonTypeOf = (field: EitherData['branches'][number]): JsonType => {
+  switch (field['~kind']) {
+    case 'number':
+    case 'integer':
+      return 'number';
+    case 'boolean':
+      return 'boolean';
+    case 'enum':
+      return typeof field.values[0] === 'number' ? 'number' : 'string';
+    case 'list':
+      return 'array';
+    case 'object':
+    case 'record':
+    case 'union':
+      return 'object';
+    default:
+      return 'string';
+  }
+};
 
 const isText = (field: FieldData): field is TextData =>
   field['~kind'] === 'string' ||
@@ -168,6 +192,7 @@ export const fallbackOf = (field: FieldData): unknown => {
     case 'optional':
     case 'file':
     case 'union':
+    case 'either':
     case 'unknown':
       return undefined;
     case 'record':
@@ -198,6 +223,7 @@ const firstOf = (field: FieldData, input: unknown, source: Source): unknown =>
   field['~kind'] !== 'object' &&
   field['~kind'] !== 'record' &&
   field['~kind'] !== 'union' &&
+  field['~kind'] !== 'either' &&
   Array.isArray(input)
     ? input[0]
     : input;
@@ -286,6 +312,7 @@ const checkScalar = (
     | ObjectData
     | RecordData
     | UnionData
+    | EitherData
     | UnknownData
     | NullableData
     | OptionalData
@@ -436,6 +463,31 @@ function readAt(
   }
   const fallback = (): unknown =>
     wrapper === undefined ? fallbackOf(field) : wrapper.fallback;
+  if (field['~kind'] === 'either') {
+    if (isAbsent(field, input, source)) {
+      issues.push({ path, flag: 'valueMissing', field });
+      return fallback();
+    }
+    const type = Array.isArray(input) ? 'array' : typeof input;
+    const branch = field.branches.find((each) => jsonTypeOf(each) === type);
+    const found: Issue[] = [];
+    const value =
+      branch === undefined
+        ? fallback()
+        : readAt(branch, input, source, path, found, { fallback: fallback() });
+    // 値そのものがどの宣言にも合わないときは、選んだ 1 つでなく全部を挙げる
+    if (
+      branch === undefined ||
+      found.some(
+        (issue) => issue.flag === 'typeMismatch' && issue.path === path,
+      )
+    ) {
+      issues.push({ path, flag: 'typeMismatch', field });
+    } else {
+      issues.push(...found);
+    }
+    return value;
+  }
   if (field['~kind'] === 'object' || field['~kind'] === 'union') {
     const record = isRecord(input) ? input : {};
     if (input !== undefined && input !== null && record !== input) {
@@ -559,6 +611,7 @@ const spell = (field: FieldData, value: unknown): string | null => {
     case 'object':
     case 'record':
     case 'union':
+    case 'either':
     case 'unknown':
     case 'nullable':
     case 'optional':

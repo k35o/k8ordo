@@ -67,6 +67,14 @@ describe('defineLocalState', () => {
       /^defineLocalState: local field "open" is a record, which a state never holds$/u,
     );
     expect(() =>
+      defineLocalState('either-local', {
+        // @ts-expect-error nor an either, which has no value to start from
+        fields: { id: field.either([field.integer(), field.string()]) },
+      }),
+    ).toThrow(
+      /^defineLocalState: local field "id" is an either, which a state never holds$/u,
+    );
+    expect(() =>
       defineLocalState('union-local', {
         // @ts-expect-error nor a union, which has no value to start from
         fields: { target: field.union('kind', { a: field.object({}) }) },

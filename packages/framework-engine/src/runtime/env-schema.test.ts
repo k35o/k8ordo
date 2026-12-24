@@ -93,12 +93,13 @@ describe('readEnv', () => {
     });
   });
 
-  it('refuses a list, an object, a record, a union, an unknown, a nullable, an optional or a present, which no variable holds', () => {
+  it('refuses a list, an object, a record, a union, an either, an unknown, a nullable, an optional or a present, which no variable holds', () => {
     const server = field.object({
       HOSTS: field.list(field.string()),
       DB: field.object({ URL: field.string() }),
       LABELS: field.record(field.string()),
       TARGET: field.union('kind', { a: field.object({}) }),
+      PORT: field.either([field.integer(), field.string()]),
       ANY: field.unknown(),
       ID: field.nullable(field.string()),
       TAG: field.optional(field.string()),
@@ -111,6 +112,7 @@ describe('readEnv', () => {
         '  DB: is an object, and a variable holds one string',
         '  LABELS: is a record, and a variable holds one string',
         '  TARGET: is a union, and a variable holds one string',
+        '  PORT: is an either, and a variable holds one string',
         '  ANY: is unknown, and a variable holds one string',
         '  ID: is nullable, and a variable holds one string',
         '  TAG: is optional, and an unset variable already reads as an empty value',
