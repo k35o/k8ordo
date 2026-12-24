@@ -119,11 +119,12 @@ The input schema it advertises:
 | `union`                     | `anyOf` of the `object` of each variant, whose key is an `enum` of its one name. There is no `type` beside the `anyOf`: the MCP SDK adds the one it needs. |
 | `unknown`                   | `{}`, which takes any value.                                                                                                                               |
 | `optional`                  | The schema of what it wraps. Its key is not in `required`.                                                                                                 |
+| `present`                   | The schema of what it wraps, held to its constraints alone: nothing is added against an empty value. Its key is in `required`.                             |
 | `object`                    | `object` with `properties` and `required`. Other keys are allowed, as `read` ignores them.                                                                 |
 
 - The input schema carries `default`, unless the field is `required` and never reads it.
 - The input's `required` lists the keys whose absence is refused, a list with a `min` and no default, and a record with a `min`, included. The output's lists the keys that always hold a value: every key but one that can read as `undefined`.
-- The output lets text that is not `required` be `''`, whatever its constraints, since that is what an absent one reads as. Text directly inside a `nullable` or an `optional` is held to them.
+- The output lets text that is not `required` be `''`, whatever its constraints, since that is what an absent one reads as. Text directly inside a `nullable`, an `optional` or a `present` is held to them.
 
 ## Where the two differ
 
@@ -146,7 +147,7 @@ A value the input schema takes can still be refused by `validate`:
 
 A value the input schema refuses can be taken by `validate`:
 
-- outside a `nullable` and an `optional`, `null`, and `''` for text that is not `required` but has constraints
+- outside a `nullable`, an `optional` and a `present`, `null`, and `''` for text that is not `required` but has constraints
 - an e-mail or a URL that RFC 5321 or RFC 3986 refuses, such as `a..b@c.d` or `https://例え.jp`, where the validator checks `format`
 - text whose `minLength` is met in UTF-16 code units alone. The output's `minLength` is halved for it
 - a multiple of a fractional `step`, such as `0.3` for `0.1`, where the validator divides without a tolerance

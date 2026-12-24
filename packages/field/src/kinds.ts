@@ -121,6 +121,11 @@ export type OptionalData = {
   readonly inner: TypedData | NullableData;
 };
 
+export type PresentData = {
+  readonly '~kind': 'present';
+  readonly inner: TextData | BooleanData | ListData | ObjectData | RecordData;
+};
+
 // 包める種類。FieldData から Exclude で作ると、包む種類の定義が自分を参照する
 type TypedData =
   | TextData
@@ -135,7 +140,12 @@ type TypedData =
   | UnionData;
 
 /** A value one place carries, as the data a declaration is. */
-export type FieldData = TypedData | UnknownData | NullableData | OptionalData;
+export type FieldData =
+  | TypedData
+  | UnknownData
+  | NullableData
+  | OptionalData
+  | PresentData;
 
 /**
  * A value a URL or an environment variable can spell: one string. A
@@ -154,6 +164,7 @@ export type ScalarData =
       | UnknownData
       | NullableData
       | OptionalData
+      | PresentData
     >
   | (TextData & { readonly '~kind': Exclude<TextKind, 'password'> });
 

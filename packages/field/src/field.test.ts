@@ -160,6 +160,23 @@ describe('the value types builders declare', () => {
     }>();
   });
 
+  it('types a present as the value inside, which it leaves as it is', () => {
+    const declared = field.object({
+      note: field.present(field.string({ minLength: 1 })),
+      on: field.present(field.boolean()),
+      ids: field.present(field.list(field.integer())),
+      labels: field.present(field.record(field.string())),
+      range: field.present(field.object({ from: field.date() })),
+    });
+    expectTypeOf<ValueOf<typeof declared>>().toEqualTypeOf<{
+      note: string;
+      on: boolean;
+      ids: number[];
+      labels: Record<string, string>;
+      range: { from: string | undefined };
+    }>();
+  });
+
   it('types a file, and a required one without undefined', () => {
     const slides = field.file();
     expectTypeOf<ValueOf<typeof slides>>().toEqualTypeOf<File | undefined>();
@@ -356,6 +373,62 @@ describe('what the types refuse', () => {
     );
   });
 
+  it('refuses to make present what says already what an absent value is', () => {
+    // @ts-expect-error the default would never be read
+    expect(() => field.present(field.string({ default: 'a' }))).toThrow(
+      /^field\.present: takes no declaration with a default, which it would never read$/u,
+    );
+    // @ts-expect-error required refuses '' too, which present lets through
+    expect(() => field.present(field.string({ required: true }))).toThrow(
+      /^field\.present: takes no required declaration — present itself refuses an absent value$/u,
+    );
+    // @ts-expect-error it is there once
+    expect(() => field.present(field.present(field.string()))).toThrow(
+      /^field\.present: takes no present declaration$/u,
+    );
+    // @ts-expect-error a nullable refuses an absent value already
+    expect(() => field.present(field.nullable(field.string()))).toThrow(
+      /^field\.present: takes no nullable declaration, which refuses an absent value already$/u,
+    );
+    // @ts-expect-error an optional is for an absent value
+    expect(() => field.present(field.optional(field.string()))).toThrow(
+      /^field\.present: takes no optional declaration, which reads an absent value as undefined$/u,
+    );
+    // @ts-expect-error a nullable refuses an absent value itself
+    expect(() => field.nullable(field.present(field.string()))).toThrow(
+      /^field\.nullable: takes no present declaration — nullable itself refuses an absent value$/u,
+    );
+    // @ts-expect-error an optional reads the absent value this one refuses
+    expect(() => field.optional(field.present(field.string()))).toThrow(
+      /^field\.optional: takes no present declaration — optional reads an absent value as undefined$/u,
+    );
+    expect(() =>
+      // @ts-expect-error a union refuses an absent value already
+      field.present(field.union('kind', { a: field.object({}) })),
+    ).toThrow(
+      /^field\.present: takes no union declaration, which refuses an absent value already$/u,
+    );
+  });
+
+  it.each([
+    field.number(),
+    field.integer(),
+    field.enum(['a']),
+    field.date(),
+    field.time(),
+    field.datetime(),
+    field.file(),
+    field.unknown(),
+  ])(
+    'refuses to make present a $~kind, which has no empty value to let through',
+    (declared) => {
+      // @ts-expect-error required: true says the same of it
+      expect(() => field.present(declared)).toThrow(
+        `field.present: takes no ${declared['~kind']} declaration, which refuses an absent value with required: true`,
+      );
+    },
+  );
+
   it('refuses an optional item of a record, whose absent one is no key', () => {
     expect(() =>
       // @ts-expect-error a key that is not there has no item
@@ -455,6 +528,15 @@ describe('what the types refuse', () => {
     // @ts-expect-error a string is not any value
     const scalar: Field<unknown, ScalarData> = field.unknown();
     expect(scalar).toBeDefined();
+  });
+
+  it('leaves a present out of what a URL or a variable can spell', () => {
+    // @ts-expect-error a string is there or is absent
+    const type: ScalarData = field.present(field.string());
+    expect(type).toStrictEqual({
+      '~kind': 'present',
+      inner: { '~kind': 'string' },
+    });
   });
 
   it('leaves an optional out of what a URL or a variable can spell', () => {

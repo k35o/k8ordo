@@ -24,7 +24,7 @@ pnpm add @k8ordo/ui
 | ------------------ | ------- | -------- | ----------------------------------------------------------------------- |
 | `react`            | ≥19.3.0 | yes      | the components and hooks                                                |
 | `react-dom`        | ≥19.3.0 | yes      | portals and `useFormStatus`                                             |
-| `@k8ordo/i18n`     | ^5.3.0  | optional | the components' own wording in the current locale (Japanese without it) |
+| `@k8ordo/i18n`     | ^5.4.0  | optional | the components' own wording in the current locale (Japanese without it) |
 | `typescript`       | ≥7.0.0  | optional | the shipped type declarations                                           |
 | `@types/react`     | ≥19.3.0 | optional | the shipped type declarations                                           |
 | `@types/react-dom` | ≥19.3.0 | optional | the shipped type declarations                                           |

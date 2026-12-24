@@ -108,7 +108,7 @@ A `Field` whose value is an object of the item's value under any string, without
 
 It is a list with keys in place of indexes:
 
-- An absent record reads as `{}`. To refuse one, write `min: 1`, or wrap it in a [`nullable`](#fieldnullable), which refuses an absence and still takes `{}`.
+- An absent record reads as `{}`. To refuse one, wrap it in a [`present`](#fieldpresent), which still takes `{}`, or write `min: 1`, which refuses that too.
 - An array or a primitive is `typeMismatch` and reads as `{}`.
 - Each value is read by `item`. One with an issue is left out with its key, and its issues carry the key in `path`: `['releases', '19', 'status']`. A `null` is `typeMismatch`, unless `item` is a `nullable`.
 - After the values, `min` (`tooFew`) and `max` (`tooMany`) count the keys kept.
@@ -319,6 +319,8 @@ A `Field` whose value is the inner one or `undefined`.
 - An object or a list is left out as a whole: a `required` field inside, or a `min`, is asked for only when it is there.
 - To `readText`, `''` is absent for every kind but text, as ever. `write` gives `null`. No state, form, route param or environment variable takes an optional: each has an empty value or a default for what is left out.
 
+To refuse an absent value, and take an empty one, wrap it in a [`present`](#fieldpresent) instead.
+
 A kind that is not wrapped can be left out too. Use `optional` where that has to be told apart: `field.string()` reads an absent value as `''`, and `field.integer()` takes `null` as one.
 
 ### Errors
@@ -343,6 +345,62 @@ const reports = field.object({
 
 read(reports, {}).value; // { type: undefined, page: 1 }
 read(reports, { type: '' }).issues; // [{ path: ['type'], flag: 'tooShort', … }]
+```
+
+## `field.present`
+
+```ts
+function present<F extends Field>(inner: F): Field<ValueOf<F>>;
+```
+
+A value that has to be there and may be empty: the text of an edit, where `''` deletes what it replaces, or a list whose `[]` says there is none. Without it, `field.string()` reads an absent value as `''`, and `required: true` refuses `''` as well.
+
+### Parameters
+
+| Name    | Type    | Description                                                                                                                               |
+| ------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `inner` | `Field` | The declaration of the value. A kind that has an empty value: `string` and the other text kinds, `boolean`, `list`, `record` or `object`. |
+
+It takes no options. The bounds and the `description` are the inner declaration's.
+
+### Returns
+
+A `Field` whose value is the inner one.
+
+### Behavior
+
+- An absent value, `undefined` or `null`, is `valueMissing`. An object is refused as a whole, once, and its fields are not read.
+- Every other value is read by `inner`: `''`, `false`, `[]` and `{}` are values. As in a [`nullable`](#fieldnullable), `''` is held to the constraints of its text: it is `tooShort` for a `minLength`, and no e-mail or URL.
+- A refused value reads as the empty value of `inner`, as it does unwrapped, and its issues name `inner` as the `field`.
+- To `readText`, `''` is there for text and absent for the other kinds, as ever. `write` gives `null`. No state, form, route param or environment variable takes a present: each already has a meaning for what is left out.
+
+For a kind without an empty value, such as a number or a date, `required: true` says the same.
+
+### Errors
+
+Each is a type error as well, and a `TypeError` where the builder is called:
+
+| Message                                                                                          | When                                                                      |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `field.present: takes no declaration with a default, which it would never read`                  | `inner` has a `default`.                                                  |
+| `field.present: takes no required declaration — present itself refuses an absent value`          | `inner` is `required`.                                                    |
+| `field.present: takes no integer declaration, which refuses an absent value with required: true` | `inner` is a number, an `enum`, a date, a time, a `file` or an `unknown`. |
+| `field.present: takes no union declaration, which refuses an absent value already`               | `inner` is a `union` or a `nullable`.                                     |
+| `field.present: takes no optional declaration, which reads an absent value as undefined`         | `inner` is an `optional`.                                                 |
+| `field.present: takes no present declaration`                                                    | `inner` is a `present`.                                                   |
+| `field.nullable: takes no present declaration — nullable itself refuses an absent value`         | A `present` in a `nullable`.                                              |
+| `field.optional: takes no present declaration — optional reads an absent value as undefined`     | A `present` in an `optional`.                                             |
+
+### Example
+
+```ts
+const change = field.object({
+  before: field.string({ required: true }),
+  after: field.present(field.string()),
+});
+
+read(change, { before: 'a', after: '' }).issues; // []
+read(change, { before: 'a' }).issues; // [{ path: ['after'], flag: 'valueMissing', … }]
 ```
 
 ## `field.file`

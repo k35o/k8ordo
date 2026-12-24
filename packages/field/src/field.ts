@@ -10,6 +10,7 @@ import type {
   NumberData,
   ObjectData,
   OptionalData,
+  PresentData,
   RecordData,
   TextData,
   TextKind,
@@ -35,7 +36,7 @@ type MessagesMark<Messages> = [Messages] extends [undefined]
   ? unknown
   : { readonly messages: FieldMessages };
 
-// nullable と optional は中の default を読まないので、書いた宣言を型で拒めるように印を残す。
+// 包む種類は中の default を読まないので、書いた宣言を型で拒めるように印を残す。
 // 印に Default を書くと、object や list に渡した宣言の Default が、受け取る側の
 // 型から推論されて、書いていない default があることになる。
 // unknown だと default が「undefined かもしれない必須の値」になり、
@@ -242,7 +243,7 @@ type Wrappable<F> = F extends { readonly default: unknown }
 type NullableBuilder = <
   const F extends Field<
     unknown,
-    Exclude<FieldData, UnknownData | NullableData | OptionalData>
+    Exclude<FieldData, UnknownData | NullableData | OptionalData | PresentData>
   >,
 >(
   inner: F & Wrappable<F>,
@@ -251,7 +252,7 @@ type NullableBuilder = <
 type OptionalBuilder = <
   const F extends Field<
     unknown,
-    Exclude<FieldData, UnknownData | OptionalData>
+    Exclude<FieldData, UnknownData | OptionalData | PresentData>
   >,
 >(
   inner: F & Wrappable<F>,
@@ -259,6 +260,10 @@ type OptionalBuilder = <
   Item<F> | undefined,
   Omit<OptionalData, 'inner'> & { readonly inner: F }
 >;
+
+type PresentBuilder = <const F extends Field<unknown, PresentData['inner']>>(
+  inner: F & Wrappable<F>,
+) => Field<Item<F>, Omit<PresentData, 'inner'> & { readonly inner: F }>;
 
 type FileBuilder = <
   const Required extends boolean = false,
@@ -297,6 +302,7 @@ export type Builders = {
   readonly unknown: UnknownBuilder;
   readonly nullable: NullableBuilder;
   readonly optional: OptionalBuilder;
+  readonly present: PresentBuilder;
 };
 
 const COMMON = ['default', 'required', 'messages', 'description'];
@@ -321,6 +327,7 @@ const OPTIONS: Readonly<Record<FieldData['~kind'], readonly string[]>> = {
   unknown: ['required', 'description'],
   nullable: [],
   optional: [],
+  present: [],
 };
 
 const isCount = (value: number): boolean =>
@@ -340,6 +347,26 @@ const refuseCounts = (
 // 置けない種類を型が除いていても、型の外から来た宣言は持っていることがある
 const kindOf = (field: FieldData): FieldData['~kind'] => field['~kind'];
 
+// 包む側が、無い値をどう読むかを決める
+const SAYS = {
+  nullable: 'nullable itself refuses an absent value',
+  optional: 'optional reads an absent value as undefined',
+  present: 'present itself refuses an absent value',
+} as const;
+
+const refuseMarks = (
+  kind: keyof typeof SAYS,
+  inner: FieldData,
+  refuse: (problem: string) => never,
+): void => {
+  if ('default' in inner && inner.default !== undefined) {
+    refuse('takes no declaration with a default, which it would never read');
+  }
+  if ('required' in inner && inner.required === true) {
+    refuse(`takes no required declaration — ${SAYS[kind]}`);
+  }
+};
+
 const refuseUnread = (
   { '~kind': kind, inner }: NullableData | OptionalData,
   refuse: (problem: string) => never,
@@ -351,6 +378,9 @@ const refuseUnread = (
       'takes no optional declaration — write field.optional(field.nullable(…))',
     );
   }
+  if (wrapped === 'present') {
+    refuse(`takes no present declaration — ${SAYS[kind]}`);
+  }
   if (wrapped === 'unknown') {
     refuse(
       kind === 'nullable'
@@ -358,15 +388,44 @@ const refuseUnread = (
         : 'takes no unknown declaration, which reads an absent value as undefined already',
     );
   }
-  if ('default' in inner && inner.default !== undefined) {
-    refuse('takes no declaration with a default, which it would never read');
-  }
-  if ('required' in inner && inner.required === true) {
-    refuse(
-      kind === 'nullable'
-        ? 'takes no required declaration — nullable itself refuses an absent value'
-        : 'takes no required declaration — optional reads an absent value as undefined',
-    );
+  refuseMarks(kind, inner, refuse);
+};
+
+// 無いときに空の値と読む種類だけを包む。ほかは包まなくても無い値を断れる
+const refuseUnfilled = (
+  { inner }: PresentData,
+  refuse: (problem: string) => never,
+): void => {
+  const wrapped = kindOf(inner);
+  switch (wrapped) {
+    case 'number':
+    case 'integer':
+    case 'enum':
+    case 'date':
+    case 'time':
+    case 'datetime':
+    case 'file':
+    case 'unknown':
+      refuse(
+        `takes no ${wrapped} declaration, which refuses an absent value with required: true`,
+      );
+      break;
+    case 'union':
+    case 'nullable':
+      refuse(
+        `takes no ${wrapped} declaration, which refuses an absent value already`,
+      );
+      break;
+    case 'optional':
+      refuse(
+        'takes no optional declaration, which reads an absent value as undefined',
+      );
+      break;
+    case 'present':
+      refuse('takes no present declaration');
+      break;
+    default:
+      refuseMarks('present', inner, refuse);
   }
 };
 
@@ -492,6 +551,9 @@ const refuseBounds = (
     case 'nullable':
     case 'optional':
       refuseUnread(declared, refuse);
+      break;
+    case 'present':
+      refuseUnfilled(declared, refuse);
       break;
     default: {
       const unexpected: never = declared;
@@ -624,4 +686,8 @@ export const field: Builders = {
     inner: OptionalData['inner'],
     options?: Readonly<Record<string, unknown>>,
   ): OptionalData => define(options, { '~kind': 'optional', inner }),
+  present: (
+    inner: PresentData['inner'],
+    options?: Readonly<Record<string, unknown>>,
+  ): PresentData => define(options, { '~kind': 'present', inner }),
 } as Builders;

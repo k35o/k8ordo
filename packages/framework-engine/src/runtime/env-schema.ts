@@ -100,11 +100,14 @@ export const readEnv = (
                   ? 'is nullable, and a variable holds one string'
                   : field['~kind'] === 'optional'
                     ? 'is optional, and an unset variable already reads as an empty value'
-                    : field['~kind'] === 'file' || field['~kind'] === 'password'
-                      ? `is a ${field['~kind']}, which only a form's control is`
-                      : field.messages === undefined
-                        ? null
-                        : 'has messages — a refusal is worded for the log, in English');
+                    : field['~kind'] === 'present'
+                      ? 'is present, and an unset variable reads as an empty one — a variable that has to be set is required: true'
+                      : field['~kind'] === 'file' ||
+                          field['~kind'] === 'password'
+                        ? `is a ${field['~kind']}, which only a form's control is`
+                        : field.messages === undefined
+                          ? null
+                          : 'has messages — a refusal is worded for the log, in English');
       return reason === null ? [] : [`  ${name}: ${reason}`];
     },
   );

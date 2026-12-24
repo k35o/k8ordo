@@ -819,6 +819,106 @@ describe('an optional', () => {
   });
 });
 
+describe('a present', () => {
+  it.each([
+    { declared: field.string(), empty: '' },
+    { declared: field.boolean(), empty: false },
+    { declared: field.list(field.string()), empty: [] },
+    { declared: field.record(field.string()), empty: {} },
+  ])(
+    'takes the empty value of a $declared.~kind, and refuses an absent one',
+    ({ declared, empty }) => {
+      const row = field.object({ a: field.present(declared) });
+      expect(read(row, { a: empty })).toStrictEqual({
+        value: { a: empty },
+        issues: [],
+      });
+      for (const absent of [{}, { a: undefined }, { a: null }]) {
+        expect(read(row, absent)).toStrictEqual({
+          value: { a: empty },
+          issues: [{ path: ['a'], flag: 'valueMissing', field: declared }],
+        });
+      }
+    },
+  );
+
+  it('holds "" to the constraints of its text', () => {
+    const least = field.present(field.string({ minLength: 1 }));
+    expect(flags(read(least, ''))).toStrictEqual(['(root):tooShort']);
+    const matched = field.present(field.string({ pattern: 'a+' }));
+    expect(flags(read(matched, ''))).toStrictEqual(['(root):patternMismatch']);
+    expect(flags(read(field.present(field.url()), ''))).toStrictEqual([
+      '(root):typeMismatch',
+    ]);
+    const cleared = field.present(field.string({ pattern: 'a*' }));
+    expect(read(cleared, '')).toStrictEqual({ value: '', issues: [] });
+  });
+
+  it('counts the items of a list or a record that is there', () => {
+    const tags = field.present(field.list(field.string(), { min: 1 }));
+    expect(flags(read(tags, []))).toStrictEqual(['(root):tooFew']);
+    expect(flags(read(tags, undefined))).toStrictEqual(['(root):valueMissing']);
+    const labels = field.present(field.record(field.string(), { min: 1 }));
+    expect(flags(read(labels, {}))).toStrictEqual(['(root):tooFew']);
+  });
+
+  it('refuses an object that is not there once, and not each of its fields', () => {
+    const range = field.present(
+      field.object({
+        from: field.date({ required: true }),
+        on: field.boolean(),
+      }),
+    );
+    expect(read(range, null)).toMatchObject({
+      value: { from: undefined, on: false },
+      issues: [{ path: [], flag: 'valueMissing' }],
+    });
+    expect(flags(read(range, {}))).toStrictEqual(['from:valueMissing']);
+    expect(flags(read(range, 1))).toStrictEqual(['(root):typeMismatch']);
+  });
+
+  it('refuses a value of another type as the kind inside does', () => {
+    expect(flags(read(field.present(field.string()), 1))).toStrictEqual([
+      '(root):typeMismatch',
+    ]);
+    expect(
+      flags(read(field.present(field.list(field.string())), {})),
+    ).toStrictEqual(['(root):typeMismatch']);
+  });
+
+  it('is the item of a list or a record, and the field of a variant', () => {
+    const lines = field.list(field.present(field.string({ maxLength: 1 })));
+    expect(read(lines, ['', null, 'ab', 'a'])).toMatchObject({
+      value: ['', 'a'],
+      issues: [
+        { path: [1], flag: 'valueMissing' },
+        { path: [2], flag: 'tooLong' },
+      ],
+    });
+    const change = field.nullable(
+      field.union('kind', {
+        edit: field.object({ after: field.present(field.string()) }),
+      }),
+    );
+    expect(read(change, { kind: 'edit', after: '' })).toStrictEqual({
+      value: { kind: 'edit', after: '' },
+      issues: [],
+    });
+    expect(flags(read(change, { kind: 'edit' }))).toStrictEqual([
+      'after:valueMissing',
+    ]);
+  });
+
+  it('tells an empty string from an absent one, and has none to be written as', () => {
+    const note = field.present(field.string());
+    expect(readText(note, '')).toStrictEqual({ value: '', issues: [] });
+    expect(flags(readText(note, undefined))).toStrictEqual([
+      '(root):valueMissing',
+    ]);
+    expect(write(note, 'a')).toBeNull();
+  });
+});
+
 describe('readText', () => {
   it('reads a number only as a number input submits it', () => {
     const page = field.integer({ default: 1 });

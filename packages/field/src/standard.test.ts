@@ -542,6 +542,25 @@ describe('the JSON Schema of each kind', () => {
     });
   });
 
+  it('writes a present as the kind inside on both sides, its key required', () => {
+    const report = field.object({
+      type: field.present(field.string({ description: 'A kind.' })),
+      tags: field.present(field.list(field.string())),
+      body: field.present(field.record(field.unknown())),
+    });
+    const schema = {
+      type: 'object',
+      properties: {
+        type: { type: 'string', description: 'A kind.' },
+        tags: { type: 'array', items: { type: 'string' } },
+        body: { type: 'object', additionalProperties: {} },
+      },
+      required: ['type', 'tags', 'body'],
+    };
+    expect(input(report)).toStrictEqual(schema);
+    expect(output(report)).toStrictEqual(schema);
+  });
+
   it('writes a nullable and an optional alike in both dialects', () => {
     const { jsonSchema } = toStandardSchema(
       field.object({
@@ -1063,6 +1082,30 @@ describe('the JSON Schema and validate agree', () => {
       values: [{}, { type: 'a' }, { type: '' }, { type: null }, { type: 1 }],
     },
     {
+      name: 'object of presents',
+      declared: field.object({
+        note: field.present(field.string({ pattern: 'a*' })),
+        name: field.present(field.string({ minLength: 1 })),
+        on: field.present(field.boolean()),
+        tags: field.present(field.list(field.present(field.string()))),
+        body: field.present(field.record(field.unknown())),
+        range: field.present(field.object({ from: field.date() })),
+      }),
+      values: [
+        {},
+        { note: '', name: 'a', on: false, tags: [''], body: {}, range: {} },
+        { note: '', name: '', on: false, tags: [], body: {}, range: {} },
+        { note: 'b', name: 'a', on: false, tags: [], body: {}, range: {} },
+        { note: null, name: 'a', on: false, tags: [], body: {}, range: {} },
+        { note: '', name: 'a', on: null, tags: [], body: {}, range: {} },
+        { note: '', name: 'a', on: false, tags: null, body: {}, range: {} },
+        { note: '', name: 'a', on: false, tags: [null], body: {}, range: {} },
+        { note: '', name: 'a', on: false, tags: [], body: null, range: {} },
+        { note: '', name: 'a', on: false, tags: [], body: {}, range: null },
+        { note: '', name: 'a', on: false, tags: [], body: {} },
+      ],
+    },
+    {
       name: 'object of optionals',
       declared: field.object({
         email: field.optional(field.email()),
@@ -1209,6 +1252,27 @@ describe('the types', () => {
       type: string | undefined;
       note: string | null | undefined;
       range: { from: string } | undefined;
+    }>();
+  });
+
+  it('asks a caller for a present, which may be empty', () => {
+    const report = toStandardSchema(
+      field.object({
+        note: field.present(field.string()),
+        tags: field.present(field.list(field.string())),
+        range: field.present(field.object({ from: field.date() })),
+      }),
+    );
+
+    expectTypeOf<InputType<typeof report>>().branded.toEqualTypeOf<{
+      note: string;
+      tags: string[];
+      range: { from?: string | undefined };
+    }>();
+    expectTypeOf<OutputType<typeof report>>().toEqualTypeOf<{
+      note: string;
+      tags: string[];
+      range: { from: string | undefined };
     }>();
   });
 
