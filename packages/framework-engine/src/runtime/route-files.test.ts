@@ -60,6 +60,10 @@ describe('ParamsDeclarationFor', () => {
     const optional: ParamsDeclarationFor<'/posts/:id'> = field.object({
       id: field.optional(field.integer()),
     });
+    // @ts-expect-error a param is always there
+    const present: ParamsDeclarationFor<'/posts/:id'> = field.object({
+      id: field.present(field.string()),
+    });
     // @ts-expect-error a param is one string
     const record: ParamsDeclarationFor<'/posts/:id'> = field.object({
       id: field.record(field.integer()),
@@ -75,8 +79,9 @@ describe('ParamsDeclarationFor', () => {
       worded,
       nullable,
       optional,
+      present,
       record,
       unknown,
-    ]).toHaveLength(8);
+    ]).toHaveLength(9);
   });
 });

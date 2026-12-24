@@ -112,6 +112,11 @@ describe('parseParams', () => {
       }),
     ).toThrow(/^params: param "id" is optional, and a param is always there$/u);
     expect(() =>
+      parseParams([field.object({ id: field.present(field.string()) })], {
+        id: '1',
+      }),
+    ).toThrow(/^params: param "id" is present, and a param is always there$/u);
+    expect(() =>
       parseParams([field.object({ id: field.record(field.integer()) })], {
         id: '1',
       }),

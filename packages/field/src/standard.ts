@@ -70,7 +70,12 @@ export type InputOf<F> = F extends {
                 readonly inner: infer Inner;
               }
             ? InputOf<Inner> | undefined
-            : Exclude<ValueOf<F>, undefined>;
+            : F extends {
+                  readonly '~kind': 'present';
+                  readonly inner: infer Inner;
+                }
+              ? InputOf<Inner>
+              : Exclude<ValueOf<F>, undefined>;
 
 // 印の無い宣言は省ける。オブジェクトは、中のキーが全部省けるときだけ省ける
 type IsRequired<F> = F extends { readonly '~kind': 'object' }
@@ -78,7 +83,7 @@ type IsRequired<F> = F extends { readonly '~kind': 'object' }
     ? false
     : true
   : F extends
-        | { readonly '~kind': 'nullable' | 'union' }
+        | { readonly '~kind': 'nullable' | 'present' | 'union' }
         | { readonly required: true }
     ? true
     : false;
@@ -306,6 +311,7 @@ const constraintsOf = (
         anyOf: [constraintsOf(field.inner, side, path, true), { type: 'null' }],
       };
     case 'optional':
+    case 'present':
       return constraintsOf(field.inner, side, path, true);
     case 'file':
       throw new TypeError(
@@ -321,7 +327,9 @@ const constraintsOf = (
 };
 
 const descriptionOf = (field: FieldData): string | undefined =>
-  field['~kind'] === 'nullable' || field['~kind'] === 'optional'
+  field['~kind'] === 'nullable' ||
+  field['~kind'] === 'optional' ||
+  field['~kind'] === 'present'
     ? descriptionOf(field.inner)
     : field.description;
 
