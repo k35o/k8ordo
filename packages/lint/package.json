@@ -1,6 +1,6 @@
 {
   "name": "@k8ordo/lint",
-  "version": "5.3.0",
+  "version": "5.4.0",
   "description": "Oxlint rules for what an application writes with the @k8ordo/* packages and no type can refuse: a feature outside Baseline newly available, a path written as a string instead of href(), and text() called at module scope.",
   "keywords": [
     "baseline",

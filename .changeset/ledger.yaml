@@ -75,6 +75,10 @@
     - field-safe-integer
     - field-union
     - field-unknown
+"@k8ordo/field@5.4.0":
+  dir: packages/field
+  intents:
+    - field-present
 "@k8ordo/form@0.1.1":
   dir: packages/form
   intents:
@@ -147,6 +151,10 @@
     - field-safe-integer
     - field-union
     - field-unknown
+"@k8ordo/form@5.4.0":
+  dir: packages/form
+  intents:
+    - field-present
 "@k8ordo/framework@1.0.0":
   dir: packages/framework
   intents:
@@ -286,6 +294,10 @@
     - field-record
     - field-union
     - field-unknown
+"@k8ordo/framework@5.4.0":
+  dir: packages/framework
+  intents:
+    - field-present
 "@k8ordo/i18n@1.0.0":
   dir: packages/i18n
   intents:
@@ -538,6 +550,10 @@
     - field-record
     - field-union
     - field-unknown
+"@k8ordo/state@5.4.0":
+  dir: packages/state
+  intents:
+    - field-present
 "@k8ordo/ui@2.0.0":
   dir: packages/ui
   intents:
