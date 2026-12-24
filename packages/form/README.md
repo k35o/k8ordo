@@ -21,8 +21,8 @@ pnpm add @k8ordo/form @k8ordo/field
 
 | Package         | Version | Required | Needed for                                                         |
 | --------------- | ------- | -------- | ------------------------------------------------------------------ |
-| `@k8ordo/field` | ^5.3.0  | yes      | the declarations of a form's fields                                |
-| `@k8ordo/i18n`  | ^5.3.0  | optional | the words a form shows in the current locale (Japanese without it) |
+| `@k8ordo/field` | ^5.4.0  | yes      | the declarations of a form's fields                                |
+| `@k8ordo/i18n`  | ^5.4.0  | optional | the words a form shows in the current locale (Japanese without it) |
 | `react`         | ≥19.3.0 | yes      | `useForm` and Server Actions                                       |
 | `react-dom`     | ≥19.3.0 | yes      | rendering                                                          |
 | `typescript`    | ≥7.0.0  | optional | the shipped type declarations                                      |
