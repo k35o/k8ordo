@@ -64,7 +64,7 @@ catalog.TextField;
 //   value: {
 //     prop: 'defaultValue',
 //     initial: (props) => props.defaultValue ?? '',
-//     schema: field.present(field.string()),
+//     schema: field.string(),
 //   },
 // }
 ```

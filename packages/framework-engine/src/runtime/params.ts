@@ -30,8 +30,8 @@ const unheld = (declared: FieldData): string | null => {
   if (kind === 'either') return 'is an either, and a param is one string';
   if (kind === 'unknown') return 'is unknown, and a param is one string';
   if (kind === 'nullable') return 'is nullable, and a param is never null';
-  if (kind === 'optional' || kind === 'present') {
-    return `is ${kind}, and a param is always there`;
+  if (kind === 'optional') {
+    return 'is optional, and a param is always there';
   }
   if ('messages' in declared && declared.messages !== undefined) {
     return 'has messages — a refused param is a 404, which shows no words of its own';

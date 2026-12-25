@@ -43,16 +43,13 @@ const DATE_TIME_FORMATS: ReadonlyMap<
   unknown,
   { format: string; declared: Field }
 > = new Map([
-  ['date', { format: 'YYYY-MM-DD', declared: field.date({ required: true }) }],
-  [
-    'time',
-    { format: 'HH:MM or HH:MM:SS', declared: field.time({ required: true }) },
-  ],
+  ['date', { format: 'YYYY-MM-DD', declared: field.date() }],
+  ['time', { format: 'HH:MM or HH:MM:SS', declared: field.time() }],
   [
     'datetime-local',
     {
       format: 'YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS',
-      declared: field.datetime({ required: true }),
+      declared: field.datetime(),
     },
   ],
   [
@@ -61,7 +58,6 @@ const DATE_TIME_FORMATS: ReadonlyMap<
       format: 'YYYY-MM',
       declared: field.string({
         pattern: String.raw`\d{4}-(?:0[1-9]|1[0-2])`,
-        required: true,
       }),
     },
   ],
@@ -71,7 +67,6 @@ const DATE_TIME_FORMATS: ReadonlyMap<
       format: 'YYYY-Www',
       declared: field.string({
         pattern: String.raw`\d{4}-W(?:0[1-9]|[1-4]\d|5[0-3])`,
-        required: true,
       }),
     },
   ],

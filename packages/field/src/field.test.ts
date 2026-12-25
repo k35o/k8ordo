@@ -102,13 +102,19 @@ describe('the value types builders declare', () => {
     >();
   });
 
-  it('types an unknown as unknown, required or not', () => {
+  it('types an unknown as unknown, optional or not', () => {
     const body = field.record(field.unknown());
     expectTypeOf<ValueOf<typeof body>>().toEqualTypeOf<
       Record<string, unknown>
     >();
-    const payload = field.object({ data: field.unknown({ required: true }) });
-    expectTypeOf<ValueOf<typeof payload>>().toEqualTypeOf<{ data: unknown }>();
+    const payload = field.object({
+      data: field.unknown(),
+      note: field.optional(field.unknown()),
+    });
+    expectTypeOf<ValueOf<typeof payload>>().toEqualTypeOf<{
+      data: unknown;
+      note: unknown;
+    }>();
   });
 
   it('types an object as the values of its fields', () => {
@@ -157,23 +163,6 @@ describe('the value types builders declare', () => {
       range: { from: string | undefined } | undefined;
       note: string | null | undefined;
       size: number;
-    }>();
-  });
-
-  it('types a present as the value inside, which it leaves as it is', () => {
-    const declared = field.object({
-      note: field.present(field.string({ minLength: 1 })),
-      on: field.present(field.boolean()),
-      ids: field.present(field.list(field.integer())),
-      labels: field.present(field.record(field.string())),
-      range: field.present(field.object({ from: field.date() })),
-    });
-    expectTypeOf<ValueOf<typeof declared>>().toEqualTypeOf<{
-      note: string;
-      on: boolean;
-      ids: number[];
-      labels: Record<string, string>;
-      range: { from: string | undefined };
     }>();
   });
 
@@ -393,62 +382,6 @@ describe('what the types refuse', () => {
     );
   });
 
-  it('refuses to make present what says already what an absent value is', () => {
-    // @ts-expect-error the default would never be read
-    expect(() => field.present(field.string({ default: 'a' }))).toThrow(
-      /^field\.present: takes no declaration with a default, which it would never read$/u,
-    );
-    // @ts-expect-error required refuses '' too, which present lets through
-    expect(() => field.present(field.string({ required: true }))).toThrow(
-      /^field\.present: takes no required declaration — present itself refuses an absent value$/u,
-    );
-    // @ts-expect-error it is there once
-    expect(() => field.present(field.present(field.string()))).toThrow(
-      /^field\.present: takes no present declaration$/u,
-    );
-    // @ts-expect-error a nullable refuses an absent value already
-    expect(() => field.present(field.nullable(field.string()))).toThrow(
-      /^field\.present: takes no nullable declaration, which refuses an absent value already$/u,
-    );
-    // @ts-expect-error an optional is for an absent value
-    expect(() => field.present(field.optional(field.string()))).toThrow(
-      /^field\.present: takes no optional declaration, which reads an absent value as undefined$/u,
-    );
-    // @ts-expect-error a nullable refuses an absent value itself
-    expect(() => field.nullable(field.present(field.string()))).toThrow(
-      /^field\.nullable: takes no present declaration — nullable itself refuses an absent value$/u,
-    );
-    // @ts-expect-error an optional reads the absent value this one refuses
-    expect(() => field.optional(field.present(field.string()))).toThrow(
-      /^field\.optional: takes no present declaration — optional reads an absent value as undefined$/u,
-    );
-    expect(() =>
-      // @ts-expect-error a union refuses an absent value already
-      field.present(field.union('kind', { a: field.object({}) })),
-    ).toThrow(
-      /^field\.present: takes no union declaration, which refuses an absent value already$/u,
-    );
-  });
-
-  it.each([
-    field.number(),
-    field.integer(),
-    field.enum(['a']),
-    field.date(),
-    field.time(),
-    field.datetime(),
-    field.file(),
-    field.unknown(),
-  ])(
-    'refuses to make present a $~kind, which has no empty value to let through',
-    (declared) => {
-      // @ts-expect-error required: true says the same of it
-      expect(() => field.present(declared)).toThrow(
-        `field.present: takes no ${declared['~kind']} declaration, which refuses an absent value with required: true`,
-      );
-    },
-  );
-
   it('refuses an either of two declarations one JSON type cannot tell apart', () => {
     // @ts-expect-error a number fits both
     expect(() => field.either([field.integer(), field.number()])).toThrow(
@@ -513,17 +446,6 @@ describe('what the types refuse', () => {
       field.either([field.optional(field.string()), flag]),
     ).toThrow(
       /^field\.either: takes no optional declaration — write field\.optional\(field\.either\(…\)\)$/u,
-    );
-    expect(() =>
-      // @ts-expect-error the either refuses an absent value itself
-      field.either([field.present(field.string()), flag]),
-    ).toThrow(
-      /^field\.either: takes no present declaration — either itself refuses an absent value$/u,
-    );
-    const either = field.either([field.string(), flag]);
-    // @ts-expect-error it is there already
-    expect(() => field.present(either)).toThrow(
-      /^field\.present: takes no either declaration, which refuses an absent value already$/u,
     );
   });
 
@@ -600,21 +522,21 @@ describe('what the types refuse', () => {
     ).toThrow(/^field\.union: takes no "required"$/u);
   });
 
-  it('refuses to wrap an unknown, which takes null and an absent value already', () => {
+  it('refuses a nullable unknown, which takes null already', () => {
     // @ts-expect-error null is an unknown value
     expect(() => field.nullable(field.unknown())).toThrow(
       /^field\.nullable: takes no unknown declaration, which takes null already$/u,
     );
-    // @ts-expect-error so is an absent one
-    expect(() => field.optional(field.unknown())).toThrow(
-      /^field\.optional: takes no unknown declaration, which reads an absent value as undefined already$/u,
-    );
   });
 
-  it('refuses a default of an unknown, whose value it could not check', () => {
+  it('refuses a default and required of an unknown, which has no empty value to refuse', () => {
     // @ts-expect-error an unknown takes no default
     expect(() => field.unknown({ default: 1 })).toThrow(
       /^field\.unknown: takes no "default"$/u,
+    );
+    // @ts-expect-error an unknown is refused when absent, required or not
+    expect(() => field.unknown({ required: true })).toThrow(
+      /^field\.unknown: takes no "required"$/u,
     );
   });
 
@@ -658,15 +580,6 @@ describe('what the types refuse', () => {
     // @ts-expect-error a string has one JSON type
     const type: ScalarData = field.either([field.string(), field.integer()]);
     expect(type['~kind']).toBe('either');
-  });
-
-  it('leaves a present out of what a URL or a variable can spell', () => {
-    // @ts-expect-error a string is there or is absent
-    const type: ScalarData = field.present(field.string());
-    expect(type).toStrictEqual({
-      '~kind': 'present',
-      inner: { '~kind': 'string' },
-    });
   });
 
   it('leaves an optional out of what a URL or a variable can spell', () => {

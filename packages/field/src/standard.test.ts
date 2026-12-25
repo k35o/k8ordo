@@ -154,6 +154,32 @@ describe('validate', () => {
 });
 
 describe('the wrapper', () => {
+  it('refuses a default its own declaration refuses as a JSON value, saying where', () => {
+    const least = field.string({ default: '', minLength: 3 });
+    expect(() => toStandardSchema(least)).toThrow(
+      new TypeError(
+        'toStandardSchema: default "" is refused as a JSON value (tooShort)',
+      ),
+    );
+    for (const [declared, at] of [
+      [field.object({ note: least }), 'note'],
+      [field.list(field.object({ note: least })), '[].note'],
+      [
+        field.record(field.optional(field.object({ note: least })).inner),
+        '{}.note',
+      ],
+      [field.nullable(field.object({ note: least })), 'note'],
+      [field.union('kind', { a: field.object({ note: least }) }), 'note'],
+      [field.either([field.boolean(), field.object({ note: least })]), 'note'],
+    ] as const) {
+      expect(() => toStandardSchema(declared)).toThrow(
+        new TypeError(
+          `toStandardSchema: default "" is refused as a JSON value (tooShort) (at "${at}")`,
+        ),
+      );
+    }
+  });
+
   it('leaves the declaration as it was', () => {
     const page = field.integer({ min: 1 });
     toStandardSchema(page);
@@ -182,6 +208,7 @@ describe('the target', () => {
       $schema: dialect,
       type: 'object',
       properties: { on: { type: 'boolean' } },
+      required: ['on'],
     });
   });
 
@@ -197,7 +224,7 @@ describe('the target', () => {
 });
 
 describe('the JSON Schema of each kind', () => {
-  it('requires text of a required one, and takes "" back from an optional one', () => {
+  it('requires text of a required one, and counts what is returned in code points', () => {
     expect(input(field.string({ required: true }))).toStrictEqual({
       type: 'string',
       minLength: 1,
@@ -208,7 +235,9 @@ describe('the JSON Schema of each kind', () => {
       maxLength: 9,
     });
     expect(output(field.string({ minLength: 3, maxLength: 9 }))).toStrictEqual({
-      anyOf: [{ const: '' }, { type: 'string', minLength: 2, maxLength: 9 }],
+      type: 'string',
+      minLength: 2,
+      maxLength: 9,
     });
   });
 
@@ -439,7 +468,7 @@ describe('the JSON Schema of each kind', () => {
                 kind: { type: 'string', enum: ['block'] },
                 at: { type: 'integer', minimum: 0, maximum: 9 },
               },
-              required: ['kind'],
+              required: ['kind', 'at'],
             },
           ],
           description: 'What is commented on.',
@@ -456,10 +485,10 @@ describe('the JSON Schema of each kind', () => {
     expect(output(declared).required).toStrictEqual(['target']);
   });
 
-  it('says nothing of an unknown but its description, and asks for a required one', () => {
+  it('says nothing of an unknown but its description, and that it has to be there', () => {
     const declared = field.object({
-      body: field.unknown({ description: 'What was sent.' }),
-      id: field.unknown({ required: true }),
+      body: field.optional(field.unknown({ description: 'What was sent.' })),
+      id: field.unknown(),
     });
     for (const schema of [input(declared), output(declared)]) {
       expect(schema).toStrictEqual({
@@ -468,15 +497,6 @@ describe('the JSON Schema of each kind', () => {
         required: ['id'],
       });
     }
-  });
-
-  it('asks a caller for a record only when it has a min, and always returns one', () => {
-    const declared = field.object({
-      labels: field.record(field.string()),
-      times: field.record(field.string(), { min: 1 }),
-    });
-    expect(input(declared).required).toStrictEqual(['times']);
-    expect(output(declared).required).toStrictEqual(['labels', 'times']);
   });
 
   it('gives a nullable null beside the kind inside, which "" is no exception to', () => {
@@ -582,25 +602,6 @@ describe('the JSON Schema of each kind', () => {
     expect(output(report)).toStrictEqual(schema);
   });
 
-  it('writes a present as the kind inside on both sides, its key required', () => {
-    const report = field.object({
-      type: field.present(field.string({ description: 'A kind.' })),
-      tags: field.present(field.list(field.string())),
-      body: field.present(field.record(field.unknown())),
-    });
-    const schema = {
-      type: 'object',
-      properties: {
-        type: { type: 'string', description: 'A kind.' },
-        tags: { type: 'array', items: { type: 'string' } },
-        body: { type: 'object', additionalProperties: {} },
-      },
-      required: ['type', 'tags', 'body'],
-    };
-    expect(input(report)).toStrictEqual(schema);
-    expect(output(report)).toStrictEqual(schema);
-  });
-
   it('writes a nullable and an optional alike in both dialects', () => {
     const { jsonSchema } = toStandardSchema(
       field.object({
@@ -629,25 +630,34 @@ describe('the JSON Schema of each kind', () => {
     ).toStrictEqual(draft07);
   });
 
-  it('requires of a caller what an absence is refused for, and of a value what is always there', () => {
+  it('requires every key but an optional and, of a caller, one with a default', () => {
     const declared = field.object({
       name: field.string({ required: true }),
       note: field.string(),
       size: field.integer(),
       page: field.integer({ default: 1 }),
-      tags: field.list(field.string(), { min: 1 }),
-      nested: field.object({ on: field.boolean({ required: true }) }),
-      loose: field.object({ on: field.boolean() }),
+      tags: field.list(field.string()),
+      labels: field.record(field.string()),
+      nested: field.object({ on: field.optional(field.boolean()) }),
+      type: field.optional(field.string()),
     });
 
-    expect(input(declared).required).toStrictEqual(['name', 'tags', 'nested']);
+    expect(input(declared).required).toStrictEqual([
+      'name',
+      'note',
+      'size',
+      'tags',
+      'labels',
+      'nested',
+    ]);
     expect(output(declared).required).toStrictEqual([
       'name',
       'note',
+      'size',
       'page',
       'tags',
+      'labels',
       'nested',
-      'loose',
     ]);
   });
 
@@ -732,25 +742,6 @@ describe('a description', () => {
     },
   );
 
-  it('is written once, around the "" an optional text may be', () => {
-    expect(
-      output(field.string({ ...words, minLength: 3, maxLength: 9 })),
-    ).toStrictEqual({
-      description: 'Which one.',
-      anyOf: [{ const: '' }, { type: 'string', minLength: 2, maxLength: 9 }],
-    });
-  });
-
-  it('leaves the constraint in words on the text it holds for, not on ""', () => {
-    expect(output(field.url({ ...words, minLength: 3 }))).toStrictEqual({
-      description: 'Which one.',
-      anyOf: [
-        { const: '' },
-        { type: 'string', minLength: 2, description: 'An absolute URL.' },
-      ],
-    });
-  });
-
   it('stays on the declaration it was written on, however deep', () => {
     const declared = field.object(
       {
@@ -781,22 +772,20 @@ describe('a description', () => {
             description: 'The first day.',
           },
         },
+        required: ['from'],
         description: 'The days.',
       },
       plain: { type: 'string' },
     };
 
-    expect(input(declared)).toStrictEqual({
-      type: 'object',
-      properties,
-      description: 'A search.',
-    });
-    expect(output(declared)).toStrictEqual({
-      type: 'object',
-      properties,
-      required: ['tags', 'range', 'plain'],
-      description: 'A search.',
-    });
+    for (const schema of [input(declared), output(declared)]) {
+      expect(schema).toStrictEqual({
+        type: 'object',
+        properties,
+        required: ['tags', 'range', 'plain'],
+        description: 'A search.',
+      });
+    }
   });
 
   it('that is empty is not written', () => {
@@ -863,7 +852,6 @@ describe('the JSON Schema and validate agree', () => {
       name: 'string',
       declared: field.string(),
       values: [...TEXTS, null],
-      narrower: [null],
     },
     {
       name: 'required string',
@@ -874,7 +862,6 @@ describe('the JSON Schema and validate agree', () => {
       name: 'string with a pattern',
       declared: field.string({ pattern: 'ab|cd?' }),
       values: TEXTS,
-      narrower: [''],
     },
     {
       name: 'string with a pattern of the v flag',
@@ -887,13 +874,12 @@ describe('the JSON Schema and validate agree', () => {
       declared: field.string({ minLength: 2, maxLength: 3 }),
       values: ['', 'a', 'ab', 'abcd', '😀', '😀😀'],
       wider: ['😀😀'],
-      narrower: ['', '😀'],
+      narrower: ['😀'],
     },
     {
       name: 'email',
       declared: field.email(),
       values: ['a@b', 'a..b@c.d', '"a b"@c', 'a@[127.0.0.1]', 'a', ''],
-      narrower: [''],
     },
     {
       name: 'email with a pattern',
@@ -914,13 +900,12 @@ describe('the JSON Schema and validate agree', () => {
       name: 'url',
       declared: field.url(),
       values: ['https://a.b', 'https://例え.jp', ' http://a ', '/a', ''],
-      wider: ['/a'],
+      wider: ['/a', ''],
     },
     {
       name: 'number',
       declared: field.number({ min: 0, max: 10 }),
       values: [...NUMBERS, null],
-      narrower: [null],
     },
     {
       name: 'number with a step',
@@ -1060,6 +1045,7 @@ describe('the JSON Schema and validate agree', () => {
       }),
       values: [
         { times: { a: 'ab' } },
+        { times: { a: 'ab' }, counts: {} },
         { times: { a: '' } },
         { times: { a: 'a' } },
         { times: { a: null } },
@@ -1071,7 +1057,6 @@ describe('the JSON Schema and validate agree', () => {
         { times: { a: 'ab' }, counts: { a: '1' } },
         { times: { a: 'ab' }, counts: null },
       ],
-      narrower: [{ times: { a: '' } }, { times: { a: 'ab' }, counts: null }],
     },
     {
       name: 'union',
@@ -1086,6 +1071,8 @@ describe('the JSON Schema and validate agree', () => {
       }),
       values: [
         { target: { kind: 'text', quote: 'a' } },
+        { target: { kind: 'text', quote: 'a' }, rest: [] },
+        { target: { kind: 'text' }, rest: [] },
         { target: { kind: 'text' } },
         { target: { kind: 'text', label: 'ab' } },
         { target: { kind: 'block', label: 'ab', quote: 1 } },
@@ -1103,9 +1090,9 @@ describe('the JSON Schema and validate agree', () => {
     {
       name: 'unknown',
       declared: field.object({
-        body: field.record(field.unknown()),
-        id: field.unknown({ required: true }),
-        rest: field.list(field.unknown()),
+        body: field.optional(field.record(field.unknown())),
+        id: field.unknown(),
+        rest: field.optional(field.list(field.unknown())),
       }),
       values: [
         { id: null },
@@ -1134,7 +1121,9 @@ describe('the JSON Schema and validate agree', () => {
             field.object({ from: field.date({ required: true }) }),
           ]),
         ),
-        lines: field.list(field.either([field.string(), field.boolean()])),
+        lines: field.optional(
+          field.list(field.either([field.string(), field.boolean()])),
+        ),
       }),
       values: [
         {},
@@ -1157,14 +1146,14 @@ describe('the JSON Schema and validate agree', () => {
       ],
     },
     {
-      name: 'object of presents',
+      name: 'object of kinds with an empty value',
       declared: field.object({
-        note: field.present(field.string({ pattern: 'a*' })),
-        name: field.present(field.string({ minLength: 1 })),
-        on: field.present(field.boolean()),
-        tags: field.present(field.list(field.present(field.string()))),
-        body: field.present(field.record(field.unknown())),
-        range: field.present(field.object({ from: field.date() })),
+        note: field.string({ pattern: 'a*' }),
+        name: field.string({ minLength: 1 }),
+        on: field.boolean(),
+        tags: field.list(field.string()),
+        body: field.record(field.unknown()),
+        range: field.object({ from: field.optional(field.date()) }),
       }),
       values: [
         {},
@@ -1205,10 +1194,10 @@ describe('the JSON Schema and validate agree', () => {
     {
       name: 'object',
       declared: field.object({
-        id: field.integer({ required: true }),
-        email: field.email(),
-        when: field.date(),
-        nested: field.object({ on: field.boolean() }),
+        id: field.integer(),
+        email: field.optional(field.email()),
+        when: field.date({ default: '2026-01-01' }),
+        nested: field.optional(field.object({ on: field.boolean() })),
       }),
       values: [
         { id: 1 },
@@ -1216,11 +1205,12 @@ describe('the JSON Schema and validate agree', () => {
         { id: '1' },
         { id: 1, email: 'a@b', when: '2026-01-01', extra: 1 },
         { id: 1, nested: { on: 1 } },
+        { id: 1, nested: {} },
         { id: 1, nested: null },
+        { id: 1, when: null },
         [],
         null,
       ],
-      narrower: [{ id: 1, nested: null }],
     },
   ];
 
@@ -1280,30 +1270,30 @@ describe('the types', () => {
         q: field.string({ required: true }),
         page: field.integer({ default: 1 }),
         size: field.integer(),
-        sort: field.enum(['new', 'old'], { required: true }),
+        sort: field.enum(['new', 'old']),
+        day: field.date(),
         tags: field.list(field.enum(['a', 'b'])),
-        nested: field.object({ on: field.boolean({ required: true }) }),
-        loose: field.object({ on: field.boolean() }),
+        nested: field.object({ on: field.optional(field.boolean()) }),
       }),
     );
 
     expectTypeOf<InputType<typeof search>>().branded.toEqualTypeOf<{
       q: string;
-      sort: 'new' | 'old';
-      nested: { on: boolean };
       page?: number | undefined;
-      size?: number | undefined;
-      tags?: Array<'a' | 'b'> | undefined;
-      loose?: { on?: boolean | undefined } | undefined;
+      size: number;
+      sort: 'new' | 'old';
+      day: string;
+      tags: Array<'a' | 'b'>;
+      nested: { on?: boolean | undefined };
     }>();
     expectTypeOf<OutputType<typeof search>>().toEqualTypeOf<{
       q: string;
       page: number;
-      size: number | undefined;
+      size: number;
       sort: 'new' | 'old';
+      day: string;
       tags: Array<'a' | 'b'>;
-      nested: { on: boolean };
-      loose: { on: boolean };
+      nested: { on: boolean | undefined };
     }>();
   });
 
@@ -1312,9 +1302,7 @@ describe('the types', () => {
       field.object({
         type: field.optional(field.string({ minLength: 1 })),
         note: field.optional(field.nullable(field.string())),
-        range: field.optional(
-          field.object({ from: field.date({ required: true }) }),
-        ),
+        range: field.optional(field.object({ from: field.date() })),
       }),
     );
 
@@ -1342,33 +1330,12 @@ describe('the types', () => {
     );
 
     expectTypeOf<InputType<typeof report>>().branded.toEqualTypeOf<{
-      target: string | { from?: string | undefined };
+      target: string | { from: string };
       id?: number | string | undefined;
     }>();
     expectTypeOf<OutputType<typeof report>>().toEqualTypeOf<{
-      target: string | { from: string | undefined };
+      target: string | { from: string };
       id: number | string | undefined;
-    }>();
-  });
-
-  it('asks a caller for a present, which may be empty', () => {
-    const report = toStandardSchema(
-      field.object({
-        note: field.present(field.string()),
-        tags: field.present(field.list(field.string())),
-        range: field.present(field.object({ from: field.date() })),
-      }),
-    );
-
-    expectTypeOf<InputType<typeof report>>().branded.toEqualTypeOf<{
-      note: string;
-      tags: string[];
-      range: { from?: string | undefined };
-    }>();
-    expectTypeOf<OutputType<typeof report>>().toEqualTypeOf<{
-      note: string;
-      tags: string[];
-      range: { from: string | undefined };
     }>();
   });
 
@@ -1377,8 +1344,8 @@ describe('the types', () => {
       field.object({
         target: field.union('kind', {
           text: field.object({
-            quote: field.string({ required: true }),
-            at: field.integer(),
+            quote: field.string(),
+            at: field.optional(field.integer()),
           }),
           block: field.object({ label: field.string() }),
         }),
@@ -1393,7 +1360,7 @@ describe('the types', () => {
     }>();
     expectTypeOf<Extract<Target, { kind: 'block' }>>().branded.toEqualTypeOf<{
       kind: 'block';
-      label?: string | undefined;
+      label: string;
     }>();
     expectTypeOf<OutputType<typeof comment>>().toEqualTypeOf<{
       target:
@@ -1402,11 +1369,11 @@ describe('the types', () => {
     }>();
   });
 
-  it('asks a caller for a required unknown alone', () => {
+  it('asks a caller for an unknown that is not optional', () => {
     const report = toStandardSchema(
       field.object({
-        body: field.unknown(),
-        id: field.unknown({ required: true }),
+        body: field.optional(field.unknown()),
+        id: field.unknown(),
       }),
     );
 
@@ -1420,31 +1387,23 @@ describe('the types', () => {
     }>();
   });
 
-  it('lets a caller leave out a record, and a key of the objects in it', () => {
+  it('asks a caller for a record, and the keys of the objects in it', () => {
     const list = toStandardSchema(
       field.object({
         browsers: field.record(
           field.object({
-            name: field.string({ required: true }),
-            note: field.string(),
+            name: field.string(),
+            note: field.optional(field.string()),
           }),
         ),
       }),
     );
 
-    type Input = InputType<typeof list>;
-    const nothing: Input = {};
-    expect(list['~standard'].validate(nothing)).toStrictEqual({
-      value: { browsers: {} },
-    });
     expectTypeOf<
-      NonNullable<Input['browsers']>[string]
-    >().branded.toEqualTypeOf<{
-      name: string;
-      note?: string | undefined;
-    }>();
+      InputType<typeof list>['browsers'][string]
+    >().branded.toEqualTypeOf<{ name: string; note?: string | undefined }>();
     expectTypeOf<OutputType<typeof list>>().toEqualTypeOf<{
-      browsers: Record<string, { name: string; note: string }>;
+      browsers: Record<string, { name: string; note: string | undefined }>;
     }>();
   });
 
@@ -1459,12 +1418,12 @@ describe('the types', () => {
 
     expectTypeOf<InputType<typeof row>>().branded.toEqualTypeOf<{
       note: string | null;
-      last: { at?: string | undefined } | null;
-      ids?: Array<number | null> | undefined;
+      last: { at: string } | null;
+      ids: Array<number | null>;
     }>();
     expectTypeOf<OutputType<typeof row>>().toEqualTypeOf<{
       note: string | null;
-      last: { at: string | undefined } | null;
+      last: { at: string } | null;
       ids: Array<number | null>;
     }>();
   });

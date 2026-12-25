@@ -1,4 +1,4 @@
-import { field, read } from '@k8ordo/field';
+import { field, salvage } from '@k8ordo/field';
 import type { FieldData } from '@k8ordo/field';
 
 import { refuseUnheld } from '../fields';
@@ -22,7 +22,7 @@ export const createStoredCodec = (
   }
   const object: FieldData = field.object(fields);
   const parse = (stored: unknown): StateValues =>
-    read(object, stored).value as StateValues;
+    salvage(object, stored) as StateValues;
   return {
     keys: Object.keys(fields),
     defaults: parse(undefined),

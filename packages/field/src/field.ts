@@ -11,7 +11,6 @@ import type {
   NumberData,
   ObjectData,
   OptionalData,
-  PresentData,
   RecordData,
   TextData,
   TextKind,
@@ -23,7 +22,7 @@ import type {
   ValueOf,
   ValuesOf,
 } from './kinds';
-import { isTimeText, jsonTypeOf, patternOf, read } from './read';
+import { isTimeText, jsonTypeOf, patternOf, readStored } from './read';
 
 // 型には required と messages を、渡されたときだけ印として残す。種類の data
 // 型のまま（required?: boolean）だと、宣言を受け取るパッケージが「required で
@@ -229,10 +228,9 @@ type UnionBuilder = <
   }
 >;
 
-type UnknownBuilder = <const Required extends boolean = false>(options?: {
-  readonly required?: Required;
+type UnknownBuilder = (options?: {
   readonly description?: string;
-}) => Field<unknown, Omit<UnknownData, 'required'> & RequiredMark<Required>>;
+}) => Field<unknown, UnknownData>;
 
 // 包んだ中の default は読まれず、required は包む側が決める
 type Wrappable<F> = F extends { readonly default: unknown }
@@ -244,27 +242,20 @@ type Wrappable<F> = F extends { readonly default: unknown }
 type NullableBuilder = <
   const F extends Field<
     unknown,
-    Exclude<FieldData, UnknownData | NullableData | OptionalData | PresentData>
+    Exclude<FieldData, UnknownData | NullableData | OptionalData>
   >,
 >(
   inner: F & Wrappable<F>,
 ) => Field<Item<F> | null, Omit<NullableData, 'inner'> & { readonly inner: F }>;
 
 type OptionalBuilder = <
-  const F extends Field<
-    unknown,
-    Exclude<FieldData, UnknownData | OptionalData | PresentData>
-  >,
+  const F extends Field<unknown, Exclude<FieldData, OptionalData>>,
 >(
   inner: F & Wrappable<F>,
 ) => Field<
   Item<F> | undefined,
   Omit<OptionalData, 'inner'> & { readonly inner: F }
 >;
-
-type PresentBuilder = <const F extends Field<unknown, PresentData['inner']>>(
-  inner: F & Wrappable<F>,
-) => Field<Item<F>, Omit<PresentData, 'inner'> & { readonly inner: F }>;
 
 type JsonTypeOf<F> = F extends { readonly '~kind': 'list' }
   ? 'array'
@@ -339,7 +330,6 @@ export type Builders = {
   readonly unknown: UnknownBuilder;
   readonly nullable: NullableBuilder;
   readonly optional: OptionalBuilder;
-  readonly present: PresentBuilder;
 };
 
 const COMMON = ['default', 'required', 'messages', 'description'];
@@ -362,10 +352,9 @@ const OPTIONS: Readonly<Record<FieldData['~kind'], readonly string[]>> = {
   record: ['min', 'max', 'description'],
   union: ['description'],
   either: ['description'],
-  unknown: ['required', 'description'],
+  unknown: ['description'],
   nullable: [],
   optional: [],
-  present: [],
 };
 
 const isCount = (value: number): boolean =>
@@ -389,7 +378,6 @@ const kindOf = (field: FieldData): FieldData['~kind'] => field['~kind'];
 const SAYS = {
   nullable: 'nullable itself refuses an absent value',
   optional: 'optional reads an absent value as undefined',
-  present: 'present itself refuses an absent value',
   either: 'either itself refuses an absent value',
 } as const;
 
@@ -417,56 +405,10 @@ const refuseUnread = (
       'takes no optional declaration — write field.optional(field.nullable(…))',
     );
   }
-  if (wrapped === 'present') {
-    refuse(`takes no present declaration — ${SAYS[kind]}`);
-  }
-  if (wrapped === 'unknown') {
-    refuse(
-      kind === 'nullable'
-        ? 'takes no unknown declaration, which takes null already'
-        : 'takes no unknown declaration, which reads an absent value as undefined already',
-    );
+  if (wrapped === 'unknown' && kind === 'nullable') {
+    refuse('takes no unknown declaration, which takes null already');
   }
   refuseMarks(kind, inner, refuse);
-};
-
-// 無いときに空の値と読む種類だけを包む。ほかは包まなくても無い値を断れる
-const refuseUnfilled = (
-  { inner }: PresentData,
-  refuse: (problem: string) => never,
-): void => {
-  const wrapped = kindOf(inner);
-  switch (wrapped) {
-    case 'number':
-    case 'integer':
-    case 'enum':
-    case 'date':
-    case 'time':
-    case 'datetime':
-    case 'file':
-    case 'unknown':
-      refuse(
-        `takes no ${wrapped} declaration, which refuses an absent value with required: true`,
-      );
-      break;
-    case 'union':
-    case 'either':
-    case 'nullable':
-      refuse(
-        `takes no ${wrapped} declaration, which refuses an absent value already`,
-      );
-      break;
-    case 'optional':
-      refuse(
-        'takes no optional declaration, which reads an absent value as undefined',
-      );
-      break;
-    case 'present':
-      refuse('takes no present declaration');
-      break;
-    default:
-      refuseMarks('present', inner, refuse);
-  }
 };
 
 const refuseChoices = (
@@ -526,9 +468,6 @@ const refuseBranches = (
         refuse(
           `takes no ${kind} declaration — write field.${kind}(field.either(…))`,
         );
-        break;
-      case 'present':
-        refuse(`takes no present declaration — ${SAYS.either}`);
         break;
       case 'either':
         refuse(
@@ -640,9 +579,6 @@ const refuseBounds = (
     case 'optional':
       refuseUnread(declared, refuse);
       break;
-    case 'present':
-      refuseUnfilled(declared, refuse);
-      break;
     default: {
       const unexpected: never = declared;
       throw new TypeError(`field: unknown kind ${JSON.stringify(unexpected)}`);
@@ -683,7 +619,10 @@ const define = <Data extends FieldData>(
     }
   }
   if ('default' in data && data.default !== undefined) {
-    const { issues } = read({ ...data, default: undefined }, data.default);
+    const { issues } = readStored(
+      { ...data, default: undefined },
+      data.default,
+    );
     if (issues[0] !== undefined) {
       refuse(
         `default ${JSON.stringify(data.default)} is refused by its own constraints (${issues[0].flag})`,
@@ -783,8 +722,4 @@ export const field: Builders = {
     inner: OptionalData['inner'],
     options?: Readonly<Record<string, unknown>>,
   ): OptionalData => define(options, { '~kind': 'optional', inner }),
-  present: (
-    inner: PresentData['inner'],
-    options?: Readonly<Record<string, unknown>>,
-  ): PresentData => define(options, { '~kind': 'present', inner }),
 } as Builders;

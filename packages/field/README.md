@@ -30,7 +30,7 @@ It is installed beside the package that takes the declarations, such as `pnpm ad
 ## Quick Start
 
 ```ts
-import { field, read } from '@k8ordo/field';
+import { field, readText } from '@k8ordo/field';
 import type { ValuesOf } from '@k8ordo/field';
 
 export const filter = {
@@ -42,13 +42,13 @@ export const filter = {
 export type Filter = ValuesOf<typeof filter>;
 // { q: string; page: number; sort: 'new' | 'old' }
 
-read(filter.page, 'abc');
+readText(filter.page, 'abc');
 // { value: 1, issues: [{ path: [], flag: 'badInput', field: … }] }
 ```
 
-Hand `filter` to `definePageState('list', { url: filter })`, `defineForm({ fields: … })` or a route's `params`, and each reads it as `read` does.
+Hand `filter` to `definePageState('list', { url: filter })`, `defineForm({ fields: … })` or a route's `params`, and each reads it as `readText` does.
 
-A library that takes a [Standard Schema](https://standardschema.dev) — a tool of the MCP TypeScript SDK or the AI SDK, a validator of Hono — is handed the same declaration, JSON Schema included:
+A library that takes a [Standard Schema](https://standardschema.dev) — a tool of the MCP TypeScript SDK or the AI SDK, a validator of Hono — is handed the same declaration, JSON Schema included. There a value is JSON, and a key that is neither `optional` nor has a `default` has to be sent:
 
 ```ts
 import { toStandardSchema } from '@k8ordo/field/standard';

@@ -146,7 +146,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? 1,
-      schema: field.number({ required: true }),
+      schema: field.number(),
     },
   }),
   Stepper: entry({
@@ -270,7 +270,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
-      schema: field.present(field.string()),
+      schema: field.string(),
     },
   }),
   Textarea: entry({
@@ -279,7 +279,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
-      schema: field.present(field.string()),
+      schema: field.string(),
     },
   }),
   PasswordInput: entry({
@@ -288,7 +288,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
-      schema: field.present(field.string()),
+      schema: field.string(),
     },
   }),
   NumberField: entry({
@@ -306,7 +306,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? props.min ?? 0,
-      schema: field.number({ required: true }),
+      schema: field.number(),
     },
   }),
   RangeSlider: entry({
@@ -317,9 +317,7 @@ export const catalog = {
       prop: 'defaultValue',
       initial: (props): number[] =>
         props.defaultValue ?? [props.min ?? 0, props.max ?? 100],
-      schema: field.present(
-        field.list(field.number({ required: true }), { min: 2, max: 2 }),
-      ),
+      schema: field.list(field.number(), { min: 2, max: 2 }),
     },
   }),
   DatePicker: entry({
@@ -329,7 +327,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
-      schema: field.present(field.string()),
+      schema: field.string(),
     },
   }),
   Calendar: entry({
@@ -339,7 +337,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
-      schema: field.present(field.string()),
+      schema: field.string(),
     },
   }),
   ColorPicker: entry({
@@ -349,7 +347,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
-      schema: field.present(field.string()),
+      schema: field.string(),
     },
   }),
   Combobox: entry({
@@ -359,7 +357,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
-      schema: field.present(field.string()),
+      schema: field.string(),
     },
   }),
   Checkbox: entry({
@@ -368,7 +366,7 @@ export const catalog = {
     value: {
       prop: 'defaultChecked',
       initial: (props) => props.defaultChecked ?? false,
-      schema: field.present(field.boolean()),
+      schema: field.boolean(),
     },
   }),
   Switch: entry({
@@ -377,7 +375,7 @@ export const catalog = {
     value: {
       prop: 'defaultChecked',
       initial: (props) => props.defaultChecked ?? false,
-      schema: field.present(field.boolean()),
+      schema: field.boolean(),
     },
   }),
   Select: entry({
@@ -391,7 +389,7 @@ export const catalog = {
         (props.placeholder === undefined
           ? (props.options[0]?.value ?? '')
           : ''),
-      schema: field.present(field.string()),
+      schema: field.string(),
     },
   }),
   Radio: entry({
@@ -401,7 +399,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
-      schema: field.present(field.string()),
+      schema: field.string(),
     },
   }),
   RadioCard: entry({
@@ -411,7 +409,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props) => props.defaultValue ?? '',
-      schema: field.present(field.string()),
+      schema: field.string(),
     },
   }),
   CheckboxCard: entry({
@@ -420,7 +418,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props): string[] => props.defaultValue ?? [],
-      schema: field.present(field.list(field.present(field.string()))),
+      schema: field.list(field.string()),
     },
   }),
   CheckboxGroup: entry({
@@ -429,7 +427,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props): string[] => props.defaultValue ?? [],
-      schema: field.present(field.list(field.present(field.string()))),
+      schema: field.list(field.string()),
     },
   }),
   MultiCombobox: entry({
@@ -439,7 +437,7 @@ export const catalog = {
     value: {
       prop: 'defaultValue',
       initial: (props): string[] => props.defaultValue ?? [],
-      schema: field.present(field.list(field.present(field.string()))),
+      schema: field.list(field.string()),
     },
   }),
   FileField: entry({
@@ -565,7 +563,6 @@ const unknownKeys = (
   switch (declared['~kind']) {
     case 'optional':
     case 'nullable':
-    case 'present':
       return unknownKeys(declared.inner, value, path);
     case 'list':
       return Array.isArray(value)

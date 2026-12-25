@@ -8,7 +8,15 @@ import type {
   TimeData,
   ValueOf,
 } from './kinds';
-import { boundsOf, EMAIL, isOnStep, read, tagOf, TIME } from './read';
+import {
+  boundsOf,
+  EMAIL,
+  hasDefault,
+  isOnStep,
+  read,
+  tagOf,
+  TIME,
+} from './read';
 
 type JsonSchema = Record<string, unknown>;
 
@@ -71,28 +79,64 @@ export type InputOf<F> = F extends {
               }
             ? InputOf<Inner> | undefined
             : F extends {
-                  readonly '~kind': 'present';
-                  readonly inner: infer Inner;
+                  readonly '~kind': 'either';
+                  readonly branches: infer Branches extends readonly unknown[];
                 }
-              ? InputOf<Inner>
-              : F extends {
-                    readonly '~kind': 'either';
-                    readonly branches: infer Branches extends
-                      readonly unknown[];
-                  }
-                ? InputOf<Branches[number]>
-                : Exclude<ValueOf<F>, undefined>;
+              ? InputOf<Branches[number]>
+              : Exclude<ValueOf<F>, undefined>;
 
-// 印の無い宣言は省ける。オブジェクトは、中のキーが全部省けるときだけ省ける
-type IsRequired<F> = F extends { readonly '~kind': 'object' }
-  ? Partial<InputOf<F>> extends InputOf<F>
-    ? false
-    : true
-  : F extends
-        | { readonly '~kind': 'nullable' | 'present' | 'union' | 'either' }
-        | { readonly required: true }
+// 省けるのは optional と default だけ
+type IsRequired<F> = F extends { readonly '~kind': 'optional' }
+  ? false
+  : F extends { readonly required: true }
     ? true
-    : false;
+    : F extends { readonly default: unknown }
+      ? false
+      : true;
+
+/**
+ * What a declaration reads as from JSON: `ValueOf` without the `undefined`
+ * of a value that is refused when absent.
+ */
+export type OutputOf<F> = F extends {
+  readonly '~kind': 'object';
+  readonly fields: infer Fields;
+}
+  ? { -readonly [Key in keyof Fields]: OutputOf<Fields[Key]> }
+  : F extends { readonly '~kind': 'list'; readonly item: infer Item }
+    ? Array<OutputOf<Item>>
+    : F extends { readonly '~kind': 'record'; readonly item: infer Item }
+      ? { [key: string]: OutputOf<Item> }
+      : F extends {
+            readonly '~kind': 'union';
+            readonly key: infer Key extends string;
+            readonly variants: infer Variants;
+          }
+        ? {
+            [Tag in keyof Variants & (string | number)]: {
+              [
+                Name in Key | keyof OutputOf<Variants[Tag]>
+              ]: Name extends keyof OutputOf<Variants[Tag]>
+                ? OutputOf<Variants[Tag]>[Name]
+                : `${Tag}`;
+            };
+          }[keyof Variants & (string | number)]
+        : F extends {
+              readonly '~kind': 'nullable';
+              readonly inner: infer Inner;
+            }
+          ? OutputOf<Inner> | null
+          : F extends {
+                readonly '~kind': 'optional';
+                readonly inner: infer Inner;
+              }
+            ? OutputOf<Inner> | undefined
+            : F extends {
+                  readonly '~kind': 'either';
+                  readonly branches: infer Branches extends readonly unknown[];
+                }
+              ? OutputOf<Branches[number]>
+              : Exclude<ValueOf<F>, undefined>;
 
 /** `InputOf` over a record of declarations. */
 export type InputsOf<Fields> = {
@@ -154,11 +198,7 @@ const described = (notes: readonly unknown[]): JsonSchema => {
   return description === '' ? {} : { description };
 };
 
-const textSchema = (
-  field: TextData,
-  side: Side,
-  wrapped: boolean,
-): JsonSchema => {
+const textSchema = (field: TextData, side: Side): JsonSchema => {
   const { '~kind': kind, maxLength, pattern } = field;
   const required = field.required === true;
   const least = Math.max(field.minLength ?? 0, required ? 1 : 0);
@@ -174,7 +214,7 @@ const textSchema = (
     if (meansTheSameWithU(pattern)) patterns.push(whole);
     else notes.push(`Matches the regular expression /${whole}/v.`);
   }
-  const text = {
+  return {
     type: 'string',
     ...(minLength > 0 && { minLength }),
     ...(maxLength !== undefined && { maxLength }),
@@ -187,13 +227,6 @@ const textSchema = (
     }),
     ...described(notes),
   };
-  // 必須でないテキストは、包まれていなければ、制約にかかわらず '' と読まれる
-  return side === 'output' &&
-    !required &&
-    !wrapped &&
-    (minLength > 0 || patterns.length > 0)
-    ? { anyOf: [{ const: '' }, text] }
-    : text;
 };
 
 const numberSchema = (field: NumberData, side: Side): JsonSchema => {
@@ -252,11 +285,13 @@ const objectSchema = (
   };
 };
 
+const placeOf = (path: readonly string[]): string =>
+  path.length > 0 ? ` (at ${JSON.stringify(path.join('.'))})` : '';
+
 const constraintsOf = (
   field: FieldData,
   side: Side,
   path: readonly string[],
-  wrapped = false,
 ): JsonSchema => {
   switch (field['~kind']) {
     case 'string':
@@ -264,7 +299,7 @@ const constraintsOf = (
     case 'url':
     case 'tel':
     case 'password':
-      return textSchema(field, side, wrapped);
+      return textSchema(field, side);
     case 'number':
     case 'integer':
       return numberSchema(field, side);
@@ -312,20 +347,19 @@ const constraintsOf = (
       };
     case 'either':
       return {
-        anyOf: field.branches.map((each) => schemaOf(each, side, path, true)),
+        anyOf: field.branches.map((each) => schemaOf(each, side, path)),
       };
     case 'unknown':
       return {};
     case 'nullable':
       return {
-        anyOf: [constraintsOf(field.inner, side, path, true), { type: 'null' }],
+        anyOf: [constraintsOf(field.inner, side, path), { type: 'null' }],
       };
     case 'optional':
-    case 'present':
-      return constraintsOf(field.inner, side, path, true);
+      return constraintsOf(field.inner, side, path);
     case 'file':
       throw new TypeError(
-        `toStandardSchema: a file has no JSON Schema${path.length > 0 ? ` (at ${JSON.stringify(path.join('.'))})` : ''}`,
+        `toStandardSchema: a file has no JSON Schema${placeOf(path)}`,
       );
     default: {
       const unexpected: never = field;
@@ -337,9 +371,7 @@ const constraintsOf = (
 };
 
 const descriptionOf = (field: FieldData): string | undefined =>
-  field['~kind'] === 'nullable' ||
-  field['~kind'] === 'optional' ||
-  field['~kind'] === 'present'
+  field['~kind'] === 'nullable' || field['~kind'] === 'optional'
     ? descriptionOf(field.inner)
     : field.description;
 
@@ -347,23 +379,58 @@ function schemaOf(
   field: FieldData,
   side: Side,
   path: readonly string[],
-  wrapped = false,
 ): JsonSchema {
-  const constraints = constraintsOf(field, side, path, wrapped);
+  const constraints = constraintsOf(field, side, path);
   const schema = {
     ...constraints,
     ...described([descriptionOf(field), constraints.description]),
   };
-  const defaulted =
-    side === 'input' &&
-    'default' in field &&
-    field.default !== undefined &&
-    !('required' in field && field.required === true);
   // 受け取った側が書き換えても、宣言の default に届かないように写す
-  return defaulted
+  return side === 'input' && hasDefault(field)
     ? { ...schema, default: structuredClone(field.default) }
     : schema;
 }
+
+const childrenOf = (field: FieldData): ReadonlyArray<[string, FieldData]> => {
+  switch (field['~kind']) {
+    case 'object':
+      return Object.entries(field.fields);
+    case 'union':
+      return Object.values(field.variants).flatMap((variant) =>
+        Object.entries(variant.fields),
+      );
+    case 'list':
+      return [['[]', field.item]];
+    case 'record':
+      return [['{}', field.item]];
+    default:
+      return [];
+  }
+};
+
+// field.* は default をフォームや URL と同じ寛容な読み方で確かめるので、JSON では
+// 断る default（minLength のある '' など）も宣言できている
+const refuseDefaults = (field: FieldData, path: readonly string[]): void => {
+  if (field['~kind'] === 'optional' || field['~kind'] === 'nullable') {
+    refuseDefaults(field.inner, path);
+    return;
+  }
+  if (field['~kind'] === 'either') {
+    for (const each of field.branches) refuseDefaults(each, path);
+    return;
+  }
+  if (hasDefault(field)) {
+    const [issue] = read(field, field.default).issues;
+    if (issue !== undefined) {
+      throw new TypeError(
+        `toStandardSchema: default ${JSON.stringify(field.default)} is refused as a JSON value (${issue.flag})${placeOf(path)}`,
+      );
+    }
+  }
+  for (const [key, child] of childrenOf(field)) {
+    refuseDefaults(child, [...path, key]);
+  }
+};
 
 /**
  * Wraps a declaration as a Standard Schema that also gives its JSON Schema,
@@ -373,7 +440,8 @@ function schemaOf(
  */
 export const toStandardSchema = <const F extends Field>(
   field: F,
-): StandardSchema<InputOf<F>, ValueOf<F>> => {
+): StandardSchema<InputOf<F>, OutputOf<F>> => {
+  refuseDefaults(field, []);
   const converter =
     (side: Side) =>
     ({ target }: { readonly target: string }): JsonSchema => {
@@ -401,7 +469,7 @@ export const toStandardSchema = <const F extends Field>(
                 path: issue.path,
               })),
             }
-          : { value: value as ValueOf<F> };
+          : { value: value as OutputOf<F> };
       },
       jsonSchema: { input: converter('input'), output: converter('output') },
     },

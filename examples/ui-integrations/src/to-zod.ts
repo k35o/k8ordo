@@ -1,13 +1,11 @@
 import type { FieldData, ObjectData } from '@k8ordo/field';
 import { z } from 'zod';
 
-// 宣言は default を持たないので、省けるかどうかは包む種類と required だけが決める
+// カタログの宣言は default を持たないので、省けるかどうかは optional だけが決める
 const constrained = (declared: FieldData): z.ZodType => {
   switch (declared['~kind']) {
     case 'optional':
       return toZod(declared.inner).optional();
-    case 'present':
-      return toZod(declared.inner);
     case 'string': {
       const { minLength, pattern } = declared;
       const text =

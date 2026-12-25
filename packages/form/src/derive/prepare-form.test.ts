@@ -441,20 +441,6 @@ describe('defineForm', () => {
       /^defineForm: field "note" is optional, and a form submits an empty control as an empty value$/u,
     );
     expect(() =>
-      // @ts-expect-error a control that is left empty submits '' as well
-      defineForm({ fields: { note: field.present(field.string()) } }),
-    ).toThrow(
-      /^defineForm: field "note" is present, and a form cannot tell an absent value from an empty one$/u,
-    );
-    expect(() =>
-      defineForm({
-        // @ts-expect-error nor does a repeated row
-        fields: { notes: field.list(field.present(field.string())) },
-      }),
-    ).toThrow(
-      /^defineForm: field "notes" is a list of present items, which no form can submit$/u,
-    );
-    expect(() =>
       defineForm({
         // @ts-expect-error nor does a repeated row
         fields: { ids: field.list(field.nullable(field.integer())) },

@@ -7,7 +7,7 @@ Handing a declaration to a library that takes any [Standard Schema](https://stan
 ```ts
 function toStandardSchema<const F extends Field>(
   field: F,
-): StandardSchema<InputOf<F>, ValueOf<F>>;
+): StandardSchema<InputOf<F>, OutputOf<F>>;
 ```
 
 Wraps a declaration as a Standard Schema V1 that is also a Standard JSON Schema V1. The declaration stays the plain data it was.
@@ -34,8 +34,8 @@ An object with one key, `~standard`, which the library reads:
 
 - `validate` gives `{ value }` when nothing was refused, and `{ issues }` otherwise. A value salvaged to its fallback is never returned as a success.
 - An issue's `message` is [`explain`](reading.md#explain)'s and its `path` is `read`'s. A declaration's `messages` are a form's, and are not used here.
-- `input` types and describes what a caller writes: a key is optional when leaving it out is accepted. `output` types and describes the value `validate` returns.
-- `null` stands for an absent value, as it does to `read`. Neither the input type nor the input schema offers it: leave the key out. In a [`nullable`](lists-and-objects.md#fieldnullable) it is a value, which both offer, and the key is required. An [`optional`](lists-and-objects.md#fieldoptional) refuses it, as its schema does.
+- A key has to be sent unless its declaration is an [`optional`](lists-and-objects.md#fieldoptional) or has a `default`, and `null` is refused unless it is a [`nullable`](lists-and-objects.md#fieldnullable) or an `unknown`. `''`, `false`, `[]` and `{}` are values. The types and the schemas say the same.
+- `input` types and describes what a caller writes: a key with a `default` may be left out. `output` types and describes the value `validate` returns, where that key is always there.
 - A declaration's `description` is written in both schemas, at any depth: on the property of an object, the `items` of a list, the values of a record, a variant of a union, a declaration of an either, and the object, the list, the record, the union or the either itself.
 - `field.file()` validates a `File`, but has no JSON Schema.
 
@@ -45,12 +45,13 @@ An object with one key, `~standard`, which the library reads:
 
 ### Errors
 
-| Message                                                                                             | When                                             |
-| --------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `toStandardSchema: target "openapi-3.0" is not one of "draft-2020-12", "draft-07"`                  | A JSON Schema is asked for in another target.    |
-| `toStandardSchema: a file has no JSON Schema`, with ` (at "photos.[]")` for one inside another kind | A JSON Schema is asked for of a declared `file`. |
+| Message                                                                                             | When                                                                                        |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `toStandardSchema: target "openapi-3.0" is not one of "draft-2020-12", "draft-07"`                  | A JSON Schema is asked for in another target.                                               |
+| `toStandardSchema: a file has no JSON Schema`, with ` (at "photos.[]")` for one inside another kind | A JSON Schema is asked for of a declared `file`.                                            |
+| `toStandardSchema: default "" is refused as a JSON value (tooShort)`, with where it is as above     | A `default` its own declaration refuses in JSON: `''` for text with a constraint it breaks. |
 
-Both are a `TypeError`, thrown where the JSON Schema is asked for. The wrapping itself never throws.
+The last is thrown where the declaration is wrapped, and the others where the JSON Schema is asked for. Each is a `TypeError`.
 
 ### Example
 
@@ -60,7 +61,7 @@ import { toStandardSchema } from '@k8ordo/field/standard';
 
 const search = field.object({
   q: field.string({
-    required: true,
+    minLength: 1,
     maxLength: 100,
     description: 'Words to look for in the title.',
   }),
@@ -117,15 +118,13 @@ The input schema it advertises:
 | `record`                    | `object` with the schema of its values as `additionalProperties`, `minProperties` and `maxProperties`.                                                     |
 | `nullable`                  | `anyOf` of the schema of what it wraps and `{ type: 'null' }`.                                                                                             |
 | `union`                     | `anyOf` of the `object` of each variant, whose key is an `enum` of its one name. There is no `type` beside the `anyOf`: the MCP SDK adds the one it needs. |
-| `either`                    | `anyOf` of the schema of each declaration. Text is held to its constraints, `''` included.                                                                 |
+| `either`                    | `anyOf` of the schema of each declaration.                                                                                                                 |
 | `unknown`                   | `{}`, which takes any value.                                                                                                                               |
 | `optional`                  | The schema of what it wraps. Its key is not in `required`.                                                                                                 |
-| `present`                   | The schema of what it wraps, held to its constraints alone: nothing is added against an empty value. Its key is in `required`.                             |
 | `object`                    | `object` with `properties` and `required`. Other keys are allowed, as `read` ignores them.                                                                 |
 
 - The input schema carries `default`, unless the field is `required` and never reads it.
-- The input's `required` lists the keys whose absence is refused, a list with a `min` and no default, and a record with a `min`, included. The output's lists the keys that always hold a value: every key but one that can read as `undefined`.
-- The output lets text that is not `required` be `''`, whatever its constraints, since that is what an absent one reads as. Text directly inside a `nullable`, an `optional`, a `present` or an `either` is held to them.
+- The input's `required` lists every key but an `optional` and one with a `default`. The output's lists every key but an `optional`.
 
 ## Where the two differ
 
@@ -138,7 +137,7 @@ A constraint with no keyword is written in `description`, in English, so a model
 - a `pattern` that only the `v` flag reads as declared, such as `[\p{L}--[a-z]]`, since validators use the `u` flag
 - that a `url` is one the URL Standard parses
 
-The declaration's own `description` comes first, and the constraint after it: `The first day. Not before 2026-01-01.` In the output of text that may be `''`, the declaration's is on the outside of the `anyOf`, and the constraint stays with the text it holds for. A `nullable` is written the same way, with the description of what it wraps outside.
+The declaration's own `description` comes first, and the constraint after it: `The first day. Not before 2026-01-01.` In a `nullable`, the declaration's is on the outside of the `anyOf`, and the constraint stays with what it holds for.
 
 A value the input schema takes can still be refused by `validate`:
 
@@ -148,7 +147,6 @@ A value the input schema takes can still be refused by `validate`:
 
 A value the input schema refuses can be taken by `validate`:
 
-- outside a `nullable`, an `optional`, a `present` and an `either`, `null`, and `''` for text that is not `required` but has constraints
 - an e-mail or a URL that RFC 5321 or RFC 3986 refuses, such as `a..b@c.d` or `https://例え.jp`, where the validator checks `format`
 - text whose `minLength` is met in UTF-16 code units alone. The output's `minLength` is halved for it
 - a multiple of a fractional `step`, such as `0.3` for `0.1`, where the validator divides without a tolerance
@@ -160,5 +158,6 @@ A value the input schema refuses can be taken by `validate`:
 | `StandardSchema<Input, Output>` | What `toStandardSchema` returns. It fits `StandardSchemaV1` and `StandardJSONSchemaV1`. |
 | `InputOf<F>`                    | What a caller writes for a declaration.                                                 |
 | `InputsOf<Fields>`              | `InputOf` over a record of declarations.                                                |
+| `OutputOf<F>`                   | What `validate` returns: `undefined` only where an `optional` stands.                   |
 
-`InputOf` leaves a list or a record optional even when it has a `min` and no default, which the type does not carry. The input schema and `validate` require it.
+[`ValueOf`](types.md#valueof-and-valuesof) is the value a form, a state or a route param gives, where a control left empty reads as `undefined`. A type annotation such as `Field<number, NumberData>` drops the mark of a `default`, and `InputOf` then asks for the key.

@@ -1,5 +1,4 @@
 import { field } from '@k8ordo/field';
-import type { Field } from '@k8ordo/field';
 import type { InputOf } from '@k8ordo/field/standard';
 import type { ComponentProps } from 'react';
 
@@ -41,16 +40,18 @@ import { ICON_NAMES } from './icon-names';
  *
  * ## 二重メンテ防止
  *
- * 各宣言には対応する `{Component}IntegrationProps` 型を定義し、
- * `satisfies Field<...>` で **本体コンポーネント Props と宣言の型を
- * コンパイル時に一致検査**する。本体側で prop を縮めたりリネームすると
+ * 各宣言には対応する `{Component}IntegrationProps` 型を定義し、末尾の
+ * `_Declared` に並べて **本体コンポーネント Props と宣言の型を
+ * コンパイル時に一致検査**する。宣言に `satisfies Field<...>` と書かないのは、
+ * 宣言の値の型がフォームの空の欄も含み、JSON では断る欠けまで必須の prop の
+ * 型に `undefined` として残るため。本体側で prop を縮めたりリネームすると
  * ここで型エラーになり、CI がブロックする仕組み。
  *
  * - LLM 向けに独自抽象を入れている prop（`label`, `text`, `href`, `tabs`,
  *   `items` 等）は中間型に手書きする。
  * - 本体に存在する prop は `ComponentProps<typeof X>['key']` で参照することで、
  *   本体の enum を縮めたときに自動追従する。enum を「広げた」ときの追従漏れは
- *   satisfies では検知できないため、末尾の CoversComponent 型で別途検査する。
+ *   この検査では検知できないため、末尾の CoversComponent 型で別途検査する。
  *
  * enum 値はトークン由来の固定値に制約することで、生成 UI が崩れないように
  * している。
@@ -106,13 +107,13 @@ type ButtonIntegrationProps = {
   href?: string;
 };
 export const buttonProps = field.object({
-  label: field.present(field.string()),
+  label: field.string(),
   variant: field.optional(field.enum(['solid', 'outline', 'skeleton'])),
   color: field.optional(field.enum(['primary', 'secondary', 'base'])),
   size: field.optional(field.enum(['sm', 'md', 'lg'])),
   width: field.optional(field.enum(['fit', 'full'])),
   href: field.optional(safeUrl()),
-}) satisfies Field<ButtonIntegrationProps>;
+});
 
 // 生成 UI で使えるアイコン名。size だけで描けるアイコンの全部
 export type IconName = (typeof ICON_NAMES)[number];
@@ -122,9 +123,9 @@ type IconIntegrationProps = {
   size?: ComponentProps<typeof Spinner>['size'];
 };
 export const iconProps = field.object({
-  name: field.enum(ICON_NAMES, { required: true }),
+  name: field.enum(ICON_NAMES),
   size: field.optional(field.enum(['sm', 'md', 'lg'])),
-}) satisfies Field<IconIntegrationProps>;
+});
 
 type IconButtonIntegrationProps = {
   icon: IconName;
@@ -134,12 +135,12 @@ type IconButtonIntegrationProps = {
   variant?: ComponentProps<typeof IconButton>['variant'];
 };
 export const iconButtonProps = field.object({
-  icon: field.enum(ICON_NAMES, { required: true }),
-  label: field.present(field.string()),
+  icon: field.enum(ICON_NAMES),
+  label: field.string(),
   size: field.optional(field.enum(['sm', 'md', 'lg'])),
   color: field.optional(field.enum(['base', 'primary', 'secondary'])),
   variant: field.optional(field.enum(['solid', 'skeleton'])),
-}) satisfies Field<IconButtonIntegrationProps>;
+});
 
 type CopyButtonIntegrationProps = {
   value: string;
@@ -148,9 +149,7 @@ type CopyButtonIntegrationProps = {
   size?: ComponentProps<typeof CopyButton>['size'];
 };
 export const copyButtonProps = field.object({
-  value: field.present(
-    field.string({ description: 'Text copied to the clipboard' }),
-  ),
+  value: field.string({ description: 'Text copied to the clipboard' }),
   label: field.optional(
     field.string({
       description:
@@ -159,7 +158,7 @@ export const copyButtonProps = field.object({
   ),
   iconOnly: field.optional(field.boolean()),
   size: field.optional(field.enum(['sm', 'md', 'lg'])),
-}) satisfies Field<CopyButtonIntegrationProps>;
+});
 
 type BadgeIntegrationProps = {
   label: string;
@@ -168,13 +167,13 @@ type BadgeIntegrationProps = {
   size?: ComponentProps<typeof Badge>['size'];
 };
 export const badgeProps = field.object({
-  label: field.present(field.string()),
+  label: field.string(),
   tone: field.optional(
     field.enum(['neutral', 'info', 'success', 'warning', 'error']),
   ),
   variant: field.optional(field.enum(['solid', 'outline'])),
   size: field.optional(field.enum(['sm', 'md', 'lg'])),
-}) satisfies Field<BadgeIntegrationProps>;
+});
 
 type HeadingIntegrationProps = {
   label: string;
@@ -182,10 +181,10 @@ type HeadingIntegrationProps = {
   lineClamp?: ComponentProps<typeof Heading>['lineClamp'];
 };
 export const headingProps = field.object({
-  label: field.present(field.string()),
+  label: field.string(),
   level: field.optional(field.enum(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])),
   lineClamp: field.optional(field.enum([1, 2, 3, 4, 5, 6])),
-}) satisfies Field<HeadingIntegrationProps>;
+});
 
 type AvatarIntegrationProps = {
   src?: string;
@@ -200,32 +199,30 @@ export const avatarProps = field.object({
   name: field.optional(field.string()),
   fallback: field.optional(field.string()),
   size: field.optional(field.enum(['sm', 'md', 'lg'])),
-}) satisfies Field<AvatarIntegrationProps>;
+});
 
 type CodeIntegrationProps = {
   code: string;
   previewColors?: ComponentProps<typeof Code>['previewColors'];
 };
 export const codeProps = field.object({
-  code: field.present(field.string()),
+  code: field.string(),
   previewColors: field.optional(
     field.boolean({
       description: 'Draw a swatch before each CSS color value in code',
     }),
   ),
-}) satisfies Field<CodeIntegrationProps>;
+});
 
 // Kbd は 1 キー 1 要素だが、生成 UI では組み合わせを 1 項目で置けるようにする
 type KbdIntegrationProps = { keys: readonly string[] };
 export const kbdProps = field.object({
-  keys: field.present(
-    field.list(field.present(field.string()), {
-      min: 1,
-      description:
-        'Keys pressed together, one per entry and in order, e.g. ["Ctrl", "S"]',
-    }),
-  ),
-}) satisfies Field<KbdIntegrationProps>;
+  keys: field.list(field.string(), {
+    min: 1,
+    description:
+      'Keys pressed together, one per entry and in order, e.g. ["Ctrl", "S"]',
+  }),
+});
 
 type EmptyStateIntegrationProps = {
   title: ComponentProps<typeof EmptyState>['title'];
@@ -233,21 +230,19 @@ type EmptyStateIntegrationProps = {
   icon?: IconName;
 };
 export const emptyStateProps = field.object({
-  title: field.present(field.string()),
+  title: field.string(),
   description: field.optional(field.string()),
   icon: field.optional(field.enum(ICON_NAMES)),
-}) satisfies Field<EmptyStateIntegrationProps>;
+});
 
 type CarouselIntegrationProps = {
   label: ComponentProps<typeof Carousel.Root>['label'];
   slideSize?: ComponentProps<typeof Carousel.Root>['slideSize'];
 };
 export const carouselProps = field.object({
-  label: field.present(
-    field.string({ description: 'Accessible name of the carousel' }),
-  ),
+  label: field.string({ description: 'Accessible name of the carousel' }),
   slideSize: field.optional(field.enum(['full', 'lg', 'md', 'sm'])),
-}) satisfies Field<CarouselIntegrationProps>;
+});
 
 type AccordionIntegrationProps = {
   items: ReadonlyArray<{
@@ -257,20 +252,18 @@ type AccordionIntegrationProps = {
   }>;
 };
 export const accordionProps = field.object({
-  items: field.present(
-    field.list(
-      field.object({
-        title: field.present(field.string()),
-        content: field.present(field.string()),
-        defaultOpen: field.optional(field.boolean()),
-      }),
-      {
-        min: 1,
-        description: 'Accordion items, each with a title and a plain-text body',
-      },
-    ),
+  items: field.list(
+    field.object({
+      title: field.string(),
+      content: field.string(),
+      defaultOpen: field.optional(field.boolean()),
+    }),
+    {
+      min: 1,
+      description: 'Accordion items, each with a title and a plain-text body',
+    },
   ),
-}) satisfies Field<AccordionIntegrationProps>;
+});
 
 type TableIntegrationProps = {
   caption?: string;
@@ -282,22 +275,18 @@ type TableIntegrationProps = {
 };
 export const tableProps = field.object({
   caption: field.optional(field.string()),
-  columns: field.present(
-    field.list(
-      field.object({
-        label: field.present(field.string()),
-        align: field.optional(field.enum(['start', 'center', 'end'])),
-      }),
-      { min: 1 },
-    ),
-  ),
-  rows: field.present(
-    field.list(field.list(field.present(field.string())), {
-      description:
-        'Cell strings of each row, in the same order and number as columns',
+  columns: field.list(
+    field.object({
+      label: field.string(),
+      align: field.optional(field.enum(['start', 'center', 'end'])),
     }),
+    { min: 1 },
   ),
-}) satisfies Field<TableIntegrationProps>;
+  rows: field.list(field.list(field.string()), {
+    description:
+      'Cell strings of each row, in the same order and number as columns',
+  }),
+});
 
 // DataTable は制御型だが、生成 UI には状態を持つ場所が無いので、並べ替えと
 // 選択を中で持つ自己完結の部品にする（オーバーレイと同じ扱い）
@@ -312,27 +301,21 @@ type DataTableIntegrationProps = {
   selectable?: boolean;
 };
 export const dataTableProps = field.object({
-  label: field.present(
-    field.string({ description: 'Accessible name of the table' }),
-  ),
-  columns: field.present(
-    field.list(
-      field.object({
-        label: field.present(field.string()),
-        align: field.optional(field.enum(['start', 'center', 'end'])),
-        sortable: field.optional(field.boolean()),
-      }),
-      { min: 1 },
-    ),
-  ),
-  rows: field.present(
-    field.list(field.list(field.present(field.string())), {
-      description:
-        'Cell strings of each row, in the same order and number as columns',
+  label: field.string({ description: 'Accessible name of the table' }),
+  columns: field.list(
+    field.object({
+      label: field.string(),
+      align: field.optional(field.enum(['start', 'center', 'end'])),
+      sortable: field.optional(field.boolean()),
     }),
+    { min: 1 },
   ),
+  rows: field.list(field.list(field.string()), {
+    description:
+      'Cell strings of each row, in the same order and number as columns',
+  }),
   selectable: field.optional(field.boolean()),
-}) satisfies Field<DataTableIntegrationProps>;
+});
 
 // 入れ子のスキーマは JSON Schema で再帰になり、モデルにも書き崩されやすい。
 // 平らな一覧にして、親は parentId で指す
@@ -346,25 +329,21 @@ type TreeIntegrationProps = {
   }>;
 };
 export const treeProps = field.object({
-  label: field.present(
-    field.string({ description: 'Accessible name of the tree' }),
+  label: field.string({ description: 'Accessible name of the tree' }),
+  items: field.list(
+    field.object({
+      id: field.string(),
+      label: field.string(),
+      parentId: field.optional(field.string()),
+      expanded: field.optional(field.boolean()),
+    }),
+    {
+      min: 1,
+      description:
+        'Every node, flat and in display order; a child names its parent by parentId, and expanded opens a parent at first',
+    },
   ),
-  items: field.present(
-    field.list(
-      field.object({
-        id: field.present(field.string()),
-        label: field.present(field.string()),
-        parentId: field.optional(field.string()),
-        expanded: field.optional(field.boolean()),
-      }),
-      {
-        min: 1,
-        description:
-          'Every node, flat and in display order; a child names its parent by parentId, and expanded opens a parent at first',
-      },
-    ),
-  ),
-}) satisfies Field<TreeIntegrationProps>;
+});
 
 type CardIntegrationProps = {
   width?: ComponentProps<typeof Card>['width'];
@@ -379,19 +358,16 @@ export const cardProps = field.object({
   variant: field.optional(field.enum(['shadow', 'outline'])),
   size: field.optional(field.enum(['sm', 'md', 'lg'])),
   href: field.optional(safeUrl('Makes the whole card a link to this URL')),
-}) satisfies Field<CardIntegrationProps>;
+});
 
 type AlertIntegrationProps = {
   tone: ComponentProps<typeof Alert>['tone'];
   message: ComponentProps<typeof Alert>['message'];
 };
 export const alertProps = field.object({
-  tone: field.enum(['success', 'info', 'warning', 'error'], { required: true }),
-  message: field.either([
-    field.string(),
-    field.list(field.present(field.string())),
-  ]),
-}) satisfies Field<AlertIntegrationProps>;
+  tone: field.enum(['success', 'info', 'warning', 'error']),
+  message: field.either([field.string(), field.list(field.string())]),
+});
 
 type CalloutIntegrationProps = {
   tone: ComponentProps<typeof Callout>['tone'];
@@ -401,10 +377,10 @@ type CalloutIntegrationProps = {
   content: string;
 };
 export const calloutProps = field.object({
-  tone: field.enum(['success', 'info', 'warning', 'error'], { required: true }),
+  tone: field.enum(['success', 'info', 'warning', 'error']),
   label: field.optional(field.string()),
-  content: field.present(field.string()),
-}) satisfies Field<CalloutIntegrationProps>;
+  content: field.string(),
+});
 
 type SpinnerIntegrationProps = {
   label?: ComponentProps<typeof Spinner>['label'];
@@ -413,7 +389,7 @@ type SpinnerIntegrationProps = {
 export const spinnerProps = field.object({
   label: field.optional(field.string()),
   size: field.optional(field.enum(['sm', 'md', 'lg'])),
-}) satisfies Field<SpinnerIntegrationProps>;
+});
 
 type ProgressIntegrationProps = {
   value?: number;
@@ -432,7 +408,7 @@ export const progressProps = field.object({
   ),
   min: field.optional(field.number()),
   label: field.optional(field.string()),
-}) satisfies Field<ProgressIntegrationProps>;
+});
 
 type SkeletonIntegrationProps = {
   shape?: ComponentProps<typeof Skeleton>['shape'];
@@ -443,7 +419,7 @@ export const skeletonProps = field.object({
   shape: field.optional(field.enum(['rect', 'circle'])),
   size: field.optional(field.enum(['sm', 'md', 'lg'])),
   animate: field.optional(field.boolean()),
-}) satisfies Field<SkeletonIntegrationProps>;
+});
 
 type ToastIntegrationProps = {
   triggerLabel: string;
@@ -451,12 +427,12 @@ type ToastIntegrationProps = {
   message: string;
 };
 export const toastProps = field.object({
-  triggerLabel: field.present(
-    field.string({ description: 'Text of the button that shows the toast' }),
-  ),
-  tone: field.enum(['success', 'info', 'warning', 'error'], { required: true }),
-  message: field.present(field.string()),
-}) satisfies Field<ToastIntegrationProps>;
+  triggerLabel: field.string({
+    description: 'Text of the button that shows the toast',
+  }),
+  tone: field.enum(['success', 'info', 'warning', 'error']),
+  message: field.string(),
+});
 
 type SeparatorIntegrationProps = {
   orientation?: ComponentProps<typeof Separator>['orientation'];
@@ -465,7 +441,7 @@ type SeparatorIntegrationProps = {
 export const separatorProps = field.object({
   orientation: field.optional(field.enum(['horizontal', 'vertical'])),
   color: field.optional(field.enum(['base', 'mute', 'subtle'])),
-}) satisfies Field<SeparatorIntegrationProps>;
+});
 
 type StackIntegrationProps = {
   direction?: ComponentProps<typeof Stack>['direction'];
@@ -480,7 +456,7 @@ export const stackProps = field.object({
   padding: field.optional(field.enum(['none', 'sm', 'md', 'lg', 'xl'])),
   align: field.optional(field.enum(['start', 'center', 'end', 'stretch'])),
   justify: field.optional(field.enum(['start', 'center', 'end', 'between'])),
-}) satisfies Field<StackIntegrationProps>;
+});
 
 type GridIntegrationProps = {
   cols?: ComponentProps<typeof Grid>['cols'];
@@ -496,7 +472,7 @@ export const gridProps = field.object({
   ),
   minItemSize: field.optional(field.enum([24, 32, 40, 48, 64, 80])),
   gap: field.optional(field.enum(['none', 'sm', 'md', 'lg', 'xl'])),
-}) satisfies Field<GridIntegrationProps>;
+});
 
 type AnchorIntegrationProps = {
   label: string;
@@ -504,10 +480,10 @@ type AnchorIntegrationProps = {
   openInNewTab?: boolean;
 };
 export const anchorProps = field.object({
-  label: field.present(field.string()),
-  href: field.present(safeUrl()),
+  label: field.string(),
+  href: safeUrl(),
   openInNewTab: field.optional(field.boolean()),
-}) satisfies Field<AnchorIntegrationProps>;
+});
 
 type BreadcrumbIntegrationProps = {
   size?: ComponentProps<typeof Breadcrumb.List>['size'];
@@ -519,21 +495,19 @@ type BreadcrumbIntegrationProps = {
 };
 export const breadcrumbProps = field.object({
   size: field.optional(field.enum(['sm', 'md', 'lg'])),
-  items: field.present(
-    field.list(
-      field.object({
-        label: field.present(field.string()),
-        href: field.optional(safeUrl()),
-        current: field.optional(field.boolean()),
-      }),
-      {
-        min: 1,
-        description:
-          'Breadcrumb items; the one without href, or with current: true, is the current page',
-      },
-    ),
+  items: field.list(
+    field.object({
+      label: field.string(),
+      href: field.optional(safeUrl()),
+      current: field.optional(field.boolean()),
+    }),
+    {
+      min: 1,
+      description:
+        'Breadcrumb items; the one without href, or with current: true, is the current page',
+    },
   ),
-}) satisfies Field<BreadcrumbIntegrationProps>;
+});
 
 type SideNavIntegrationProps = {
   label: string;
@@ -543,32 +517,26 @@ type SideNavIntegrationProps = {
   }>;
 };
 export const sideNavProps = field.object({
-  label: field.present(
-    field.string({ description: 'Accessible name of the navigation' }),
+  label: field.string({ description: 'Accessible name of the navigation' }),
+  groups: field.list(
+    field.object({
+      title: field.string(),
+      links: field.list(
+        field.object({
+          label: field.string(),
+          href: safeUrl(),
+          current: field.optional(field.boolean()),
+        }),
+        { min: 1 },
+      ),
+    }),
+    {
+      min: 1,
+      description:
+        'Groups of links, each under a title; the link with current: true is the page being shown',
+    },
   ),
-  groups: field.present(
-    field.list(
-      field.object({
-        title: field.present(field.string()),
-        links: field.present(
-          field.list(
-            field.object({
-              label: field.present(field.string()),
-              href: field.present(safeUrl()),
-              current: field.optional(field.boolean()),
-            }),
-            { min: 1 },
-          ),
-        ),
-      }),
-      {
-        min: 1,
-        description:
-          'Groups of links, each under a title; the link with current: true is the page being shown',
-      },
-    ),
-  ),
-}) satisfies Field<SideNavIntegrationProps>;
+});
 
 type PaginationIntegrationProps = {
   name: string;
@@ -579,13 +547,13 @@ type PaginationIntegrationProps = {
   disabled?: boolean;
 };
 export const paginationProps = field.object({
-  name: field.present(field.string()),
-  totalPages: field.number({ required: true }),
+  name: field.string(),
+  totalPages: field.number(),
   defaultValue: field.optional(field.number()),
   prevLabel: field.optional(field.string()),
   nextLabel: field.optional(field.string()),
   disabled: field.optional(field.boolean()),
-}) satisfies Field<PaginationIntegrationProps>;
+});
 
 type StepperIntegrationProps = {
   label: string;
@@ -594,26 +562,21 @@ type StepperIntegrationProps = {
   orientation?: ComponentProps<typeof Stepper>['orientation'];
 };
 export const stepperProps = field.object({
-  label: field.present(
-    field.string({ description: 'Accessible name of the list of steps' }),
-  ),
-  steps: field.present(
-    field.list(
-      field.object({
-        label: field.present(field.string()),
-        description: field.optional(field.string()),
-      }),
-      { min: 1, description: 'Steps in order' },
-    ),
+  label: field.string({ description: 'Accessible name of the list of steps' }),
+  steps: field.list(
+    field.object({
+      label: field.string(),
+      description: field.optional(field.string()),
+    }),
+    { min: 1, description: 'Steps in order' },
   ),
   value: field.integer({
     min: 0,
-    required: true,
     description:
       'Index of the current step, from 0; the number of steps when every step is done',
   }),
   orientation: field.optional(field.enum(['horizontal', 'vertical'])),
-}) satisfies Field<StepperIntegrationProps>;
+});
 
 type TabsIntegrationProps = {
   label?: string;
@@ -623,21 +586,17 @@ export const tabsProps = field.object({
   label: field.optional(
     field.string({ description: 'Accessible name of the tab list' }),
   ),
-  tabs: field.present(
-    field.list(
-      field.object({
-        label: field.present(field.string()),
-        content: field.present(field.string()),
-      }),
-      { min: 1, description: 'Label and text panel of each tab' },
-    ),
+  tabs: field.list(
+    field.object({
+      label: field.string(),
+      content: field.string(),
+    }),
+    { min: 1, description: 'Label and text panel of each tab' },
   ),
-}) satisfies Field<TabsIntegrationProps>;
+});
 
 type LabelIntegrationProps = { label: string; helpText?: string };
-const fieldLabel = field.present(
-  field.string({ description: 'Visible label of the field' }),
-);
+const fieldLabel = field.string({ description: 'Visible label of the field' });
 const fieldHelpText = field.optional(
   field.string({ description: 'Help text shown under the field' }),
 );
@@ -648,7 +607,7 @@ const fieldRequired = field.optional(
 );
 
 const textInputFields = {
-  name: field.present(field.string()),
+  name: field.string(),
   label: fieldLabel,
   placeholder: field.optional(field.string()),
   defaultValue: field.optional(field.string()),
@@ -695,7 +654,7 @@ export const textFieldProps = field.object({
   ),
   helpText: fieldHelpText,
   required: fieldRequired,
-}) satisfies Field<TextFieldIntegrationProps>;
+});
 
 type TextareaIntegrationProps = TextInputIntegrationProps &
   LabelIntegrationProps & {
@@ -717,7 +676,7 @@ export const textareaProps = field.object({
   ),
   helpText: fieldHelpText,
   required: fieldRequired,
-}) satisfies Field<TextareaIntegrationProps>;
+});
 
 type PasswordInputIntegrationProps = LabelIntegrationProps & {
   name: string;
@@ -728,7 +687,7 @@ type PasswordInputIntegrationProps = LabelIntegrationProps & {
   required?: boolean;
 };
 export const passwordInputProps = field.object({
-  name: field.present(field.string()),
+  name: field.string(),
   label: fieldLabel,
   placeholder: field.optional(field.string()),
   defaultValue: field.optional(field.string()),
@@ -736,10 +695,10 @@ export const passwordInputProps = field.object({
   disabled: field.optional(field.boolean()),
   helpText: fieldHelpText,
   required: fieldRequired,
-}) satisfies Field<PasswordInputIntegrationProps>;
+});
 
 const numericInputFields = {
-  name: field.present(field.string()),
+  name: field.string(),
   label: fieldLabel,
   defaultValue: field.optional(field.number()),
   min: field.optional(field.number()),
@@ -766,7 +725,7 @@ export const numberFieldProps = field.object({
   ...numericInputFields,
   helpText: fieldHelpText,
   required: fieldRequired,
-}) satisfies Field<NumberFieldIntegrationProps>;
+});
 
 type SliderIntegrationProps = NumericInputIntegrationProps;
 export const sliderProps = field.object({
@@ -778,7 +737,7 @@ export const sliderProps = field.object({
     field.number({ description: 'Upper bound (100 when omitted)' }),
   ),
   helpText: fieldHelpText,
-}) satisfies Field<SliderIntegrationProps>;
+});
 
 type DatePickerIntegrationProps = LabelIntegrationProps & {
   name: string;
@@ -790,7 +749,7 @@ type DatePickerIntegrationProps = LabelIntegrationProps & {
   required?: boolean;
 };
 export const datePickerProps = field.object({
-  name: field.present(field.string()),
+  name: field.string(),
   label: fieldLabel,
   defaultValue: field.optional(field.date({ description: 'YYYY-MM-DD' })),
   min: field.optional(
@@ -803,7 +762,7 @@ export const datePickerProps = field.object({
   disabled: field.optional(field.boolean()),
   required: fieldRequired,
   helpText: fieldHelpText,
-}) satisfies Field<DatePickerIntegrationProps>;
+});
 
 type CalendarIntegrationProps = {
   name: string;
@@ -812,9 +771,9 @@ type CalendarIntegrationProps = {
   max?: string;
 };
 export const calendarProps = field.object({
-  name: field.present(
-    field.string({ description: 'State key the picked date is stored under' }),
-  ),
+  name: field.string({
+    description: 'State key the picked date is stored under',
+  }),
   defaultValue: field.optional(field.date({ description: 'YYYY-MM-DD' })),
   min: field.optional(
     field.date({ description: 'Earliest date that can be picked' }),
@@ -822,7 +781,7 @@ export const calendarProps = field.object({
   max: field.optional(
     field.date({ description: 'Latest date that can be picked' }),
   ),
-}) satisfies Field<CalendarIntegrationProps>;
+});
 
 type RangeSliderIntegrationProps = LabelIntegrationProps & {
   name: string;
@@ -835,14 +794,12 @@ type RangeSliderIntegrationProps = LabelIntegrationProps & {
   disabled?: boolean;
 };
 export const rangeSliderProps = field.object({
-  name: field.present(
-    field.string({
-      description: 'Both thumbs submit under this name, lower value first',
-    }),
-  ),
+  name: field.string({
+    description: 'Both thumbs submit under this name, lower value first',
+  }),
   label: fieldLabel,
   defaultValue: field.optional(
-    field.list(field.number({ required: true }), {
+    field.list(field.number(), {
       min: 2,
       max: 2,
       description: '[lower, upper]; the whole range when omitted',
@@ -858,7 +815,7 @@ export const rangeSliderProps = field.object({
   invalid: field.optional(field.boolean()),
   disabled: field.optional(field.boolean()),
   helpText: fieldHelpText,
-}) satisfies Field<RangeSliderIntegrationProps>;
+});
 
 // 値は `<ColorPicker>` の欄と同じ #rrggbb。大文字は部品が小文字にそろえる
 const hexColor = field.string({
@@ -875,18 +832,16 @@ type ColorPickerIntegrationProps = LabelIntegrationProps & {
   required?: boolean;
 };
 export const colorPickerProps = field.object({
-  name: field.present(field.string()),
+  name: field.string(),
   label: fieldLabel,
   defaultValue: field.optional(hexColor),
   swatches: field.optional(
     field.list(
       field.object({
-        value: field.present(hexColor),
-        label: field.present(
-          field.string({
-            description: 'Name of the color, read out for the swatch',
-          }),
-        ),
+        value: hexColor,
+        label: field.string({
+          description: 'Name of the color, read out for the swatch',
+        }),
       }),
       { description: 'Preset colors offered as buttons' },
     ),
@@ -895,7 +850,7 @@ export const colorPickerProps = field.object({
   disabled: field.optional(field.boolean()),
   required: fieldRequired,
   helpText: fieldHelpText,
-}) satisfies Field<ColorPickerIntegrationProps>;
+});
 
 type CheckboxIntegrationProps = {
   name: string;
@@ -906,13 +861,13 @@ type CheckboxIntegrationProps = {
   required?: boolean;
 };
 export const checkboxProps = field.object({
-  name: field.present(field.string()),
-  label: field.present(field.string()),
+  name: field.string(),
+  label: field.string(),
   defaultChecked: field.optional(field.boolean()),
   disabled: field.optional(field.boolean()),
   helpText: fieldHelpText,
   required: fieldRequired,
-}) satisfies Field<CheckboxIntegrationProps>;
+});
 
 type SwitchIntegrationProps = {
   name: string;
@@ -924,14 +879,14 @@ type SwitchIntegrationProps = {
   helpText?: ComponentProps<typeof Switch>['helpText'];
 };
 export const switchProps = field.object({
-  name: field.present(field.string()),
-  label: field.present(field.string()),
+  name: field.string(),
+  label: field.string(),
   defaultChecked: field.optional(field.boolean()),
   disabled: field.optional(field.boolean()),
   invalid: field.optional(field.boolean()),
   required: fieldRequired,
   helpText: fieldHelpText,
-}) satisfies Field<SwitchIntegrationProps>;
+});
 
 type SelectOption = { value: string; label: string };
 type SelectIntegrationProps = LabelIntegrationProps & {
@@ -944,16 +899,14 @@ type SelectIntegrationProps = LabelIntegrationProps & {
   placeholder?: ComponentProps<typeof Select>['placeholder'];
 };
 const optionFields = {
-  value: field.present(
-    field.string({
-      minLength: 1,
-      messages: {
-        tooShort:
-          'Expected a non-empty value: an empty string stands for no choice, which a Select offers with placeholder',
-      },
-    }),
-  ),
-  label: field.present(field.string()),
+  value: field.string({
+    minLength: 1,
+    messages: {
+      tooShort:
+        'Expected a non-empty value: an empty string stands for no choice, which a Select offers with placeholder',
+    },
+  }),
+  label: field.string(),
 };
 const selectOption = field.object(optionFields);
 const radioCardOption = field.object({
@@ -963,14 +916,12 @@ const radioCardOption = field.object({
 });
 
 export const selectProps = field.object({
-  name: field.present(field.string()),
+  name: field.string(),
   label: fieldLabel,
-  options: field.present(
-    field.list(selectOption, {
-      min: 1,
-      description: 'Choices (value / label)',
-    }),
-  ),
+  options: field.list(selectOption, {
+    min: 1,
+    description: 'Choices (value / label)',
+  }),
   defaultValue: field.optional(field.string()),
   invalid: field.optional(field.boolean()),
   disabled: field.optional(field.boolean()),
@@ -982,7 +933,7 @@ export const selectProps = field.object({
         'Label of a first option that stands for no choice; the select starts on it unless defaultValue names an option',
     }),
   ),
-}) satisfies Field<SelectIntegrationProps>;
+});
 
 type RadioIntegrationProps = LabelIntegrationProps & {
   name: string;
@@ -992,14 +943,14 @@ type RadioIntegrationProps = LabelIntegrationProps & {
   required?: boolean;
 };
 export const radioProps = field.object({
-  name: field.present(field.string()),
+  name: field.string(),
   label: fieldLabel,
-  options: field.present(field.list(selectOption, { min: 1 })),
+  options: field.list(selectOption, { min: 1 }),
   defaultValue: field.optional(field.string()),
   disabled: field.optional(field.boolean()),
   helpText: fieldHelpText,
   required: fieldRequired,
-}) satisfies Field<RadioIntegrationProps>;
+});
 
 type RadioCardOption = SelectOption & {
   description?: string;
@@ -1014,15 +965,15 @@ type RadioCardIntegrationProps = LabelIntegrationProps & {
   required?: boolean;
 };
 export const radioCardProps = field.object({
-  name: field.present(field.string()),
+  name: field.string(),
   label: fieldLabel,
-  options: field.present(field.list(radioCardOption, { min: 1 })),
+  options: field.list(radioCardOption, { min: 1 }),
   defaultValue: field.optional(field.string()),
   invalid: field.optional(field.boolean()),
   disabled: field.optional(field.boolean()),
   helpText: fieldHelpText,
   required: fieldRequired,
-}) satisfies Field<RadioCardIntegrationProps>;
+});
 
 type CheckboxCardIntegrationProps = LabelIntegrationProps & {
   name: string;
@@ -1033,15 +984,15 @@ type CheckboxCardIntegrationProps = LabelIntegrationProps & {
   required?: boolean;
 };
 export const checkboxCardProps = field.object({
-  name: field.present(field.string()),
+  name: field.string(),
   label: fieldLabel,
-  options: field.present(field.list(radioCardOption, { min: 1 })),
-  defaultValue: field.optional(field.list(field.present(field.string()))),
+  options: field.list(radioCardOption, { min: 1 }),
+  defaultValue: field.optional(field.list(field.string())),
   invalid: field.optional(field.boolean()),
   disabled: field.optional(field.boolean()),
   helpText: fieldHelpText,
   required: fieldRequired,
-}) satisfies Field<CheckboxCardIntegrationProps>;
+});
 
 type CheckboxGroupIntegrationProps = LabelIntegrationProps & {
   name: string;
@@ -1050,13 +1001,13 @@ type CheckboxGroupIntegrationProps = LabelIntegrationProps & {
   required?: boolean;
 };
 export const checkboxGroupProps = field.object({
-  name: field.present(field.string()),
+  name: field.string(),
   label: fieldLabel,
-  options: field.present(field.list(selectOption, { min: 1 })),
-  defaultValue: field.optional(field.list(field.present(field.string()))),
+  options: field.list(selectOption, { min: 1 }),
+  defaultValue: field.optional(field.list(field.string())),
   helpText: fieldHelpText,
   required: fieldRequired,
-}) satisfies Field<CheckboxGroupIntegrationProps>;
+});
 
 type MultiComboboxIntegrationProps = LabelIntegrationProps & {
   name: string;
@@ -1067,15 +1018,15 @@ type MultiComboboxIntegrationProps = LabelIntegrationProps & {
   required?: boolean;
 };
 export const multiComboboxProps = field.object({
-  name: field.present(field.string()),
+  name: field.string(),
   label: fieldLabel,
-  options: field.present(field.list(selectOption, { min: 1 })),
-  defaultValue: field.optional(field.list(field.present(field.string()))),
+  options: field.list(selectOption, { min: 1 }),
+  defaultValue: field.optional(field.list(field.string())),
   invalid: field.optional(field.boolean()),
   disabled: field.optional(field.boolean()),
   helpText: fieldHelpText,
   required: fieldRequired,
-}) satisfies Field<MultiComboboxIntegrationProps>;
+});
 
 // search は関数なので生成 UI からは渡せない。決まった候補の絞り込みだけを載せる
 type ComboboxIntegrationProps = LabelIntegrationProps & {
@@ -1088,14 +1039,12 @@ type ComboboxIntegrationProps = LabelIntegrationProps & {
   required?: boolean;
 };
 export const comboboxProps = field.object({
-  name: field.present(field.string()),
+  name: field.string(),
   label: fieldLabel,
-  options: field.present(
-    field.list(selectOption, {
-      min: 1,
-      description: 'Choices (value / label); typing filters them by label',
-    }),
-  ),
+  options: field.list(selectOption, {
+    min: 1,
+    description: 'Choices (value / label); typing filters them by label',
+  }),
   defaultValue: field.optional(
     field.string({ description: 'value of the chosen option' }),
   ),
@@ -1104,7 +1053,7 @@ export const comboboxProps = field.object({
   disabled: field.optional(field.boolean()),
   required: fieldRequired,
   helpText: fieldHelpText,
-}) satisfies Field<ComboboxIntegrationProps>;
+});
 
 type FileFieldIntegrationProps = LabelIntegrationProps & {
   triggerLabel?: string;
@@ -1132,7 +1081,7 @@ export const fileFieldProps = field.object({
     }),
   ),
   helpText: fieldHelpText,
-}) satisfies Field<FileFieldIntegrationProps>;
+});
 
 export const formProps = field.object({});
 
@@ -1142,12 +1091,12 @@ type DialogIntegrationProps = {
   side?: ComponentProps<typeof Dialog>['side'];
 };
 export const dialogProps = field.object({
-  triggerLabel: field.present(
-    field.string({ description: 'Text of the button that opens the dialog' }),
-  ),
-  title: field.present(field.string()),
+  triggerLabel: field.string({
+    description: 'Text of the button that opens the dialog',
+  }),
+  title: field.string(),
   side: field.optional(field.enum(['center', 'bottom'])),
-}) satisfies Field<DialogIntegrationProps>;
+});
 
 type DrawerIntegrationProps = {
   triggerLabel: string;
@@ -1155,27 +1104,27 @@ type DrawerIntegrationProps = {
   side?: ComponentProps<typeof Drawer>['side'];
 };
 export const drawerProps = field.object({
-  triggerLabel: field.present(
-    field.string({ description: 'Text of the button that opens the drawer' }),
-  ),
-  title: field.present(field.string()),
+  triggerLabel: field.string({
+    description: 'Text of the button that opens the drawer',
+  }),
+  title: field.string(),
   side: field.optional(field.enum(['left', 'right'])),
-}) satisfies Field<DrawerIntegrationProps>;
+});
 
 type PopoverIntegrationProps = { triggerLabel: string };
 export const popoverProps = field.object({
-  triggerLabel: field.present(
-    field.string({ description: 'Text of the button that opens the popover' }),
-  ),
-}) satisfies Field<PopoverIntegrationProps>;
+  triggerLabel: field.string({
+    description: 'Text of the button that opens the popover',
+  }),
+});
 
 type TooltipIntegrationProps = { triggerLabel: string; content: string };
 export const tooltipProps = field.object({
-  triggerLabel: field.present(
-    field.string({ description: 'Text of the trigger that shows the tooltip' }),
-  ),
-  content: field.present(field.string({ description: 'Text of the tooltip' })),
-}) satisfies Field<TooltipIntegrationProps>;
+  triggerLabel: field.string({
+    description: 'Text of the trigger that shows the tooltip',
+  }),
+  content: field.string({ description: 'Text of the tooltip' }),
+});
 
 type ToolbarIntegrationProps = {
   label: string;
@@ -1183,35 +1132,30 @@ type ToolbarIntegrationProps = {
   orientation?: ComponentProps<typeof Toolbar.Root>['orientation'];
 };
 export const toolbarProps = field.object({
-  label: field.present(
-    field.string({ description: 'Accessible name of the toolbar' }),
-  ),
-  items: field.present(
-    field.list(
-      field.object({
-        label: field.present(field.string()),
-        icon: field.optional(
-          field.enum(ICON_NAMES, {
-            description:
-              'Show only this icon; label becomes its accessible name',
-          }),
-        ),
-      }),
-      { min: 1, description: 'Buttons in the toolbar, in order' },
-    ),
+  label: field.string({ description: 'Accessible name of the toolbar' }),
+  items: field.list(
+    field.object({
+      label: field.string(),
+      icon: field.optional(
+        field.enum(ICON_NAMES, {
+          description: 'Show only this icon; label becomes its accessible name',
+        }),
+      ),
+    }),
+    { min: 1, description: 'Buttons in the toolbar, in order' },
   ),
   orientation: field.optional(field.enum(['horizontal', 'vertical'])),
-}) satisfies Field<ToolbarIntegrationProps>;
+});
 
 type DropdownMenuIntegrationProps = { triggerLabel: string };
 export const dropdownMenuProps = field.object({
-  triggerLabel: field.present(field.string()),
-}) satisfies Field<DropdownMenuIntegrationProps>;
+  triggerLabel: field.string(),
+});
 
 type DropdownMenuItemIntegrationProps = { label: string };
 export const dropdownMenuItemProps = field.object({
-  label: field.present(field.string()),
-}) satisfies Field<DropdownMenuItemIntegrationProps>;
+  label: field.string(),
+});
 
 export type ButtonProps = InputOf<typeof buttonProps>;
 export type BadgeProps = InputOf<typeof badgeProps>;
@@ -1272,7 +1216,7 @@ export type ComboboxProps = InputOf<typeof comboboxProps>;
 export type MultiComboboxProps = InputOf<typeof multiComboboxProps>;
 export type FileFieldProps = InputOf<typeof fileFieldProps>;
 
-// satisfies は enum の narrowing しか検知しない。本体が値を追加したときの
+// _Declared は enum の narrowing しか検知しない。本体が値を追加したときの
 // 追従漏れを塞ぐため、本体ユニオンが宣言の enum に被覆されているかを型で
 // 検査する。本体に値が増えると AssertCovered の制約違反でコンパイルが止まる。
 type CoversComponent<Component, Declared> = [
@@ -1457,5 +1401,69 @@ export type _EnumCoverage = [
       ComponentProps<typeof Toolbar.Root>['orientation'],
       ToolbarProps['orientation']
     >
+  >,
+];
+
+type Declares<Read extends Props, Props> = Read;
+export type _Declared = [
+  Declares<InputOf<typeof buttonProps>, ButtonIntegrationProps>,
+  Declares<InputOf<typeof iconProps>, IconIntegrationProps>,
+  Declares<InputOf<typeof iconButtonProps>, IconButtonIntegrationProps>,
+  Declares<InputOf<typeof copyButtonProps>, CopyButtonIntegrationProps>,
+  Declares<InputOf<typeof badgeProps>, BadgeIntegrationProps>,
+  Declares<InputOf<typeof headingProps>, HeadingIntegrationProps>,
+  Declares<InputOf<typeof avatarProps>, AvatarIntegrationProps>,
+  Declares<InputOf<typeof codeProps>, CodeIntegrationProps>,
+  Declares<InputOf<typeof kbdProps>, KbdIntegrationProps>,
+  Declares<InputOf<typeof emptyStateProps>, EmptyStateIntegrationProps>,
+  Declares<InputOf<typeof carouselProps>, CarouselIntegrationProps>,
+  Declares<InputOf<typeof accordionProps>, AccordionIntegrationProps>,
+  Declares<InputOf<typeof tableProps>, TableIntegrationProps>,
+  Declares<InputOf<typeof dataTableProps>, DataTableIntegrationProps>,
+  Declares<InputOf<typeof treeProps>, TreeIntegrationProps>,
+  Declares<InputOf<typeof cardProps>, CardIntegrationProps>,
+  Declares<InputOf<typeof alertProps>, AlertIntegrationProps>,
+  Declares<InputOf<typeof calloutProps>, CalloutIntegrationProps>,
+  Declares<InputOf<typeof spinnerProps>, SpinnerIntegrationProps>,
+  Declares<InputOf<typeof progressProps>, ProgressIntegrationProps>,
+  Declares<InputOf<typeof skeletonProps>, SkeletonIntegrationProps>,
+  Declares<InputOf<typeof toastProps>, ToastIntegrationProps>,
+  Declares<InputOf<typeof separatorProps>, SeparatorIntegrationProps>,
+  Declares<InputOf<typeof stackProps>, StackIntegrationProps>,
+  Declares<InputOf<typeof gridProps>, GridIntegrationProps>,
+  Declares<InputOf<typeof anchorProps>, AnchorIntegrationProps>,
+  Declares<InputOf<typeof breadcrumbProps>, BreadcrumbIntegrationProps>,
+  Declares<InputOf<typeof sideNavProps>, SideNavIntegrationProps>,
+  Declares<InputOf<typeof paginationProps>, PaginationIntegrationProps>,
+  Declares<InputOf<typeof stepperProps>, StepperIntegrationProps>,
+  Declares<InputOf<typeof tabsProps>, TabsIntegrationProps>,
+  Declares<InputOf<typeof textFieldProps>, TextFieldIntegrationProps>,
+  Declares<InputOf<typeof textareaProps>, TextareaIntegrationProps>,
+  Declares<InputOf<typeof passwordInputProps>, PasswordInputIntegrationProps>,
+  Declares<InputOf<typeof numberFieldProps>, NumberFieldIntegrationProps>,
+  Declares<InputOf<typeof sliderProps>, SliderIntegrationProps>,
+  Declares<InputOf<typeof datePickerProps>, DatePickerIntegrationProps>,
+  Declares<InputOf<typeof calendarProps>, CalendarIntegrationProps>,
+  Declares<InputOf<typeof rangeSliderProps>, RangeSliderIntegrationProps>,
+  Declares<InputOf<typeof colorPickerProps>, ColorPickerIntegrationProps>,
+  Declares<InputOf<typeof checkboxProps>, CheckboxIntegrationProps>,
+  Declares<InputOf<typeof switchProps>, SwitchIntegrationProps>,
+  Declares<InputOf<typeof selectProps>, SelectIntegrationProps>,
+  Declares<InputOf<typeof radioProps>, RadioIntegrationProps>,
+  Declares<InputOf<typeof radioCardProps>, RadioCardIntegrationProps>,
+  Declares<InputOf<typeof checkboxCardProps>, CheckboxCardIntegrationProps>,
+  Declares<InputOf<typeof checkboxGroupProps>, CheckboxGroupIntegrationProps>,
+  Declares<InputOf<typeof multiComboboxProps>, MultiComboboxIntegrationProps>,
+  Declares<InputOf<typeof comboboxProps>, ComboboxIntegrationProps>,
+  Declares<InputOf<typeof fileFieldProps>, FileFieldIntegrationProps>,
+  Declares<InputOf<typeof dialogProps>, DialogIntegrationProps>,
+  Declares<InputOf<typeof drawerProps>, DrawerIntegrationProps>,
+  Declares<InputOf<typeof popoverProps>, PopoverIntegrationProps>,
+  Declares<InputOf<typeof tooltipProps>, TooltipIntegrationProps>,
+  Declares<InputOf<typeof toolbarProps>, ToolbarIntegrationProps>,
+  Declares<InputOf<typeof dropdownMenuProps>, DropdownMenuIntegrationProps>,
+  Declares<
+    InputOf<typeof dropdownMenuItemProps>,
+    DropdownMenuItemIntegrationProps
   >,
 ];

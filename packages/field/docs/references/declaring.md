@@ -1,6 +1,6 @@
 # Declaring values
 
-`field` holds one builder per kind of value, and `nullable`, `optional` and `present`, which wrap one. Each returns a declaration: frozen plain data that a package reads.
+`field` holds one builder per kind of value, and `nullable` and `optional`, which wrap one. Each returns a declaration: frozen plain data that a package reads.
 
 ## `field`
 
@@ -11,7 +11,7 @@ const field: {
   boolean; enum;
   date; time; datetime;
   file; list; object; record; union; either; unknown;
-  nullable; optional; present;
+  nullable; optional;
 };
 ```
 
@@ -22,7 +22,7 @@ Each builder takes the kind's options and returns a `Field` whose value type fol
 | Name          | Type             | Description                                                                                                                                                                                                                                   |
 | ------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `default`     | the kind's value | What an absent value reads as. Not taken by `file`, `object`, `record`, `union`, `either` or `unknown`.                                                                                                                                       |
-| `required`    | `boolean`        | Refuses an absent value as `valueMissing`, and `''` and `false` with it. A [`present`](lists-and-objects.md#fieldpresent) refuses the absent one alone. Not taken by `list`, `object`, `record`, `union` or `either`.                         |
+| `required`    | `boolean`        | Asks for a value that is filled in: refuses `''` and `false` as `valueMissing`, and an absent value wherever it is read. Not taken by `list`, `object`, `record`, `union`, `either` or `unknown`.                                             |
 | `messages`    | `FieldMessages`  | The words a form shows, by flag: `{ rangeUnderflow: 'Pick 1 or more' }`. A value may be a function, such as `() => text({ … })` of `@k8ordo/i18n`, called where it is shown. Not taken by `object`, `record`, `union`, `either` or `unknown`. |
 | `description` | `string`         | What the value is, for whoever fills it in from a JSON Schema: `toStandardSchema` writes it there. Taken by every kind.                                                                                                                       |
 
@@ -32,13 +32,13 @@ A frozen object holding the options and `'~kind'`. `field.integer({ min: 1, defa
 
 ### Behavior
 
-- Absence depends on where a value comes from: to `read`, `undefined` and `null`; to `readText`, `undefined`, `''` for every kind but text, and an empty `File`. An absent value reads as `default`, else as the kind's empty value: `''` for text, `false` for a boolean, `[]` for a list, `{}` for a record, each field's own for an object, and `undefined` for the rest. A [`union`](lists-and-objects.md#fieldunion) has none and is refused. A [`nullable`](lists-and-objects.md#fieldnullable) and a [`present`](lists-and-objects.md#fieldpresent) refuse an absent value instead, and an [`optional`](lists-and-objects.md#fieldoptional) reads it as `undefined`, whatever the kind, and `null` not as one.
+- What an absent value reads as depends on where it comes from: see [Absence](#absence).
 - `''` is a value for text, not absence. It reads as `''` even when there is a default.
-- The value type has no `undefined` when the kind has an empty value (text, boolean, list, object, record), or when there is a `default` or `required: true`.
+- `ValueOf`, the value type a form, a state and a route param give, has no `undefined` when the kind has an empty value (text, boolean, list, object, record), or when there is a `default` or `required: true`. Read as JSON, an absent value is refused, so [`OutputOf`](standard-schema.md#types) has one for an `optional` alone.
 - Enum values and defaults are typed as literals without `as const`.
 - The type of the declaration keeps `required: true`, `messages`, and a boolean's `default: true` only when they are written as literals. A package that refuses one of them does it by type, and by name at run time for a non-literal.
 - `description` changes nothing about reading, and no package shows it to a visitor. It is text alone, in one language: a declaration of a tool's argument is read by a model, not by the person using the page.
-- The default is read through the declaration itself, so a default the constraints refuse throws where the builder is called.
+- The default is read through the declaration itself, so a default the constraints refuse throws where the builder is called. `''` passes there, since a form and a URL hold it whatever the constraints; [`toStandardSchema`](standard-schema.md#errors) refuses such a default, since JSON holds `''` to them.
 - A bound, step or length the browser would ignore as an attribute throws where the builder is called, since `read` would still apply it and the two sides would disagree.
 
 ### Errors
@@ -75,4 +75,33 @@ export const page = field.integer({
   default: 1,
   messages: { rangeUnderflow: 'Pick page 1 or later' },
 });
+```
+
+## Absence
+
+A form leaves a control empty, a URL leaves a param out, a stored row was written before the field existed, and a caller of an API forgets a key. The declaration is the same, and the reader decides what each means:
+
+| A declaration without `optional`, `nullable` or `default` | [`read`](reading.md#read), `toStandardSchema` | [`readText`](reading.md#readtext)                         | [`salvage`](reading.md#salvage)   |
+| --------------------------------------------------------- | --------------------------------------------- | --------------------------------------------------------- | --------------------------------- |
+| No value                                                  | `valueMissing`                                | the kind's empty value, or `valueMissing` when `required` | the kind's empty value            |
+| `null`                                                    | `typeMismatch`                                | no string is `null`                                       | the kind's empty value            |
+| `''` for text                                             | a value, held to the constraints              | a value, whatever the constraints                         | a value, whatever the constraints |
+| `''` for another kind                                     | a value of the wrong type                     | no value                                                  | a value of the wrong type         |
+| `false`, `[]`, `{}`                                       | a value                                       | a value                                                   | a value                           |
+
+- The kind's empty value is `''` for text, `false` for a boolean, `[]` for a list, `{}` for a record, each field's own for an object, and `undefined` for the rest. A [`union`](lists-and-objects.md#fieldunion) and an [`either`](lists-and-objects.md#fieldeither) have none, and `readText` refuses an absent one.
+- A `default` is what every reader gives for no value, unless `required` stands beside it. It does not stand for `null` in `read`.
+- An [`optional`](lists-and-objects.md#fieldoptional) reads no value as `undefined`, and a [`nullable`](lists-and-objects.md#fieldnullable) reads `null` as `null`.
+- `required: true` refuses `''` and `false` too, in `read` and `readText`. For a kind that has no empty value, such as a number or a date, `read` refuses the same with it or without it: write it only where a form reads the declaration too.
+- The optional text of a form is often left empty, so `field.string({ minLength: 3 })` takes `''` there. In JSON a caller that has nothing to say leaves the key out, so `field.optional(field.string({ minLength: 3 }))` takes no key and refuses `''` as `tooShort`. A tool's caller that may send `''` as well needs a declaration that says so, such as a `pattern` that matches it.
+
+```ts
+const change = field.object({
+  before: field.string({ required: true }), // sent, and not ''
+  after: field.string(), // sent, and may be ''
+  note: field.optional(field.string()), // may be left out
+});
+
+read(change, { before: 'a', after: '' }).issues; // []
+read(change, { before: 'a' }).issues; // [{ path: ['after'], flag: 'valueMissing', … }]
 ```
