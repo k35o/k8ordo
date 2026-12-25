@@ -79,6 +79,12 @@
   dir: packages/field
   intents:
     - field-present
+"@k8ordo/field@6.0.0":
+  dir: packages/field
+  intents:
+    - field-either
+    - field-json-absence
+    - field-types-exact-optional
 "@k8ordo/form@0.1.1":
   dir: packages/form
   intents:
@@ -155,6 +161,10 @@
   dir: packages/form
   intents:
     - field-present
+"@k8ordo/form@6.0.0":
+  dir: packages/form
+  intents:
+    - field-either
 "@k8ordo/framework@1.0.0":
   dir: packages/framework
   intents:
@@ -298,6 +308,11 @@
   dir: packages/framework
   intents:
     - field-present
+"@k8ordo/framework@6.0.0":
+  dir: packages/framework
+  intents:
+    - field-either
+    - field-types-exact-optional
 "@k8ordo/i18n@1.0.0":
   dir: packages/i18n
   intents:
@@ -554,6 +569,10 @@
   dir: packages/state
   intents:
     - field-present
+"@k8ordo/state@6.0.0":
+  dir: packages/state
+  intents:
+    - field-either
 "@k8ordo/ui@2.0.0":
   dir: packages/ui
   intents:
@@ -848,6 +867,10 @@
   dir: packages/ui
   intents:
     - ui-response-streaming
+"@k8ordo/ui@6.0.0":
+  dir: packages/ui
+  intents:
+    - ui-catalog-field
 docs@0.0.11:
   dir: apps/docs
   intents:

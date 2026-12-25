@@ -1,5 +1,13 @@
 # @k8ordo/framework-engine
 
+## 0.1.6
+
+### Patch Changes
+
+- Updated dependencies:
+  - @k8ordo/field@6.0.0
+  - @k8ordo/router@6.0.0
+
 ## 0.1.5
 
 ### Patch Changes
