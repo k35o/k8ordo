@@ -51,14 +51,6 @@ describe('defineLocalState', () => {
       /^defineLocalState: local field "rows\[\]" is nullable, which a state never holds$/u,
     );
     expect(() =>
-      defineLocalState('present-local', {
-        // @ts-expect-error nor a present, which has no value to start from
-        fields: { note: field.present(field.string()) },
-      }),
-    ).toThrow(
-      /^defineLocalState: local field "note" is present, which a state never holds$/u,
-    );
-    expect(() =>
       defineLocalState('record-local', {
         // @ts-expect-error nor a record
         fields: { open: field.record(field.boolean()) },

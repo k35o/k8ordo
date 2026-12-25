@@ -22,7 +22,7 @@ The five text kinds take the same options. `email`, `url`, `tel` and `password` 
 
 | Name          | Type            | Description                                                                                                              |
 | ------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `default`     | `string`        | What an absent value reads as. Without it, `''`.                                                                         |
+| `default`     | `string`        | What an absent value reads as.                                                                                           |
 | `minLength`   | `number`        | The shortest length, in UTF-16 code units.                                                                               |
 | `maxLength`   | `number`        | The longest length, in UTF-16 code units. `'😀'` is 2.                                                                   |
 | `pattern`     | `string`        | A regular expression the whole value must match, applied as `^(?:pattern)$` with the `v` flag, as the HTML attribute is. |
@@ -37,7 +37,7 @@ A `Field<string>`. The value is never `undefined`.
 ### Behavior
 
 - A value that is not a string is `typeMismatch`.
-- `''` is a value. It is never `tooShort`, `tooLong` or `patternMismatch`, and with `required` it is `valueMissing`.
+- `''` is a value. `read` holds it to the constraints like any other text. From a form, a URL or a stored row it is never `tooShort` or `patternMismatch`, since that is how an empty control spells "nothing entered". With `required` it is `valueMissing`. See [Absence](declaring.md#absence).
 - The checks run in this order: `email` must be a valid e-mail address by HTML's definition, `url` must pass `URL.canParse` (a relative URL is refused), then `minLength` (`tooShort`), `maxLength` (`tooLong`) and `pattern` (`patternMismatch`).
 - `tel` and `password` read as `string` does. They exist so that `@k8ordo/form` renders `type="tel"` and `type="password"`.
 

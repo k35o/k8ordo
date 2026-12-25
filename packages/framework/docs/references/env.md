@@ -20,7 +20,7 @@ export const client = field.object({
 It exports `server`, `client`, or both, each a `field.object({ … })` from `@k8ordo/field`.
 
 - A name that starts with Vite's `envPrefix` (`VITE_` by default) is public and belongs in `client`. Every other name belongs in `server`.
-- Each field is a kind one string spells. A list, an object, a `record`, a `union`, an `either`, an `unknown`, a `password`, a `file`, a `nullable`, an `optional`, a `present` and a field with `messages` are refused.
+- Each field is a kind one string spells. A list, an object, a `record`, a `union`, an `either`, an `unknown`, a `password`, a `file`, a `nullable`, an `optional` and a field with `messages` are refused.
 - An unset variable, and an empty one except for text, takes the field's `default`, is refused by `required`, or is left `undefined`.
 - Messages never quote a value.
 

@@ -8,7 +8,6 @@ import type {
   NumberData,
   ObjectData,
   OptionalData,
-  PresentData,
   RecordData,
   TextData,
   TimeData,
@@ -25,7 +24,7 @@ export type Issue = {
    * The declaration that refused it, for wording the refusal: the one inside,
    * for a wrapper, and an enum of the variants for the key of a union.
    */
-  readonly field: Exclude<FieldData, NullableData | OptionalData | PresentData>;
+  readonly field: Exclude<FieldData, NullableData | OptionalData>;
 };
 
 /**
@@ -187,8 +186,6 @@ export const fallbackOf = (field: FieldData): unknown => {
       );
     case 'nullable':
       return null;
-    case 'present':
-      return fallbackOf(field.inner);
     case 'optional':
     case 'file':
     case 'union':
@@ -204,17 +201,18 @@ export const fallbackOf = (field: FieldData): unknown => {
 
 /**
  * Where a value comes from. `json` is a value as JSON holds it, read by its
- * type; `text` is the strings a URL, a form, an environment variable or a
+ * type; `stored` is one the application wrote earlier, whose absences are
+ * filled in; `text` is the strings a URL, a form, an environment variable or a
  * route param holds, spelled into the kind before the same checks.
  */
-type Source = 'json' | 'text';
+type Source = 'json' | 'stored' | 'text';
 
 const isAbsent = (field: FieldData, input: unknown, source: Source): boolean =>
-  source === 'json'
-    ? input === undefined || input === null
-    : input === undefined ||
+  source === 'text'
+    ? input === undefined ||
       (input === '' && !isText(field)) ||
-      (input instanceof File && input.size === 0 && input.name === '');
+      (input instanceof File && input.size === 0 && input.name === '')
+    : input === undefined || input === null;
 
 // 繰り返された param は 1 つ目を読む。JSON の配列は 1 つの値ではない
 const firstOf = (field: FieldData, input: unknown, source: Source): unknown =>
@@ -316,7 +314,6 @@ const checkScalar = (
     | UnknownData
     | NullableData
     | OptionalData
-    | PresentData
   >,
   input: unknown,
   wrapped: boolean,
@@ -352,10 +349,10 @@ const checkScalar = (
       return input instanceof File ? { value: input } : 'typeMismatch';
     default: {
       if (typeof input !== 'string') return 'typeMismatch';
-      // 値なしは包む側が表すので、包んだ中の '' は値として制約にかける
-      if (input === '' && !wrapped) {
-        return field.required === true ? 'valueMissing' : { value: input };
-      }
+      // JSON ではキーの欠けが、包む種類では包む側が値なしを表すので、そこの ''
+      // は値として制約にかける
+      if (input === '' && field.required === true) return 'valueMissing';
+      if (input === '' && !wrapped) return { value: input };
       if (field['~kind'] === 'email' && !EMAIL.test(input)) {
         return 'typeMismatch';
       }
@@ -395,16 +392,16 @@ const readItems = (
   for (const [key, each] of entries) {
     const at = [...path, key];
     if (
+      source !== 'json' &&
       item['~kind'] !== 'object' &&
       item['~kind'] !== 'union' &&
       item['~kind'] !== 'nullable' &&
-      item['~kind'] !== 'present' &&
       item['~kind'] !== 'unknown' &&
       isAbsent(item, each, source)
     ) {
       // フォームと URL の空の欄は項目にしない。JSON の null は欄ではなく
       // 値なので、項目の種類に合わない値として拒む
-      if (source === 'json') {
+      if (source === 'stored') {
         issues.push({ path: at, flag: 'typeMismatch', field: item });
       }
       continue;
@@ -416,7 +413,44 @@ const readItems = (
   return kept;
 };
 
+/** Whether an absent value reads as a default: a required one refuses it. */
+export const hasDefault = (
+  field: FieldData,
+): field is Extract<FieldData, { readonly default?: unknown }> =>
+  'default' in field &&
+  field.default !== undefined &&
+  !('required' in field && field.required === true);
+
 type Wrapper = { readonly fallback: unknown };
+
+/** What a missing key or a `null` of JSON reads as, or its refusal. */
+const readMissing = (
+  field: FieldData,
+  input: null | undefined,
+  path: ReadonlyArray<string | number>,
+  issues: Issue[],
+  wrapper?: Wrapper,
+): unknown => {
+  const kind = field['~kind'];
+  if (kind === 'optional') {
+    return input === undefined
+      ? undefined
+      : readMissing(field.inner, null, path, issues, { fallback: undefined });
+  }
+  if (kind === 'nullable' && input === undefined) {
+    issues.push({ path, flag: 'valueMissing', field: field.inner });
+    return null;
+  }
+  if (input === null && (kind === 'nullable' || kind === 'unknown'))
+    return null;
+  if (input === undefined && hasDefault(field)) return field.default;
+  issues.push({
+    path,
+    flag: input === null ? 'typeMismatch' : 'valueMissing',
+    field: field as Issue['field'],
+  });
+  return wrapper === undefined ? fallbackOf(field) : wrapper.fallback;
+};
 
 function readAt(
   field: FieldData,
@@ -426,6 +460,9 @@ function readAt(
   issues: Issue[],
   wrapper?: Wrapper,
 ): unknown {
+  if (source === 'json' && (input === undefined || input === null)) {
+    return readMissing(field, input, path, issues, wrapper);
+  }
   if (field['~kind'] === 'optional') {
     const { inner } = field;
     const held = inner['~kind'] === 'nullable' ? inner.inner : inner;
@@ -445,9 +482,9 @@ function readAt(
     }
     return readAt(inner, input, source, path, issues, { fallback: undefined });
   }
-  if (field['~kind'] === 'nullable' || field['~kind'] === 'present') {
-    const { '~kind': kind, inner } = field;
-    if (kind === 'nullable' && input === null) return null;
+  if (field['~kind'] === 'nullable') {
+    const { inner } = field;
+    if (input === null) return null;
     const fallback = fallbackOf(field);
     if (isAbsent(inner, firstOf(inner, input, source), source)) {
       issues.push({ path, flag: 'valueMissing', field: inner });
@@ -455,12 +492,7 @@ function readAt(
     }
     return readAt(inner, input, source, path, issues, { fallback });
   }
-  if (field['~kind'] === 'unknown') {
-    if (field.required === true && input === undefined) {
-      issues.push({ path, flag: 'valueMissing', field });
-    }
-    return input;
-  }
+  if (field['~kind'] === 'unknown') return input;
   const fallback = (): unknown =>
     wrapper === undefined ? fallbackOf(field) : wrapper.fallback;
   if (field['~kind'] === 'either') {
@@ -493,7 +525,11 @@ function readAt(
     if (input !== undefined && input !== null && record !== input) {
       issues.push({ path, flag: 'typeMismatch', field });
       // どの変種か分からない値に、判別キーが無いとは重ねて言わない
-      if (wrapper !== undefined || field['~kind'] === 'union') {
+      if (
+        source === 'json' ||
+        wrapper !== undefined ||
+        field['~kind'] === 'union'
+      ) {
         return fallback();
       }
     }
@@ -558,7 +594,11 @@ function readAt(
   let parsed: Parsed = { value: one };
   if (source === 'text') parsed = fromText(field, one);
   if (typeof parsed !== 'string')
-    parsed = checkScalar(field, parsed.value, wrapper !== undefined);
+    parsed = checkScalar(
+      field,
+      parsed.value,
+      source === 'json' || wrapper !== undefined,
+    );
   if (typeof parsed === 'string') {
     issues.push({ path, flag: parsed, field });
     return fallback();
@@ -567,19 +607,33 @@ function readAt(
 }
 
 /**
- * Reads a value as JSON holds it — a request body, a tool's input, a
- * history entry, a stored row — by the declaration's types: a number is a
- * `number` and a boolean `true` or `false`, never a string spelling one.
- * `undefined` and `null` are absent; `''` is a value, which only text
- * accepts. A nullable reads `null` as itself, and an optional and a present
- * refuse it.
- * Never throws.
+ * Reads a value as JSON holds it — a request body, a tool's input — by the
+ * declaration's types: a number is a `number` and a boolean `true` or
+ * `false`, never a string spelling one. An absent value is refused, but for
+ * an optional and a declaration with a `default`; `null` is refused, but for
+ * a nullable and an unknown. `''`, `false`, `[]` and `{}` are values, held
+ * to the constraints like any other. Never throws.
  */
 export const read = (field: FieldData, input: unknown): Reading => {
   const issues: Issue[] = [];
   const value = readAt(field, input, 'json', [], issues);
   return { value, issues };
 };
+
+/** `salvage` with what it replaced. */
+export const readStored = (field: FieldData, input: unknown): Reading => {
+  const issues: Issue[] = [];
+  const value = readAt(field, input, 'stored', [], issues);
+  return { value, issues };
+};
+
+/**
+ * Reads a value the application stored earlier, perhaps by an older
+ * declaration: what is absent reads as its default or its empty value, and
+ * what is refused as if it were absent. Never throws, and refuses nothing.
+ */
+export const salvage = (field: FieldData, input: unknown): unknown =>
+  readStored(field, input).value;
 
 /**
  * Reads the strings a place holds — a URL's search, a form's entries, an
@@ -615,7 +669,6 @@ const spell = (field: FieldData, value: unknown): string | null => {
     case 'unknown':
     case 'nullable':
     case 'optional':
-    case 'present':
       return null;
     default:
       return typeof value === 'string' ? value : null;

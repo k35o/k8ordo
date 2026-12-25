@@ -15,7 +15,7 @@ function boolean(options?: {
 
 ### Returns
 
-A `Field<boolean>`. Without a default, an absent value reads as `false`.
+A `Field<boolean>`. Without a default, an absent value reads as `false`, and `read` refuses it.
 
 ### Behavior
 

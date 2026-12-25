@@ -5,7 +5,6 @@ import type {
   NullableData,
   ObjectData,
   OptionalData,
-  PresentData,
   RecordData,
   UnionData,
   UnknownData,
@@ -21,7 +20,6 @@ export type Control = {
     | UnknownData
     | NullableData
     | OptionalData
-    | PresentData
   >;
   readonly group: boolean;
 };
@@ -91,8 +89,6 @@ export const declaredOf = (
           visit(item, '', field.item.fields, true);
         } else if (field.item['~kind'] === 'nullable') {
           refuse(name, 'is a list of nullable items, which no form can submit');
-        } else if (field.item['~kind'] === 'present') {
-          refuse(name, 'is a list of present items, which no form can submit');
         } else if (field.item['~kind'] === 'record') {
           refuse(name, 'is a list of records, which no form can submit');
         } else if (field.item['~kind'] === 'union') {
@@ -119,11 +115,6 @@ export const declaredOf = (
         refuse(
           name,
           'is optional, and a form submits an empty control as an empty value',
-        );
-      } else if (field['~kind'] === 'present') {
-        refuse(
-          name,
-          'is present, and a form cannot tell an absent value from an empty one',
         );
       } else {
         into.set(name, { field, group: false });

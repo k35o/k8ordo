@@ -1,6 +1,6 @@
 export { field } from './field';
 export type { Builders } from './field';
-export { read, readText, write } from './read';
+export { read, readText, salvage, write } from './read';
 export type { Issue, Reading } from './read';
 export { explain } from './explain';
 export type {
@@ -17,7 +17,6 @@ export type {
   NumberData,
   ObjectData,
   OptionalData,
-  PresentData,
   RecordData,
   ScalarData,
   TextData,

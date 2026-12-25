@@ -75,8 +75,8 @@ export default function FieldValuesPage() {
         <p>
           <Rich>
             {text({
-              ja: "無い値とは、`undefined`と`null`、テキスト以外の`''`です。値が無いときは`default`を読み、`default`が無ければ種類ごとの空の値を読みます。例の`guests`は`1`、`name`は`''`です。",
-              en: "An absent value is `undefined`, `null`, or `''` for any kind but text. It reads as `default`, else as the kind’s empty value. Here `guests` reads as `1` and `name` as `''`.",
+              ja: "フォームとURLで値が無いとは、キーが無いことと、テキスト以外の`''`です。値が無いときは`default`を読み、`default`が無ければ種類ごとの空の値を読みます。例の`guests`は`1`、`name`は`''`です。",
+              en: "In a form and a URL, a value is absent when its key is, or when it is `''` for any kind but text. It reads as `default`, else as the kind’s empty value. Here `guests` reads as `1` and `name` as `''`.",
             })}
           </Rich>
         </p>
@@ -93,6 +93,14 @@ export default function FieldValuesPage() {
             {text({
               ja: '`required: true`は、無い値を`valueMissing`のエラーにします。`default`か`required: true`があると、値の型から`undefined`が消えます。`Booking`の`date`は`string`、`time`は`string | undefined`です。',
               en: '`required: true` refuses an absent value as `valueMissing`. With a `default` or `required: true`, the value’s type has no `undefined`: in `Booking`, `date` is `string` and `time` is `string | undefined`.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '`read`と`toStandardSchema`でJSONの値を読むときは、`default`の無いキーが欠けていればエラーです。省けるキーは`field.optional`で包みます。',
+              en: 'Read as JSON, by `read` or `toStandardSchema`, an absent key without a `default` is refused. Wrap one that may be left out in `field.optional`.',
             })}
           </Rich>
         </p>

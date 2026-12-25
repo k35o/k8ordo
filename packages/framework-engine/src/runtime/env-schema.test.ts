@@ -93,7 +93,7 @@ describe('readEnv', () => {
     });
   });
 
-  it('refuses a list, an object, a record, a union, an either, an unknown, a nullable, an optional or a present, which no variable holds', () => {
+  it('refuses a list, an object, a record, a union, an either, an unknown, a nullable or an optional, which no variable holds', () => {
     const server = field.object({
       HOSTS: field.list(field.string()),
       DB: field.object({ URL: field.string() }),
@@ -103,7 +103,6 @@ describe('readEnv', () => {
       ANY: field.unknown(),
       ID: field.nullable(field.string()),
       TAG: field.optional(field.string()),
-      NOTE: field.present(field.string()),
     });
     expect(readEnv('server', server, {}, VITE)).toStrictEqual({
       problem: [
@@ -116,7 +115,6 @@ describe('readEnv', () => {
         '  ANY: is unknown, and a variable holds one string',
         '  ID: is nullable, and a variable holds one string',
         '  TAG: is optional, and an unset variable already reads as an empty value',
-        '  NOTE: is present, and an unset variable reads as an empty one — a variable that has to be set is required: true',
       ].join('\n'),
     });
   });
