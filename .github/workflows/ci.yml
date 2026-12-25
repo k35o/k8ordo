@@ -236,12 +236,16 @@ jobs:
         with:
           persist-credentials: false
 
-      # このチェックは packages/ui の src と docs しか読まないので dist は要らない。
+      # このチェックが読むのは packages/ui の src と docs、カタログの宣言が使う
+      # field の dist だけなので、全部はビルドしない。
       # トークンは CSS から組むときに書き出すので、ここで突き合わせるものは無い。
       - name: Install
         uses: $/.github/composite-actions/install
         with:
           build: none
+
+      - name: Build @k8ordo/field
+        run: pnpm --filter @k8ordo/field build
 
       # Re-extract component props from the types and fail if the committed
       # props.generated.json is stale (a prop added, renamed, or retyped).
