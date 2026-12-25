@@ -7,8 +7,8 @@ import { Rich } from '../../../../components/rich';
 const READ = `import { field, read } from '@k8ordo/field';
 
 const order = field.object({
-  id: field.integer({ min: 1, required: true }),
-  note: field.string({ maxLength: 200 }),
+  id: field.integer({ min: 1 }),
+  note: field.optional(field.string({ maxLength: 200 })),
 });
 
 const channel = new BroadcastChannel('orders');
@@ -70,6 +70,14 @@ export default function FieldReadingPage() {
         <p>
           <Rich>
             {text({
+              ja: '値が無いキーは、`valueMissing`のエラーです。例の`note`のように省けるキーは`field.optional`で包み、`default`があるキーはその値を読みます。`null`は、`field.nullable`で包んだときだけ値になります。',
+              en: 'An absent key is refused as `valueMissing`. Wrap one that may be left out in `field.optional`, as `note` is here; one with a `default` reads as it. `null` is a value only inside a `field.nullable`.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
               ja: 'URLや環境変数の文字列は、`readText`で読みます。`readText`は文字列を宣言の種類に読んでから、`read`と同じ検査をします。',
               en: 'The strings of a URL or an environment variable go through `readText`. It reads each string as its kind, then checks it as `read` does.',
             })}
@@ -78,8 +86,16 @@ export default function FieldReadingPage() {
         <p>
           <Rich>
             {text({
-              ja: '例では、`issues`が空でないメッセージを捨てます。直した値で続けるときは、`issues`を見ずに`value`を使います。`read`はエラーを投げません。',
-              en: 'Here, a message with any issue is dropped. To go on with the salvaged value, use `value` alone. `read` never throws.',
+              ja: '例では、`issues`が空でないメッセージを捨てます。`read`はエラーを投げません。',
+              en: 'Here, a message with any issue is dropped. `read` never throws.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '前に保存した値は、`salvage`で読みます。無い値と読めない値をデフォルト値か空の値に直し、値だけを返します。',
+              en: 'A value stored earlier goes through `salvage`. It replaces what is absent or refused with the default or the empty value, and returns the value alone.',
             })}
           </Rich>
         </p>
