@@ -1,5 +1,12 @@
 # @k8ordo/router
 
+## 6.0.0
+
+### Patch Changes
+
+- Updated dependencies:
+  - @k8ordo/field@6.0.0
+
 ## 5.4.0
 
 ## 5.3.0
