@@ -275,7 +275,7 @@ describe('the emitted register', () => {
     expect(source).toContain(
       [
         "type Variable = { readonly '~kind': 'string' | 'email' | 'url' | 'tel' | 'number' | 'integer' | 'boolean' | 'enum' | 'date' | 'time' | 'datetime'; readonly messages?: never };",
-        "type Produced<Declaration extends { readonly '~kind': 'object'; readonly fields: { readonly [name: string]: Variable }; readonly '~types'?: { readonly value: unknown } }> =",
+        "type Produced<Declaration extends { readonly '~kind': 'object'; readonly fields: { readonly [name: string]: Variable }; readonly '~types'?: { readonly value: unknown } | undefined }> =",
         "  NonNullable<Declaration['~types']>['value'];",
         '',
         "declare module '@k8ordo/framework/env' {",

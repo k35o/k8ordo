@@ -1,46 +1,43 @@
-import { catalog, catalogPropIssues } from '@k8ordo/ui/catalog';
-import type { CatalogName } from '@k8ordo/ui/catalog';
+import { catalog, parseCatalogProps } from '@k8ordo/ui/catalog';
+import type { CatalogName, ParsedCatalogProps } from '@k8ordo/ui/catalog';
 import { createContext, useContext, useEffect, useId } from 'react';
 import type { FC } from 'react';
-import type { z } from 'zod';
 
 import { withoutNulls } from './catalog-checks';
 
-/** The props a renderer takes, or why what the model wrote cannot be drawn. */
-export type ParsedProps =
-  | { success: true; props: Record<string, unknown> }
-  | { success: false; issues: readonly string[] };
-
 /**
  * Turns the props a format resolved for one component into the props its
- * renderer takes: drops every `null` key, nested ones included, then parses
- * the rest with the entry's `props` schema. A format validates with JSON
- * Schema, which leaves zod's own checks out, or with less (OpenUI does not
- * check `pattern`), so what it lets through may still not fit.
+ * renderer takes: drops every `null` key, nested ones included, then checks
+ * the rest with `parseCatalogProps`. A format validates with JSON Schema,
+ * which says nothing of props against each other, or with less (OpenUI does
+ * not check `pattern`), so what it lets through may still not fit.
+ *
+ * A prop the entry does not have is left out rather than refused: it is an
+ * issue to send back to the model while the UI is being written, and no
+ * reason to drop an element from one that is already stored.
  *
  * `bound` names a prop the format's state fills (a field's value bound to
  * state). It is left out of the parse: the state holds it, first as the model
  * wrote it and then as the user enters it, and the renderer takes it as
  * `value`. Check what the state holds with `heldValueIssues`.
  */
-export const parseCatalogProps = (
+export const drawableProps = (
   name: CatalogName,
   props: Readonly<Record<string, unknown>>,
   bound?: string,
-): ParsedProps => {
-  const schema: z.ZodObject = catalog[name].props;
-  const own = withoutNulls(
-    Object.fromEntries(Object.entries(props).filter(([key]) => key !== bound)),
+): ParsedCatalogProps => {
+  const { fields } = catalog[name].props;
+  return parseCatalogProps(
+    name,
+    withoutNulls(
+      Object.fromEntries(
+        Object.entries(props).filter(
+          ([key]) => key !== bound && Object.hasOwn(fields, key),
+        ),
+      ),
+    ),
+    { unresolved: bound === undefined ? [] : [bound] },
   );
-  const parsed = schema.safeParse(own);
-  return parsed.success
-    ? { success: true, props: parsed.data }
-    : {
-        success: false,
-        issues: catalogPropIssues(name, own, {
-          unresolved: bound === undefined ? [] : [bound],
-        }),
-      };
 };
 
 /** Hears an element a glue draws nothing for: its issues, or `null` once it is gone. */

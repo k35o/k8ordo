@@ -1,5 +1,7 @@
+import { field } from '@k8ordo/field';
+import type { Field } from '@k8ordo/field';
+import type { InputOf } from '@k8ordo/field/standard';
 import type { ComponentProps } from 'react';
-import { z } from 'zod';
 
 import type { Button } from '../components/buttons/button';
 import type { CopyButton } from '../components/buttons/copy-button';
@@ -34,13 +36,13 @@ import { ICON_NAMES } from './icon-names';
 
 /**
  * React は `import type` でしか読まない。`@k8ordo/ui/catalog` はサーバーでも
- * 読み込めることを約束していて、形式のつなぎはこのスキーマからプロンプトを作り、
+ * 読み込めることを約束していて、形式のつなぎはこの宣言からプロンプトを作り、
  * モデルの出力を確かめる。描き方は ./render（'use client'）に置く。
  *
  * ## 二重メンテ防止
  *
- * 各 schema には対応する `{Component}IntegrationProps` 型を定義し、
- * `satisfies z.ZodType<...>` で **本体コンポーネント Props と Zod の型を
+ * 各宣言には対応する `{Component}IntegrationProps` 型を定義し、
+ * `satisfies Field<...>` で **本体コンポーネント Props と宣言の型を
  * コンパイル時に一致検査**する。本体側で prop を縮めたりリネームすると
  * ここで型エラーになり、CI がブロックする仕組み。
  *
@@ -56,7 +58,7 @@ import { ICON_NAMES } from './icon-names';
  * ## キーの並び順は契約
  *
  * 位置引数で props を書く形式（OpenUI Lang の `Button("ヘルプ", "outline", "base", ...)`）
- * は、引数をキーの並び順で props に戻す。そのため **各 schema のキーの並び順は
+ * は、引数をキーの並び順で props に戻す。そのため **各宣言のキーの並び順は
  * 契約**で、モデルが書いた文字列も保存された文字列もそれに頼っている。
  *
  * - 新しい任意のキーは **必ず末尾に足す**。途中に挿入すると以降の位置が 1 つずつ
@@ -68,38 +70,32 @@ import { ICON_NAMES } from './icon-names';
  * - 既存キーのリネームは位置を変えないが、名前で props を書く形式（json-render、
  *   A2UI）の保存済みの spec を壊す。
  *
- * ## スキーマの実体が同一性
+ * ## 宣言だけでは確かめきれない
  *
- * 形式によっては zod のインスタンスそのものを鍵に部品を登録する（OpenUI の
- * `createLibrary` は `reg.add(comp.props, { id: name })`）。2 つの部品に同じ
- * インスタンスを渡すと後勝ちで上書きされ、先に登録した方が JSON Schema の
- * `$defs` から丸ごと消える（型エラーにもならない）。キーが同じ schema を作る
- * ときは、プレーンな shape オブジェクトを spread して **別インスタンス**にする。
- *
- * ## 入れ子のオブジェクトは strictObject
- *
- * zod の object は知らないキーを誤りにせず取り除く。props の知らないキーは
- * catalogPropIssues が自分で数えて報告するが、その検査は入れ子に届かない。
- * 列、項目、選択肢のように props の中に置くオブジェクトは z.strictObject で
- * 書き、書き間違えたキー（`alig`）を誤りにする。
+ * 知らないキー（`alig`）と、prop をまたぐ関係（Table の行と列、選択肢に無い
+ * defaultValue）は宣言に書けず、read は何も言わない。どちらも ./index の
+ * parseCatalogProps が確かめる。またぐ検査の中身は ./cross-checks に置く。
  */
 
 /**
  * LLM 生成の `href` は `<a href>` に直接渡るため、`javascript:` や `data:` の
  * スキームが通ると XSS になる。`http(s)://` 始まり、または `/` 1 つから始まる
- * 相対パスのみを許可する。`z.url()` は `javascript:` を拒否しないため正規表現で
+ * 相対パスのみを許可する。`field.url()` は `javascript:` を拒否しないため正規表現で
  * 明示的にブロックしている。
  *
  * `//host` と `/\host` はスキームを省いた別のサイトの URL で、`/` で始まっても
  * パスではない。ブラウザは URL の途中のタブと改行を読み飛ばすので、`/<タブ>/host`
  * も同じ URL になる。どれも弾く。
  */
-const safeUrl = z
-  .string()
-  .regex(
-    /^(?:https?:\/\/|\/(?![/\\]))[^\t\n\r]*$/u,
-    'Only an http:// or https:// URL, or a path starting with a single /, is allowed',
-  );
+const safeUrl = (description?: string) =>
+  field.string({
+    pattern: String.raw`(?:https?:\/\/|\/(?![\/\\]))[^\t\n\r]*`,
+    messages: {
+      patternMismatch:
+        'Only an http:// or https:// URL, or a path starting with a single /, is allowed',
+    },
+    ...(description !== undefined && { description }),
+  });
 
 type ButtonIntegrationProps = {
   label: string;
@@ -109,41 +105,41 @@ type ButtonIntegrationProps = {
   width?: ComponentProps<typeof Button>['width'];
   href?: string;
 };
-export const buttonProps = z.object({
-  label: z.string(),
-  variant: z.enum(['solid', 'outline', 'skeleton']).optional(),
-  color: z.enum(['primary', 'secondary', 'base']).optional(),
-  size: z.enum(['sm', 'md', 'lg']).optional(),
-  width: z.enum(['fit', 'full']).optional(),
-  href: safeUrl.optional(),
-}) satisfies z.ZodType<ButtonIntegrationProps>;
+export const buttonProps = field.object({
+  label: field.present(field.string()),
+  variant: field.optional(field.enum(['solid', 'outline', 'skeleton'])),
+  color: field.optional(field.enum(['primary', 'secondary', 'base'])),
+  size: field.optional(field.enum(['sm', 'md', 'lg'])),
+  width: field.optional(field.enum(['fit', 'full'])),
+  href: field.optional(safeUrl()),
+}) satisfies Field<ButtonIntegrationProps>;
 
 // 生成 UI で使えるアイコン名。size だけで描けるアイコンの全部
-export const iconName = z.enum(ICON_NAMES);
+export type IconName = (typeof ICON_NAMES)[number];
 
 type IconIntegrationProps = {
-  name: z.infer<typeof iconName>;
+  name: IconName;
   size?: ComponentProps<typeof Spinner>['size'];
 };
-export const iconProps = z.object({
-  name: iconName,
-  size: z.enum(['sm', 'md', 'lg']).optional(),
-}) satisfies z.ZodType<IconIntegrationProps>;
+export const iconProps = field.object({
+  name: field.enum(ICON_NAMES, { required: true }),
+  size: field.optional(field.enum(['sm', 'md', 'lg'])),
+}) satisfies Field<IconIntegrationProps>;
 
 type IconButtonIntegrationProps = {
-  icon: z.infer<typeof iconName>;
+  icon: IconName;
   label: ComponentProps<typeof IconButton>['label'];
   size?: ComponentProps<typeof IconButton>['size'];
   color?: ComponentProps<typeof IconButton>['color'];
   variant?: ComponentProps<typeof IconButton>['variant'];
 };
-export const iconButtonProps = z.object({
-  icon: iconName,
-  label: z.string(),
-  size: z.enum(['sm', 'md', 'lg']).optional(),
-  color: z.enum(['base', 'primary', 'secondary']).optional(),
-  variant: z.enum(['solid', 'skeleton']).optional(),
-}) satisfies z.ZodType<IconButtonIntegrationProps>;
+export const iconButtonProps = field.object({
+  icon: field.enum(ICON_NAMES, { required: true }),
+  label: field.present(field.string()),
+  size: field.optional(field.enum(['sm', 'md', 'lg'])),
+  color: field.optional(field.enum(['base', 'primary', 'secondary'])),
+  variant: field.optional(field.enum(['solid', 'skeleton'])),
+}) satisfies Field<IconButtonIntegrationProps>;
 
 type CopyButtonIntegrationProps = {
   value: string;
@@ -151,15 +147,19 @@ type CopyButtonIntegrationProps = {
   iconOnly?: ComponentProps<typeof CopyButton>['iconOnly'];
   size?: ComponentProps<typeof CopyButton>['size'];
 };
-export const copyButtonProps = z.object({
-  value: z.string().describe('Text copied to the clipboard'),
-  label: z
-    .string()
-    .optional()
-    .describe('Button text, or the tooltip when iconOnly (default: "Copy")'),
-  iconOnly: z.boolean().optional(),
-  size: z.enum(['sm', 'md', 'lg']).optional(),
-}) satisfies z.ZodType<CopyButtonIntegrationProps>;
+export const copyButtonProps = field.object({
+  value: field.present(
+    field.string({ description: 'Text copied to the clipboard' }),
+  ),
+  label: field.optional(
+    field.string({
+      description:
+        'Button text, or the tooltip when iconOnly (default: "Copy")',
+    }),
+  ),
+  iconOnly: field.optional(field.boolean()),
+  size: field.optional(field.enum(['sm', 'md', 'lg'])),
+}) satisfies Field<CopyButtonIntegrationProps>;
 
 type BadgeIntegrationProps = {
   label: string;
@@ -167,32 +167,25 @@ type BadgeIntegrationProps = {
   variant?: ComponentProps<typeof Badge>['variant'];
   size?: ComponentProps<typeof Badge>['size'];
 };
-export const badgeProps = z.object({
-  label: z.string(),
-  tone: z.enum(['neutral', 'info', 'success', 'warning', 'error']).optional(),
-  variant: z.enum(['solid', 'outline']).optional(),
-  size: z.enum(['sm', 'md', 'lg']).optional(),
-}) satisfies z.ZodType<BadgeIntegrationProps>;
+export const badgeProps = field.object({
+  label: field.present(field.string()),
+  tone: field.optional(
+    field.enum(['neutral', 'info', 'success', 'warning', 'error']),
+  ),
+  variant: field.optional(field.enum(['solid', 'outline'])),
+  size: field.optional(field.enum(['sm', 'md', 'lg'])),
+}) satisfies Field<BadgeIntegrationProps>;
 
 type HeadingIntegrationProps = {
   label: string;
   level?: ComponentProps<typeof Heading>['level'];
   lineClamp?: ComponentProps<typeof Heading>['lineClamp'];
 };
-export const headingProps = z.object({
-  label: z.string(),
-  level: z.enum(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']).optional(),
-  lineClamp: z
-    .union([
-      z.literal(1),
-      z.literal(2),
-      z.literal(3),
-      z.literal(4),
-      z.literal(5),
-      z.literal(6),
-    ])
-    .optional(),
-}) satisfies z.ZodType<HeadingIntegrationProps>;
+export const headingProps = field.object({
+  label: field.present(field.string()),
+  level: field.optional(field.enum(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])),
+  lineClamp: field.optional(field.enum([1, 2, 3, 4, 5, 6])),
+}) satisfies Field<HeadingIntegrationProps>;
 
 type AvatarIntegrationProps = {
   src?: string;
@@ -201,56 +194,60 @@ type AvatarIntegrationProps = {
   fallback?: string;
   size?: ComponentProps<typeof Avatar>['size'];
 };
-export const avatarProps = z.object({
-  src: z.string().optional(),
-  alt: z.string().optional(),
-  name: z.string().optional(),
-  fallback: z.string().optional(),
-  size: z.enum(['sm', 'md', 'lg']).optional(),
-}) satisfies z.ZodType<AvatarIntegrationProps>;
+export const avatarProps = field.object({
+  src: field.optional(field.string()),
+  alt: field.optional(field.string()),
+  name: field.optional(field.string()),
+  fallback: field.optional(field.string()),
+  size: field.optional(field.enum(['sm', 'md', 'lg'])),
+}) satisfies Field<AvatarIntegrationProps>;
 
 type CodeIntegrationProps = {
   code: string;
   previewColors?: ComponentProps<typeof Code>['previewColors'];
 };
-export const codeProps = z.object({
-  code: z.string(),
-  previewColors: z
-    .boolean()
-    .optional()
-    .describe('Draw a swatch before each CSS color value in code'),
-}) satisfies z.ZodType<CodeIntegrationProps>;
+export const codeProps = field.object({
+  code: field.present(field.string()),
+  previewColors: field.optional(
+    field.boolean({
+      description: 'Draw a swatch before each CSS color value in code',
+    }),
+  ),
+}) satisfies Field<CodeIntegrationProps>;
 
 // Kbd は 1 キー 1 要素だが、生成 UI では組み合わせを 1 項目で置けるようにする
 type KbdIntegrationProps = { keys: readonly string[] };
-export const kbdProps = z.object({
-  keys: z
-    .array(z.string())
-    .min(1)
-    .describe(
-      'Keys pressed together, one per entry and in order, e.g. ["Ctrl", "S"]',
-    ),
-}) satisfies z.ZodType<KbdIntegrationProps>;
+export const kbdProps = field.object({
+  keys: field.present(
+    field.list(field.present(field.string()), {
+      min: 1,
+      description:
+        'Keys pressed together, one per entry and in order, e.g. ["Ctrl", "S"]',
+    }),
+  ),
+}) satisfies Field<KbdIntegrationProps>;
 
 type EmptyStateIntegrationProps = {
   title: ComponentProps<typeof EmptyState>['title'];
   description?: string;
-  icon?: z.infer<typeof iconName>;
+  icon?: IconName;
 };
-export const emptyStateProps = z.object({
-  title: z.string(),
-  description: z.string().optional(),
-  icon: iconName.optional(),
-}) satisfies z.ZodType<EmptyStateIntegrationProps>;
+export const emptyStateProps = field.object({
+  title: field.present(field.string()),
+  description: field.optional(field.string()),
+  icon: field.optional(field.enum(ICON_NAMES)),
+}) satisfies Field<EmptyStateIntegrationProps>;
 
 type CarouselIntegrationProps = {
   label: ComponentProps<typeof Carousel.Root>['label'];
   slideSize?: ComponentProps<typeof Carousel.Root>['slideSize'];
 };
-export const carouselProps = z.object({
-  label: z.string().describe('Accessible name of the carousel'),
-  slideSize: z.enum(['full', 'lg', 'md', 'sm']).optional(),
-}) satisfies z.ZodType<CarouselIntegrationProps>;
+export const carouselProps = field.object({
+  label: field.present(
+    field.string({ description: 'Accessible name of the carousel' }),
+  ),
+  slideSize: field.optional(field.enum(['full', 'lg', 'md', 'sm'])),
+}) satisfies Field<CarouselIntegrationProps>;
 
 type AccordionIntegrationProps = {
   items: ReadonlyArray<{
@@ -259,50 +256,21 @@ type AccordionIntegrationProps = {
     defaultOpen?: boolean;
   }>;
 };
-export const accordionProps = z.object({
-  items: z
-    .array(
-      z.strictObject({
-        title: z.string(),
-        content: z.string(),
-        defaultOpen: z.boolean().optional(),
+export const accordionProps = field.object({
+  items: field.present(
+    field.list(
+      field.object({
+        title: field.present(field.string()),
+        content: field.present(field.string()),
+        defaultOpen: field.optional(field.boolean()),
       }),
-    )
-    .min(1)
-    .describe('Accordion items, each with a title and a plain-text body'),
-}) satisfies z.ZodType<AccordionIntegrationProps>;
-
-// prop をまたぐ検査は、読む prop が通っていれば、ほかの prop の誤りと一緒に
-// 返す。zod の既定では、どこかに誤りがあると検査ごと飛ばし、モデルに 2 度
-// 直させることになる。そのとき検査に届く値は確かめる前の値もありうる
-const whenParsed =
-  (...keys: readonly string[]) =>
-  (payload: z.core.ParsePayload): boolean =>
-    payload.issues.every((issue) => {
-      const [key] = issue.path ?? [];
-      return typeof key === 'string' && !keys.includes(key);
-    });
-
-// catalogPropIssues は形式が後で解決する prop を外して確かめるので、columns
-// や rows が無いまま呼ばれることもある
-const rowsFitColumns = (
-  props: { columns?: unknown; rows?: unknown },
-  ctx: z.RefinementCtx,
-): void => {
-  if (!Array.isArray(props.columns) || !Array.isArray(props.rows)) {
-    return;
-  }
-  const { length } = props.columns;
-  for (const [index, row] of (props.rows as unknown[]).entries()) {
-    if (Array.isArray(row) && row.length !== length) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['rows', index],
-        message: `Expected ${length} cells (one per column), received ${row.length}`,
-      });
-    }
-  }
-};
+      {
+        min: 1,
+        description: 'Accordion items, each with a title and a plain-text body',
+      },
+    ),
+  ),
+}) satisfies Field<AccordionIntegrationProps>;
 
 type TableIntegrationProps = {
   caption?: string;
@@ -312,26 +280,24 @@ type TableIntegrationProps = {
   }>;
   rows: readonly string[][];
 };
-export const tableProps = z
-  .object({
-    caption: z.string().optional(),
-    columns: z
-      .array(
-        z.strictObject({
-          label: z.string(),
-          align: z.enum(['start', 'center', 'end']).optional(),
-        }),
-      )
-      .min(1),
-    rows: z
-      .array(z.array(z.string()))
-      .describe(
+export const tableProps = field.object({
+  caption: field.optional(field.string()),
+  columns: field.present(
+    field.list(
+      field.object({
+        label: field.present(field.string()),
+        align: field.optional(field.enum(['start', 'center', 'end'])),
+      }),
+      { min: 1 },
+    ),
+  ),
+  rows: field.present(
+    field.list(field.list(field.present(field.string())), {
+      description:
         'Cell strings of each row, in the same order and number as columns',
-      ),
-  })
-  .superRefine(rowsFitColumns, {
-    when: whenParsed('columns', 'rows'),
-  }) satisfies z.ZodType<TableIntegrationProps>;
+    }),
+  ),
+}) satisfies Field<TableIntegrationProps>;
 
 // DataTable は制御型だが、生成 UI には状態を持つ場所が無いので、並べ替えと
 // 選択を中で持つ自己完結の部品にする（オーバーレイと同じ扱い）
@@ -345,28 +311,28 @@ type DataTableIntegrationProps = {
   rows: readonly string[][];
   selectable?: boolean;
 };
-export const dataTableProps = z
-  .object({
-    label: z.string().describe('Accessible name of the table'),
-    columns: z
-      .array(
-        z.strictObject({
-          label: z.string(),
-          align: z.enum(['start', 'center', 'end']).optional(),
-          sortable: z.boolean().optional(),
-        }),
-      )
-      .min(1),
-    rows: z
-      .array(z.array(z.string()))
-      .describe(
+export const dataTableProps = field.object({
+  label: field.present(
+    field.string({ description: 'Accessible name of the table' }),
+  ),
+  columns: field.present(
+    field.list(
+      field.object({
+        label: field.present(field.string()),
+        align: field.optional(field.enum(['start', 'center', 'end'])),
+        sortable: field.optional(field.boolean()),
+      }),
+      { min: 1 },
+    ),
+  ),
+  rows: field.present(
+    field.list(field.list(field.present(field.string())), {
+      description:
         'Cell strings of each row, in the same order and number as columns',
-      ),
-    selectable: z.boolean().optional(),
-  })
-  .superRefine(rowsFitColumns, {
-    when: whenParsed('columns', 'rows'),
-  }) satisfies z.ZodType<DataTableIntegrationProps>;
+    }),
+  ),
+  selectable: field.optional(field.boolean()),
+}) satisfies Field<DataTableIntegrationProps>;
 
 // 入れ子のスキーマは JSON Schema で再帰になり、モデルにも書き崩されやすい。
 // 平らな一覧にして、親は parentId で指す
@@ -379,22 +345,26 @@ type TreeIntegrationProps = {
     expanded?: boolean;
   }>;
 };
-export const treeProps = z.object({
-  label: z.string().describe('Accessible name of the tree'),
-  items: z
-    .array(
-      z.strictObject({
-        id: z.string(),
-        label: z.string(),
-        parentId: z.string().optional(),
-        expanded: z.boolean().optional(),
+export const treeProps = field.object({
+  label: field.present(
+    field.string({ description: 'Accessible name of the tree' }),
+  ),
+  items: field.present(
+    field.list(
+      field.object({
+        id: field.present(field.string()),
+        label: field.present(field.string()),
+        parentId: field.optional(field.string()),
+        expanded: field.optional(field.boolean()),
       }),
-    )
-    .min(1)
-    .describe(
-      'Every node, flat and in display order; a child names its parent by parentId, and expanded opens a parent at first',
+      {
+        min: 1,
+        description:
+          'Every node, flat and in display order; a child names its parent by parentId, and expanded opens a parent at first',
+      },
     ),
-}) satisfies z.ZodType<TreeIntegrationProps>;
+  ),
+}) satisfies Field<TreeIntegrationProps>;
 
 type CardIntegrationProps = {
   width?: ComponentProps<typeof Card>['width'];
@@ -404,21 +374,24 @@ type CardIntegrationProps = {
   size?: 'sm' | 'md' | 'lg';
   href?: string;
 };
-export const cardProps = z.object({
-  width: z.enum(['full', 'fit']).optional(),
-  variant: z.enum(['shadow', 'outline']).optional(),
-  size: z.enum(['sm', 'md', 'lg']).optional(),
-  href: safeUrl.optional().describe('Makes the whole card a link to this URL'),
-}) satisfies z.ZodType<CardIntegrationProps>;
+export const cardProps = field.object({
+  width: field.optional(field.enum(['full', 'fit'])),
+  variant: field.optional(field.enum(['shadow', 'outline'])),
+  size: field.optional(field.enum(['sm', 'md', 'lg'])),
+  href: field.optional(safeUrl('Makes the whole card a link to this URL')),
+}) satisfies Field<CardIntegrationProps>;
 
 type AlertIntegrationProps = {
   tone: ComponentProps<typeof Alert>['tone'];
   message: ComponentProps<typeof Alert>['message'];
 };
-export const alertProps = z.object({
-  tone: z.enum(['success', 'info', 'warning', 'error']),
-  message: z.union([z.string(), z.array(z.string())]),
-}) satisfies z.ZodType<AlertIntegrationProps>;
+export const alertProps = field.object({
+  tone: field.enum(['success', 'info', 'warning', 'error'], { required: true }),
+  message: field.either([
+    field.string(),
+    field.list(field.present(field.string())),
+  ]),
+}) satisfies Field<AlertIntegrationProps>;
 
 type CalloutIntegrationProps = {
   tone: ComponentProps<typeof Callout>['tone'];
@@ -427,20 +400,20 @@ type CalloutIntegrationProps = {
   // takes, so the body is plain text.
   content: string;
 };
-export const calloutProps = z.object({
-  tone: z.enum(['success', 'info', 'warning', 'error']),
-  label: z.string().optional(),
-  content: z.string(),
-}) satisfies z.ZodType<CalloutIntegrationProps>;
+export const calloutProps = field.object({
+  tone: field.enum(['success', 'info', 'warning', 'error'], { required: true }),
+  label: field.optional(field.string()),
+  content: field.present(field.string()),
+}) satisfies Field<CalloutIntegrationProps>;
 
 type SpinnerIntegrationProps = {
   label?: ComponentProps<typeof Spinner>['label'];
   size?: ComponentProps<typeof Spinner>['size'];
 };
-export const spinnerProps = z.object({
-  label: z.string().optional(),
-  size: z.enum(['sm', 'md', 'lg']).optional(),
-}) satisfies z.ZodType<SpinnerIntegrationProps>;
+export const spinnerProps = field.object({
+  label: field.optional(field.string()),
+  size: field.optional(field.enum(['sm', 'md', 'lg'])),
+}) satisfies Field<SpinnerIntegrationProps>;
 
 type ProgressIntegrationProps = {
   value?: number;
@@ -448,46 +421,51 @@ type ProgressIntegrationProps = {
   min?: number;
   label?: string;
 };
-export const progressProps = z.object({
-  value: z
-    .number()
-    .optional()
-    .describe('Current value; leave it out when progress is unknown'),
-  max: z.number().optional().describe('Upper bound (100 when omitted)'),
-  min: z.number().optional(),
-  label: z.string().optional(),
-}) satisfies z.ZodType<ProgressIntegrationProps>;
+export const progressProps = field.object({
+  value: field.optional(
+    field.number({
+      description: 'Current value; leave it out when progress is unknown',
+    }),
+  ),
+  max: field.optional(
+    field.number({ description: 'Upper bound (100 when omitted)' }),
+  ),
+  min: field.optional(field.number()),
+  label: field.optional(field.string()),
+}) satisfies Field<ProgressIntegrationProps>;
 
 type SkeletonIntegrationProps = {
   shape?: ComponentProps<typeof Skeleton>['shape'];
   size?: ComponentProps<typeof Skeleton>['size'];
   animate?: ComponentProps<typeof Skeleton>['animate'];
 };
-export const skeletonProps = z.object({
-  shape: z.enum(['rect', 'circle']).optional(),
-  size: z.enum(['sm', 'md', 'lg']).optional(),
-  animate: z.boolean().optional(),
-}) satisfies z.ZodType<SkeletonIntegrationProps>;
+export const skeletonProps = field.object({
+  shape: field.optional(field.enum(['rect', 'circle'])),
+  size: field.optional(field.enum(['sm', 'md', 'lg'])),
+  animate: field.optional(field.boolean()),
+}) satisfies Field<SkeletonIntegrationProps>;
 
 type ToastIntegrationProps = {
   triggerLabel: string;
   tone: 'success' | 'info' | 'warning' | 'error';
   message: string;
 };
-export const toastProps = z.object({
-  triggerLabel: z.string().describe('Text of the button that shows the toast'),
-  tone: z.enum(['success', 'info', 'warning', 'error']),
-  message: z.string(),
-}) satisfies z.ZodType<ToastIntegrationProps>;
+export const toastProps = field.object({
+  triggerLabel: field.present(
+    field.string({ description: 'Text of the button that shows the toast' }),
+  ),
+  tone: field.enum(['success', 'info', 'warning', 'error'], { required: true }),
+  message: field.present(field.string()),
+}) satisfies Field<ToastIntegrationProps>;
 
 type SeparatorIntegrationProps = {
   orientation?: ComponentProps<typeof Separator>['orientation'];
   color?: ComponentProps<typeof Separator>['color'];
 };
-export const separatorProps = z.object({
-  orientation: z.enum(['horizontal', 'vertical']).optional(),
-  color: z.enum(['base', 'mute', 'subtle']).optional(),
-}) satisfies z.ZodType<SeparatorIntegrationProps>;
+export const separatorProps = field.object({
+  orientation: field.optional(field.enum(['horizontal', 'vertical'])),
+  color: field.optional(field.enum(['base', 'mute', 'subtle'])),
+}) satisfies Field<SeparatorIntegrationProps>;
 
 type StackIntegrationProps = {
   direction?: ComponentProps<typeof Stack>['direction'];
@@ -496,55 +474,40 @@ type StackIntegrationProps = {
   align?: ComponentProps<typeof Stack>['align'];
   justify?: ComponentProps<typeof Stack>['justify'];
 };
-export const stackProps = z.object({
-  direction: z.enum(['row', 'column']).optional(),
-  gap: z.enum(['none', 'sm', 'md', 'lg', 'xl']).optional(),
-  padding: z.enum(['none', 'sm', 'md', 'lg', 'xl']).optional(),
-  align: z.enum(['start', 'center', 'end', 'stretch']).optional(),
-  justify: z.enum(['start', 'center', 'end', 'between']).optional(),
-}) satisfies z.ZodType<StackIntegrationProps>;
+export const stackProps = field.object({
+  direction: field.optional(field.enum(['row', 'column'])),
+  gap: field.optional(field.enum(['none', 'sm', 'md', 'lg', 'xl'])),
+  padding: field.optional(field.enum(['none', 'sm', 'md', 'lg', 'xl'])),
+  align: field.optional(field.enum(['start', 'center', 'end', 'stretch'])),
+  justify: field.optional(field.enum(['start', 'center', 'end', 'between'])),
+}) satisfies Field<StackIntegrationProps>;
 
 type GridIntegrationProps = {
   cols?: ComponentProps<typeof Grid>['cols'];
   minItemSize?: ComponentProps<typeof Grid>['minItemSize'];
   gap?: ComponentProps<typeof Grid>['gap'];
 };
-export const gridProps = z.object({
-  cols: z
-    .union([
-      z.literal(1),
-      z.literal(2),
-      z.literal(3),
-      z.literal(4),
-      z.literal(5),
-      z.literal(6),
-      z.literal('auto-fill'),
-      z.literal('auto-fit'),
-    ])
-    .optional(),
-  minItemSize: z
-    .union([
-      z.literal(24),
-      z.literal(32),
-      z.literal(40),
-      z.literal(48),
-      z.literal(64),
-      z.literal(80),
-    ])
-    .optional(),
-  gap: z.enum(['none', 'sm', 'md', 'lg', 'xl']).optional(),
-}) satisfies z.ZodType<GridIntegrationProps>;
+export const gridProps = field.object({
+  cols: field.optional(
+    field.either([
+      field.enum([1, 2, 3, 4, 5, 6]),
+      field.enum(['auto-fill', 'auto-fit']),
+    ]),
+  ),
+  minItemSize: field.optional(field.enum([24, 32, 40, 48, 64, 80])),
+  gap: field.optional(field.enum(['none', 'sm', 'md', 'lg', 'xl'])),
+}) satisfies Field<GridIntegrationProps>;
 
 type AnchorIntegrationProps = {
   label: string;
   href: string;
   openInNewTab?: boolean;
 };
-export const anchorProps = z.object({
-  label: z.string(),
-  href: safeUrl,
-  openInNewTab: z.boolean().optional(),
-}) satisfies z.ZodType<AnchorIntegrationProps>;
+export const anchorProps = field.object({
+  label: field.present(field.string()),
+  href: field.present(safeUrl()),
+  openInNewTab: field.optional(field.boolean()),
+}) satisfies Field<AnchorIntegrationProps>;
 
 type BreadcrumbIntegrationProps = {
   size?: ComponentProps<typeof Breadcrumb.List>['size'];
@@ -554,21 +517,23 @@ type BreadcrumbIntegrationProps = {
     current?: boolean;
   }>;
 };
-export const breadcrumbProps = z.object({
-  size: z.enum(['sm', 'md', 'lg']).optional(),
-  items: z
-    .array(
-      z.strictObject({
-        label: z.string(),
-        href: safeUrl.optional(),
-        current: z.boolean().optional(),
+export const breadcrumbProps = field.object({
+  size: field.optional(field.enum(['sm', 'md', 'lg'])),
+  items: field.present(
+    field.list(
+      field.object({
+        label: field.present(field.string()),
+        href: field.optional(safeUrl()),
+        current: field.optional(field.boolean()),
       }),
-    )
-    .min(1)
-    .describe(
-      'Breadcrumb items; the one without href, or with current: true, is the current page',
+      {
+        min: 1,
+        description:
+          'Breadcrumb items; the one without href, or with current: true, is the current page',
+      },
     ),
-}) satisfies z.ZodType<BreadcrumbIntegrationProps>;
+  ),
+}) satisfies Field<BreadcrumbIntegrationProps>;
 
 type SideNavIntegrationProps = {
   label: string;
@@ -577,28 +542,33 @@ type SideNavIntegrationProps = {
     links: ReadonlyArray<{ label: string; href: string; current?: boolean }>;
   }>;
 };
-export const sideNavProps = z.object({
-  label: z.string().describe('Accessible name of the navigation'),
-  groups: z
-    .array(
-      z.strictObject({
-        title: z.string(),
-        links: z
-          .array(
-            z.strictObject({
-              label: z.string(),
-              href: safeUrl,
-              current: z.boolean().optional(),
+export const sideNavProps = field.object({
+  label: field.present(
+    field.string({ description: 'Accessible name of the navigation' }),
+  ),
+  groups: field.present(
+    field.list(
+      field.object({
+        title: field.present(field.string()),
+        links: field.present(
+          field.list(
+            field.object({
+              label: field.present(field.string()),
+              href: field.present(safeUrl()),
+              current: field.optional(field.boolean()),
             }),
-          )
-          .min(1),
+            { min: 1 },
+          ),
+        ),
       }),
-    )
-    .min(1)
-    .describe(
-      'Groups of links, each under a title; the link with current: true is the page being shown',
+      {
+        min: 1,
+        description:
+          'Groups of links, each under a title; the link with current: true is the page being shown',
+      },
     ),
-}) satisfies z.ZodType<SideNavIntegrationProps>;
+  ),
+}) satisfies Field<SideNavIntegrationProps>;
 
 type PaginationIntegrationProps = {
   name: string;
@@ -608,14 +578,14 @@ type PaginationIntegrationProps = {
   nextLabel?: string;
   disabled?: boolean;
 };
-export const paginationProps = z.object({
-  name: z.string(),
-  totalPages: z.number(),
-  defaultValue: z.number().optional(),
-  prevLabel: z.string().optional(),
-  nextLabel: z.string().optional(),
-  disabled: z.boolean().optional(),
-}) satisfies z.ZodType<PaginationIntegrationProps>;
+export const paginationProps = field.object({
+  name: field.present(field.string()),
+  totalPages: field.number({ required: true }),
+  defaultValue: field.optional(field.number()),
+  prevLabel: field.optional(field.string()),
+  nextLabel: field.optional(field.string()),
+  disabled: field.optional(field.boolean()),
+}) satisfies Field<PaginationIntegrationProps>;
 
 type StepperIntegrationProps = {
   label: string;
@@ -623,59 +593,68 @@ type StepperIntegrationProps = {
   value: number;
   orientation?: ComponentProps<typeof Stepper>['orientation'];
 };
-export const stepperProps = z.object({
-  label: z.string().describe('Accessible name of the list of steps'),
-  steps: z
-    .array(
-      z.strictObject({
-        label: z.string(),
-        description: z.string().optional(),
+export const stepperProps = field.object({
+  label: field.present(
+    field.string({ description: 'Accessible name of the list of steps' }),
+  ),
+  steps: field.present(
+    field.list(
+      field.object({
+        label: field.present(field.string()),
+        description: field.optional(field.string()),
       }),
-    )
-    .min(1)
-    .describe('Steps in order'),
-  value: z
-    .int()
-    .min(0)
-    .describe(
-      'Index of the current step, from 0; the number of steps when every step is done',
+      { min: 1, description: 'Steps in order' },
     ),
-  orientation: z.enum(['horizontal', 'vertical']).optional(),
-}) satisfies z.ZodType<StepperIntegrationProps>;
+  ),
+  value: field.integer({
+    min: 0,
+    required: true,
+    description:
+      'Index of the current step, from 0; the number of steps when every step is done',
+  }),
+  orientation: field.optional(field.enum(['horizontal', 'vertical'])),
+}) satisfies Field<StepperIntegrationProps>;
 
 type TabsIntegrationProps = {
   label?: string;
   tabs: ReadonlyArray<{ label: string; content: string }>;
 };
-export const tabsProps = z.object({
-  label: z.string().optional().describe('Accessible name of the tab list'),
-  tabs: z
-    .array(z.strictObject({ label: z.string(), content: z.string() }))
-    .min(1)
-    .describe('Label and text panel of each tab'),
-}) satisfies z.ZodType<TabsIntegrationProps>;
+export const tabsProps = field.object({
+  label: field.optional(
+    field.string({ description: 'Accessible name of the tab list' }),
+  ),
+  tabs: field.present(
+    field.list(
+      field.object({
+        label: field.present(field.string()),
+        content: field.present(field.string()),
+      }),
+      { min: 1, description: 'Label and text panel of each tab' },
+    ),
+  ),
+}) satisfies Field<TabsIntegrationProps>;
 
 type LabelIntegrationProps = { label: string; helpText?: string };
-const fieldLabel = () => z.string().describe('Visible label of the field');
-const fieldHelpText = () =>
-  z.string().optional().describe('Help text shown under the field');
-const fieldRequired = () =>
-  z
-    .boolean()
-    .optional()
-    .describe('Marks the field as required, next to its label');
+const fieldLabel = field.present(
+  field.string({ description: 'Visible label of the field' }),
+);
+const fieldHelpText = field.optional(
+  field.string({ description: 'Help text shown under the field' }),
+);
+const fieldRequired = field.optional(
+  field.boolean({
+    description: 'Marks the field as required, next to its label',
+  }),
+);
 
-// TextField と Textarea はキーが揃っているが、`textareaProps = textFieldProps`
-// のようにインスタンスを共有してはいけない（冒頭「スキーマの実体が同一性」参照）。
-// 形だけを spread して別インスタンスにする。
-const textInputShape = {
-  name: z.string(),
-  label: fieldLabel(),
-  placeholder: z.string().optional(),
-  defaultValue: z.string().optional(),
-  invalid: z.boolean().optional(),
-  disabled: z.boolean().optional(),
-  readOnly: z.boolean().optional(),
+const textInputFields = {
+  name: field.present(field.string()),
+  label: fieldLabel,
+  placeholder: field.optional(field.string()),
+  defaultValue: field.optional(field.string()),
+  invalid: field.optional(field.boolean()),
+  disabled: field.optional(field.boolean()),
+  readOnly: field.optional(field.boolean()),
 };
 
 type TextInputIntegrationProps = {
@@ -687,63 +666,16 @@ type TextInputIntegrationProps = {
   readOnly?: boolean;
 };
 
-const DATE_TIME_FORMATS: ReadonlyMap<
-  string,
-  { format: string; schema: z.ZodType<string> }
-> = new Map([
-  ['date', { format: 'YYYY-MM-DD', schema: z.iso.date() }],
-  ['time', { format: 'HH:MM or HH:MM:SS', schema: z.iso.time() }],
-  [
-    'datetime-local',
-    {
-      format: 'YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS',
-      schema: z.iso.datetime({ local: true }),
-    },
-  ],
-  [
-    'month',
-    {
-      format: 'YYYY-MM',
-      schema: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/u),
-    },
-  ],
-  [
-    'week',
-    {
-      format: 'YYYY-Www',
-      schema: z.string().regex(/^\d{4}-W(?:0[1-9]|[1-4]\d|5[0-3])$/u),
-    },
-  ],
-]);
-
-const defaultValueFitsType = (
-  props: { type?: unknown; defaultValue?: unknown },
-  ctx: z.RefinementCtx,
-): void => {
-  const { type, defaultValue } = props;
-  if (typeof type !== 'string' || typeof defaultValue !== 'string') {
-    return;
-  }
-  const kind = DATE_TIME_FORMATS.get(type);
-  if (kind !== undefined && !kind.schema.safeParse(defaultValue).success) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['defaultValue'],
-      message: `Expected ${kind.format} for type "${type}", received "${defaultValue}"`,
-    });
-  }
-};
-
 type TextFieldIntegrationProps = TextInputIntegrationProps &
   LabelIntegrationProps & {
     type?: TextInputType;
     required?: boolean;
   };
-export const textFieldProps = z
-  .object({
-    ...textInputShape,
-    type: z
-      .enum([
+export const textFieldProps = field.object({
+  ...textInputFields,
+  type: field.optional(
+    field.enum(
+      [
         'text',
         'email',
         'tel',
@@ -754,17 +686,16 @@ export const textFieldProps = z
         'datetime-local',
         'month',
         'week',
-      ])
-      .optional()
-      .describe(
-        'Kind of value the field takes (text when omitted); a date or time kind holds the input format, such as YYYY-MM-DD for date',
-      ),
-    helpText: fieldHelpText(),
-    required: fieldRequired(),
-  })
-  .superRefine(defaultValueFitsType, {
-    when: whenParsed('type', 'defaultValue'),
-  }) satisfies z.ZodType<TextFieldIntegrationProps>;
+      ],
+      {
+        description:
+          'Kind of value the field takes (text when omitted); a date or time kind holds the input format, such as YYYY-MM-DD for date',
+      },
+    ),
+  ),
+  helpText: fieldHelpText,
+  required: fieldRequired,
+}) satisfies Field<TextFieldIntegrationProps>;
 
 type TextareaIntegrationProps = TextInputIntegrationProps &
   LabelIntegrationProps & {
@@ -772,21 +703,21 @@ type TextareaIntegrationProps = TextInputIntegrationProps &
     autoResize?: ComponentProps<typeof Textarea>['autoResize'];
     required?: boolean;
   };
-export const textareaProps = z.object({
-  ...textInputShape,
-  rows: z
-    .int()
-    .min(1)
-    .max(40)
-    .optional()
-    .describe('Number of rows shown at first'),
-  autoResize: z
-    .boolean()
-    .optional()
-    .describe('Grow the height to fit the text'),
-  helpText: fieldHelpText(),
-  required: fieldRequired(),
-}) satisfies z.ZodType<TextareaIntegrationProps>;
+export const textareaProps = field.object({
+  ...textInputFields,
+  rows: field.optional(
+    field.integer({
+      min: 1,
+      max: 40,
+      description: 'Number of rows shown at first',
+    }),
+  ),
+  autoResize: field.optional(
+    field.boolean({ description: 'Grow the height to fit the text' }),
+  ),
+  helpText: fieldHelpText,
+  required: fieldRequired,
+}) satisfies Field<TextareaIntegrationProps>;
 
 type PasswordInputIntegrationProps = LabelIntegrationProps & {
   name: string;
@@ -796,27 +727,26 @@ type PasswordInputIntegrationProps = LabelIntegrationProps & {
   disabled?: boolean;
   required?: boolean;
 };
-export const passwordInputProps = z.object({
-  name: z.string(),
-  label: fieldLabel(),
-  placeholder: z.string().optional(),
-  defaultValue: z.string().optional(),
-  invalid: z.boolean().optional(),
-  disabled: z.boolean().optional(),
-  helpText: fieldHelpText(),
-  required: fieldRequired(),
-}) satisfies z.ZodType<PasswordInputIntegrationProps>;
+export const passwordInputProps = field.object({
+  name: field.present(field.string()),
+  label: fieldLabel,
+  placeholder: field.optional(field.string()),
+  defaultValue: field.optional(field.string()),
+  invalid: field.optional(field.boolean()),
+  disabled: field.optional(field.boolean()),
+  helpText: fieldHelpText,
+  required: fieldRequired,
+}) satisfies Field<PasswordInputIntegrationProps>;
 
-// NumberField と Slider も同様に、インスタンスではなく形だけを共有する。
-const numericInputShape = {
-  name: z.string(),
-  label: fieldLabel(),
-  defaultValue: z.number().optional(),
-  min: z.number().optional(),
-  max: z.number().optional(),
-  step: z.number().optional(),
-  invalid: z.boolean().optional(),
-  disabled: z.boolean().optional(),
+const numericInputFields = {
+  name: field.present(field.string()),
+  label: fieldLabel,
+  defaultValue: field.optional(field.number()),
+  min: field.optional(field.number()),
+  max: field.optional(field.number()),
+  step: field.optional(field.number()),
+  invalid: field.optional(field.boolean()),
+  disabled: field.optional(field.boolean()),
 };
 
 type NumericInputIntegrationProps = LabelIntegrationProps & {
@@ -832,23 +762,23 @@ type NumericInputIntegrationProps = LabelIntegrationProps & {
 type NumberFieldIntegrationProps = NumericInputIntegrationProps & {
   required?: boolean;
 };
-export const numberFieldProps = z.object({
-  ...numericInputShape,
-  helpText: fieldHelpText(),
-  required: fieldRequired(),
-}) satisfies z.ZodType<NumberFieldIntegrationProps>;
+export const numberFieldProps = field.object({
+  ...numericInputFields,
+  helpText: fieldHelpText,
+  required: fieldRequired,
+}) satisfies Field<NumberFieldIntegrationProps>;
 
 type SliderIntegrationProps = NumericInputIntegrationProps;
-export const sliderProps = z.object({
-  ...numericInputShape,
-  min: z.number().optional().describe('Lower bound (0 when omitted)'),
-  max: z.number().optional().describe('Upper bound (100 when omitted)'),
-  helpText: fieldHelpText(),
-}) satisfies z.ZodType<SliderIntegrationProps>;
-
-// 値は `<input type="date">` の value と同じ YYYY-MM-DD で、LLM が別の書式で
-// 書くと検証で弾く
-const isoDate = () => z.iso.date();
+export const sliderProps = field.object({
+  ...numericInputFields,
+  min: field.optional(
+    field.number({ description: 'Lower bound (0 when omitted)' }),
+  ),
+  max: field.optional(
+    field.number({ description: 'Upper bound (100 when omitted)' }),
+  ),
+  helpText: fieldHelpText,
+}) satisfies Field<SliderIntegrationProps>;
 
 type DatePickerIntegrationProps = LabelIntegrationProps & {
   name: string;
@@ -859,17 +789,21 @@ type DatePickerIntegrationProps = LabelIntegrationProps & {
   disabled?: boolean;
   required?: boolean;
 };
-export const datePickerProps = z.object({
-  name: z.string(),
-  label: fieldLabel(),
-  defaultValue: isoDate().optional().describe('YYYY-MM-DD'),
-  min: isoDate().optional().describe('Earliest date that can be entered'),
-  max: isoDate().optional().describe('Latest date that can be entered'),
-  invalid: z.boolean().optional(),
-  disabled: z.boolean().optional(),
-  required: fieldRequired(),
-  helpText: fieldHelpText(),
-}) satisfies z.ZodType<DatePickerIntegrationProps>;
+export const datePickerProps = field.object({
+  name: field.present(field.string()),
+  label: fieldLabel,
+  defaultValue: field.optional(field.date({ description: 'YYYY-MM-DD' })),
+  min: field.optional(
+    field.date({ description: 'Earliest date that can be entered' }),
+  ),
+  max: field.optional(
+    field.date({ description: 'Latest date that can be entered' }),
+  ),
+  invalid: field.optional(field.boolean()),
+  disabled: field.optional(field.boolean()),
+  required: fieldRequired,
+  helpText: fieldHelpText,
+}) satisfies Field<DatePickerIntegrationProps>;
 
 type CalendarIntegrationProps = {
   name: string;
@@ -877,41 +811,60 @@ type CalendarIntegrationProps = {
   min?: string;
   max?: string;
 };
-export const calendarProps = z.object({
-  name: z.string().describe('State key the picked date is stored under'),
-  defaultValue: isoDate().optional().describe('YYYY-MM-DD'),
-  min: isoDate().optional().describe('Earliest date that can be picked'),
-  max: isoDate().optional().describe('Latest date that can be picked'),
-}) satisfies z.ZodType<CalendarIntegrationProps>;
+export const calendarProps = field.object({
+  name: field.present(
+    field.string({ description: 'State key the picked date is stored under' }),
+  ),
+  defaultValue: field.optional(field.date({ description: 'YYYY-MM-DD' })),
+  min: field.optional(
+    field.date({ description: 'Earliest date that can be picked' }),
+  ),
+  max: field.optional(
+    field.date({ description: 'Latest date that can be picked' }),
+  ),
+}) satisfies Field<CalendarIntegrationProps>;
 
 type RangeSliderIntegrationProps = LabelIntegrationProps & {
   name: string;
-  defaultValue?: readonly [number, number];
+  // 個数は宣言の min と max が確かめる。型は個数を持たない
+  defaultValue?: readonly number[];
   min?: number;
   max?: number;
   step?: number;
   invalid?: boolean;
   disabled?: boolean;
 };
-export const rangeSliderProps = z.object({
-  name: z
-    .string()
-    .describe('Both thumbs submit under this name, lower value first'),
-  label: fieldLabel(),
-  defaultValue: z
-    .tuple([z.number(), z.number()])
-    .optional()
-    .describe('[lower, upper]; the whole range when omitted'),
-  min: z.number().optional().describe('Lower bound (0 when omitted)'),
-  max: z.number().optional().describe('Upper bound (100 when omitted)'),
-  step: z.number().optional(),
-  invalid: z.boolean().optional(),
-  disabled: z.boolean().optional(),
-  helpText: fieldHelpText(),
-}) satisfies z.ZodType<RangeSliderIntegrationProps>;
+export const rangeSliderProps = field.object({
+  name: field.present(
+    field.string({
+      description: 'Both thumbs submit under this name, lower value first',
+    }),
+  ),
+  label: fieldLabel,
+  defaultValue: field.optional(
+    field.list(field.number({ required: true }), {
+      min: 2,
+      max: 2,
+      description: '[lower, upper]; the whole range when omitted',
+    }),
+  ),
+  min: field.optional(
+    field.number({ description: 'Lower bound (0 when omitted)' }),
+  ),
+  max: field.optional(
+    field.number({ description: 'Upper bound (100 when omitted)' }),
+  ),
+  step: field.optional(field.number()),
+  invalid: field.optional(field.boolean()),
+  disabled: field.optional(field.boolean()),
+  helpText: fieldHelpText,
+}) satisfies Field<RangeSliderIntegrationProps>;
 
 // 値は `<ColorPicker>` の欄と同じ #rrggbb。大文字は部品が小文字にそろえる
-const hexColor = () => z.string().regex(/^#[0-9a-fA-F]{6}$/u);
+const hexColor = field.string({
+  pattern: '#[0-9a-fA-F]{6}',
+  description: '#rrggbb',
+});
 
 type ColorPickerIntegrationProps = LabelIntegrationProps & {
   name: string;
@@ -921,26 +874,28 @@ type ColorPickerIntegrationProps = LabelIntegrationProps & {
   disabled?: boolean;
   required?: boolean;
 };
-export const colorPickerProps = z.object({
-  name: z.string(),
-  label: fieldLabel(),
-  defaultValue: hexColor().optional().describe('#rrggbb'),
-  swatches: z
-    .array(
-      z.strictObject({
-        value: hexColor().describe('#rrggbb'),
-        label: z
-          .string()
-          .describe('Name of the color, read out for the swatch'),
+export const colorPickerProps = field.object({
+  name: field.present(field.string()),
+  label: fieldLabel,
+  defaultValue: field.optional(hexColor),
+  swatches: field.optional(
+    field.list(
+      field.object({
+        value: field.present(hexColor),
+        label: field.present(
+          field.string({
+            description: 'Name of the color, read out for the swatch',
+          }),
+        ),
       }),
-    )
-    .optional()
-    .describe('Preset colors offered as buttons'),
-  invalid: z.boolean().optional(),
-  disabled: z.boolean().optional(),
-  required: fieldRequired(),
-  helpText: fieldHelpText(),
-}) satisfies z.ZodType<ColorPickerIntegrationProps>;
+      { description: 'Preset colors offered as buttons' },
+    ),
+  ),
+  invalid: field.optional(field.boolean()),
+  disabled: field.optional(field.boolean()),
+  required: fieldRequired,
+  helpText: fieldHelpText,
+}) satisfies Field<ColorPickerIntegrationProps>;
 
 type CheckboxIntegrationProps = {
   name: string;
@@ -950,14 +905,14 @@ type CheckboxIntegrationProps = {
   helpText?: ComponentProps<typeof Checkbox>['helpText'];
   required?: boolean;
 };
-export const checkboxProps = z.object({
-  name: z.string(),
-  label: z.string(),
-  defaultChecked: z.boolean().optional(),
-  disabled: z.boolean().optional(),
-  helpText: fieldHelpText(),
-  required: fieldRequired(),
-}) satisfies z.ZodType<CheckboxIntegrationProps>;
+export const checkboxProps = field.object({
+  name: field.present(field.string()),
+  label: field.present(field.string()),
+  defaultChecked: field.optional(field.boolean()),
+  disabled: field.optional(field.boolean()),
+  helpText: fieldHelpText,
+  required: fieldRequired,
+}) satisfies Field<CheckboxIntegrationProps>;
 
 type SwitchIntegrationProps = {
   name: string;
@@ -968,15 +923,15 @@ type SwitchIntegrationProps = {
   required?: boolean;
   helpText?: ComponentProps<typeof Switch>['helpText'];
 };
-export const switchProps = z.object({
-  name: z.string(),
-  label: z.string(),
-  defaultChecked: z.boolean().optional(),
-  disabled: z.boolean().optional(),
-  invalid: z.boolean().optional(),
-  required: fieldRequired(),
-  helpText: fieldHelpText(),
-}) satisfies z.ZodType<SwitchIntegrationProps>;
+export const switchProps = field.object({
+  name: field.present(field.string()),
+  label: field.present(field.string()),
+  defaultChecked: field.optional(field.boolean()),
+  disabled: field.optional(field.boolean()),
+  invalid: field.optional(field.boolean()),
+  required: fieldRequired,
+  helpText: fieldHelpText,
+}) satisfies Field<SwitchIntegrationProps>;
 
 type SelectOption = { value: string; label: string };
 type SelectIntegrationProps = LabelIntegrationProps & {
@@ -988,79 +943,46 @@ type SelectIntegrationProps = LabelIntegrationProps & {
   required?: boolean;
   placeholder?: ComponentProps<typeof Select>['placeholder'];
 };
-const selectOption = z.strictObject({
-  value: z
-    .string()
-    .min(
-      1,
-      'Expected a non-empty value: an empty string stands for no choice, which a Select offers with placeholder',
-    ),
-  label: z.string(),
-});
-const radioCardOption = selectOption.extend({
-  description: z.string().optional(),
-  disabled: z.boolean().optional(),
-});
-
-// rowsFitColumns と同じく、options が無いまま呼ばれることもある
-const defaultValueIsOption = (
-  props: { options?: unknown; defaultValue?: unknown; placeholder?: unknown },
-  ctx: z.RefinementCtx,
-): void => {
-  const { options, defaultValue, placeholder } = props;
-  if (!Array.isArray(options)) {
-    return;
-  }
-  const values = [
-    ...(placeholder === undefined ? [] : ['']),
-    ...(options as unknown[]).flatMap((option) =>
-      typeof option === 'object' &&
-      option !== null &&
-      'value' in option &&
-      typeof option.value === 'string'
-        ? [option.value]
-        : [],
-    ),
-  ];
-  const chosen: ReadonlyArray<readonly [Array<string | number>, unknown]> =
-    Array.isArray(defaultValue)
-      ? (defaultValue as unknown[]).map((value, index) => [
-          ['defaultValue', index],
-          value,
-        ])
-      : [[['defaultValue'], defaultValue]];
-  for (const [path, value] of chosen) {
-    if (typeof value === 'string' && !values.includes(value)) {
-      ctx.addIssue({
-        code: 'custom',
-        path,
-        message: `Expected the value of an option (${values.map((v) => `"${v}"`).join(' | ')}), received "${value}"`,
-      });
-    }
-  }
+const optionFields = {
+  value: field.present(
+    field.string({
+      minLength: 1,
+      messages: {
+        tooShort:
+          'Expected a non-empty value: an empty string stands for no choice, which a Select offers with placeholder',
+      },
+    }),
+  ),
+  label: field.present(field.string()),
 };
-const whenOptionsParsed = { when: whenParsed('options', 'defaultValue') };
+const selectOption = field.object(optionFields);
+const radioCardOption = field.object({
+  ...optionFields,
+  description: field.optional(field.string()),
+  disabled: field.optional(field.boolean()),
+});
 
-export const selectProps = z
-  .object({
-    name: z.string(),
-    label: fieldLabel(),
-    options: z.array(selectOption).min(1).describe('Choices (value / label)'),
-    defaultValue: z.string().optional(),
-    invalid: z.boolean().optional(),
-    disabled: z.boolean().optional(),
-    helpText: fieldHelpText(),
-    required: fieldRequired(),
-    placeholder: z
-      .string()
-      .optional()
-      .describe(
+export const selectProps = field.object({
+  name: field.present(field.string()),
+  label: fieldLabel,
+  options: field.present(
+    field.list(selectOption, {
+      min: 1,
+      description: 'Choices (value / label)',
+    }),
+  ),
+  defaultValue: field.optional(field.string()),
+  invalid: field.optional(field.boolean()),
+  disabled: field.optional(field.boolean()),
+  helpText: fieldHelpText,
+  required: fieldRequired,
+  placeholder: field.optional(
+    field.string({
+      description:
         'Label of a first option that stands for no choice; the select starts on it unless defaultValue names an option',
-      ),
-  })
-  .superRefine(defaultValueIsOption, {
-    when: whenParsed('options', 'defaultValue', 'placeholder'),
-  }) satisfies z.ZodType<SelectIntegrationProps>;
+    }),
+  ),
+}) satisfies Field<SelectIntegrationProps>;
 
 type RadioIntegrationProps = LabelIntegrationProps & {
   name: string;
@@ -1069,20 +991,15 @@ type RadioIntegrationProps = LabelIntegrationProps & {
   disabled?: boolean;
   required?: boolean;
 };
-export const radioProps = z
-  .object({
-    name: z.string(),
-    label: fieldLabel(),
-    options: z.array(selectOption).min(1),
-    defaultValue: z.string().optional(),
-    disabled: z.boolean().optional(),
-    helpText: fieldHelpText(),
-    required: fieldRequired(),
-  })
-  .superRefine(
-    defaultValueIsOption,
-    whenOptionsParsed,
-  ) satisfies z.ZodType<RadioIntegrationProps>;
+export const radioProps = field.object({
+  name: field.present(field.string()),
+  label: fieldLabel,
+  options: field.present(field.list(selectOption, { min: 1 })),
+  defaultValue: field.optional(field.string()),
+  disabled: field.optional(field.boolean()),
+  helpText: fieldHelpText,
+  required: fieldRequired,
+}) satisfies Field<RadioIntegrationProps>;
 
 type RadioCardOption = SelectOption & {
   description?: string;
@@ -1096,21 +1013,16 @@ type RadioCardIntegrationProps = LabelIntegrationProps & {
   disabled?: boolean;
   required?: boolean;
 };
-export const radioCardProps = z
-  .object({
-    name: z.string(),
-    label: fieldLabel(),
-    options: z.array(radioCardOption).min(1),
-    defaultValue: z.string().optional(),
-    invalid: z.boolean().optional(),
-    disabled: z.boolean().optional(),
-    helpText: fieldHelpText(),
-    required: fieldRequired(),
-  })
-  .superRefine(
-    defaultValueIsOption,
-    whenOptionsParsed,
-  ) satisfies z.ZodType<RadioCardIntegrationProps>;
+export const radioCardProps = field.object({
+  name: field.present(field.string()),
+  label: fieldLabel,
+  options: field.present(field.list(radioCardOption, { min: 1 })),
+  defaultValue: field.optional(field.string()),
+  invalid: field.optional(field.boolean()),
+  disabled: field.optional(field.boolean()),
+  helpText: fieldHelpText,
+  required: fieldRequired,
+}) satisfies Field<RadioCardIntegrationProps>;
 
 type CheckboxCardIntegrationProps = LabelIntegrationProps & {
   name: string;
@@ -1120,21 +1032,16 @@ type CheckboxCardIntegrationProps = LabelIntegrationProps & {
   disabled?: boolean;
   required?: boolean;
 };
-export const checkboxCardProps = z
-  .object({
-    name: z.string(),
-    label: fieldLabel(),
-    options: z.array(radioCardOption).min(1),
-    defaultValue: z.array(z.string()).optional(),
-    invalid: z.boolean().optional(),
-    disabled: z.boolean().optional(),
-    helpText: fieldHelpText(),
-    required: fieldRequired(),
-  })
-  .superRefine(
-    defaultValueIsOption,
-    whenOptionsParsed,
-  ) satisfies z.ZodType<CheckboxCardIntegrationProps>;
+export const checkboxCardProps = field.object({
+  name: field.present(field.string()),
+  label: fieldLabel,
+  options: field.present(field.list(radioCardOption, { min: 1 })),
+  defaultValue: field.optional(field.list(field.present(field.string()))),
+  invalid: field.optional(field.boolean()),
+  disabled: field.optional(field.boolean()),
+  helpText: fieldHelpText,
+  required: fieldRequired,
+}) satisfies Field<CheckboxCardIntegrationProps>;
 
 type CheckboxGroupIntegrationProps = LabelIntegrationProps & {
   name: string;
@@ -1142,19 +1049,14 @@ type CheckboxGroupIntegrationProps = LabelIntegrationProps & {
   defaultValue?: readonly string[];
   required?: boolean;
 };
-export const checkboxGroupProps = z
-  .object({
-    name: z.string(),
-    label: fieldLabel(),
-    options: z.array(selectOption).min(1),
-    defaultValue: z.array(z.string()).optional(),
-    helpText: fieldHelpText(),
-    required: fieldRequired(),
-  })
-  .superRefine(
-    defaultValueIsOption,
-    whenOptionsParsed,
-  ) satisfies z.ZodType<CheckboxGroupIntegrationProps>;
+export const checkboxGroupProps = field.object({
+  name: field.present(field.string()),
+  label: fieldLabel,
+  options: field.present(field.list(selectOption, { min: 1 })),
+  defaultValue: field.optional(field.list(field.present(field.string()))),
+  helpText: fieldHelpText,
+  required: fieldRequired,
+}) satisfies Field<CheckboxGroupIntegrationProps>;
 
 type MultiComboboxIntegrationProps = LabelIntegrationProps & {
   name: string;
@@ -1164,16 +1066,16 @@ type MultiComboboxIntegrationProps = LabelIntegrationProps & {
   disabled?: boolean;
   required?: boolean;
 };
-export const multiComboboxProps = z.object({
-  name: z.string(),
-  label: fieldLabel(),
-  options: z.array(selectOption).min(1),
-  defaultValue: z.array(z.string()).optional(),
-  invalid: z.boolean().optional(),
-  disabled: z.boolean().optional(),
-  helpText: fieldHelpText(),
-  required: fieldRequired(),
-}) satisfies z.ZodType<MultiComboboxIntegrationProps>;
+export const multiComboboxProps = field.object({
+  name: field.present(field.string()),
+  label: fieldLabel,
+  options: field.present(field.list(selectOption, { min: 1 })),
+  defaultValue: field.optional(field.list(field.present(field.string()))),
+  invalid: field.optional(field.boolean()),
+  disabled: field.optional(field.boolean()),
+  helpText: fieldHelpText,
+  required: fieldRequired,
+}) satisfies Field<MultiComboboxIntegrationProps>;
 
 // search は関数なので生成 UI からは渡せない。決まった候補の絞り込みだけを載せる
 type ComboboxIntegrationProps = LabelIntegrationProps & {
@@ -1185,20 +1087,24 @@ type ComboboxIntegrationProps = LabelIntegrationProps & {
   disabled?: boolean;
   required?: boolean;
 };
-export const comboboxProps = z.object({
-  name: z.string(),
-  label: fieldLabel(),
-  options: z
-    .array(selectOption)
-    .min(1)
-    .describe('Choices (value / label); typing filters them by label'),
-  defaultValue: z.string().optional().describe('value of the chosen option'),
-  placeholder: z.string().optional(),
-  invalid: z.boolean().optional(),
-  disabled: z.boolean().optional(),
-  required: fieldRequired(),
-  helpText: fieldHelpText(),
-}) satisfies z.ZodType<ComboboxIntegrationProps>;
+export const comboboxProps = field.object({
+  name: field.present(field.string()),
+  label: fieldLabel,
+  options: field.present(
+    field.list(selectOption, {
+      min: 1,
+      description: 'Choices (value / label); typing filters them by label',
+    }),
+  ),
+  defaultValue: field.optional(
+    field.string({ description: 'value of the chosen option' }),
+  ),
+  placeholder: field.optional(field.string()),
+  invalid: field.optional(field.boolean()),
+  disabled: field.optional(field.boolean()),
+  required: fieldRequired,
+  helpText: fieldHelpText,
+}) satisfies Field<ComboboxIntegrationProps>;
 
 type FileFieldIntegrationProps = LabelIntegrationProps & {
   triggerLabel?: string;
@@ -1207,163 +1113,178 @@ type FileFieldIntegrationProps = LabelIntegrationProps & {
   clearable?: boolean;
   dropzone?: boolean;
 };
-export const fileFieldProps = z.object({
-  label: fieldLabel(),
-  triggerLabel: z
-    .string()
-    .optional()
-    .describe(
-      'Text of the file picker button (the built-in wording when omitted)',
-    ),
-  multiple: z.boolean().optional(),
-  maxFiles: z.number().optional(),
-  clearable: z.boolean().optional(),
+export const fileFieldProps = field.object({
+  label: fieldLabel,
+  triggerLabel: field.optional(
+    field.string({
+      description:
+        'Text of the file picker button (the built-in wording when omitted)',
+    }),
+  ),
+  multiple: field.optional(field.boolean()),
+  maxFiles: field.optional(field.number()),
+  clearable: field.optional(field.boolean()),
   // 後から足したので末尾に置く（冒頭「キーの並び順は契約」参照）
-  dropzone: z
-    .boolean()
-    .optional()
-    .describe('Show an area files can be dropped onto, with the button in it'),
-  helpText: fieldHelpText(),
-}) satisfies z.ZodType<FileFieldIntegrationProps>;
+  dropzone: field.optional(
+    field.boolean({
+      description:
+        'Show an area files can be dropped onto, with the button in it',
+    }),
+  ),
+  helpText: fieldHelpText,
+}) satisfies Field<FileFieldIntegrationProps>;
 
-export const formProps = z.object({});
+export const formProps = field.object({});
 
 type DialogIntegrationProps = {
   triggerLabel: string;
   title: string;
   side?: ComponentProps<typeof Dialog>['side'];
 };
-export const dialogProps = z.object({
-  triggerLabel: z.string().describe('Text of the button that opens the dialog'),
-  title: z.string(),
-  side: z.enum(['center', 'bottom']).optional(),
-}) satisfies z.ZodType<DialogIntegrationProps>;
+export const dialogProps = field.object({
+  triggerLabel: field.present(
+    field.string({ description: 'Text of the button that opens the dialog' }),
+  ),
+  title: field.present(field.string()),
+  side: field.optional(field.enum(['center', 'bottom'])),
+}) satisfies Field<DialogIntegrationProps>;
 
 type DrawerIntegrationProps = {
   triggerLabel: string;
   title: string;
   side?: ComponentProps<typeof Drawer>['side'];
 };
-export const drawerProps = z.object({
-  triggerLabel: z.string().describe('Text of the button that opens the drawer'),
-  title: z.string(),
-  side: z.enum(['left', 'right']).optional(),
-}) satisfies z.ZodType<DrawerIntegrationProps>;
+export const drawerProps = field.object({
+  triggerLabel: field.present(
+    field.string({ description: 'Text of the button that opens the drawer' }),
+  ),
+  title: field.present(field.string()),
+  side: field.optional(field.enum(['left', 'right'])),
+}) satisfies Field<DrawerIntegrationProps>;
 
 type PopoverIntegrationProps = { triggerLabel: string };
-export const popoverProps = z.object({
-  triggerLabel: z
-    .string()
-    .describe('Text of the button that opens the popover'),
-}) satisfies z.ZodType<PopoverIntegrationProps>;
+export const popoverProps = field.object({
+  triggerLabel: field.present(
+    field.string({ description: 'Text of the button that opens the popover' }),
+  ),
+}) satisfies Field<PopoverIntegrationProps>;
 
 type TooltipIntegrationProps = { triggerLabel: string; content: string };
-export const tooltipProps = z.object({
-  triggerLabel: z
-    .string()
-    .describe('Text of the trigger that shows the tooltip'),
-  content: z.string().describe('Text of the tooltip'),
-}) satisfies z.ZodType<TooltipIntegrationProps>;
+export const tooltipProps = field.object({
+  triggerLabel: field.present(
+    field.string({ description: 'Text of the trigger that shows the tooltip' }),
+  ),
+  content: field.present(field.string({ description: 'Text of the tooltip' })),
+}) satisfies Field<TooltipIntegrationProps>;
 
 type ToolbarIntegrationProps = {
   label: string;
-  items: ReadonlyArray<{ label: string; icon?: z.infer<typeof iconName> }>;
+  items: ReadonlyArray<{ label: string; icon?: IconName }>;
   orientation?: ComponentProps<typeof Toolbar.Root>['orientation'];
 };
-export const toolbarProps = z.object({
-  label: z.string().describe('Accessible name of the toolbar'),
-  items: z
-    .array(
-      z.strictObject({
-        label: z.string(),
-        icon: iconName
-          .optional()
-          .describe('Show only this icon; label becomes its accessible name'),
+export const toolbarProps = field.object({
+  label: field.present(
+    field.string({ description: 'Accessible name of the toolbar' }),
+  ),
+  items: field.present(
+    field.list(
+      field.object({
+        label: field.present(field.string()),
+        icon: field.optional(
+          field.enum(ICON_NAMES, {
+            description:
+              'Show only this icon; label becomes its accessible name',
+          }),
+        ),
       }),
-    )
-    .min(1)
-    .describe('Buttons in the toolbar, in order'),
-  orientation: z.enum(['horizontal', 'vertical']).optional(),
-}) satisfies z.ZodType<ToolbarIntegrationProps>;
+      { min: 1, description: 'Buttons in the toolbar, in order' },
+    ),
+  ),
+  orientation: field.optional(field.enum(['horizontal', 'vertical'])),
+}) satisfies Field<ToolbarIntegrationProps>;
 
 type DropdownMenuIntegrationProps = { triggerLabel: string };
-export const dropdownMenuProps = z.object({
-  triggerLabel: z.string(),
-}) satisfies z.ZodType<DropdownMenuIntegrationProps>;
+export const dropdownMenuProps = field.object({
+  triggerLabel: field.present(field.string()),
+}) satisfies Field<DropdownMenuIntegrationProps>;
 
 type DropdownMenuItemIntegrationProps = { label: string };
-export const dropdownMenuItemProps = z.object({
-  label: z.string(),
-}) satisfies z.ZodType<DropdownMenuItemIntegrationProps>;
+export const dropdownMenuItemProps = field.object({
+  label: field.present(field.string()),
+}) satisfies Field<DropdownMenuItemIntegrationProps>;
 
-export type ButtonProps = z.infer<typeof buttonProps>;
-export type BadgeProps = z.infer<typeof badgeProps>;
-export type HeadingProps = z.infer<typeof headingProps>;
-export type AlertProps = z.infer<typeof alertProps>;
-export type CalloutProps = z.infer<typeof calloutProps>;
-export type SpinnerProps = z.infer<typeof spinnerProps>;
-export type SeparatorProps = z.infer<typeof separatorProps>;
-export type StackProps = z.infer<typeof stackProps>;
-export type TextFieldProps = z.infer<typeof textFieldProps>;
-export type CheckboxProps = z.infer<typeof checkboxProps>;
-export type SwitchProps = z.infer<typeof switchProps>;
-export type CardProps = z.infer<typeof cardProps>;
-export type SelectProps = z.infer<typeof selectProps>;
-export type TabsProps = z.infer<typeof tabsProps>;
-export type StepperProps = z.infer<typeof stepperProps>;
-export type IconName = z.infer<typeof iconName>;
-export type IconProps = z.infer<typeof iconProps>;
-export type IconButtonProps = z.infer<typeof iconButtonProps>;
-export type CopyButtonProps = z.infer<typeof copyButtonProps>;
-export type AnchorProps = z.infer<typeof anchorProps>;
-export type AvatarProps = z.infer<typeof avatarProps>;
-export type CodeProps = z.infer<typeof codeProps>;
-export type KbdProps = z.infer<typeof kbdProps>;
-export type EmptyStateProps = z.infer<typeof emptyStateProps>;
-export type CarouselProps = z.infer<typeof carouselProps>;
-export type ProgressProps = z.infer<typeof progressProps>;
-export type SkeletonProps = z.infer<typeof skeletonProps>;
-export type AccordionProps = z.infer<typeof accordionProps>;
-export type BreadcrumbProps = z.infer<typeof breadcrumbProps>;
-export type SideNavProps = z.infer<typeof sideNavProps>;
-export type TableProps = z.infer<typeof tableProps>;
-export type DataTableProps = z.infer<typeof dataTableProps>;
-export type TreeProps = z.infer<typeof treeProps>;
-export type TextareaProps = z.infer<typeof textareaProps>;
-export type PasswordInputProps = z.infer<typeof passwordInputProps>;
-export type NumberFieldProps = z.infer<typeof numberFieldProps>;
-export type SliderProps = z.infer<typeof sliderProps>;
-export type RangeSliderProps = z.infer<typeof rangeSliderProps>;
-export type ColorPickerProps = z.infer<typeof colorPickerProps>;
-export type DatePickerProps = z.infer<typeof datePickerProps>;
-export type CalendarProps = z.infer<typeof calendarProps>;
-export type RadioProps = z.infer<typeof radioProps>;
-export type RadioCardProps = z.infer<typeof radioCardProps>;
-export type CheckboxCardProps = z.infer<typeof checkboxCardProps>;
-export type PaginationProps = z.infer<typeof paginationProps>;
-export type GridProps = z.infer<typeof gridProps>;
-export type FormProps = z.infer<typeof formProps>;
-export type DialogProps = z.infer<typeof dialogProps>;
-export type DrawerProps = z.infer<typeof drawerProps>;
-export type PopoverProps = z.infer<typeof popoverProps>;
-export type TooltipProps = z.infer<typeof tooltipProps>;
-export type DropdownMenuProps = z.infer<typeof dropdownMenuProps>;
-export type DropdownMenuItemProps = z.infer<typeof dropdownMenuItemProps>;
-export type ToolbarProps = z.infer<typeof toolbarProps>;
-export type ToastProps = z.infer<typeof toastProps>;
-export type CheckboxGroupProps = z.infer<typeof checkboxGroupProps>;
-export type ComboboxProps = z.infer<typeof comboboxProps>;
-export type MultiComboboxProps = z.infer<typeof multiComboboxProps>;
-export type FileFieldProps = z.infer<typeof fileFieldProps>;
+export type ButtonProps = InputOf<typeof buttonProps>;
+export type BadgeProps = InputOf<typeof badgeProps>;
+export type HeadingProps = InputOf<typeof headingProps>;
+export type AlertProps = InputOf<typeof alertProps>;
+export type CalloutProps = InputOf<typeof calloutProps>;
+export type SpinnerProps = InputOf<typeof spinnerProps>;
+export type SeparatorProps = InputOf<typeof separatorProps>;
+export type StackProps = InputOf<typeof stackProps>;
+export type TextFieldProps = InputOf<typeof textFieldProps>;
+export type CheckboxProps = InputOf<typeof checkboxProps>;
+export type SwitchProps = InputOf<typeof switchProps>;
+export type CardProps = InputOf<typeof cardProps>;
+export type SelectProps = InputOf<typeof selectProps>;
+export type TabsProps = InputOf<typeof tabsProps>;
+export type StepperProps = InputOf<typeof stepperProps>;
+export type IconProps = InputOf<typeof iconProps>;
+export type IconButtonProps = InputOf<typeof iconButtonProps>;
+export type CopyButtonProps = InputOf<typeof copyButtonProps>;
+export type AnchorProps = InputOf<typeof anchorProps>;
+export type AvatarProps = InputOf<typeof avatarProps>;
+export type CodeProps = InputOf<typeof codeProps>;
+export type KbdProps = InputOf<typeof kbdProps>;
+export type EmptyStateProps = InputOf<typeof emptyStateProps>;
+export type CarouselProps = InputOf<typeof carouselProps>;
+export type ProgressProps = InputOf<typeof progressProps>;
+export type SkeletonProps = InputOf<typeof skeletonProps>;
+export type AccordionProps = InputOf<typeof accordionProps>;
+export type BreadcrumbProps = InputOf<typeof breadcrumbProps>;
+export type SideNavProps = InputOf<typeof sideNavProps>;
+export type TableProps = InputOf<typeof tableProps>;
+export type DataTableProps = InputOf<typeof dataTableProps>;
+export type TreeProps = InputOf<typeof treeProps>;
+export type TextareaProps = InputOf<typeof textareaProps>;
+export type PasswordInputProps = InputOf<typeof passwordInputProps>;
+export type NumberFieldProps = InputOf<typeof numberFieldProps>;
+export type SliderProps = InputOf<typeof sliderProps>;
+export type RangeSliderProps = InputOf<typeof rangeSliderProps>;
+export type ColorPickerProps = InputOf<typeof colorPickerProps>;
+export type DatePickerProps = InputOf<typeof datePickerProps>;
+export type CalendarProps = InputOf<typeof calendarProps>;
+export type RadioProps = InputOf<typeof radioProps>;
+export type RadioCardProps = InputOf<typeof radioCardProps>;
+export type CheckboxCardProps = InputOf<typeof checkboxCardProps>;
+export type PaginationProps = InputOf<typeof paginationProps>;
+export type GridProps = InputOf<typeof gridProps>;
+export type FormProps = InputOf<typeof formProps>;
+export type DialogProps = InputOf<typeof dialogProps>;
+export type DrawerProps = InputOf<typeof drawerProps>;
+export type PopoverProps = InputOf<typeof popoverProps>;
+export type TooltipProps = InputOf<typeof tooltipProps>;
+export type DropdownMenuProps = InputOf<typeof dropdownMenuProps>;
+export type DropdownMenuItemProps = InputOf<typeof dropdownMenuItemProps>;
+export type ToolbarProps = InputOf<typeof toolbarProps>;
+export type ToastProps = InputOf<typeof toastProps>;
+export type CheckboxGroupProps = InputOf<typeof checkboxGroupProps>;
+export type ComboboxProps = InputOf<typeof comboboxProps>;
+export type MultiComboboxProps = InputOf<typeof multiComboboxProps>;
+export type FileFieldProps = InputOf<typeof fileFieldProps>;
 
 // satisfies は enum の narrowing しか検知しない。本体が値を追加したときの
-// 追従漏れを塞ぐため、本体ユニオンが schema の enum に被覆されているかを型で
+// 追従漏れを塞ぐため、本体ユニオンが宣言の enum に被覆されているかを型で
 // 検査する。本体に値が増えると AssertCovered の制約違反でコンパイルが止まる。
-type CoversComponent<Component, Zod> = [
-  Exclude<NonNullable<Component>, Zod>,
+type CoversComponent<Component, Declared> = [
+  Exclude<NonNullable<Component>, Declared>,
 ] extends [never]
   ? true
-  : { readonly __missingFromZodEnum: Exclude<NonNullable<Component>, Zod> };
+  : {
+      readonly __missingFromDeclaration: Exclude<
+        NonNullable<Component>,
+        Declared
+      >;
+    };
 type AssertCovered<T extends true> = T;
 
 export type _EnumCoverage = [

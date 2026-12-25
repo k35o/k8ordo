@@ -1,6 +1,6 @@
 import { Catalog, MessageProcessor } from '@a2ui/web_core';
 import type { ComponentModel, SurfaceComponentsModel } from '@a2ui/web_core';
-import { catalog, catalogPropIssues, isCatalogName } from '@k8ordo/ui/catalog';
+import { catalog, isCatalogName, parseCatalogProps } from '@k8ordo/ui/catalog';
 import type { AnyCatalogEntry } from '@k8ordo/ui/catalog';
 import { z } from 'zod';
 
@@ -230,11 +230,12 @@ const propIssuesOf = ({
     return [];
   }
   const own = Object.fromEntries(
-    Object.keys(catalog[component].props.shape)
+    Object.keys(catalog[component].props.fields)
       .filter((key) => key in rest)
       .map((key) => [key, rest[key]]),
   );
-  return catalogPropIssues(component, own, {
+  const parsed = parseCatalogProps(component, own, {
     unresolved: Object.keys(own).filter((key) => isBound(own[key])),
-  }).map((issue) => `[${id}] ${issue}`);
+  });
+  return parsed.success ? [] : parsed.issues.map((issue) => `[${id}] ${issue}`);
 };

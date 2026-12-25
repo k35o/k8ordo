@@ -59,8 +59,8 @@ export default function UiGetStartedPage() {
         <p>
           <Rich>
             {text({
-              ja: '`shiki`と`streamdown`、`zod`は、無くても動きます。コードブロックには`shiki`、AIの返答には`streamdown`、生成UIのカタログには`zod`を入れます。',
-              en: '`shiki`, `streamdown` and `zod` are optional. Add `shiki` for the code block, `streamdown` for AI responses, and `zod` for the generative-UI catalog.',
+              ja: '`shiki`と`streamdown`は、無くても動きます。コードブロックには`shiki`、AIの返答には`streamdown`を入れます。',
+              en: '`shiki` and `streamdown` are optional. Add `shiki` for the code block and `streamdown` for AI responses.',
             })}
           </Rich>
         </p>

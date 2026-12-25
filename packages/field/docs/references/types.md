@@ -36,7 +36,7 @@ The value a [`field.union`](lists-and-objects.md#fieldunion) reads as. `ValueOf`
 
 ```ts
 type Field<Value = unknown, Data extends FieldData = FieldData> = Data & {
-  readonly '~types'?: { readonly value: Value };
+  readonly '~types'?: { readonly value: Value } | undefined;
 };
 ```
 

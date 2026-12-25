@@ -19,5 +19,5 @@ Start with the [guide](GUIDE.md), then look a component's props up in the compon
 - [Interaction](references/interaction-design.md): interactive states, transitions, focus, form design
 - [Types](references/types.md): `Status`, `Placement`, `DialogSide`, `DrawerSide`, `Option`
 - [AI chat](references/ai-chat.md): `Conversation`, `Message`, `PromptInput`, `Reasoning`, `ToolInvocation`, `Response`
-- [Generative UI](references/generative-ui.md): `catalog`, `renderers`, `catalogPropIssues`, `catalogValueIssues`
+- [Generative UI](references/generative-ui.md): `catalog`, `renderers`, `parseCatalogProps`, `catalogValueIssues`
 - [Testing](references/testing.md): testing in a real browser, `resetMessages`

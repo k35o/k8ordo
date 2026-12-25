@@ -13,7 +13,7 @@ Like every [k8ordo](https://ordo.k8o.me) package it assumes React 19 and Server 
 ## Installation
 
 ```bash
-pnpm add @k8ordo/ui
+pnpm add @k8ordo/ui @k8ordo/field
 ```
 
 ## Peer Dependencies
@@ -24,11 +24,11 @@ pnpm add @k8ordo/ui
 | ------------------ | ------- | -------- | ----------------------------------------------------------------------- |
 | `react`            | ≥19.3.0 | yes      | the components and hooks                                                |
 | `react-dom`        | ≥19.3.0 | yes      | portals and `useFormStatus`                                             |
-| `@k8ordo/i18n`     | ^5.5.0  | optional | the components' own wording in the current locale (Japanese without it) |
+| `@k8ordo/field`    | ^6.0.0  | yes      | the props of the generative-UI catalog                                  |
+| `@k8ordo/i18n`     | ^6.0.0  | optional | the components' own wording in the current locale (Japanese without it) |
 | `typescript`       | ≥7.0.0  | optional | the shipped type declarations                                           |
 | `@types/react`     | ≥19.3.0 | optional | the shipped type declarations                                           |
 | `@types/react-dom` | ≥19.3.0 | optional | the shipped type declarations                                           |
-| `zod`              | ^4.6.6  | optional | generative-UI schemas                                                   |
 | `streamdown`       | ≥2.5.0  | optional | `@k8ordo/ui/ai/response`                                                |
 | `shiki`            | ≥4.6.0  | optional | `@k8ordo/ui/code-block`                                                 |
 

@@ -194,12 +194,14 @@ export type Field<
   Value = unknown,
   Data extends FieldData = FieldData,
 > = Data & {
-  readonly '~types'?: { readonly value: Value };
+  // d.ts を書き出すと、省けるキーに | undefined が付くことがある。ここに無いと、
+  // exactOptionalPropertyTypes のアプリが、よそのパッケージの宣言の値を読めない
+  readonly '~types'?: { readonly value: Value } | undefined;
 };
 
 /** The value a declaration reads as. */
 export type ValueOf<F> = F extends {
-  readonly '~types'?: { readonly value: infer Value };
+  readonly '~types'?: { readonly value: infer Value } | undefined;
 }
   ? Value
   : never;

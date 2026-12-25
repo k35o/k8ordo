@@ -4,6 +4,8 @@ import { action, createLibrary, defineComponent } from '@openuidev/lang-core';
 import type { DefinedComponent, Library } from '@openuidev/lang-core';
 import { z } from 'zod';
 
+import { toZodObject } from '../to-zod';
+
 // OpenUI は値を `name` で form の状態に結ぶ。モデルは説明文からそれを読むので、
 // 値を持つ部品にだけ書き足す
 const describe = (name: CatalogName): string => {
@@ -40,6 +42,7 @@ export const buildLibrary = <C>(
       children: hasChildren,
       events = {},
     }: AnyCatalogEntry = catalog[name];
+    const schema = toZodObject(props);
     const actions = Object.fromEntries(
       Object.entries(events).map(([event, description]) => [
         event,
@@ -53,13 +56,13 @@ export const buildLibrary = <C>(
         // children の getter を評価させないよう、子と操作を 1 回の extend で足す
         props:
           hasChildren === true
-            ? props.extend({
+            ? schema.extend({
                 get children() {
                   return children().describe(`Children of the ${name}`);
                 },
                 ...actions,
               })
-            : props.extend(actions),
+            : schema.extend(actions),
         component: render[name] as C,
       }),
     );

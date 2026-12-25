@@ -4,7 +4,6 @@ import { Anchor } from '@k8ordo/ui';
 import { CatalogArticle } from '../../../../../components/catalog-article';
 import { CodeCard } from '../../../../../components/code-card';
 import { ComponentExample } from '../../../../../components/component-page';
-import { InstallCommand } from '../../../../../components/install';
 import { Rich } from '../../../../../components/rich';
 
 import page from '../../../../../styles/page.module.css';
@@ -15,7 +14,7 @@ const EXAMPLE_URL =
 const CATALOG = `import { catalog } from '@k8ordo/ui/catalog';
 
 catalog.TextField.description; // 'Single-line text input. type picks …'
-catalog.TextField.props; // z.object({ name, label, placeholder, … })
+catalog.TextField.props; // field.object({ name, label, placeholder, … })
 catalog.TextField.value; // { prop: 'defaultValue', initial, schema }
 catalog.Button.events; // { press: 'The user pressed the button.' }
 catalog.Stack.children; // true`;
@@ -37,12 +36,14 @@ const GLUE = `import { defineCatalog } from '@json-render/core';
 import { schema } from '@json-render/react/schema';
 import { catalog as k8ordo } from '@k8ordo/ui/catalog';
 
+import { toZodObject } from './to-zod';
+
 export const catalog = defineCatalog(schema, {
   components: Object.fromEntries(
     Object.entries(k8ordo).map(([name, entry]) => [
       name,
       {
-        props: entry.props,
+        props: toZodObject(entry.props),
         description: entry.description,
         ...(entry.children === true ? { slots: ['default'] } : {}),
       },
@@ -52,15 +53,16 @@ export const catalog = defineCatalog(schema, {
 });`;
 
 const VALIDATE = `import {
-  catalogPropIssues,
   catalogValueIssues,
+  parseCatalogProps,
 } from '@k8ordo/ui/catalog';
 
-catalogPropIssues('Button', { label: 'OK', colour: 'primary' });
-// ['Button: Unknown prop "colour". Allowed props: label, variant, …']
+parseCatalogProps('Button', { label: 'OK', colour: 'primary' });
+// { success: false,
+//   issues: ['Button: Unknown prop "colour". Allowed props: …'] }
 
 catalogValueIssues('NumberField', '2');
-// ['NumberField.defaultValue: Invalid input: expected number, …']`;
+// ['NumberField.defaultValue: is not a number']`;
 
 const PROMPT_LANGUAGE = `import { catalogRules } from '@k8ordo/ui/catalog';
 
@@ -82,23 +84,6 @@ export default function GenerativeUi() {
     >
       <ComponentExample
         title={text({
-          ja: 'インストール',
-          en: 'Install',
-        })}
-      >
-        <InstallCommand packages="zod" />
-        <p className={page.mute}>
-          <Rich>
-            {text({
-              ja: 'カタログに要るのはzodだけです。json-renderやOpenUIは、つなぎを置くアプリに入れます。',
-              en: 'The catalog needs zod alone. json-render or OpenUI is installed by the app that keeps the glue.',
-            })}
-          </Rich>
-        </p>
-      </ComponentExample>
-
-      <ComponentExample
-        title={text({
           ja: 'カタログ',
           en: 'The catalog',
         })}
@@ -107,16 +92,16 @@ export default function GenerativeUi() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '`catalog`は、コンポーネントの名前ごとに説明とpropsのスキーマを持ちます。子を並べるコンポーネントには`children`が、入力欄には`value`が付きます。',
-              en: '`catalog` holds a description and a props schema for each component name. A component that lays out children has `children`, and a field has `value`.',
+              ja: '`catalog`は、コンポーネントの名前ごとに説明とpropsの宣言を持ちます。宣言は`@k8ordo/field`のオブジェクトです。子を並べるコンポーネントには`children`が、入力欄には`value`が付きます。',
+              en: '`catalog` holds a description and the declared props for each component name. The props are an object of `@k8ordo/field`. A component that lays out children has `children`, and a field has `value`.',
             })}
           </Rich>
         </p>
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '`value.prop`は値を持つpropの名前です。`value.initial(props)`は、何も結び付けないときの値です。`value.schema`は、入力欄が受け取る値のスキーマです。',
-              en: '`value.prop` names the prop that holds the value. `value.initial(props)` is the value when nothing is bound to it. `value.schema` is the schema of the value the field takes.',
+              ja: '`value.prop`は値を持つpropの名前です。`value.initial(props)`は、何も結び付けないときの値です。`value.schema`は、入力欄が受け取る値の宣言です。',
+              en: '`value.prop` names the prop that holds the value. `value.initial(props)` is the value when nothing is bound to it. `value.schema` declares the value the field takes.',
             })}
           </Rich>
         </p>
@@ -148,16 +133,16 @@ export default function GenerativeUi() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '`renderers`は`catalog`と同じ名前で、コンポーネントをレンダーする関数を持ちます。スキーマに合うpropsと、形式がレンダーした子を渡します。',
-              en: '`renderers` has the same names as `catalog` and draws each component. Pass props that fit the schema and the children the format drew.',
+              ja: '`renderers`は`catalog`と同じ名前で、コンポーネントをレンダーする関数を持ちます。宣言に合うpropsと、形式がレンダーした子を渡します。',
+              en: '`renderers` has the same names as `catalog` and draws each component. Pass props that fit the declaration and the children the format drew.',
             })}
           </Rich>
         </p>
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: 'propsに`null`は入れません。OpenUI Langのように省いた値を`null`で書く形式もあるので、つなぎは`null`のキーを取り除きます。そのうえで項目のスキーマで確かめ、確かめた値を渡します。スキーマに合わない要素はレンダーしません。`Table`の列のように、propsの中のオブジェクトがスキーマに無いキーを持つ要素もレンダーしません。propsそのものがスキーマに無いキーを持つときは、そのキーを取り除いてレンダーします。',
-              en: 'The props hold no `null`. Some formats, such as OpenUI Lang, write an omitted value as `null`, so the glue drops those keys. It then parses the rest with the entry’s schema and passes what the parse returns. An element that does not fit is not drawn. Neither is an element with an unknown key inside an object in its props, such as a `Table` column. An unknown prop at the top is dropped, and the element is drawn without it.',
+              ja: 'propsに`null`は入れません。OpenUI Langのように省いた値を`null`で書く形式もあるので、つなぎは`null`のキーを取り除きます。そのうえで`parseCatalogProps`で確かめ、返ったpropsを渡します。宣言に合わない要素はレンダーしません。`Table`の列のように、propsの中のオブジェクトが知らないキーを持つ要素もレンダーしません。propsそのものが知らないキーを持つときも誤りになるので、保存済みのUIをそのpropなしでレンダーしたいつなぎは、先に`props.fields`にあるキーだけを残します。',
+              en: 'The props hold no `null`. Some formats, such as OpenUI Lang, write an omitted value as `null`, so the glue drops those keys. It then checks the rest with `parseCatalogProps` and passes the props that returns. An element that does not fit is not drawn. Neither is an element with an unknown key inside an object in its props, such as a `Table` column. An unknown prop at the top is an issue too, so a glue that would draw a stored UI without it first keeps only the keys in `props.fields`.',
             })}
           </Rich>
         </p>
@@ -172,8 +157,8 @@ export default function GenerativeUi() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '形式の状態に結び付けた値は、モデルが最初の値を書き、そのあとユーザーが書き換えます。つなぎはレンダーする前に`value.schema`で確かめ、値がスキーマに合わない入力欄はレンダーしません。',
-              en: 'A value bound to the format’s state starts as what the model wrote and then holds what the user enters. The glue parses it with `value.schema` before drawing, and leaves out a field whose value does not fit.',
+              ja: '形式の状態に結び付けた値は、モデルが最初の値を書き、そのあとユーザーが書き換えます。つなぎはレンダーする前に`catalogValueIssues`で確かめ、値が宣言に合わない入力欄はレンダーしません。',
+              en: 'A value bound to the format’s state starts as what the model wrote and then holds what the user enters. The glue checks it with `catalogValueIssues` before drawing, and leaves out a field whose value does not fit.',
             })}
           </Rich>
         </p>
@@ -295,20 +280,20 @@ export default function GenerativeUi() {
           en: 'Validating the output',
         })}
       >
-        <CodeCard code={VALIDATE} lang="ts" marks={[6, 9]} />
+        <CodeCard code={VALIDATE} lang="ts" marks={[6, 10]} />
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '`catalogPropIssues`は、モデルが書いたコンポーネントを1つ確かめて、誤りを英語の文の配列で返します。空の配列なら、そのままレンダーできます。',
-              en: '`catalogPropIssues` checks one component the model wrote and returns what is wrong with it as English sentences. An empty array means it renders as written.',
+              ja: '`parseCatalogProps`は、モデルが書いたコンポーネントを1つ確かめます。正しければレンダーに渡す`props`を、誤りがあれば英語の文の配列を`issues`で返します。',
+              en: '`parseCatalogProps` checks one component the model wrote. It returns the `props` to draw with, or what is wrong with them as English sentences in `issues`.',
             })}
           </Rich>
         </p>
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: 'zodはスキーマに無いキーを、エラーにせず取り除きます。そのため、スキーマに無いpropも誤りとして返します。`Table`の列のようにpropsの中に置くオブジェクトは、スキーマに無いキーを受け付けません。その誤りは`Table.columns.1`のように、オブジェクトの位置を付けて返します。',
-              en: 'zod drops a key it does not know instead of failing, so a prop missing from the schema is reported as an issue too. An object inside the props, such as a `Table` column, refuses a key it does not know. That issue comes back with the object’s position, as `Table.columns.1`.',
+              ja: '宣言に無いpropも、誤りとして返します。`Table`の列のように、propsの中に置くオブジェクトの知らないキーも同じです。その誤りは`Table.columns.1`のように、オブジェクトの位置を付けて返します。',
+              en: 'A prop that is not declared is reported as an issue too, and so is an unknown key of an object inside the props, such as a `Table` column. That issue comes back with the object’s position, as `Table.columns.1`.',
             })}
           </Rich>
         </p>
@@ -331,8 +316,8 @@ export default function GenerativeUi() {
         <p className={page.mute}>
           <Rich>
             {text({
-              ja: '`catalogPropIssues`は、形式の構造の検証のあとに要素ごとに呼びます。集めた誤りは、モデルに送り返します。',
-              en: 'Call `catalogPropIssues` for every element after the format’s own structural check, and send the issues back to the model.',
+              ja: '`parseCatalogProps`は、形式の構造の検証のあとに要素ごとに呼びます。集めた誤りは、モデルに送り返します。',
+              en: 'Call `parseCatalogProps` for every element after the format’s own structural check, and send the issues back to the model.',
             })}
           </Rich>
         </p>

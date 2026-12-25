@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { z } from 'zod';
 
 import {
   catalog,
-  catalogPropIssues,
   catalogRules,
   catalogValueIssues,
+  parseCatalogProps,
 } from './index';
 
 // LLM が読む文言はアプリのロケールと関係なく英語で書く
@@ -14,11 +13,16 @@ const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
 const japaneseLines = (text: string): string[] =>
   text.split('\n').filter((line) => JAPANESE.test(line));
 
+const issuesOf = (type: string, props: unknown): readonly string[] => {
+  const parsed = parseCatalogProps(type, props);
+  return parsed.success ? [] : parsed.issues;
+};
+
 describe('LLM に渡す文言', () => {
-  it('部品の説明とスキーマの説明に日本語が無い', () => {
+  it('部品の説明と prop の説明に日本語が無い', () => {
     const texts = Object.entries(catalog).map(
       ([name, entry]) =>
-        `${name}: ${entry.description}\n${JSON.stringify(z.toJSONSchema(entry.props))}`,
+        `${name}: ${entry.description}\n${JSON.stringify(entry.props)}`,
     );
 
     expect(japaneseLines(texts.join('\n'))).toStrictEqual([]);
@@ -30,17 +34,17 @@ describe('LLM に渡す文言', () => {
 
   it('props の検査が返す文言に日本語が無い', () => {
     const issues = [
-      ...catalogPropIssues('Anchor', {
+      ...issuesOf('Anchor', {
         label: 'Docs',
         href: 'ftp://example.com/docs',
         rel: 'x',
       }),
-      ...catalogPropIssues('Button', {
+      ...issuesOf('Button', {
         label: 'Docs',
         href: '//evil.example/docs',
       }),
-      ...catalogPropIssues('Marquee', {}),
-      ...catalogPropIssues('Table', {
+      ...issuesOf('Marquee', {}),
+      ...issuesOf('Table', {
         columns: [{ label: 'Name', width: 80 }],
         rows: [],
       }),

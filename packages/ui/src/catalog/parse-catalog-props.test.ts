@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { z } from 'zod';
 
-import { catalog, catalogPropIssues } from './index';
+import { catalog, parseCatalogProps } from './index';
+import type { ParseCatalogPropsOptions } from './index';
 
 type NestedObject = {
   path: ReadonlyArray<string | number>;
-  closed: boolean;
   keys: string[];
 };
 
+// 宣言はデータなので、parseCatalogProps が歩かない種類（union など）の中に
+// 置いたオブジェクトも、入れ物の種類を知らずに見つけられる
 const nestedObjectsIn = (
   node: unknown,
   path: ReadonlyArray<string | number>,
@@ -17,44 +18,19 @@ const nestedObjectsIn = (
     return [];
   }
   const inside = Object.entries(node).flatMap(
-    ([keyword, child]: [string, unknown]) => {
-      if (
-        keyword === 'properties' &&
-        typeof child === 'object' &&
-        child !== null
-      ) {
-        return Object.entries(child).flatMap(
-          ([key, schema]: [string, unknown]) =>
-            nestedObjectsIn(schema, [...path, key]),
+    ([key, child]: [string, unknown]) => {
+      if (key === 'fields') {
+        return Object.entries(child as object).flatMap(
+          ([name, declared]: [string, unknown]) =>
+            nestedObjectsIn(declared, [...path, name]),
         );
       }
-      if (keyword === 'items') {
-        return nestedObjectsIn(child, [...path, 0]);
-      }
-      if (keyword === 'prefixItems' && Array.isArray(child)) {
-        return child.flatMap((schema: unknown, index) =>
-          nestedObjectsIn(schema, [...path, index]),
-        );
-      }
-      return nestedObjectsIn(child, path);
+      return nestedObjectsIn(child, key === 'item' ? [...path, 0] : path);
     },
   );
-  if (path.length === 0 || !('type' in node) || node.type !== 'object') {
-    return inside;
-  }
-  const properties =
-    'properties' in node &&
-    typeof node.properties === 'object' &&
-    node.properties !== null
-      ? node.properties
-      : {};
-  const here: NestedObject = {
-    path,
-    closed:
-      'additionalProperties' in node && node.additionalProperties === false,
-    keys: Object.keys(properties),
-  };
-  return [here, ...inside];
+  return path.length > 0 && 'fields' in node
+    ? [{ path, keys: Object.keys(node.fields as object) }, ...inside]
+    : inside;
 };
 
 const propsWith = (
@@ -69,15 +45,87 @@ const propsWith = (
     value,
   );
 
-describe('catalogPropIssues', () => {
+const issuesOf = (
+  type: string,
+  props: unknown,
+  options?: ParseCatalogPropsOptions,
+): readonly string[] => {
+  const parsed = parseCatalogProps(type, props, options);
+  return parsed.success ? [] : parsed.issues;
+};
+
+describe('parseCatalogProps', () => {
+  it('正しい props は、描画に渡す props として返す', () => {
+    expect(parseCatalogProps('Button', { label: 'OK', size: 'sm' })).toEqual({
+      success: true,
+      props: { label: 'OK', size: 'sm' },
+    });
+  });
+
+  it('後で解決する prop は、返す props に入れない', () => {
+    expect(
+      parseCatalogProps(
+        'TextField',
+        { name: 'n', label: { $state: '/label' }, defaultValue: 'k8o' },
+        { unresolved: ['label', 'defaultValue'] },
+      ),
+    ).toEqual({ success: true, props: { name: 'n' } });
+  });
+
+  it.each([undefined, null, 'OK', [], [{ gap: 'sm' }]])(
+    '全部の prop が省ける部品でも、オブジェクトでない props %j は受け付けない',
+    (props) => {
+      expect(issuesOf('Stack', props)).toStrictEqual([
+        'Stack: is not an object',
+      ]);
+    },
+  );
+
+  it('知らない部品の名前を、使える名前を付けて報告する', () => {
+    expect(issuesOf('Marquee', {})).toStrictEqual([
+      expect.stringMatching(
+        /^Unknown component type "Marquee"\. Use one of: Stack, /u,
+      ),
+    ]);
+  });
+
+  it('決まった値だけの prop の誤りには、書ける値を全部挙げる', () => {
+    expect([
+      ...issuesOf('Button', { label: 'OK', size: 'xl' }),
+      ...issuesOf('Grid', { cols: 7 }),
+    ]).toStrictEqual([
+      'Button.size: is not one of "sm", "md", "lg"',
+      'Grid.cols: is not one of 1, 2, 3, 4, 5, 6 or one of "auto-fill", "auto-fit"',
+    ]);
+  });
+
+  it('型の違う項目は、その項目の誤りだけを報告する', () => {
+    expect([
+      ...issuesOf('Tabs', { tabs: ['概要'] }),
+      ...issuesOf('Kbd', { keys: [3] }),
+    ]).toStrictEqual([
+      'Tabs.tabs.0: is not an object',
+      'Kbd.keys.0: is not text',
+    ]);
+  });
+
+  it('つまみの値が 2 つでない RangeSlider の defaultValue を報告する', () => {
+    const own = { name: 'price', label: '価格' };
+    expect([
+      ...issuesOf('RangeSlider', { ...own, defaultValue: [1] }),
+      ...issuesOf('RangeSlider', { ...own, defaultValue: [1, 2, 3] }),
+    ]).toStrictEqual([
+      'RangeSlider.defaultValue: has fewer than 2 items',
+      'RangeSlider.defaultValue: has more than 2 items',
+    ]);
+  });
+
   it('正しい props には何も返さない', () => {
-    expect(catalogPropIssues('Button', { label: 'OK' })).toStrictEqual([]);
+    expect(issuesOf('Button', { label: 'OK' })).toStrictEqual([]);
   });
 
   it('型の合わない値と知らない prop を報告する', () => {
-    expect(
-      catalogPropIssues('Button', { label: 1, colour: 'primary' }),
-    ).toStrictEqual([
+    expect(issuesOf('Button', { label: 1, colour: 'primary' })).toStrictEqual([
       expect.stringContaining('Button.label'),
       expect.stringContaining('Unknown prop "colour"'),
     ]);
@@ -85,7 +133,7 @@ describe('catalogPropIssues', () => {
 
   it('形式が後で解決する prop は値を確かめない', () => {
     expect(
-      catalogPropIssues(
+      issuesOf(
         'TextField',
         {
           name: 'nickname',
@@ -99,7 +147,7 @@ describe('catalogPropIssues', () => {
 
   it('形式が後で解決する prop は必須でも欠けたことにしない', () => {
     expect(
-      catalogPropIssues(
+      issuesOf(
         'Button',
         { label: { $state: '/label' } },
         { unresolved: ['label'] },
@@ -108,7 +156,7 @@ describe('catalogPropIssues', () => {
   });
 
   it('入力欄の label が無ければ報告する', () => {
-    expect(catalogPropIssues('TextField', { name: 'nickname' })).toStrictEqual([
+    expect(issuesOf('TextField', { name: 'nickname' })).toStrictEqual([
       expect.stringContaining('TextField.label'),
     ]);
   });
@@ -132,9 +180,7 @@ describe('catalogPropIssues', () => {
     ['Checkbox', { name: 'agree', label: '同意する' }],
     ['Switch', { name: 'notify', label: '通知' }],
   ])('%s には required を書ける', (type, own) => {
-    expect(catalogPropIssues(type, { ...own, required: true })).toStrictEqual(
-      [],
-    );
+    expect(issuesOf(type, { ...own, required: true })).toStrictEqual([]);
   });
 
   it.each([
@@ -142,14 +188,14 @@ describe('catalogPropIssues', () => {
     ['RangeSlider', { name: 'price', label: '価格' }],
     ['FileField', { label: '添付' }],
   ])('%s には required を書けない', (type, own) => {
-    expect(catalogPropIssues(type, { ...own, required: true })).toStrictEqual([
+    expect(issuesOf(type, { ...own, required: true })).toStrictEqual([
       expect.stringContaining('Unknown prop "required"'),
     ]);
   });
 
   it('TextField の type には、日付や時刻を含む 1 行の欄の種類を書ける', () => {
     expect(
-      catalogPropIssues('TextField', {
+      issuesOf('TextField', {
         name: 'checkIn',
         label: 'チェックイン',
         type: 'date',
@@ -159,12 +205,12 @@ describe('catalogPropIssues', () => {
 
   it('TextField の type に、ほかの項目が描く password と number は書けない', () => {
     expect([
-      ...catalogPropIssues('TextField', {
+      ...issuesOf('TextField', {
         name: 'secret',
         label: '合言葉',
         type: 'password',
       }),
-      ...catalogPropIssues('TextField', {
+      ...issuesOf('TextField', {
         name: 'count',
         label: '個数',
         type: 'number',
@@ -187,7 +233,7 @@ describe('catalogPropIssues', () => {
     'TextField の type が %s なら、その書式の defaultValue %s を書ける',
     (type, defaultValue) => {
       expect(
-        catalogPropIssues('TextField', {
+        issuesOf('TextField', {
           name: 'when',
           label: '日時',
           type,
@@ -212,7 +258,7 @@ describe('catalogPropIssues', () => {
     'TextField の type が %s なら、書式の違う defaultValue %s を報告する',
     (type, defaultValue, format) => {
       expect(
-        catalogPropIssues('TextField', {
+        issuesOf('TextField', {
           name: 'when',
           label: '日時',
           type,
@@ -226,12 +272,12 @@ describe('catalogPropIssues', () => {
 
   it('日付や時刻でない TextField の defaultValue は、書式を問わない', () => {
     expect([
-      ...catalogPropIssues('TextField', {
+      ...issuesOf('TextField', {
         name: 'note',
         label: 'メモ',
         defaultValue: '2026/11/27',
       }),
-      ...catalogPropIssues('TextField', {
+      ...issuesOf('TextField', {
         name: 'mail',
         label: 'メールアドレス',
         type: 'email',
@@ -242,7 +288,7 @@ describe('catalogPropIssues', () => {
 
   it('TextField の defaultValue の書式は、ほかの prop の誤りと一緒に報告する', () => {
     expect(
-      catalogPropIssues('TextField', {
+      issuesOf('TextField', {
         name: 3,
         label: '日時',
         type: 'date',
@@ -256,12 +302,12 @@ describe('catalogPropIssues', () => {
 
   it('href には http(s) の URL と、/ 1 つで始まるパスを書ける', () => {
     expect([
-      ...catalogPropIssues('Anchor', {
+      ...issuesOf('Anchor', {
         label: 'Docs',
         href: 'https://example.com/docs',
       }),
-      ...catalogPropIssues('Anchor', { label: 'Docs', href: '/docs' }),
-      ...catalogPropIssues('Anchor', { label: 'Top', href: '/' }),
+      ...issuesOf('Anchor', { label: 'Docs', href: '/docs' }),
+      ...issuesOf('Anchor', { label: 'Top', href: '/' }),
     ]).toStrictEqual([]);
   });
 
@@ -271,7 +317,7 @@ describe('catalogPropIssues', () => {
     ['タブを挟んで // になる別のサイト', '/\t/evil.example/docs'],
     ['改行を挟んで // になる別のサイト', '/\n/evil.example/docs'],
   ])('href の %s は報告する', (_, href) => {
-    expect(catalogPropIssues('Anchor', { label: 'Docs', href })).toStrictEqual([
+    expect(issuesOf('Anchor', { label: 'Docs', href })).toStrictEqual([
       'Anchor.href: Only an http:// or https:// URL, or a path starting with a single /, is allowed',
     ]);
   });
@@ -281,7 +327,7 @@ describe('catalogPropIssues', () => {
     ['DataTable', { label: '在庫' }],
   ])('%s のセルの数が列の数と違う行を、行の位置で報告する', (type, own) => {
     expect(
-      catalogPropIssues(type, {
+      issuesOf(type, {
         ...own,
         columns: [{ label: '品名' }, { label: '数' }],
         rows: [['りんご', '3'], ['みかん'], ['ぶどう', '5', '箱']],
@@ -294,20 +340,20 @@ describe('catalogPropIssues', () => {
 
   it('Table の行と列の食い違いは、ほかの prop の誤りと一緒に報告する', () => {
     expect(
-      catalogPropIssues('Table', {
+      issuesOf('Table', {
         caption: 3,
         columns: [{ label: '品名' }, { label: '数' }],
         rows: [['みかん']],
       }),
     ).toStrictEqual([
-      'Table.caption: Invalid input: expected string, received number',
+      'Table.caption: is not text',
       'Table.rows.0: Expected 2 cells (one per column), received 1',
     ]);
   });
 
   it('Table の列そのものが誤っていれば、行と列は比べない', () => {
     expect(
-      catalogPropIssues('Table', {
+      issuesOf('Table', {
         columns: [{ label: 3 }, { label: '数' }],
         rows: [['みかん']],
       }),
@@ -316,7 +362,7 @@ describe('catalogPropIssues', () => {
 
   it('Table の行と列を、後で解決しない prop どうしで確かめる', () => {
     expect(
-      catalogPropIssues(
+      issuesOf(
         'Table',
         {
           caption: { $state: '/caption' },
@@ -332,7 +378,7 @@ describe('catalogPropIssues', () => {
 
   it('Table の rows を後で解決するときは、行と列を確かめない', () => {
     expect(
-      catalogPropIssues(
+      issuesOf(
         'Table',
         { columns: [{ label: '品名' }], rows: { $state: '/rows' } },
         { unresolved: ['rows'] },
@@ -349,7 +395,7 @@ describe('catalogPropIssues', () => {
     '%s の defaultValue が選択肢の値に無ければ報告する',
     (type) => {
       expect(
-        catalogPropIssues(type, {
+        issuesOf(type, {
           name: 'sort',
           label: '並び順',
           options: SORT_OPTIONS,
@@ -365,7 +411,7 @@ describe('catalogPropIssues', () => {
     '%s の defaultValue のうち、選択肢の値に無いものを位置付きで報告する',
     (type) => {
       expect(
-        catalogPropIssues(type, {
+        issuesOf(type, {
           name: 'sort',
           label: '並び順',
           options: SORT_OPTIONS,
@@ -379,13 +425,13 @@ describe('catalogPropIssues', () => {
 
   it('選択肢の値を defaultValue に書いた欄には何も返さない', () => {
     expect([
-      ...catalogPropIssues('Select', {
+      ...issuesOf('Select', {
         name: 'sort',
         label: '並び順',
         options: SORT_OPTIONS,
         defaultValue: 'popular',
       }),
-      ...catalogPropIssues('CheckboxGroup', {
+      ...issuesOf('CheckboxGroup', {
         name: 'sort',
         label: '並び順',
         options: SORT_OPTIONS,
@@ -396,7 +442,7 @@ describe('catalogPropIssues', () => {
 
   it('選択肢に無い defaultValue は、ほかの prop の誤りと一緒に報告する', () => {
     expect(
-      catalogPropIssues('Select', {
+      issuesOf('Select', {
         name: 'sort',
         label: 3,
         options: SORT_OPTIONS,
@@ -410,7 +456,7 @@ describe('catalogPropIssues', () => {
 
   it('placeholder を書いた Select は、defaultValue に未選択の空文字を書ける', () => {
     expect(
-      catalogPropIssues('Select', {
+      issuesOf('Select', {
         name: 'sort',
         label: '並び順',
         options: SORT_OPTIONS,
@@ -422,7 +468,7 @@ describe('catalogPropIssues', () => {
 
   it('placeholder を書いた Select の defaultValue が選択肢に無ければ、未選択の空文字も挙げて報告する', () => {
     expect(
-      catalogPropIssues('Select', {
+      issuesOf('Select', {
         name: 'sort',
         label: '並び順',
         options: SORT_OPTIONS,
@@ -438,7 +484,7 @@ describe('catalogPropIssues', () => {
     'placeholder を書かない %s の defaultValue に、空文字は書けない',
     (type) => {
       expect(
-        catalogPropIssues(type, {
+        issuesOf(type, {
           name: 'sort',
           label: '並び順',
           options: SORT_OPTIONS,
@@ -452,7 +498,7 @@ describe('catalogPropIssues', () => {
 
   it('Select の placeholder を形式が後で解決するときは、defaultValue の空文字を選択肢と比べない', () => {
     expect(
-      catalogPropIssues(
+      issuesOf(
         'Select',
         {
           name: 'sort',
@@ -468,7 +514,7 @@ describe('catalogPropIssues', () => {
 
   it('Select の placeholder を形式が後で解決するときも、選択肢に無い defaultValue は報告する', () => {
     expect(
-      catalogPropIssues(
+      issuesOf(
         'Select',
         {
           name: 'sort',
@@ -496,7 +542,7 @@ describe('catalogPropIssues', () => {
     '%s の選択肢の value に空文字を書くと、未選択を表す値だと伝えて報告する',
     (type) => {
       expect(
-        catalogPropIssues(type, {
+        issuesOf(type, {
           name: 'sort',
           label: '並び順',
           options: [{ value: '', label: '選択してください' }, ...SORT_OPTIONS],
@@ -509,7 +555,7 @@ describe('catalogPropIssues', () => {
 
   it('value が空文字の選択肢があれば、defaultValue は選択肢と比べない', () => {
     expect(
-      catalogPropIssues('Radio', {
+      issuesOf('Radio', {
         name: 'sort',
         label: '並び順',
         options: [{ value: '', label: '選択してください' }, ...SORT_OPTIONS],
@@ -520,7 +566,7 @@ describe('catalogPropIssues', () => {
 
   it('Select の placeholder そのものが誤っていれば、defaultValue は選択肢と比べない', () => {
     expect(
-      catalogPropIssues('Select', {
+      issuesOf('Select', {
         name: 'sort',
         label: '並び順',
         options: SORT_OPTIONS,
@@ -537,7 +583,7 @@ describe('catalogPropIssues', () => {
     '%s の列に書いた知らないキーを、列の位置と書けるキーを付けて報告する',
     (type, own, allowed) => {
       expect(
-        catalogPropIssues(type, {
+        issuesOf(type, {
           ...own,
           columns: [{ label: '品名' }, { label: '数', width: 80 }],
           rows: [['りんご', '3']],
@@ -550,7 +596,7 @@ describe('catalogPropIssues', () => {
 
   it('入れ子のオブジェクトの知らないキーは、1 つずつ報告する', () => {
     expect(
-      catalogPropIssues('Accordion', {
+      issuesOf('Accordion', {
         items: [{ title: 'Q', content: 'A', open: true, icon: 'plus' }],
       }),
     ).toStrictEqual([
@@ -561,7 +607,7 @@ describe('catalogPropIssues', () => {
 
   it('入れ子の中の入れ子の知らないキーも、位置を付けて報告する', () => {
     expect(
-      catalogPropIssues('SideNav', {
+      issuesOf('SideNav', {
         label: 'ドキュメント',
         groups: [
           {
@@ -580,7 +626,7 @@ describe('catalogPropIssues', () => {
 
   it('省ける配列の中のオブジェクトの知らないキーも報告する', () => {
     expect(
-      catalogPropIssues('ColorPicker', {
+      issuesOf('ColorPicker', {
         name: 'brand',
         label: 'ブランドの色',
         swatches: [{ value: '#0ea5e9', label: '空', name: 'sky' }],
@@ -592,7 +638,7 @@ describe('catalogPropIssues', () => {
 
   it('RadioCard の選択肢では、説明と無効も書けるキーに挙げる', () => {
     expect(
-      catalogPropIssues('RadioCard', {
+      issuesOf('RadioCard', {
         name: 'plan',
         label: 'プラン',
         options: [{ value: 'free', label: 'Free', price: 0 }],
@@ -604,13 +650,13 @@ describe('catalogPropIssues', () => {
 
   it('入れ子の知らないキーは、ほかの prop の誤りや最上位の知らない prop と一緒に報告する', () => {
     expect(
-      catalogPropIssues('Tabs', {
+      issuesOf('Tabs', {
         label: 3,
         tabs: [{ label: '概要', content: '...', icon: 'info' }],
         variant: 'pill',
       }),
     ).toStrictEqual([
-      'Tabs.label: Invalid input: expected string, received number',
+      'Tabs.label: is not text',
       'Tabs.tabs.0: Unknown prop "icon". Allowed props: label, content.',
       'Tabs: Unknown prop "variant". Allowed props: label, tabs.',
     ]);
@@ -618,33 +664,27 @@ describe('catalogPropIssues', () => {
 
   it('どの項目でも、props の中に置くオブジェクトは知らないキーを受け付けず、書けるキーを挙げて報告する', () => {
     const nested = Object.entries(catalog).flatMap(([name, entry]) =>
-      nestedObjectsIn(z.toJSONSchema(entry.props, { io: 'input' }), []).map(
-        ({ path, closed, keys }) => ({
-          name,
-          path,
-          at: [name, ...path].join('.'),
-          closed,
-          keys,
-        }),
-      ),
+      nestedObjectsIn(entry.props, []).map(({ path, keys }) => ({
+        name,
+        path,
+        at: [name, ...path].join('.'),
+        keys,
+      })),
     );
 
     expect(nested.map(({ at }) => at)).toStrictEqual(
       expect.arrayContaining(['Table.columns.0', 'SideNav.groups.0.links.0']),
     );
     expect(
-      nested.map(({ name, path, at, closed }) => ({
+      nested.map(({ name, path, at }) => ({
         at,
-        closed,
-        reported: catalogPropIssues(
-          name,
-          propsWith(path, { notAProp: true }),
-        ).filter((issue) => issue.startsWith(`${at}: Unknown prop`)),
+        reported: issuesOf(name, propsWith(path, { notAProp: true })).filter(
+          (issue) => issue.startsWith(`${at}: Unknown prop`),
+        ),
       })),
     ).toStrictEqual(
       nested.map(({ at, keys }) => ({
         at,
-        closed: true,
         reported: [
           `${at}: Unknown prop "notAProp". Allowed props: ${keys.join(', ')}.`,
         ],
@@ -654,7 +694,7 @@ describe('catalogPropIssues', () => {
 
   it('後で解決すると言われても、知らない prop は報告する', () => {
     expect(
-      catalogPropIssues(
+      issuesOf(
         'Button',
         { label: 'OK', colour: { $state: '/colour' } },
         { unresolved: ['colour'] },

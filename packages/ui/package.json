@@ -142,10 +142,10 @@
     "vite-plus": "catalog:",
     "vitest": "catalog:",
     "vitest-browser-react": "catalog:",
-    "web-features": "catalog:",
-    "zod": "catalog:"
+    "web-features": "catalog:"
   },
   "peerDependencies": {
+    "@k8ordo/field": "workspace:^",
     "@k8ordo/i18n": "workspace:^",
     "@types/react": ">=19.3.0",
     "@types/react-dom": ">=19.3.0",
@@ -153,8 +153,7 @@
     "react-dom": ">=19.3.0",
     "shiki": ">=4.6.0",
     "streamdown": ">=2.5.0",
-    "typescript": ">=7.0.0",
-    "zod": "^4.6.6"
+    "typescript": ">=7.0.0"
   },
   "peerDependenciesMeta": {
     "@k8ordo/i18n": {
@@ -173,9 +172,6 @@
       "optional": true
     },
     "typescript": {
-      "optional": true
-    },
-    "zod": {
       "optional": true
     }
   }
