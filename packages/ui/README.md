@@ -24,8 +24,8 @@ pnpm add @k8ordo/ui @k8ordo/field
 | ------------------ | ------- | -------- | ----------------------------------------------------------------------- |
 | `react`            | ≥19.3.0 | yes      | the components and hooks                                                |
 | `react-dom`        | ≥19.3.0 | yes      | portals and `useFormStatus`                                             |
-| `@k8ordo/field`    | ^6.0.0  | yes      | the props of the generative-UI catalog                                  |
-| `@k8ordo/i18n`     | ^6.0.0  | optional | the components' own wording in the current locale (Japanese without it) |
+| `@k8ordo/field`    | ^6.1.0  | yes      | the props of the generative-UI catalog                                  |
+| `@k8ordo/i18n`     | ^6.1.0  | optional | the components' own wording in the current locale (Japanese without it) |
 | `typescript`       | ≥7.0.0  | optional | the shipped type declarations                                           |
 | `@types/react`     | ≥19.3.0 | optional | the shipped type declarations                                           |
 | `@types/react-dom` | ≥19.3.0 | optional | the shipped type declarations                                           |
