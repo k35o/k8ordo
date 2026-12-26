@@ -1049,6 +1049,23 @@ pnpm check         # check:write to auto-fix
   refused param. The root's `onCaughtError` (`reportCaught`) reports what
   React would, except a `notFound()` `PageBoundary` sends back, so an error
   monitor reading the console does not count every 404 a link reached.
+- **The fonts are cut as their stylesheet is resolved.** `src/fonts.ts` is
+  loaded in Node (`runnerImport`), and `fonts()` cuts its fonts when
+  `virtual:k8ordo/fonts.css` is resolved, not in `buildStart`: every
+  plugin's `buildStart` is over by then, so a file one of them writes is
+  read for its characters. The stylesheet and the files are real files in
+  `.k8ordo/fonts/`, replaced by a rename, because `vite dev` and a
+  Storybook may cut the same fonts at once; a `.key` beside each says what
+  it was cut from. `?no-inline` keeps a small file out of the CSS, where a
+  preload of it would be a second copy. A cut goes through `subset-font`
+  twice: narrowing a weight axis rewrites the average character width, by
+  which Safari and Firefox size an input with no width, so it is put back
+  between the two. A character is in the last cut that names it and in no
+  other: a browser looks through overlapping `@font-face` rules from the
+  last, so a copy in an earlier file is weight nothing reads. The RSC entry
+  renders the stylesheet and the preloads
+  beside every tree, not in the root layout, so an application's `<html>`
+  is its own.
 - **The application is told of a failure once, beside the log.**
   `virtual:k8ordo/on-error` hands the browser `src/on-error.client.ts` and
   `src/document-error.tsx`, and the RSC environment
@@ -1324,6 +1341,9 @@ src/
   runtime/env-store.ts       settleEnv, run as the handler loads, and what env reads
   runtime/env.ts             @k8ordo/framework/env: env, Register, Env
   runtime/testing.ts         @k8ordo/framework/testing: resetFramework, the hydrating pathname and the env sources forgotten
+  runtime/fonts.ts           @k8ordo/framework/fonts: defineFonts, what it refuses, and a unicode-range read
+  plugin/fonts.ts            fonts(): src/fonts.ts read, its cuts written to .k8ordo/fonts/, virtual:k8ordo/fonts.css and virtual:k8ordo/fonts
+  plugin/cut-font.ts         one cut of a font, through subset-font
   plugin/on-error.ts         virtual:k8ordo/on-error: src/on-error.{client,server}.ts and src/document-error.tsx, per environment
   plugin/document.ts         virtual:k8ordo/document: the concerns placed (src/color-scheme.ts, @k8ordo/ui), per environment
   runtime/document-head.ts   the head scripts placed, marked, and taken out before hydration
@@ -1415,6 +1435,9 @@ fixtures/
                              it answered with, and a page calling it as it
                              renders, which runtime/wait-until.test.ts
                              builds and calls with and without a host
+  fonts/src/                 a src/fonts.ts cutting a package's font in two,
+                             which plugin/fonts.test.ts builds and serves
+                             under vite dev
   on-error/src/              every place that throws as a request is answered (a
                              Server and a client component, a route.ts, a
                              guard, a Server Action, a waitUntil()), and an

@@ -314,6 +314,10 @@ export const PACKAGES: PackageEntry[] = [
             label: () => text({ ja: '環境変数', en: 'Environment' }),
           },
           {
+            path: '/:locale/framework/fonts',
+            label: () => text({ ja: 'フォント', en: 'Fonts' }),
+          },
+          {
             path: '/:locale/framework/csp',
             label: () => text({ ja: 'CSP', en: 'CSP' }),
           },

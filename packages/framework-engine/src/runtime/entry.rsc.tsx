@@ -19,6 +19,7 @@ import { rewritesHtml } from 'virtual:k8ordo/document';
 // 環境は、アプリのどのモジュールより先に読む。レイアウトがモジュールの最上位で
 // env を読んでも、決まった値が見える
 import { envProblem } from 'virtual:k8ordo/env';
+import { Fonts } from 'virtual:k8ordo/fonts';
 // locale の集合は評価されたときに自分を登録する。下の表が読み込むレイアウト
 // より先に評価させないと、集合を import しないルートの文言が集合を知らない
 import 'virtual:k8ordo/locales';
@@ -615,7 +616,15 @@ const respond = async (request: Request): Promise<Response> => {
   ): Rendered =>
     renderPayload(
       {
-        tree,
+        tree:
+          Fonts === null || tree === null ? (
+            tree
+          ) : (
+            <>
+              <Fonts />
+              {tree}
+            </>
+          ),
         pathname,
         search: renderedSearch,
         seed,

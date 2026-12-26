@@ -35,6 +35,17 @@ declare module 'virtual:k8ordo/env' {
   export const envProblem: string | null;
 }
 
+/**
+ * The stylesheet of the `@font-face` rules `src/fonts.ts` asks for, and the
+ * preloads of the cuts that ask to be. `null` for an application without the
+ * file.
+ */
+declare module 'virtual:k8ordo/fonts' {
+  import type { ComponentType } from 'react';
+
+  export const Fonts: ComponentType | null;
+}
+
 declare module 'virtual:k8ordo/on-error' {
   import type { ErrorComponent } from '@k8ordo/router';
 
