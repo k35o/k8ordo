@@ -77,11 +77,15 @@ type ClientReadyOptions = {
  * loaded, as one waited for is. What fails — a row the server could not
  * render, a module that would not load — ends the wait there, for the
  * render to meet where an error boundary takes it.
+ *
+ * Resolves to whether every client component waited for did load, which is
+ * known here before anything renders.
  */
 export const whenClientReady = async (
   trees: readonly unknown[],
   { rows, element }: ClientReadyOptions,
-): Promise<void> => {
+): Promise<boolean> => {
+  let loaded = true;
   const seen = new WeakSet<object>();
   let waiting: Array<{
     readonly until: PromiseLike<unknown>;
@@ -104,7 +108,10 @@ export const whenClientReady = async (
     try {
       value = lazy._init(lazy._payload);
     } catch (thrown) {
-      if (!isThenable(thrown)) return;
+      if (!isThenable(thrown)) {
+        if (isType) loaded = false;
+        return;
+      }
       const again = (): void => {
         read(lazy, inside, isType);
       };
@@ -150,4 +157,5 @@ export const whenClientReady = async (
 
   for (const tree of trees) visit(tree, false);
   await settle();
+  return loaded;
 };

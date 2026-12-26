@@ -123,7 +123,7 @@ export async function renderHtml(
     }));
   }
   let reading: Promise<Payload> | undefined;
-  let ready: Promise<void> | undefined;
+  let ready: Promise<boolean> | undefined;
   // 描く前に読むと、client 参照の preinit と preloadModule が Fizz の要求の外で
   // 出て捨てられる。描画の中で読み始めれば、その続きが要求の
   // AsyncLocalStorage を引き継ぐ。描く前に歩くのは、props で渡すだけで描かない

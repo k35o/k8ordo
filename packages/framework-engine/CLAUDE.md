@@ -852,6 +852,19 @@ pnpm check         # check:write to auto-fix
   hoisted (a `<title>`) stays behind. The cost is the page responding later
   than its shell paints, and a background tab hydrating when it is shown.
   It then waits for the client components the page renders (see above).
+- **A client component that would not load is answered with a document load.**
+  HTML from before a deploy — a tab the browser restores, a page it goes back
+  to — names scripts the host no longer has. `whenClientReady` resolves to
+  whether every client component loaded, so `entry.browser.tsx` knows before
+  it hydrates, while the page is still the server's HTML, and asks for the
+  document again (`reloadOnce`, `runtime/reload-once.ts`). Left to the
+  render, a page's component takes its surroundings with it, and the
+  layout's, which are the frame chunk, the whole document: every boundary
+  that would answer is in that chunk too. A module that throws as it is
+  evaluated reads the same and is asked for again as well. Once per client
+  script the HTML names, remembered in `sessionStorage`, so a file that stays
+  gone ends in the render's error as before. A navigation's `fetchPage`
+  rejects instead, which its `load` already answers with a document load.
 - **A `params` export is found by parsing, read before render.**
   It is a `field.object({ … })` declaration, built with `@k8ordo/field`.
   `generate/write.ts` reads each page/layout and asks Vite's parser
@@ -1258,9 +1271,10 @@ src/
   runtime/head-scripts.ts    the head's inline scripts, moved ahead of its stylesheets
   runtime/joined-text.ts     a payload's chunks that are text, joined for a file to carry in one script
   runtime/bytes.ts           the bytes held back and those that came after, as one array
-  runtime/client-ready.ts    when the client components a payload's trees name have loaded, each element walked handed on
+  runtime/client-ready.ts    when the client components a payload's trees name have loaded, and whether all did, each element walked handed on
   runtime/recover.tsx        a failed client render falls back to a document load
   runtime/reload.ts          location.reload, the one seam a test can watch
+  runtime/reload-once.ts     the document loaded again for a client component that would not load, once per client script
   runtime/params.ts          reads the params declarations along a matched stack, and above a not-found; hands acceptLocale what each read
   runtime/search.ts          the page state a page exports as search, checked before its parseUrl reads the search
   runtime/mount.tsx          hydrate the HTML as rendered; renderedHere, whether it was rendered where the browser is
