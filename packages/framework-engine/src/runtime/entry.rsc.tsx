@@ -1,5 +1,6 @@
 import {
   normalizePathname,
+  plugLocaleSource,
   stateCookies,
   withBase,
   withoutBase,
@@ -70,6 +71,7 @@ import {
   errorTeller,
   inPhase,
   nonce,
+  refuseSharedLocale,
   tellErrorsTo,
   withRequest,
 } from './request-scope';
@@ -100,6 +102,7 @@ type ActionResult = {
 };
 
 tellErrorsTo(onServerError);
+plugLocaleSource(refuseSharedLocale);
 
 const redirectFor = resolveRedirects(redirects);
 

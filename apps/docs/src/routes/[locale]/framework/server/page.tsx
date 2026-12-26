@@ -57,6 +57,21 @@ export async function POST({ request }: RouteContext<'/events'>) {
   return new Response(null, { status: 202 });
 }`;
 
+const CACHED = `import { cached } from '@k8ordo/framework/server';
+
+export const productOf = cached((id: number) => db.products.find(id), {
+  maxAge: 60,
+});`;
+
+const FORGET = `'use server';
+
+import { productOf } from './products';
+
+export async function renameProduct(id: number, formData: FormData) {
+  await db.products.rename(id, String(formData.get('name')));
+  productOf.forget(id);
+}`;
+
 const SEARCH = `import type { PageProps } from '@k8ordo/framework';
 
 export { listState as search } from '../../state';
@@ -78,6 +93,10 @@ export default function FrameworkServerPage() {
   const workAfterTheAnswer = text({
     ja: '応答の後の処理',
     en: 'Work after the answer',
+  });
+  const valuesKeptBetweenRequests = text({
+    ja: '読み込んだ値の使い回し',
+    en: 'Values kept between requests',
   });
   const pagesThatReadTheQuery = text({
     ja: 'クエリを読むページ',
@@ -239,6 +258,52 @@ export default function FrameworkServerPage() {
             {text({
               ja: '`node dist/server.js`は、止まる前にそのPromiseを待ちます。Vercelでは、`@vercel/functions`が要ります。',
               en: '`node dist/server.js` waits for it before it stops. On Vercel, it needs `@vercel/functions` installed.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection id="cached" title={valuesKeptBetweenRequests}>
+        <CodeCard
+          code={CACHED}
+          lang="ts"
+          marks={[3]}
+          title="src/lib/products.ts"
+        />
+        <p>
+          <Rich>
+            {text({
+              ja: '`cached()`で包んだ関数は、同じ引数で呼ばれると、前に読み込んだ値を`maxAge`秒が過ぎるまで返します。',
+              en: 'A function wrapped in `cached()` answers the same arguments with the value it loaded before, until `maxAge` seconds pass.',
+            })}
+          </Rich>
+        </p>
+        <CodeCard
+          code={FORGET}
+          lang="ts"
+          marks={[7]}
+          title="src/lib/product-actions.ts"
+        />
+        <p>
+          <Rich>
+            {text({
+              ja: '値を書き換えた後は、同じ引数で`forget()`を呼びます。Server Actionの後に再レンダーされるページには、新しい値が出ます。',
+              en: 'After writing, call `forget()` with the same arguments. The page a Server Action renders again shows the new value.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '値は、すべての訪問者で共有します。そのため、包んだ関数の中で`cookies()`や現在のロケールを読むと、エラーになります。訪問者ごとに変わる値は、引数で渡します。',
+              en: 'Every visitor gets the same value, so reading `cookies()` or the current locale inside the function throws. Pass what differs between visitors as an argument.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '値を持つのは、サーバーのプロセスごとのメモリです。サーバーが複数台あると、`forget()`はほかの台に届かず、ほかの台は`maxAge`秒が過ぎるまで古い値を返すことがあります。',
+              en: 'The values are in each server process’s memory. With several instances, `forget()` does not reach the others, which may answer the old value until `maxAge` seconds pass.',
             })}
           </Rich>
         </p>

@@ -36,6 +36,11 @@ import { fonts } from './fonts';
 import { images } from './images';
 import { mdxCss } from './mdx-css';
 import { ON_ERROR_MODULES, onErrorModuleSource } from './on-error';
+import {
+  allowingRegistration,
+  SERVICE_WORKER_MODULE,
+  serviceWorker,
+} from './service-worker';
 import { sharedDir } from './shared-dir';
 
 /** What the framework tells the engine about the application it is building. */
@@ -283,7 +288,9 @@ export const engine = (
           'import.meta.env.K8ORDO_ACTION_BODY_LIMIT': String(
             host.actionBodyLimit ?? 1024 * 1024,
           ),
-          'import.meta.env.K8ORDO_CSP': JSON.stringify(options.csp ?? {}),
+          'import.meta.env.K8ORDO_CSP': JSON.stringify(
+            allowingRegistration(appRoot, options.csp ?? {}),
+          ),
           ...publicVariables.define,
         },
         // The engine's runtime lives in node_modules while the application's
@@ -390,9 +397,11 @@ export const engine = (
       routesDir = path.resolve(root, ROUTES_DIR);
       localesModule = path.resolve(root, LOCALES_MODULE);
       envModule = path.resolve(root, ENV_MODULE);
-      placedModules = [COLOR_SCHEME_MODULE, ...ON_ERROR_MODULES].map((module) =>
-        path.resolve(root, module),
-      );
+      placedModules = [
+        COLOR_SCHEME_MODULE,
+        SERVICE_WORKER_MODULE,
+        ...ON_ERROR_MODULES,
+      ].map((module) => path.resolve(root, module));
       envPrefix = resolveEnvPrefix({ envPrefix: config.envPrefix });
       published = config.command === 'serve' || host.mode === 'static';
       if (published) publishEnvSource(root, config.mode, config.envDir);
@@ -587,6 +596,7 @@ export const engine = (
     mdxCss(),
     fonts(),
     images(),
+    serviceWorker(),
     rsc(),
     plugin,
   ];

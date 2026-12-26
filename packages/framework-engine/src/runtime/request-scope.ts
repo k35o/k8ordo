@@ -45,6 +45,30 @@ type Scope = {
 
 const storage = new AsyncLocalStorage<Scope>();
 
+const shared = new AsyncLocalStorage<true>();
+// モジュールが読まれるのは、どのリクエストにも答えていないとき。その文脈に戻せば、
+// i18n の locale のように、ここの知らないリクエストごとの値も残らない
+const outside = AsyncLocalStorage.snapshot();
+
+/**
+ * Runs `fn` in no request: what it answers is kept for every visitor, so
+ * reading one visitor's request in it throws by name.
+ */
+export const outsideRequest = <T>(fn: () => T): T =>
+  outside(() => shared.run(true, fn));
+
+const refuseShared = (caller: string): void => {
+  if (shared.getStore() === undefined) return;
+  throw new Error(
+    `${caller} belongs to one request, and what cached() keeps is handed to every visitor — read it before the call, and pass what it says as an argument`,
+  );
+};
+
+/** For `plugLocaleSource`: the locale is the request's too. */
+export const refuseSharedLocale = (): undefined => {
+  refuseShared('the current locale');
+};
+
 // CSP は nonce に 128 ビット以上の乱数を求める
 const freshNonce = (): string =>
   crypto.getRandomValues(new Uint8Array(16)).toBase64();
@@ -216,6 +240,7 @@ export const answer = (response: Response): Response => {
 const reading = (caller: string): Scope => {
   const scope = storage.getStore();
   if (scope === undefined) {
+    refuseShared(caller);
     throw new Error(
       `${caller} needs a request — call it while one is answered: from a guard.ts, a route.ts, a Server Action, or a layout or page`,
     );
@@ -279,6 +304,7 @@ export const requestHeaders = (): Headers =>
 export const nonce = (): string => {
   const scope = storage.getStore();
   if (scope === undefined) {
+    refuseShared('nonce()');
     throw new Error(
       'nonce() needs a request — call it while one is answered: from a guard.ts, a layout or page, or a Server Action',
     );
@@ -332,6 +358,7 @@ export const waitUntil = (promise: Promise<unknown>): void => {
         error,
       );
     });
+    refuseShared('waitUntil()');
     throw new Error(
       'waitUntil() needs a request — call it while one is answered: from a guard.ts, a route.ts, a Server Action, or a layout or page',
     );

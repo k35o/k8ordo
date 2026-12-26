@@ -4,7 +4,8 @@
  * reads (`cookies()`, `requestHeaders()`), the response a guard, a
  * route.ts and a Server Action answer through, `redirect()` from them, the
  * nonce the answer's inline
- * scripts carry, `waitUntil()` for what goes on after the answer, and the
+ * scripts carry, `waitUntil()` for what goes on after the answer, `cached()`
+ * for what every request shares, and the
  * types a request-answering route file names — and `HandlerContext`, what a runtime calling the
  * built handler itself hands it beside the request. The framework points that
  * entry at this file in the runtime it copies rather than at a bundle of its
@@ -14,6 +15,8 @@
  * which is why `serve` — Node's HTTP server — has an entry of its own. Under
  * mode: 'static' the build refuses any module importing it.
  */
+export { cached } from './cached';
+export type { CacheArgument, Cached, CachedOptions } from './cached';
 export { redirect } from './redirect';
 export type { Guard, GuardContext } from './route-files';
 export {

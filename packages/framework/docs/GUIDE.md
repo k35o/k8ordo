@@ -93,6 +93,7 @@ Outside `src/routes/`, the framework also finds these by name:
 | `src/on-error.client.ts` | called with what a component throws as it renders in the browser  | both   |
 | `src/on-error.server.ts` | called with what throws as a request is answered                  | server |
 | `src/fonts.ts`           | the fonts the site serves, cut to the characters it shows         | both   |
+| `src/service-worker.ts`  | the service worker, bundled, served and registered                | both   |
 
 A directory is a URL segment: `[name]` is a param, `[...name]` a rest param (server mode only), and `(name)` a group that adds no segment.
 
@@ -125,10 +126,11 @@ A directory is a URL segment: `[name]` is a param, `[...name]` a rest param (ser
 - [Routes](references/routes.md): the `src/routes/` grammar, each route file, titles, what the framework places, `.k8ordo/`
 - [Links](references/links.md): `href`, the pathname hooks, `notFound`, prefetching
 - [Params](references/params.md): `params` declarations, `paths.ts`, `fallback.tsx` shells, `[locale]`
-- [Request](references/request.md): server mode's `guard.ts`, `cookies`, `requestHeaders`, `responseHeaders`, `redirect`, `waitUntil`, Server Actions
+- [Request](references/request.md): server mode's `guard.ts`, `cookies`, `requestHeaders`, `responseHeaders`, `redirect`, `waitUntil`, `cached`, Server Actions
 - [CSP](references/csp.md): the framework's policy, `csp`, `nonce`, `scriptHash`
 - [Environment](references/env.md): `src/env.ts`, `env`, `import.meta.env`
 - [Fonts](references/fonts.md): `src/fonts.ts`, `defineFonts`, the fonts in a Storybook
 - [Images](references/images.md): `?img`, `sizes`, the images in a Storybook
+- [Service worker](references/service-worker.md): `src/service-worker.ts`, its types, Trusted Types, taking it away
 - [Deploy](references/deploy.md): static hosts, `serve`, `dist/server.js`, other runtimes, `vercel()`
 - [Testing](references/testing.md): testing a built handler, `serve`, `resetFramework`

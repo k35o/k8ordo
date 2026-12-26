@@ -1010,6 +1010,22 @@ pnpm check         # check:write to auto-fix
   whose work continues from promises made inside the request.
   `runtime/wait-until.test.ts` builds `fixtures/wait-until/` and calls the
   handler as a host would, with and without one.
+- **What `cached()` keeps is loaded in no request.** The answer is handed to
+  everyone, so `cached(load, { maxAge })` (`runtime/cached.ts`, on
+  `./server`) runs `load` through `outsideRequest`, which leaves the
+  request's async context and marks the one it enters: `cookies()`, `requestHeaders()`,
+  `responseHeaders()`, `nonce()` and `waitUntil()` refuse it by name rather
+  than read the request that happened to come first. The locale is not in the
+  scope, so the RSC entry plugs `refuseSharedLocale` into
+  `@k8ordo/contracts`, asked before the pathname is. An answer is kept by
+  its arguments, each with its type, since `1` and `'1'` load different
+  things; one that is an object is refused, having nothing to be compared by.
+  The promise is what is kept, so calls made while it loads share it, and one
+  that rejects is dropped unless `forget` or a later load already replaced it.
+  A `forget` while a load is under way drops that load too: it may have read
+  the value from before the write. The 1000 answers used last are kept for
+  each function, since arguments come from URLs, which anyone can make up.
+  `runtime/cached.test.ts` builds `fixtures/cached/` and calls the handler.
 - **A `route.ts` holds its place in the table and answers outside it.**
   It is a slot of the grammar that answers its directory's URL, so it
   conflicts with a `page.tsx` or a `redirect.ts` there and counts as a
@@ -1074,6 +1090,17 @@ pnpm check         # check:write to auto-fix
   so one image is made once per plugin (`making`), and once per content
   under `.k8ordo/images/`. Its type is `images.gen.d.ts`, the one generated
   `.d.ts`: a wildcard module is declared only from a script.
+- **The service worker is a build of its own, the same under `vite dev`.**
+  The browser tells a new version by comparing the one file at an unchanging
+  URL, so a chunk shared with the pages would hide a change, and a hashed
+  name would register a second worker. A module graph served unbundled, as
+  dev serves the pages, is compared by its entry alone. The build takes the
+  application's aliases and defines but not its plugins, which hold
+  `framework()` itself. It is written in a `post` `buildApp`, after the
+  client build has emptied its directory and before the framework compresses
+  the files or copies them for Vercel. The registration calls
+  `createScriptURL` on its policy: taken off it, the method throws. Nothing
+  lists the build's files for it, since no application asked for one.
 - **The application is told of a failure once, beside the log.**
   `virtual:k8ordo/on-error` hands the browser `src/on-error.client.ts` and
   `src/document-error.tsx`, and the RSC environment
@@ -1329,6 +1356,7 @@ src/
   runtime/redirect.ts        redirect(), what a guard, a route.ts or a Server Action throws; where a redirect.ts sends a pathname the table matched to it
   runtime/ended.ts           what a guard or a route.ts that threw ended the request with: a 303, or the not-found
   runtime/request-scope.ts   the request in progress: phases, cookies() / requestHeaders() read in every phase, currentCookies() for the seed, responseHeaders() and cookie writes in what answers, nonce(), answer(); waitUntil() and the host it hands promises to (HandlerContext), readInRequest
+  runtime/cached.ts          cached(): what a function answers, kept by its arguments and shared by every request
   runtime/server.ts          the request API, which is @k8ordo/framework/server: the framework points that entry here
   runtime/cookies.ts         the Cookie header parsed, the per-request cookie jar and its Set-Cookie lines
   runtime/route-files.ts     every route file's type: the props, Guard, Paths, RedirectTarget, what the generated table checks against, the framework's Register; ROUTE_METHODS; RoutesModule, the generated table as the handler reads it
@@ -1354,6 +1382,8 @@ src/
   plugin/cut-font.ts         one cut of a font, through subset-font
   plugin/images.ts           images(): an import with ?img, converted and resized into .k8ordo/images/
   plugin/replace-file.ts     a file written whole before it takes its name
+  plugin/service-worker.ts   serviceWorker(): src/service-worker.ts bundled and served as /service-worker.js, virtual:k8ordo/service-worker
+  runtime/service-worker.ts  the registration, under its Trusted Types policy, once the page has loaded
   plugin/on-error.ts         virtual:k8ordo/on-error: src/on-error.{client,server}.ts and src/document-error.tsx, per environment
   plugin/document.ts         virtual:k8ordo/document: the concerns placed (src/color-scheme.ts, @k8ordo/ui), per environment
   runtime/document-head.ts   the head scripts placed, marked, and taken out before hydration
@@ -1445,12 +1475,20 @@ fixtures/
                              it answered with, and a page calling it as it
                              renders, which runtime/wait-until.test.ts
                              builds and calls with and without a host
+  cached/src/                a page reading a cached function, a route.ts
+                             forgetting its answer, and two whose cached
+                             functions read a cookie and the locale, which
+                             runtime/cached.test.ts builds and calls
   fonts/src/                 a src/fonts.ts cutting a package's font in two,
                              which plugin/fonts.test.ts builds and serves
                              under vite dev
   images/src/                a page and a client component importing one
                              image with ?img, which plugin/images.test.ts
                              builds and serves under vite dev
+  service-worker/src/        a src/service-worker.ts importing a module, which
+                             plugin/service-worker.test.ts builds, serves
+                             under vite dev, and opens in each engine with
+                             Trusted Types enforced
   on-error/src/              every place that throws as a request is answered (a
                              Server and a client component, a route.ts, a
                              guard, a Server Action, a waitUntil()), and an
