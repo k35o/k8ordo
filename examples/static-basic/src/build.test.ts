@@ -229,6 +229,15 @@ describe('the static build', () => {
     expect(xml).not.toContain('fallback');
   });
 
+  it('says in the sitemap what a page says of itself, and where its other locales are', () => {
+    const xml = read('sitemap.xml');
+    expect(xml).toContain(
+      '<url><loc>https://example.test/ja/about</loc><lastmod>2026-09-01T18:00:00.000Z</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://example.test/en/about"/><xhtml:link rel="alternate" hreflang="ja" href="https://example.test/ja/about"/></url>',
+    );
+    expect(read('guide', 'index.html')).toContain('noindex');
+    expect(xml).not.toContain('/guide');
+  });
+
   it.each([
     ['en', 'loading the post…'],
     ['ja', '記事を読み込んでいます…'],

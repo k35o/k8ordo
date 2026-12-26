@@ -710,6 +710,107 @@ describe('a route.ts at a file the build writes itself', () => {
       );
     });
 
+    it('leaves out a page that says noindex, and says when another says it was modified', async () => {
+      await listing({ 'posts/[id]/paths.ts': ['1', '2'] });
+      await routeFiles(['posts/[id]/page.tsx']);
+      await handlerAnswering(
+        home({
+          '/posts/1': {
+            body: '<meta content="2026-01-31T09:00:00.000Z" property="article:modified_time"/>',
+          },
+          '/posts/1/index.rsc': { body: 'post 1 payload' },
+          '/posts/2': { body: '<meta content="noindex" name="robots"/>' },
+          '/posts/2/index.rsc': { body: 'post 2 payload' },
+        }),
+      );
+
+      await hooks({ site: 'https://example.com' }).build();
+
+      const xml = await clientFile('sitemap.xml');
+      expect(xml).toContain(
+        '<url><loc>https://example.com/posts/1</loc><lastmod>2026-01-31T09:00:00.000Z</lastmod></url>',
+      );
+      expect(xml).not.toContain('/posts/2');
+    });
+
+    describe('for the pages below [locale]', () => {
+      const LOCALIZED = {
+        '/en': { body: '<p>home</p>' },
+        '/en/index.rsc': { body: 'payload' },
+        '/ja': { body: '<p>ホーム</p>' },
+        '/ja/index.rsc': { body: 'payload' },
+      };
+
+      beforeEach(async () => {
+        await listing({ '[locale]/paths.ts': ['ja', 'en'] });
+        await routeFiles(['[locale]/page.tsx']);
+      });
+
+      it('names the URL of each locale beside every one of them, under the base', async () => {
+        await writeFile(path.join(root, 'src', 'i18n.ts'), '');
+        await handlerAnswering(
+          Object.fromEntries(
+            Object.entries(home(LOCALIZED)).map(([pathname, answer]) => [
+              `/site${pathname}`,
+              answer,
+            ]),
+          ),
+        );
+
+        await hooks({ site: 'https://example.com' }, '/site/').build();
+
+        const alternates =
+          '<xhtml:link rel="alternate" hreflang="en" href="https://example.com/site/en"/><xhtml:link rel="alternate" hreflang="ja" href="https://example.com/site/ja"/>';
+        const xml = await clientFile('sitemap.xml');
+        expect(xml).toContain(
+          `<loc>https://example.com/site/en</loc>${alternates}</url>`,
+        );
+        expect(xml).toContain(
+          `<loc>https://example.com/site/ja</loc>${alternates}</url>`,
+        );
+        expect(xml).toContain('<loc>https://example.com/site/</loc></url>');
+      });
+
+      it('names no other locale for a page only one of them has in the index', async () => {
+        await writeFile(path.join(root, 'src', 'i18n.ts'), '');
+        await handlerAnswering(
+          home({
+            ...LOCALIZED,
+            '/en': { body: '<meta name="robots" content="noindex"/>' },
+          }),
+        );
+
+        await hooks({ site: 'https://example.com' }).build();
+
+        expect(await clientFile('sitemap.xml')).not.toContain('hreflang');
+      });
+
+      it('takes [locale] for any other param without a locale set', async () => {
+        await handlerAnswering(home(LOCALIZED));
+
+        await hooks({ site: 'https://example.com' }).build();
+
+        expect(await clientFile('sitemap.xml')).not.toContain('hreflang');
+      });
+    });
+
+    it('stops at an article:modified_time a sitemap cannot say, naming the page', async () => {
+      await handlerAnswering(
+        home({
+          '/': {
+            body: '<meta property="article:modified_time" content="Jan 31, 2026"/>',
+          },
+        }),
+      );
+
+      await expect(hooks().build()).rejects.toThrow(
+        'framework: sitemap.xml takes a page’s last modification from its article:modified_time, a date like 2026-01-31 or 2026-01-31T09:00:00Z, and these say another: / ("Jan 31, 2026")'.replace(
+          '’',
+          "'",
+        ),
+      );
+    });
+
     it('writes a redirect.ts’s payload beside its HTML, and leaves it out of the sitemap', async () => {
       await routeFiles(['old/redirect.ts']);
       await handlerAnswering(
