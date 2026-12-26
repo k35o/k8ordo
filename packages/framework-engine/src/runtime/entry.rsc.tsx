@@ -43,7 +43,11 @@ import { watchPage } from './page-watch';
 import type { WatchedPage } from './page-watch';
 import { parseCatchAllParams, parseParams } from './params';
 import type { ParsedParams } from './params';
-import { FALLBACK_SEGMENT, NOT_FOUND_SEGMENT } from './pathname';
+import {
+  FALLBACK_SEGMENT,
+  NOT_FOUND_SEGMENT,
+  withoutTrailingSlash,
+} from './pathname';
 import {
   ACTION_ID_HEADER,
   CLIENT_DEPS_HEADER,
@@ -483,6 +487,17 @@ const respond = async (request: Request): Promise<Response> => {
     return wantsPayload
       ? redirectInPayload(request, redirected, pathname)
       : redirected;
+  }
+
+  // Before the guards, which would answer the URL twice, and for a URL
+  // nothing matches too: a static host answers it before it knows. A POST
+  // keeps its URL — an old document's form still posts to it.
+  const canonical =
+    request.method === 'GET' || request.method === 'HEAD'
+      ? withoutTrailingSlash(own)
+      : null;
+  if (canonical !== null) {
+    return redirectResponse(`${withBase(canonical)}${url.search}`, 308);
   }
 
   // A guard or a route.ts that said notFound() leaves the URL to the nearest

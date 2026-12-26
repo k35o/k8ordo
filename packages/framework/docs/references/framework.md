@@ -56,6 +56,7 @@ All are `TypeError`s thrown when the config loads:
 | What ships                                                                             | `dist/client/`, files any static host serves | `dist/`, run with `node dist/server.js` |
 | A param's values                                                                       | what `paths.ts` returns                      | any value a request names               |
 | A value not written                                                                    | `404.html`, or a `fallback.tsx` shell        | rendered by its page                    |
+| A URL with a trailing slash                                                            | the host's setting; `vercel()` redirects it  | redirected to the URL without it        |
 | An unknown URL                                                                         | the host serves `404.html`                   | the not-found, under 404                |
 | `redirect.ts`                                                                          | a page that refreshes to the target          | `307`, or `308` when `permanent`        |
 | `route.ts`                                                                             | the file its `GET` answers                   | every method it exports                 |

@@ -1045,6 +1045,16 @@ const IMMUTABLE_ASSETS = {
   important: true,
 };
 
+/** ページの別の綴りを、その URL へ送る規則 */
+const SPELLINGS = [
+  { src: '^\\/index\\.html$', status: 308, headers: { Location: '/' } },
+  {
+    src: '^(/(?:[^/\\\\\\x00-\\x20\\x7f]+/)*[^/\\\\\\x00-\\x20\\x7f]+)/(?:index\\.html)?$',
+    status: 308,
+    headers: { Location: '$1' },
+  },
+];
+
 describe('a build deployed to Vercel', () => {
   it('routes what no file answers to its shell, and says nothing of how Cloudflare reads _redirects', async () => {
     await routeFiles([...POSTS, 'posts/old/redirect.ts']);
@@ -1062,9 +1072,10 @@ describe('a build deployed to Vercel', () => {
     await build();
 
     expect((await vercelConfig()).routes).toStrictEqual([
+      ...SPELLINGS,
       { handle: 'filesystem' },
       {
-        src: '^\\/posts\\/[^/]+/?$',
+        src: '^\\/posts\\/[^/]+$',
         dest: '/posts/!fallback/index.html',
         caseSensitive: true,
       },
@@ -1102,6 +1113,7 @@ describe('a build deployed to Vercel', () => {
         continue: true,
       },
       { src: '^/old$', status: 308, headers: { Location: '/new' } },
+      ...SPELLINGS,
       { handle: 'filesystem' },
       { src: '^/.*$', dest: '/not-found.md', status: 404 },
       { handle: 'hit' },

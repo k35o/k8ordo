@@ -20,6 +20,8 @@ export {
   decodePathname,
   FALLBACK_SEGMENT,
   NOT_FOUND_SEGMENT,
+  SLASHLESS_PATHNAME,
+  withoutTrailingSlash,
 } from './runtime/pathname';
 export {
   CLIENT_DEPS_HEADER,

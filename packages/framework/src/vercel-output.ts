@@ -1,8 +1,8 @@
-import { cp, rm, writeFile } from 'node:fs/promises';
+import { cp, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { withBase } from '@k8ordo/contracts';
-import { sharedDir } from '@k8ordo/framework-engine';
+import { sharedDir, SLASHLESS_PATHNAME } from '@k8ordo/framework-engine';
 
 import type { DeclaredHeaders } from './headers';
 import { isParamSegment } from './paths';
@@ -42,7 +42,10 @@ export type VercelRoute = {
 };
 
 export type VercelOptions = {
-  /** Under `mode: 'static'`, routes tried before any file. */
+  /**
+   * Under `mode: 'static'`, routes tried before any file, and before a
+   * page's other spellings are redirected to its URL.
+   */
   readonly beforeFiles?: readonly VercelRoute[];
   /**
    * Under `mode: 'static'`, routes tried once neither a file nor a shell
@@ -119,9 +122,7 @@ const configFor = (base: string, headers: DeclaredHeaders) => ({
  * a placeholder one segment, every literal run escaped whole, so it starts
  * with `/` rather than with a letter `RegExp.escape` would spell in hex — and
  * a directory target as its `index.html`, since Vercel serves a rewrite's
- * `dest` as the file it names. A page's URL takes a trailing slash, as a
- * directory does; a payload URL does not. Case-sensitive, as the table's
- * matching is.
+ * `dest` as the file it names. Case-sensitive, as the table's matching is.
  */
 const routeOf = (rule: Rewrite) => {
   let source = '';
@@ -136,17 +137,86 @@ const routeOf = (rule: Rewrite) => {
     }
   }
   source += RegExp.escape(literal);
-  const page = !rule.from.endsWith('/index.rsc');
   return {
-    src: `^${source}${page ? '/?' : ''}$`,
+    src: `^${source}$`,
     dest: rule.to.endsWith('/') ? `${rule.to}index.html` : rule.to,
     caseSensitive: true,
   };
 };
 
 /**
- * The declared headers, the application's `beforeFiles`, then the files — a
- * `beforeFiles` route may write a declared name over; only what names none is
+ * A page asked for with a trailing slash or by its file, redirected to its
+ * URL, and `404.html` under 404 by its own name — Vercel would serve all
+ * three under 200. A directory of the application's `public/` is served at
+ * its trailing slash ahead of them, since its relative URLs are resolved
+ * against it.
+ */
+const spellingRoutes = (
+  base: string,
+  own: readonly string[],
+  notFound: boolean,
+) => {
+  const prefix = base.slice(0, -1);
+  const root = RegExp.escape(`${prefix}/`);
+  const page = `${prefix === '' ? '' : RegExp.escape(prefix)}(${SLASHLESS_PATHNAME})`;
+  const to = (location: string) => ({
+    status: 308,
+    headers: { Location: location },
+  });
+  return [
+    ...own.map((directory) => {
+      const at = withBase(`/${directory}/`, base);
+      return {
+        src: `^${RegExp.escape(at)}(?:index\\.html)?$`,
+        dest: `${at}index.html`,
+        caseSensitive: true,
+      };
+    }),
+    { src: `^${root}index\\.html$`, ...to(withBase('/', base)) },
+    { src: `^${page}/(?:index\\.html)?$`, ...to(`${prefix}$1`) },
+    ...(notFound
+      ? [
+          {
+            src: `^${root}404\\.html$`,
+            dest: withBase('/404.html', base),
+            status: 404,
+          },
+        ]
+      : []),
+  ];
+};
+
+/**
+ * The directories of the client build the application put there itself: an
+ * `index.html` with no payload beside it, as their URLs spell them.
+ */
+const ownDirectories = async (client: string): Promise<string[]> => {
+  const files = new Set(
+    (await readdir(client, { recursive: true, withFileTypes: true }))
+      .filter((entry) => entry.isFile())
+      .map((entry) => path.join(entry.parentPath, entry.name)),
+  );
+  return [...files]
+    .filter(
+      (file) =>
+        path.basename(file) === 'index.html' &&
+        path.dirname(file) !== client &&
+        !files.has(path.join(path.dirname(file), 'index.rsc')),
+    )
+    .map((file) =>
+      path
+        .relative(client, path.dirname(file))
+        .split(path.sep)
+        .map((segment) => encodeURIComponent(segment))
+        .join('/'),
+    )
+    .toSorted();
+};
+
+/**
+ * The declared headers, the application's `beforeFiles`, the page URLs'
+ * other spellings, then the files — a `beforeFiles` route may write a
+ * declared name over; only what names none is
  * rewritten — a value the build did not write to its shell, the payload URL
  * of a built URL that is not a page to HTML — and what nothing rewrote goes
  * through the application's `beforeNotFound` to the build's `404.html`. A
@@ -157,6 +227,7 @@ const routeOf = (rule: Rewrite) => {
 const staticConfigFor = (
   base: string,
   { rewrites, notFound, types }: StaticOutput,
+  own: readonly string[],
   { beforeFiles = [], beforeNotFound = [] }: StaticRoutes,
   headers: DeclaredHeaders,
 ) => ({
@@ -164,6 +235,7 @@ const staticConfigFor = (
   routes: [
     ...declaredRoutes(headers),
     ...beforeFiles,
+    ...spellingRoutes(base, own, notFound),
     { handle: 'filesystem' },
     ...rewrites.map((rule) => routeOf(rule)),
     ...beforeNotFound,
@@ -315,6 +387,14 @@ export const writeStaticVercelOutput = async (
   });
   await writeFile(
     path.join(dir, 'config.json'),
-    json(staticConfigFor(base, output, routes, headers)),
+    json(
+      staticConfigFor(
+        base,
+        output,
+        await ownDirectories(client),
+        routes,
+        headers,
+      ),
+    ),
   );
 };

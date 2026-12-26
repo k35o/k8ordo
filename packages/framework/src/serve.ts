@@ -253,7 +253,8 @@ const sendAnswer = async (
 /**
  * Serves a built application. A server build: the client build's files as
  * they are, and everything else through the RSC handler. A static build: as
- * a static host with Netlify's `_redirects` does — files, then the build's
+ * a static host with Netlify's `_redirects` does — a page asked for with a
+ * trailing slash redirected to its URL, files, then the build's
  * `200` rules, then `404.html` — never calling the handler, which wrote
  * every file there is.
  */
@@ -397,6 +398,11 @@ export const serve = async (options: ServeOptions = {}): Promise<Server> => {
     if (answer === null) {
       response.writeHead(404, { 'content-type': 'text/plain;charset=utf-8' });
       response.end('not found');
+      return;
+    }
+    if ('location' in answer) {
+      response.writeHead(308, { location: `${answer.location}${url.search}` });
+      response.end();
       return;
     }
     await sendFile(incoming, response, answer.file, answer.status);

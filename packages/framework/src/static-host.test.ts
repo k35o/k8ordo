@@ -23,6 +23,8 @@ const put = async (file: string, body = file): Promise<void> => {
 beforeEach(async () => {
   client = await mkdtemp(path.join(tmpdir(), 'k8ordo-static-host-'));
   await put('index.html');
+  await put('index.rsc');
+  await put('storybook/index.html');
   await put('feed.xml');
   await put('posts/1/index.html');
   await put('posts/1/index.rsc');
@@ -38,10 +40,10 @@ afterEach(async () => {
 const served = async (
   pathname: string,
   base = '/',
-): Promise<{ file: string; status: number } | null> => {
+): Promise<{ file: string; status: number } | { location: string } | null> => {
   const answer = await resolveStatic(client, RULES, pathname, base);
-  return answer === null
-    ? null
+  return answer === null || 'location' in answer
+    ? answer
     : {
         file: path.relative(client, answer.file).split(path.sep).join('/'),
         status: answer.status,
@@ -56,15 +58,46 @@ describe('resolveStatic', () => {
     });
   });
 
-  it.each(['/posts/1', '/posts/1/'])(
-    "serves %s from its directory's index.html, before any rule",
+  it("serves a page from its directory's index.html, before any rule", async () => {
+    expect(await served('/posts/1')).toStrictEqual({
+      file: 'posts/1/index.html',
+      status: 200,
+    });
+  });
+
+  it.each([
+    ['/posts/1/', '/posts/1'],
+    ['/posts/1/index.html', '/posts/1'],
+    ['/posts/3/', '/posts/3'],
+    ['/index.html', '/'],
+    ['/nope/', '/nope'],
+  ])('redirects %s to its one URL, %s', async (pathname, location) => {
+    expect(await served(pathname)).toStrictEqual({ location });
+  });
+
+  it.each(['//evil.test/', '/%5Cevil.test/../..//evil.test/index.html'])(
+    'makes no Location of %s, which a browser reads as another host',
+    async (pathname) => {
+      expect(await served(pathname)).not.toHaveProperty('location');
+    },
+  );
+
+  it.each(['/storybook/', '/storybook/index.html'])(
+    'serves %s from public/ at its trailing slash, which its relative URLs need',
     async (pathname) => {
       expect(await served(pathname)).toStrictEqual({
-        file: 'posts/1/index.html',
+        file: 'storybook/index.html',
         status: 200,
       });
     },
   );
+
+  it('answers 404.html asked for by name under 404', async () => {
+    expect(await served('/404.html')).toStrictEqual({
+      file: '404.html',
+      status: 404,
+    });
+  });
 
   it("serves a built page's payload before the rule that would catch it", async () => {
     expect(await served('/posts/1/index.rsc')).toStrictEqual({
@@ -75,7 +108,6 @@ describe('resolveStatic', () => {
 
   it.each([
     ['/posts/3', 'posts/!fallback/index.html'],
-    ['/posts/3/', 'posts/!fallback/index.html'],
     ['/posts/%33', 'posts/!fallback/index.html'],
     ['/posts/3/index.rsc', 'posts/!fallback/index.rsc'],
   ])(
@@ -130,14 +162,21 @@ describe('resolveStatic under a base', () => {
 
   const servedUnder = async (pathname: string) => {
     const answer = await resolveStatic(client, UNDER, pathname, '/site/');
-    return answer === null
-      ? null
+    if (answer === null) return null;
+    return 'location' in answer
+      ? answer.location
       : path.relative(client, answer.file).split(path.sep).join('/');
   };
 
   it('serves the client build at the base, its index at the base itself', async () => {
     expect(await servedUnder('/site/posts/1')).toBe('posts/1/index.html');
     expect(await servedUnder('/site')).toBe('index.html');
+    expect(await servedUnder('/site/')).toBe('index.html');
+  });
+
+  it('redirects to the URL under the base', async () => {
+    expect(await servedUnder('/site/posts/1/')).toBe('/site/posts/1');
+    expect(await servedUnder('/site/index.html')).toBe('/site/');
   });
 
   it('matches the rules, which carry the base, against the whole pathname', async () => {

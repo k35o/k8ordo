@@ -11,7 +11,7 @@ Where each mode's build runs.
 - `_headers` is written when `headers` is declared: a `/*` rule, then the application's own `public/_headers`.
 - `client-files.json` lists each page's scripts and stylesheets, which a client navigation links ahead of the payload.
 - The build warns where Cloudflare would read `_redirects` wrongly or past its rule limits.
-- `vite preview` serves `dist/client/` as a static host would: the file, a directory's `index.html`, the first `200` rule of `_redirects`, then `404.html`.
+- `vite preview` serves `dist/client/` as a static host would: a page's other spellings redirected to [its URL](#a-pages-url), the file, a directory's `index.html`, the first `200` rule of `_redirects`, then `404.html`.
 - Serve it from a host that sends HTML with a charset, or keep `<meta charSet="utf-8" />` first in `<head>`.
 
 ## A server build
@@ -80,12 +80,12 @@ function vercel(options?: VercelOptions): VercelDeploy;
 
 Given to `framework()` as `deploy`, never as a plugin of its own. After `vite build`, the build is also written as `.vercel/output/` for `vercel deploy --prebuilt`.
 
-| Option           | Modes  | Description                                                        |
-| ---------------- | ------ | ------------------------------------------------------------------ |
-| `maxDuration`    | server | The function's limit, in whole seconds, or `'max'`.                |
-| `regions`        | server | Where the function runs.                                           |
-| `beforeFiles`    | static | Vercel routes tried before any file. Passed through unchecked.     |
-| `beforeNotFound` | static | Vercel routes tried after the files and shells, before `404.html`. |
+| Option           | Modes  | Description                                                                                                        |
+| ---------------- | ------ | ------------------------------------------------------------------------------------------------------------------ |
+| `maxDuration`    | server | The function's limit, in whole seconds, or `'max'`.                                                                |
+| `regions`        | server | Where the function runs.                                                                                           |
+| `beforeFiles`    | static | Vercel routes tried before any file, and before a page's other spellings are redirected. Passed through unchecked. |
+| `beforeNotFound` | static | Vercel routes tried after the files and shells, before `404.html`.                                                 |
 
 - Under a server, the client is static files and one streaming Node.js function answers everything else. `headers` become one route ahead of the rest. `dist/server.js` is still written.
 - Under static mode there is no function. Shells are rewrites, `404.html` answers under 404, and a `route.ts` file keeps the `Content-Type` its `GET` answered. `_redirects` is still written, for `vite preview` and `serve`, and the build says nothing of how Cloudflare would read it.
@@ -100,6 +100,15 @@ The type of `deploy` refuses an option the mode has nothing for. `framework()` r
 - `framework() takes deploy as what vercel() from @k8ordo/framework/vercel returns, and got an object`
 
 `vercel()` itself throws a `TypeError` for a `maxDuration` that is not a whole number of seconds: `vercel() takes maxDuration as a whole number of seconds or 'max', and got 1.5`.
+
+## A page's URL
+
+A page answers at one URL, the one `href` writes: `/about`, never `/about/`.
+
+- `/about/` is redirected to `/about` with a `308`, the search kept. Under a static build `/about/index.html` is too, and `/404.html` answers under 404.
+- Only a `GET` or a `HEAD` is redirected. A `redirect.ts` answers `/old/` with its own target.
+- A directory of the application's own `public/` with an `index.html` is served at its trailing slash.
+- It holds for `vite dev`, `vite preview`, `node dist/server.js`, `serve` and `vercel()`. Another static host decides by its own setting. Cloudflare's default redirects `/about` to `/about/`. Set `assets.html_handling` to `"drop-trailing-slash"` there, unless the application has a `fallback.tsx`: the rules for its shells work with the default only.
 
 ## Under a base
 

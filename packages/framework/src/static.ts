@@ -33,6 +33,7 @@ import {
   slotOf,
   defaultPolicy,
   withAdded,
+  withoutTrailingSlash,
 } from '@k8ordo/framework-engine';
 import type {
   EngineOptions,
@@ -399,6 +400,10 @@ export const staticMode = (
     if (own === null) {
       return false;
     }
+    // 末尾の / を除く転送はハンドラが答える。殻の URL に書き換えると見えなくなる
+    if (withoutTrailingSlash(own) !== null) {
+      return false;
+    }
     const payload = isPayloadPath(own);
     const page = payload ? pagePathFor(own) : own;
     const routes = await devRoutes();
@@ -606,6 +611,12 @@ export const staticMode = (
         );
         if (served === null) {
           response.writeHead(404).end();
+          return true;
+        }
+        if ('location' in served) {
+          response
+            .writeHead(308, { location: `${served.location}${url.search}` })
+            .end();
           return true;
         }
         const file = path
