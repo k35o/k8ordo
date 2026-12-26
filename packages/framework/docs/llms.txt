@@ -13,7 +13,7 @@ Start with the [guide](GUIDE.md), then open the reference for the part you are w
 - [Routes](references/routes.md): the `src/routes/` grammar, `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `src/document-error.tsx`, `src/on-error.client.ts`, `src/on-error.server.ts`, `not-found.tsx`, `redirect.ts`, `route.ts`, titles, what the framework places, MDX, `.k8ordo/`
 - [Links](references/links.md): `href`, the router's re-exported names, prefetching, `data-k8ordo-prefetch`
 - [Params](references/params.md): `params` declarations, `[locale]`, `paths.ts`, `Paths`, `fallback.tsx`
-- [Request](references/request.md): `guard.ts`, `cookies`, `requestHeaders`, `responseHeaders`, `redirect`, `waitUntil`, Server Actions
+- [Request](references/request.md): `guard.ts`, `cookies`, `requestHeaders`, `responseHeaders`, `redirect`, `waitUntil`, `cached`, Server Actions
 - [CSP](references/csp.md): the framework's policy, `csp`, `nonce`, an inline script before the first paint
 - [Environment](references/env.md): `src/env.ts`, `env`, `import.meta.env`
 - [Fonts](references/fonts.md): `src/fonts.ts`, `defineFonts`, `subset-font`, `fonts()` and `virtual:k8ordo/fonts.css` in a Storybook

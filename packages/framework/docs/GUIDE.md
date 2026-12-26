@@ -126,7 +126,7 @@ A directory is a URL segment: `[name]` is a param, `[...name]` a rest param (ser
 - [Routes](references/routes.md): the `src/routes/` grammar, each route file, titles, what the framework places, `.k8ordo/`
 - [Links](references/links.md): `href`, the pathname hooks, `notFound`, prefetching
 - [Params](references/params.md): `params` declarations, `paths.ts`, `fallback.tsx` shells, `[locale]`
-- [Request](references/request.md): server mode's `guard.ts`, `cookies`, `requestHeaders`, `responseHeaders`, `redirect`, `waitUntil`, Server Actions
+- [Request](references/request.md): server mode's `guard.ts`, `cookies`, `requestHeaders`, `responseHeaders`, `redirect`, `waitUntil`, `cached`, Server Actions
 - [CSP](references/csp.md): the framework's policy, `csp`, `nonce`, `scriptHash`
 - [Environment](references/env.md): `src/env.ts`, `env`, `import.meta.env`
 - [Fonts](references/fonts.md): `src/fonts.ts`, `defineFonts`, the fonts in a Storybook

@@ -1010,6 +1010,22 @@ pnpm check         # check:write to auto-fix
   whose work continues from promises made inside the request.
   `runtime/wait-until.test.ts` builds `fixtures/wait-until/` and calls the
   handler as a host would, with and without one.
+- **What `cached()` keeps is loaded in no request.** The answer is handed to
+  everyone, so `cached(load, { maxAge })` (`runtime/cached.ts`, on
+  `./server`) runs `load` through `outsideRequest`, which leaves the
+  request's async context and marks the one it enters: `cookies()`, `requestHeaders()`,
+  `responseHeaders()`, `nonce()` and `waitUntil()` refuse it by name rather
+  than read the request that happened to come first. The locale is not in the
+  scope, so the RSC entry plugs `refuseSharedLocale` into
+  `@k8ordo/contracts`, asked before the pathname is. An answer is kept by
+  its arguments, each with its type, since `1` and `'1'` load different
+  things; one that is an object is refused, having nothing to be compared by.
+  The promise is what is kept, so calls made while it loads share it, and one
+  that rejects is dropped unless `forget` or a later load already replaced it.
+  A `forget` while a load is under way drops that load too: it may have read
+  the value from before the write. The 1000 answers used last are kept for
+  each function, since arguments come from URLs, which anyone can make up.
+  `runtime/cached.test.ts` builds `fixtures/cached/` and calls the handler.
 - **A `route.ts` holds its place in the table and answers outside it.**
   It is a slot of the grammar that answers its directory's URL, so it
   conflicts with a `page.tsx` or a `redirect.ts` there and counts as a
@@ -1340,6 +1356,7 @@ src/
   runtime/redirect.ts        redirect(), what a guard, a route.ts or a Server Action throws; where a redirect.ts sends a pathname the table matched to it
   runtime/ended.ts           what a guard or a route.ts that threw ended the request with: a 303, or the not-found
   runtime/request-scope.ts   the request in progress: phases, cookies() / requestHeaders() read in every phase, currentCookies() for the seed, responseHeaders() and cookie writes in what answers, nonce(), answer(); waitUntil() and the host it hands promises to (HandlerContext), readInRequest
+  runtime/cached.ts          cached(): what a function answers, kept by its arguments and shared by every request
   runtime/server.ts          the request API, which is @k8ordo/framework/server: the framework points that entry here
   runtime/cookies.ts         the Cookie header parsed, the per-request cookie jar and its Set-Cookie lines
   runtime/route-files.ts     every route file's type: the props, Guard, Paths, RedirectTarget, what the generated table checks against, the framework's Register; ROUTE_METHODS; RoutesModule, the generated table as the handler reads it
@@ -1458,6 +1475,10 @@ fixtures/
                              it answered with, and a page calling it as it
                              renders, which runtime/wait-until.test.ts
                              builds and calls with and without a host
+  cached/src/                a page reading a cached function, a route.ts
+                             forgetting its answer, and two whose cached
+                             functions read a cookie and the locale, which
+                             runtime/cached.test.ts builds and calls
   fonts/src/                 a src/fonts.ts cutting a package's font in two,
                              which plugin/fonts.test.ts builds and serves
                              under vite dev
