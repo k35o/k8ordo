@@ -81,8 +81,16 @@ export default function FrameworkStaticPage() {
         <p>
           <Rich>
             {text({
-              ja: '`404.html`は、`not-found.tsx`をレンダーしたものです。`sitemap.xml`には、どのページも`site`のオリジンのURLで並びます。',
-              en: '`404.html` is the `not-found.tsx` rendered. `sitemap.xml` lists every page at `site`’s origin.',
+              ja: '`404.html`は、`not-found.tsx`をレンダーしたものです。`sitemap.xml`には、ページが`site`のオリジンのURLで並びます。',
+              en: '`404.html` is the `not-found.tsx` rendered. `sitemap.xml` lists the pages at `site`’s origin.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '`sitemap.xml`は、ページのHTMLに合わせて書かれます。robotsの`<meta>`が`noindex`のページは載りません。`article:modified_time`の`<meta>`は、最終更新日になります。`[locale]`の下のページには、ほかのロケールのURLも付きます。',
+              en: '`sitemap.xml` follows each page’s own HTML. A page whose robots `<meta>` says `noindex` is left out, an `article:modified_time` `<meta>` becomes its last modification, and a page below `[locale]` names its URL in the other locales.',
             })}
           </Rich>
         </p>

@@ -29,6 +29,7 @@
     "@types/react-dom": "catalog:",
     "oxc-transform-react": "catalog:",
     "playwright": "catalog:",
+    "sharp": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",

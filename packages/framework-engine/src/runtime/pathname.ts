@@ -14,6 +14,28 @@ export const decodePathname = (pathname: string): string | null => {
   return decoded.includes('\0') ? null : decoded;
 };
 
+// 空の区間と「\」・制御文字・空白を含むパスは転送しない。ブラウザが別のサイトの
+// URL と読む Location（//evil.test・/\evil.test）を作らないため
+const SEGMENT = String.raw`[^/\\\x00-\x20\x7f]+`;
+
+/**
+ * A pathname with something after the root and no trailing slash, as the
+ * source of a regular expression — for a host that takes one, as well as for
+ * `withoutTrailingSlash`.
+ */
+export const SLASHLESS_PATHNAME = `/(?:${SEGMENT}/)*${SEGMENT}`;
+
+const TRAILING_SLASH = new RegExp(`^(${SLASHLESS_PATHNAME})/$`, 'u');
+
+/**
+ * Where a pathname spelled with a trailing slash is redirected, or `null`
+ * for one that is already how `href` spells it. The table matches both, so
+ * without the redirect a page has two URLs — two entries for a search
+ * engine, a cache and the analytics.
+ */
+export const withoutTrailingSlash = (pathname: string): string | null =>
+  TRAILING_SLASH.exec(pathname)?.[1] ?? null;
+
 /**
  * A segment no route declares: a pathname that only a catch-all answers is
  * built with it — the static build's `404.html`, and the handler's search

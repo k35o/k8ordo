@@ -157,7 +157,8 @@ const streams = new WeakMap<Payload, Stream>();
  * host serves, or a URL nothing answers. It resolves once the client
  * components the page renders have loaded, so a prefetch has those in hand
  * too; what a static build listed of their files is linked as the request
- * leaves.
+ * leaves. One that would not load fails the page as the network would: the
+ * navigation loads the document instead, and nothing keeps it.
  */
 const fetchPage = async (
   payloadPath: string,
@@ -179,7 +180,16 @@ const fetchPage = async (
   const payload = await readPayload(
     response.body as ReadableStream<Uint8Array>,
   );
-  await whenClientReady([payload.tree, payload.notFound], WHEN_APPLIED);
+  const loaded = await whenClientReady(
+    [payload.tree, payload.notFound],
+    WHEN_APPLIED,
+  );
+  if (!loaded) {
+    request.abort();
+    throw new Error(
+      `framework: a client component of ${payloadPath} could not be loaded`,
+    );
+  }
   streams.set(payload, {
     cancel: () => {
       request.abort();

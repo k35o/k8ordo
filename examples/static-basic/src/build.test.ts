@@ -191,6 +191,19 @@ describe('the static build', () => {
     expect(html).toContain('guide');
   });
 
+  it('writes the image a page imports with ?img, at each width its srcset names', () => {
+    const files = String(
+      /srcSet="(?<value>[^"]+)"/u.exec(read('guide', 'index.html'))?.groups
+        ?.value,
+    )
+      .split(', ')
+      .map((candidate) => candidate.split(' '));
+    expect(files.map(([, width]) => width)).toStrictEqual(['640w', '1000w']);
+    expect(
+      files.filter(([url = '']) => !existsSync(path.join(client, url))),
+    ).toStrictEqual([]);
+  });
+
   it('writes not-found.tsx as the file a host serves for an unknown URL', () => {
     expect(read('404.html')).toContain('not found');
   });
@@ -227,6 +240,15 @@ describe('the static build', () => {
     expect(xml).not.toContain('feed.xml');
     expect(xml).not.toContain('404');
     expect(xml).not.toContain('fallback');
+  });
+
+  it('says in the sitemap what a page says of itself, and where its other locales are', () => {
+    const xml = read('sitemap.xml');
+    expect(xml).toContain(
+      '<url><loc>https://example.test/ja/about</loc><lastmod>2026-09-01T18:00:00.000Z</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://example.test/en/about"/><xhtml:link rel="alternate" hreflang="ja" href="https://example.test/ja/about"/></url>',
+    );
+    expect(read('guide', 'index.html')).toContain('noindex');
+    expect(xml).not.toContain('/guide');
   });
 
   it.each([

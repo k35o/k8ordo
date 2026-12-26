@@ -1,7 +1,8 @@
-import { memo, useDeferredValue, useSyncExternalStore } from 'react';
+import { memo, useDeferredValue, useState, useSyncExternalStore } from 'react';
 import type { FC } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { useConfirmLeave } from '../../src/confirm-leave';
 import { defineRoutes } from '../../src/define-routes';
 import { usePathname } from '../../src/location';
 import { usePageView } from '../../src/page-view';
@@ -74,6 +75,24 @@ const ListPage: FC = () => {
   );
 };
 
+const DraftPage: FC = () => {
+  const [draft, setDraft] = useState('');
+  useConfirmLeave(draft === '' ? null : 'Leave the draft?');
+  return (
+    <>
+      <h1>draft</h1>
+      <input
+        aria-label="draft"
+        value={draft}
+        onChange={(event) => {
+          setDraft(event.target.value);
+        }}
+      />
+      <a href="/about">about</a>
+    </>
+  );
+};
+
 // ページをまたいで残るナビゲーションのように、ルーターの描画では描き直されない部品。
 // 親に描き直されなければ、URL の動きを知る手は usePathname の購読だけ
 const Where = memo(function Where() {
@@ -89,6 +108,7 @@ const routes = defineRoutes({
   '/tall': TallPage,
   '/short': ShortPage,
   '/list': ListPage,
+  '/draft': DraftPage,
 });
 
 const rootElement = document.querySelector('#root');

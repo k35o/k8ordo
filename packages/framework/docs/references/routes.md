@@ -79,6 +79,67 @@ Shown in place of what is below when it throws as it renders, inside the layout.
 - A server render has no error boundaries. A throw inside a `<Suspense>` leaves the rest standing, and the browser renders `error.tsx` after hydration.
 - Without one, a failed client navigation falls back to a document load.
 
+## `src/document-error.tsx`
+
+Shown in place of the whole document when what no `error.tsx` stands above throws in the browser: the root layout, or a provider the framework places. A component taking `ErrorProps` that renders `<html>` itself.
+
+```tsx title="src/document-error.tsx"
+import type { ErrorProps } from '@k8ordo/framework';
+
+export default function DocumentError({ reset }: ErrorProps) {
+  return (
+    <html lang="en">
+      <body>
+        <h1>Something went wrong.</h1>
+        <button onClick={reset} type="button">
+          Load the page again
+        </button>
+      </body>
+    </html>
+  );
+}
+```
+
+- `reset` loads the document again.
+- Without the file, React removes everything on screen.
+- It renders in the browser alone. Under a server, a root layout that throws as it is rendered there answers `500`.
+- Every page loads it with the entry, so keep it small. It stands outside the providers the framework places.
+
+## `src/on-error.client.ts` and `src/on-error.server.ts`
+
+Where the application is told of what failed, to send it wherever it keeps its errors. The framework finds each file and calls its default export. It still logs what it logged without them.
+
+```ts title="src/on-error.client.ts"
+import type { ClientErrorHandler } from '@k8ordo/framework';
+
+const onError: ClientErrorHandler = (error, { recovered }) => {
+  if (recovered) return;
+  navigator.sendBeacon('/errors', String(error));
+};
+
+export default onError;
+```
+
+```ts title="src/on-error.server.ts"
+import type { ServerErrorHandler } from '@k8ordo/framework';
+
+import { report } from './lib/report.server';
+
+const onError: ServerErrorHandler = (error, { request }) =>
+  report(error, new URL(request.url).pathname);
+
+export default onError;
+```
+
+- The client's is called once for each error a component throws as it renders in the browser, whether an `error.tsx` caught it or nothing did. `recovered` is `true` when React rendered again and the visitor saw no failure, as after a hydration mismatch.
+- The server's is called once for each error a guard, a `route.ts`, a Server Action or a render throws, and for each `waitUntil()` that rejects. The host is kept running until the promise it returns settles.
+- `redirect()` and `notFound()` are answers, and neither is told of them.
+- An error thrown while the server rendered reaches the browser too, with a `digest` and, in production, without its message. Leave out what has one to count it once.
+- What an event handler or a timer throws is the window's `error` event, not a render's.
+- Both are called under `vite dev`. Leave out what `import.meta.env.DEV` says.
+- What a handler throws is logged, and changes no answer and no page.
+- Static mode refuses `src/on-error.server.ts`: `framework: src/on-error.server.ts is told of what fails as a request is answered, and a static build answers none, so nothing would ever call it — this application wants mode: 'server'`.
+
 ## `not-found.tsx`
 
 Answers every pathname nothing below its directory answered, under 404, and is what `notFound()` renders from a page, a guard or a `route.ts`.
@@ -167,6 +228,7 @@ An `.mdx` module's default export is a Server Component. CSS it imports reaches 
 The generated route table and type wiring, git-ignored. `vite dev`, `vite build` and `k8ordo generate` write it when it changes.
 
 - `routes.gen.ts` holds the table, and checks every route file against the types `@k8ordo/framework` exports for it, so a mistyped param is a type error there.
+- `images.gen.d.ts` types an import with [`?img`](images.md).
 - `register.gen.ts` augments the router's `Register` with the table and the params a link takes, the framework's own with the search a page reads, and `@k8ordo/i18n`'s and `@k8ordo/framework/env`'s when they apply.
 - `vite build` does not type-check. Run `tsc` to see a prop mismatch.
 - Without it, or with `tsconfig.json` not including it, every pattern is a type error that says `no route table is registered`.

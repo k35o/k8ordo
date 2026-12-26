@@ -43,6 +43,7 @@ export default function FrameworkDeployPage() {
   });
   const otherRuntimes = text({ ja: 'ほかのランタイム', en: 'Other runtimes' });
   const vercelTitle = text({ ja: 'Vercel', en: 'Vercel' });
+  const pageUrl = text({ ja: 'ページのURL', en: 'A page’s URL' });
   const basePath = text({ ja: 'ベースのパス', en: 'A base path' });
   return (
     <LearnPage
@@ -164,6 +165,24 @@ export default function FrameworkDeployPage() {
             {text({
               ja: '`waitUntil()`を使うときは、`@vercel/functions`も入れます。入れていないと、ビルドが止まります。',
               en: 'With `waitUntil()`, install `@vercel/functions` too. Without it, the build stops.',
+            })}
+          </Rich>
+        </p>
+      </LearnSection>
+      <LearnSection id="page-url" title={pageUrl}>
+        <p>
+          <Rich>
+            {text({
+              ja: 'ページのURLは、`href`が返す1つだけです。`/about/`は`/about`へ転送します。',
+              en: 'A page answers at one URL, the one `href` returns: `/about/` is redirected to `/about`.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '`vercel()`でないホストに静的なビルドを置くときは、ホストの設定で決まります。Cloudflareの既定は、逆に`/about`を`/about/`へ転送します。`fallback.tsx`が無ければ、`assets.html_handling`を`"drop-trailing-slash"`にします。',
+              en: 'A static build on a host other than `vercel()` follows that host’s setting. Cloudflare’s default does the opposite, redirecting `/about` to `/about/`: without a `fallback.tsx`, set `assets.html_handling` to `"drop-trailing-slash"`.',
             })}
           </Rich>
         </p>

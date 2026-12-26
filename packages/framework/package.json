@@ -1,6 +1,6 @@
 {
   "name": "@k8ordo/framework",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "description": "The k8ordo framework: routes/ compiled into React Server Components, run with or without a server.",
   "keywords": [
     "k8ordo",
@@ -48,6 +48,10 @@
     "./env": {
       "types": "./dist/runtime/env.d.mts",
       "default": "./dist/runtime/env.mjs"
+    },
+    "./fonts": {
+      "types": "./dist/runtime/fonts.d.mts",
+      "default": "./dist/runtime/fonts.mjs"
     },
     "./serve": {
       "types": "./dist/serve.d.mts",
@@ -110,6 +114,8 @@
     "publint": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "sharp": "catalog:",
+    "subset-font": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",
@@ -126,6 +132,8 @@
     "oxc-transform-react": ">=0.152.0 <0.157.0",
     "react": ">=19.3.0",
     "react-dom": ">=19.3.0",
+    "sharp": "^0.35.0",
+    "subset-font": "^2.6.0",
     "vite": ">=8.1.0"
   },
   "peerDependenciesMeta": {
@@ -145,6 +153,12 @@
       "optional": true
     },
     "oxc-transform-react": {
+      "optional": true
+    },
+    "sharp": {
+      "optional": true
+    },
+    "subset-font": {
       "optional": true
     }
   },

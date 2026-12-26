@@ -19,6 +19,7 @@ export default function AboutPage() {
   return (
     <>
       <title>{title}</title>
+      <meta content={OPENED.toISOString()} property="article:modified_time" />
       <h1 data-testid="title">{title}</h1>
       <p data-testid="opened">
         {text({

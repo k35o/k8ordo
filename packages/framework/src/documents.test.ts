@@ -4,17 +4,25 @@ import { describe, expect, it } from 'vite-plus/test';
 import {
   asFile,
   clientFiles,
+  isLastModified,
   metaProblems,
   policyProblems,
   redirectPage,
+  saidToSearch,
   sitemap,
 } from './documents';
 
+const urlFor = (pathname: string): string => `https://example.test${pathname}`;
+
+const plain = (pathname: string) => ({
+  pathname,
+  modified: null,
+  alternates: undefined,
+});
+
 describe('sitemap', () => {
   it('escapes every character XML reserves, so a pathname cannot break the document', () => {
-    expect(
-      sitemap('https://example.test', ['/a&b', "/it's", '/"q"', '/<b>']),
-    ).toBe(
+    expect(sitemap(urlFor, ['/a&b', "/it's", '/"q"', '/<b>'].map(plain))).toBe(
       [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -29,9 +37,82 @@ describe('sitemap', () => {
   });
 
   it('escapes an escape the pathname already spells, rather than reading it as one', () => {
-    expect(sitemap('https://example.test', ['/a&amp;b'])).toContain(
+    expect(sitemap(urlFor, [plain('/a&amp;b')])).toContain(
       '<loc>https://example.test/a&amp;amp;b</loc>',
     );
+  });
+
+  it('says when a page was modified, and its URL in every locale, itself included', () => {
+    const alternates = new Map([
+      ['en', '/en/a'],
+      ['ja', '/ja/a'],
+    ]);
+    expect(
+      sitemap(urlFor, [
+        { pathname: '/ja/a', modified: '2026-01-31', alternates },
+        plain('/b'),
+      ]),
+    ).toBe(
+      [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+        '  <url><loc>https://example.test/b</loc></url>',
+        '  <url><loc>https://example.test/ja/a</loc><lastmod>2026-01-31</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://example.test/en/a"/><xhtml:link rel="alternate" hreflang="ja" href="https://example.test/ja/a"/></url>',
+        '</urlset>',
+        '',
+      ].join('\n'),
+    );
+  });
+});
+
+describe('saidToSearch', () => {
+  it.each([
+    ['<meta content="noindex" name="robots"/>', true],
+    ['<meta name="robots" content="follow, NOINDEX"/>', true],
+    ['<meta name="robots" content="none"/>', true],
+    ['<meta name="robots" content="max-image-preview:large"/>', false],
+    ['<meta name="googlebot" content="noindex"/>', false],
+    ['<meta name="description" content="noindex"/>', false],
+  ])('reads %s as noindex: %s', (html, noindex) => {
+    expect(saidToSearch(html).noindex).toBe(noindex);
+  });
+
+  it('reads when the page was modified, wherever React wrote it', () => {
+    expect(
+      saidToSearch(
+        '<head></head><body><meta property="article:modified_time" content="2026-01-31T09:00:00Z"/></body>',
+      ),
+    ).toStrictEqual({ noindex: false, modified: '2026-01-31T09:00:00Z' });
+  });
+
+  it('reads nothing of the payload, nor of a page this one frames', () => {
+    expect(
+      saidToSearch(
+        '<script>"<meta name="robots" content="noindex">"</script><iframe srcDoc="&lt;meta name=&quot;robots&quot; content=&quot;noindex&quot;&gt;"></iframe>',
+      ),
+    ).toStrictEqual({ noindex: false, modified: null });
+  });
+});
+
+describe('isLastModified', () => {
+  it.each([
+    '2026',
+    '2026-01',
+    '2026-01-31',
+    '2026-01-31T09:00+09:00',
+    '2026-01-31T09:00:00.000Z',
+  ])('takes %s', (value) => {
+    expect(isLastModified(value)).toBe(true);
+  });
+
+  it.each([
+    '',
+    'Jan 31, 2026',
+    '2026-13-01',
+    '2026-01-31T09:00:00',
+    '2026-01-31 09:00:00',
+  ])('refuses %j, which a sitemap cannot say', (value) => {
+    expect(isLastModified(value)).toBe(false);
   });
 });
 

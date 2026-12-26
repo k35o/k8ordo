@@ -128,6 +128,49 @@ Keeps the host running until `promise` settles, after the answer is sent. It run
 
 The nonce this answer's inline scripts carry. See [CSP](csp.md).
 
+## `cached`
+
+```ts
+function cached<Args extends readonly CacheArgument[], Value>(
+  load: (...args: Args) => Value | Promise<Value>,
+  options: { maxAge: number },
+): Cached<Args, Value>;
+```
+
+Keeps what `load` answers and hands it to every request: the same arguments get the same answer until it is `maxAge` seconds old.
+
+```ts title="src/lib/products.ts"
+import { cached } from '@k8ordo/framework/server';
+
+export const productOf = cached((id: number) => db.products.find(id), {
+  maxAge: 60,
+});
+```
+
+```ts title="src/lib/product-actions.ts"
+'use server';
+
+export async function renameProduct(id: number, formData: FormData) {
+  await db.products.rename(id, String(formData.get('name')));
+  productOf.forget(id);
+}
+```
+
+- Call it at the top of a module. The answers live in the function it returns.
+- `.forget(...args)` forgets the answer for those arguments, and `.forgetAll()` every one. Forget after the write, so the page an action renders again reads the new value.
+- An argument is a string, a number, a bigint, a boolean, `null` or `undefined`.
+- Everyone gets the same answer. Pass what differs between visitors, their locale and their id included, as an argument, and check who may read it outside.
+- Every caller holds the same object: do not change what it answers.
+- Calls made while an answer loads wait for that one load. A rejection is not kept.
+- The answers are in the process's memory, the 1000 used last for each function. Another instance of the server has its own, and hears of no `forget` but its own: until `maxAge`, it may answer the value from before the write. Set `maxAge` to how long that is acceptable.
+- A page's HTML is never kept: it carries the request's nonce. To load something once per request, use React's `cache`.
+
+### Errors
+
+- `cookies() belongs to one request, and what cached() keeps is handed to every visitor — read it before the call, and pass what it says as an argument` (and `requestHeaders()`, `responseHeaders()`, `nonce()`, `waitUntil()`, `the current locale`)
+- `cached: argument 1 is an object, which says nothing to look an answer up by — pass the values it is told apart by, such as its id` (`TypeError`)
+- `cached: maxAge is the seconds an answer is kept, a number above 0 — got 0` (`TypeError`)
+
 ## Server Actions
 
 A `'use server'` module, kept in `src/lib/`.
@@ -145,6 +188,8 @@ export async function createTalk(formData: FormData) {
 ```
 
 - A `POST` whose `Origin` is not the request URL's host gets `403 cross-origin action` before anything runs. A proxy in front must pass the public host.
+- A body longer than `framework({ actionBodyLimit })`, a mebibyte unless set, is answered `413 request body too large` before the action runs, and is not read past the limit. Raise it for a form that takes files, below what the host itself accepts. A `route.ts` reads its own body, and limits it itself.
+- What answers an action other than a page — the `403` and `413` above, a guard's `Response` — rejects the call in the browser: `framework: a Server Action was answered 413, with no payload`.
 - An action runs in the posted page's context: its params declarations, and the locale `[locale]` accepted.
 - An action uses the same request API as a guard. Calling it renders the page again, and both come back in one round trip.
 - Without JavaScript the form posts as a document, and the page is rendered again, or `303` after `redirect()`. `useActionState` keeps its state either way.
@@ -156,11 +201,14 @@ Under a server, every page carries the request's search and its cookies named `k
 
 ## Types
 
-| Type              | Description                                                     |
-| ----------------- | --------------------------------------------------------------- |
-| `Guard<P>`        | `(context: GuardContext<P>) => Response \| void \| Promise<…>`. |
-| `GuardContext<P>` | `{ request, params }`, the params as strings.                   |
-| `Cookies`         | `{ get, has, set, delete }`.                                    |
-| `CookieOptions`   | The options of `set`.                                           |
-| `CookieScope`     | `{ path?, domain? }`, for `delete`.                             |
-| `HandlerContext`  | `{ waitUntil? }`, the handler's second argument.                |
+| Type                  | Description                                                     |
+| --------------------- | --------------------------------------------------------------- |
+| `Guard<P>`            | `(context: GuardContext<P>) => Response \| void \| Promise<…>`. |
+| `GuardContext<P>`     | `{ request, params }`, the params as strings.                   |
+| `Cookies`             | `{ get, has, set, delete }`.                                    |
+| `CookieOptions`       | The options of `set`.                                           |
+| `CookieScope`         | `{ path?, domain? }`, for `delete`.                             |
+| `HandlerContext`      | `{ waitUntil? }`, the handler's second argument.                |
+| `Cached<Args, Value>` | The function `cached` returns, with `forget` and `forgetAll`.   |
+| `CachedOptions`       | `{ maxAge }`.                                                   |
+| `CacheArgument`       | What an argument of a cached function may be.                   |

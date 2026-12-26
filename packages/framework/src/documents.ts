@@ -14,22 +14,91 @@ const escapeMarkup = (value: string): string =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&apos;');
 
+/** What a page's own HTML says to a search engine. */
+export type SaidToSearch = {
+  /** Its robots `<meta>` leaves the page out of the index. */
+  readonly noindex: boolean;
+  /** Its `article:modified_time`, as the page writes it. */
+  readonly modified: string | null;
+};
+
+// React の書く属性の形。値は二重引用符で囲まれ、中の " と & はエスケープ済み
+const META = /<meta\s([^>]*)>/gu;
+const ATTRIBUTE = /([\w:-]+)="([^"]*)"/gu;
+
 /**
- * The sitemap protocol's one required element per URL: `<loc>`, the origin
- * followed by the pathname as the URL carries it, escaped for XML.
+ * Read from the HTML outside its scripts: the payload spells the same
+ * `<meta>`s, and a page may show another's.
+ */
+export const saidToSearch = (html: string): SaidToSearch => {
+  let noindex = false;
+  let modified: string | null = null;
+  for (const written of writtenOutsideScripts(html)) {
+    for (const [, attributes = ''] of written.matchAll(META)) {
+      const of = new Map(
+        [...attributes.matchAll(ATTRIBUTE)].map(([, name = '', value = '']) => [
+          name.toLowerCase(),
+          value,
+        ]),
+      );
+      const content = of.get('content') ?? '';
+      if (of.get('name')?.toLowerCase() === 'robots') {
+        noindex ||= content
+          .toLowerCase()
+          .split(',')
+          .some((rule) => ['noindex', 'none'].includes(rule.trim()));
+      }
+      if (of.get('property') === 'article:modified_time') modified = content;
+    }
+  }
+  return { noindex, modified };
+};
+
+// サイトマップの lastmod が取る W3C Datetime。時刻を書くなら時差も要る
+const W3C_DATETIME =
+  /^\d{4}(?:-\d{2}(?:-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2}))?)?)?$/u;
+
+/** Whether a sitemap's `<lastmod>` can say it. */
+export const isLastModified = (value: string): boolean =>
+  W3C_DATETIME.test(value) && !Number.isNaN(Date.parse(value));
+
+/** One page of the sitemap. */
+export type SitemapPage = {
+  readonly pathname: string;
+  readonly modified: string | null;
+  /**
+   * The same page in every locale it is written in, itself included, by
+   * locale. A search engine drops a set whose members do not name each other.
+   */
+  readonly alternates: ReadonlyMap<string, string> | undefined;
+};
+
+/**
+ * Every page, sorted: its URL, when it was last modified, and
+ * the URLs of its other locales — each only when known, and the namespace
+ * for the last only when a page uses it.
  */
 export const sitemap = (
-  origin: string,
-  pathnames: readonly string[],
+  urlFor: (pathname: string) => string,
+  pages: readonly SitemapPage[],
 ): string => {
-  const urls = pathnames
-    .toSorted()
-    .map(
-      (pathname) =>
-        `  <url><loc>${escapeMarkup(`${origin}${pathname}`)}</loc></url>`,
+  const at = (pathname: string): string => escapeMarkup(urlFor(pathname));
+  const localized = pages.some(({ alternates }) => alternates !== undefined);
+  const urls = pages
+    .toSorted((a, b) => (a.pathname < b.pathname ? -1 : 1))
+    .map(({ pathname, modified, alternates }) =>
+      [
+        `  <url><loc>${at(pathname)}</loc>`,
+        modified === null ? '' : `<lastmod>${modified}</lastmod>`,
+        ...[...(alternates ?? [])].map(
+          ([locale, other]) =>
+            `<xhtml:link rel="alternate" hreflang="${escapeMarkup(locale)}" href="${at(other)}"/>`,
+        ),
+        '</url>',
+      ].join(''),
     )
     .join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${localized ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : ''}>\n${urls}\n</urlset>\n`;
 };
 
 /**

@@ -93,6 +93,11 @@ describe('the root entry', () => {
     ).filter(({ from }) => from !== '@k8ordo/router');
     expect(own).toStrictEqual([
       { name: 'href', from: '@k8ordo/framework-engine/links' },
+      {
+        name: 'ClientErrorHandler',
+        from: '@k8ordo/framework-engine/route-files',
+      },
+      { name: 'ImportedImage', from: '@k8ordo/framework-engine/route-files' },
       { name: 'LayoutProps', from: '@k8ordo/framework-engine/route-files' },
       { name: 'PageProps', from: '@k8ordo/framework-engine/route-files' },
       { name: 'Paths', from: '@k8ordo/framework-engine/route-files' },
@@ -102,6 +107,10 @@ describe('the root entry', () => {
         from: '@k8ordo/framework-engine/route-files',
       },
       { name: 'RouteContext', from: '@k8ordo/framework-engine/route-files' },
+      {
+        name: 'ServerErrorHandler',
+        from: '@k8ordo/framework-engine/route-files',
+      },
     ]);
   });
 });

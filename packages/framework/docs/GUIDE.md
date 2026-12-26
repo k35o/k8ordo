@@ -85,6 +85,16 @@ With `mode: 'server'` and no `site`, `node dist/server.js` renders any id per re
 | `fallback.tsx`  | values of a parameter the build did not write                 | static                      |
 | `guard.ts`      | runs before whatever answers below it                         | server                      |
 
+Outside `src/routes/`, the framework also finds these by name:
+
+| File                     | Does                                                              | Modes  |
+| ------------------------ | ----------------------------------------------------------------- | ------ |
+| `src/document-error.tsx` | shown in place of the document when the root layout itself throws | both   |
+| `src/on-error.client.ts` | called with what a component throws as it renders in the browser  | both   |
+| `src/on-error.server.ts` | called with what throws as a request is answered                  | server |
+| `src/fonts.ts`           | the fonts the site serves, cut to the characters it shows         | both   |
+| `src/service-worker.ts`  | the service worker, bundled, served and registered                | both   |
+
 A directory is a URL segment: `[name]` is a param, `[...name]` a rest param (server mode only), and `(name)` a group that adds no segment.
 
 ## Rules
@@ -96,6 +106,7 @@ A directory is a URL segment: `[name]` is a param, `[...name]` a rest param (ser
 - Static mode refuses Server Actions, `guard.ts`, `[...name]`, a page's `search` and `@k8ordo/framework/server`, each file named and the refusal ending `this application wants mode: 'server'`.
 - A page is a render, not an answer. It reads the request; a guard, a `route.ts` or a Server Action writes the response.
 - Read the server's environment from `env`, declared in `src/env.ts`. Never read `process.env`.
+- Import an image with `?img` and spread it on an `<img>` with `sizes`. Never write a `srcSet` by hand.
 - The Content-Security-Policy is the framework's. Add sources with `framework({ csp })`.
 
 ## What it does not own
@@ -115,8 +126,11 @@ A directory is a URL segment: `[name]` is a param, `[...name]` a rest param (ser
 - [Routes](references/routes.md): the `src/routes/` grammar, each route file, titles, what the framework places, `.k8ordo/`
 - [Links](references/links.md): `href`, the pathname hooks, `notFound`, prefetching
 - [Params](references/params.md): `params` declarations, `paths.ts`, `fallback.tsx` shells, `[locale]`
-- [Request](references/request.md): server mode's `guard.ts`, `cookies`, `requestHeaders`, `responseHeaders`, `redirect`, `waitUntil`, Server Actions
+- [Request](references/request.md): server mode's `guard.ts`, `cookies`, `requestHeaders`, `responseHeaders`, `redirect`, `waitUntil`, `cached`, Server Actions
 - [CSP](references/csp.md): the framework's policy, `csp`, `nonce`, `scriptHash`
 - [Environment](references/env.md): `src/env.ts`, `env`, `import.meta.env`
+- [Fonts](references/fonts.md): `src/fonts.ts`, `defineFonts`, the fonts in a Storybook
+- [Images](references/images.md): `?img`, `sizes`, the images in a Storybook
+- [Service worker](references/service-worker.md): `src/service-worker.ts`, its types, Trusted Types, taking it away
 - [Deploy](references/deploy.md): static hosts, `serve`, `dist/server.js`, other runtimes, `vercel()`
 - [Testing](references/testing.md): testing a built handler, `serve`, `resetFramework`

@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 
 import { createCookies, parseCookies } from './cookies';
 import type { Cookies } from './cookies';
+import type { ServerErrorHandler } from './route-files';
 
 /**
  * What is running for the request: a `guard.ts`, a `route.ts`, a Server
@@ -39,9 +40,34 @@ type Scope = {
   readonly outgoing: Outgoing;
   /** What this answer's inline scripts are signed with. */
   readonly nonce: string;
+  readonly toldErrors: Set<unknown>;
 };
 
 const storage = new AsyncLocalStorage<Scope>();
+
+const shared = new AsyncLocalStorage<true>();
+// モジュールが読まれるのは、どのリクエストにも答えていないとき。その文脈に戻せば、
+// i18n の locale のように、ここの知らないリクエストごとの値も残らない
+const outside = AsyncLocalStorage.snapshot();
+
+/**
+ * Runs `fn` in no request: what it answers is kept for every visitor, so
+ * reading one visitor's request in it throws by name.
+ */
+export const outsideRequest = <T>(fn: () => T): T =>
+  outside(() => shared.run(true, fn));
+
+const refuseShared = (caller: string): void => {
+  if (shared.getStore() === undefined) return;
+  throw new Error(
+    `${caller} belongs to one request, and what cached() keeps is handed to every visitor — read it before the call, and pass what it says as an argument`,
+  );
+};
+
+/** For `plugLocaleSource`: the locale is the request's too. */
+export const refuseSharedLocale = (): undefined => {
+  refuseShared('the current locale');
+};
 
 // CSP は nonce に 128 ビット以上の乱数を求める
 const freshNonce = (): string =>
@@ -107,9 +133,51 @@ export const withRequest = <T>(
       currentCookies: jar.current,
       outgoing: { headers: new ResponseHeaders(), cookies: jar.lines },
       nonce: freshNonce(),
+      toldErrors: new Set(),
     },
     fn,
   );
+};
+
+let onError: ServerErrorHandler | null = null;
+
+export const tellErrorsTo = (handler: ServerErrorHandler | null): void => {
+  onError = handler;
+};
+
+const tellIn = async (scope: Scope, error: unknown): Promise<void> => {
+  const { request, toldErrors } = scope;
+  if (onError === null || toldErrors.has(error)) return;
+  toldErrors.add(error);
+  const handler = onError;
+  try {
+    await storage.run(scope, () => handler(error, { request }));
+  } catch (failure) {
+    // 受け口の失敗を受け口に渡すと、いつまでも終わらない
+    console.error('k8ordo: src/on-error.server.ts failed', failure);
+  }
+};
+
+/**
+ * Tells the application of the errors of the request in progress. Taken as
+ * the work starts, not where it fails: a stream is read in the context of
+ * whoever reads it, which is in no request.
+ */
+export const errorTeller = (): {
+  readonly tell: (error: unknown) => void;
+  readonly alreadyTold: (error: unknown) => void;
+} => {
+  const scope = storage.getStore();
+  return {
+    tell: (error) => {
+      if (scope === undefined) return;
+      const telling = tellIn(scope, error);
+      scope.host.waitUntil?.(telling);
+    },
+    alreadyTold: (error) => {
+      scope?.toldErrors.add(error);
+    },
+  };
 };
 
 /**
@@ -172,6 +240,7 @@ export const answer = (response: Response): Response => {
 const reading = (caller: string): Scope => {
   const scope = storage.getStore();
   if (scope === undefined) {
+    refuseShared(caller);
     throw new Error(
       `${caller} needs a request — call it while one is answered: from a guard.ts, a route.ts, a Server Action, or a layout or page`,
     );
@@ -235,6 +304,7 @@ export const requestHeaders = (): Headers =>
 export const nonce = (): string => {
   const scope = storage.getStore();
   if (scope === undefined) {
+    refuseShared('nonce()');
     throw new Error(
       'nonce() needs a request — call it while one is answered: from a guard.ts, a layout or page, or a Server Action',
     );
@@ -288,6 +358,7 @@ export const waitUntil = (promise: Promise<unknown>): void => {
         error,
       );
     });
+    refuseShared('waitUntil()');
     throw new Error(
       'waitUntil() needs a request — call it while one is answered: from a guard.ts, a route.ts, a Server Action, or a layout or page',
     );
@@ -306,6 +377,7 @@ export const waitUntil = (promise: Promise<unknown>): void => {
         new URL(request.url).pathname,
         error,
       );
+      return tellIn(scope, error);
     },
   );
   // ホストのメソッドのまま呼ぶ。Worker の ctx.waitUntil は ctx から外すと動かない

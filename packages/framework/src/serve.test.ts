@@ -75,6 +75,9 @@ beforeAll(async () => {
           headers: { 'referrer-policy': 'same-origin' },
         });
       }
+      if (url.pathname === '/refuses') {
+        return new Response('refused', { status: 413 });
+      }
       if (url.pathname === '/throws') {
         throw new Error('postgres://admin:hunter2@db refused the connection');
       }
@@ -236,6 +239,23 @@ describe('serve', () => {
       body: 'hello',
       host: new URL(server.url).host,
     });
+  });
+
+  it('says it closes the connection when the handler answered without reading the body, and keeps it otherwise', async () => {
+    const [refused] = (
+      await send(
+        'POST /refuses HTTP/1.1\r\nHost: localhost\r\nContent-Length: 1000000\r\n\r\nthe start of it',
+      )
+    ).split('\r\n\r\n');
+    expect(refused).toMatch(/^HTTP\/1\.1 413 /u);
+    expect(refused?.toLowerCase()).toContain('connection: close');
+
+    const read = await fetch(`${server.url}/products/1`, {
+      method: 'POST',
+      body: 'hello',
+    });
+    await read.text();
+    expect(read.headers.get('connection')).toBe('keep-alive');
   });
 
   it.each([

@@ -14,12 +14,19 @@ export {
   slotOf,
 } from './grammar/tree';
 export type { FallbackShape, PathsFile, RouteDir } from './grammar/tree';
-export { buildTable, declaredPatterns, ROUTES_DIR } from './generate/emit';
+export {
+  buildTable,
+  declaredPatterns,
+  LOCALES_MODULE,
+  ROUTES_DIR,
+} from './generate/emit';
 export type { DeclaredPattern } from './generate/emit';
 export {
   decodePathname,
   FALLBACK_SEGMENT,
   NOT_FOUND_SEGMENT,
+  SLASHLESS_PATHNAME,
+  withoutTrailingSlash,
 } from './runtime/pathname';
 export {
   CLIENT_DEPS_HEADER,
@@ -45,6 +52,8 @@ export {
 export { ROUTE_METHODS } from './runtime/route-files';
 export { engine } from './plugin/core';
 export type { EngineApi } from './plugin/core';
+export { fonts } from './plugin/fonts';
+export { images } from './plugin/images';
 export { sharedDir } from './plugin/shared-dir';
 export type { EngineOptions } from './host';
 export {

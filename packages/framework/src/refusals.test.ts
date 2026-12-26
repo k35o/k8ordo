@@ -35,6 +35,7 @@ describe('a static build that cannot be written', () => {
       ['not-pages'],
       ['paths'],
       ['env-client'],
+      ['on-server-error'],
     ];
     // 同じプロセスで描くので、1 つずつ
     for (const [name, options] of builds) {
@@ -48,6 +49,12 @@ describe('a static build that cannot be written', () => {
       'framework: static build could not render /',
     );
     expect(said('page-throws')).toContain('broken on purpose');
+  });
+
+  it('stops at src/on-error.server.ts, which nothing in a file would ever call', () => {
+    expect(said('on-server-error')).toContain(
+      "framework: src/on-error.server.ts is told of what fails as a request is answered, and a static build answers none, so nothing would ever call it — this application wants mode: 'server'",
+    );
   });
 
   it('stops, naming 404.html, when not-found.tsx throws while rendering', () => {

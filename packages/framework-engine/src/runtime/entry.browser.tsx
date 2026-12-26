@@ -4,15 +4,19 @@ import { DocumentProviders } from 'virtual:k8ordo/document';
 // locale の集合は評価されたときに自分を登録する。どの client コンポーネントも
 // import しないアプリでは、ブラウザの文言が集合を知らないまま読まれる
 import 'virtual:k8ordo/locales';
+import { DocumentError, onClientError } from 'virtual:k8ordo/on-error';
+import { serviceWorkerUrl } from 'virtual:k8ordo/service-worker';
 
 import { connectAppRouter } from './browser-payloads';
+import { rootErrorOptions } from './client-errors';
 import { whenClientReady } from './client-ready';
 import { removeMarkedHead } from './document-head';
 import { mount, renderedHere } from './mount';
 import type { HydrateOptions } from './mount';
-import { reportCaught } from './page-boundary';
 import type { Payload } from './payload';
+import { reloadOnce } from './reload-once';
 import { whenRevealed } from './revealed';
+import { registerServiceWorker } from './service-worker';
 
 connectAppRouter();
 
@@ -47,7 +51,13 @@ const start = async (): Promise<void> => {
   // still loading suspends where it renders, and the boundary above it
   // shows its fallback in place of the server's HTML as soon as a context
   // above the boundary changes.
-  await whenClientReady([payload.tree, payload.notFound], { rows: 'wait' });
+  const loaded = await whenClientReady([payload.tree, payload.notFound], {
+    rows: 'wait',
+  });
+  // Before hydrating, while the page is still the server's HTML: hydrated
+  // without them, it would lose what they render, and all of it where one is
+  // the layout's.
+  if (!loaded && reloadOnce(payload.client)) return;
 
   removeMarkedHead(document.head);
   // Present only when a form was posted without JavaScript. Hydration has to
@@ -59,11 +69,13 @@ const start = async (): Promise<void> => {
     reread,
     {
       formState: payload.formState as HydrateOptions['formState'],
-      onCaughtError: reportCaught,
+      ...rootErrorOptions(onClientError),
     },
     DocumentProviders,
+    DocumentError,
   );
 };
 
 // oxlint-disable-next-line unicorn/prefer-top-level-await -- awaited at the top, the wait for client components would never end (see above)
 void start();
+if (serviceWorkerUrl !== null) void registerServiceWorker(serviceWorkerUrl);

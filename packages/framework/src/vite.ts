@@ -24,6 +24,11 @@ export type ServerOptions = EngineOptions & {
    * `.vercel/output/`, with the request handler as its one function.
    */
   readonly deploy?: ServerVercelDeploy;
+  /**
+   * The bytes a Server Action's body may take, files included. A longer one
+   * is answered `413` before the action runs. `1024 * 1024` by default.
+   */
+  readonly actionBodyLimit?: number;
 };
 
 /**
@@ -32,6 +37,7 @@ export type ServerOptions = EngineOptions & {
  */
 export type FrameworkOptions = StaticOptions | ServerOptions;
 
+export { fonts, images } from '@k8ordo/framework-engine';
 export { scriptHash } from './documents';
 export type { ContentSecurityPolicy } from './documents';
 export type { StaticOptions } from './static';
@@ -153,6 +159,15 @@ const checked = (options: unknown): FrameworkOptions => {
       `framework() under mode: 'server' takes no ${staticOnly.join(', ')} — only mode: 'static' writes files for ${staticOnly.length === 1 ? 'it' : 'them'} to describe`,
     );
   }
+  const { actionBodyLimit } = given;
+  if (
+    actionBodyLimit !== undefined &&
+    !(Number.isSafeInteger(actionBodyLimit) && Number(actionBodyLimit) > 0)
+  ) {
+    throw new TypeError(
+      `framework() takes actionBodyLimit as a whole number of bytes, like 4 * 1024 * 1024, and got ${shown(actionBodyLimit)}`,
+    );
+  }
   const csp = (given.csp ?? {}) as Readonly<Record<string, readonly string[]>>;
   const refusedPolicy = [
     ...policyProblems(csp),
@@ -179,7 +194,12 @@ export const framework = (options: FrameworkOptions): PluginOption[] => {
   return [
     // どの middleware より先に並べる。答えるものが何であれ、ヘッダーは付いている
     headersPlugin(valid.headers ?? {}),
-    ...engine(valid, { mode: valid.mode, runtimeDir: RUNTIME_DIR }),
+    ...engine(valid, {
+      mode: valid.mode,
+      runtimeDir: RUNTIME_DIR,
+      actionBodyLimit:
+        valid.mode === 'server' ? valid.actionBodyLimit : undefined,
+    }),
     ...(valid.mode === 'static'
       ? staticMode(valid, { runtimeDir: RUNTIME_DIR })
       : [serverMode(valid)]),

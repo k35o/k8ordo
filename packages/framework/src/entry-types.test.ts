@@ -63,4 +63,9 @@ describe('the types of the entries a route file reads', () => {
   it('runtime/env.d.mts reaches no package', async () => {
     expect(await packagesReachedBy('runtime/env.d.mts')).toStrictEqual([]);
   });
+
+  // src/fonts.ts はアプリの src/ にあり、Node の型の無い tsconfig で検査される
+  it('runtime/fonts.d.mts reaches no package', async () => {
+    expect(await packagesReachedBy('runtime/fonts.d.mts')).toStrictEqual([]);
+  });
 });

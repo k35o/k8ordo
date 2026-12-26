@@ -6,13 +6,23 @@ Where each mode's build runs.
 
 `vite build` writes `dist/client/`, which any static host serves.
 
-- Each page is `index.html` beside its `index.rsc` payload, plus `404.html` from the `not-found.tsx`, and `sitemap.xml` with every page at `site`'s origin.
+- Each page is `index.html` beside its `index.rsc` payload, plus `404.html` from the `not-found.tsx`, and [`sitemap.xml`](#the-sitemap).
 - `_redirects` is written when there are `fallback.tsx` shells. Netlify and Cloudflare read it. The application's own `public/_redirects` is kept inside it.
 - `_headers` is written when `headers` is declared: a `/*` rule, then the application's own `public/_headers`.
 - `client-files.json` lists each page's scripts and stylesheets, which a client navigation links ahead of the payload.
 - The build warns where Cloudflare would read `_redirects` wrongly or past its rule limits.
-- `vite preview` serves `dist/client/` as a static host would: the file, a directory's `index.html`, the first `200` rule of `_redirects`, then `404.html`.
+- `vite preview` serves `dist/client/` as a static host would: a page's other spellings redirected to [its URL](#a-pages-url), the file, a directory's `index.html`, the first `200` rule of `_redirects`, then `404.html`.
 - Serve it from a host that sends HTML with a charset, or keep `<meta charSet="utf-8" />` first in `<head>`.
+
+### The sitemap
+
+`sitemap.xml` lists every page the build rendered, at `site`'s origin and under the `base`. It says what each page's own HTML says:
+
+- A page whose `<meta name="robots">` has `noindex` or `none` is left out.
+- A page's `<meta property="article:modified_time">` is its `<lastmod>`. A value that is not a date like `2026-01-31` or `2026-01-31T09:00:00Z` stops the build: `framework: sitemap.xml takes a page's last modification from its article:modified_time, a date like 2026-01-31 or 2026-01-31T09:00:00Z, and these say another: /blog/first ("Jan 31, 2026")`.
+- With `src/i18n.ts`, a page below a first `[locale]` directory names its URL in every locale that has it, by `hreflang`. The page needs no `<link rel="alternate">` for them.
+
+`redirect.ts`, `route.ts`, shells and `404.html` are not pages, so they are not listed. A `src/routes/sitemap.xml/route.ts` replaces the file with a list of your own. A server build writes no sitemap.
 
 ## A server build
 
@@ -80,12 +90,12 @@ function vercel(options?: VercelOptions): VercelDeploy;
 
 Given to `framework()` as `deploy`, never as a plugin of its own. After `vite build`, the build is also written as `.vercel/output/` for `vercel deploy --prebuilt`.
 
-| Option           | Modes  | Description                                                        |
-| ---------------- | ------ | ------------------------------------------------------------------ |
-| `maxDuration`    | server | The function's limit, in whole seconds, or `'max'`.                |
-| `regions`        | server | Where the function runs.                                           |
-| `beforeFiles`    | static | Vercel routes tried before any file. Passed through unchecked.     |
-| `beforeNotFound` | static | Vercel routes tried after the files and shells, before `404.html`. |
+| Option           | Modes  | Description                                                                                                        |
+| ---------------- | ------ | ------------------------------------------------------------------------------------------------------------------ |
+| `maxDuration`    | server | The function's limit, in whole seconds, or `'max'`.                                                                |
+| `regions`        | server | Where the function runs.                                                                                           |
+| `beforeFiles`    | static | Vercel routes tried before any file, and before a page's other spellings are redirected. Passed through unchecked. |
+| `beforeNotFound` | static | Vercel routes tried after the files and shells, before `404.html`.                                                 |
 
 - Under a server, the client is static files and one streaming Node.js function answers everything else. `headers` become one route ahead of the rest. `dist/server.js` is still written.
 - Under static mode there is no function. Shells are rewrites, `404.html` answers under 404, and a `route.ts` file keeps the `Content-Type` its `GET` answered. `_redirects` is still written, for `vite preview` and `serve`, and the build says nothing of how Cloudflare would read it.
@@ -101,13 +111,26 @@ The type of `deploy` refuses an option the mode has nothing for. `framework()` r
 
 `vercel()` itself throws a `TypeError` for a `maxDuration` that is not a whole number of seconds: `vercel() takes maxDuration as a whole number of seconds or 'max', and got 1.5`.
 
+## A page's URL
+
+A page answers at one URL, the one `href` writes: `/about`, never `/about/`.
+
+- `/about/` is redirected to `/about` with a `308`, the search kept. Under a static build `/about/index.html` is too, and `/404.html` answers under 404.
+- Only a `GET` or a `HEAD` is redirected. A `redirect.ts` answers `/old/` with its own target.
+- A directory of the application's own `public/` with an `index.html` is served at its trailing slash.
+- It holds for `vite dev`, `vite preview`, `node dist/server.js`, `serve` and `vercel()`. Another static host decides by its own setting. Cloudflare's default redirects `/about` to `/about/`. Set `assets.html_handling` to `"drop-trailing-slash"` there, unless the application has a `fallback.tsx`: the rules for its shells work with the default only.
+
 ## Under a base
 
 With Vite's `base` set to `/docs/`, routes are still written from the root, `href` adds the base, and `pathname` and `usePathname()` leave it out. A URL outside the base is a 404.
 
 ## A tab older than the deploy
 
-A page open from before a deploy keeps working: a navigation whose payload names another client script becomes a document load.
+A page open from before a deploy keeps working:
+
+- A navigation whose payload names another client script becomes a document load.
+- HTML from before the deploy, as a tab the browser restores has, may name a client component's script the host no longer serves. The document is loaded again before it hydrates, with the page still on screen, so no `error.tsx` or error boundary sees it. That happens once per deploy in a tab, and not while the browser is offline. If the script still does not load, the page hydrates and the component fails where it renders.
+- A navigation to a page whose client component does not load becomes a document load.
 
 ## Types
 

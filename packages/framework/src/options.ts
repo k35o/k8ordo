@@ -26,7 +26,14 @@ export const STATIC_ONLY = ['site'] as const;
 
 export const TAKEN = {
   static: ['mode', 'reactCompiler', 'headers', 'csp', 'deploy', ...STATIC_ONLY],
-  server: ['mode', 'reactCompiler', 'headers', 'csp', 'deploy'],
+  server: [
+    'mode',
+    'reactCompiler',
+    'headers',
+    'csp',
+    'deploy',
+    'actionBodyLimit',
+  ],
 } as const satisfies {
   readonly static: ReadonlyArray<keyof StaticOptions>;
   readonly server: ReadonlyArray<keyof ServerOptions>;

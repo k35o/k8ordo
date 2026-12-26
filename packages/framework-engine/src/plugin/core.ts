@@ -32,7 +32,15 @@ import {
   publicEnv,
   publishEnvSource,
 } from './env';
+import { fonts } from './fonts';
+import { images } from './images';
 import { mdxCss } from './mdx-css';
+import { ON_ERROR_MODULES, onErrorModuleSource } from './on-error';
+import {
+  allowingRegistration,
+  SERVICE_WORKER_MODULE,
+  serviceWorker,
+} from './service-worker';
 import { sharedDir } from './shared-dir';
 
 /** What the framework tells the engine about the application it is building. */
@@ -40,6 +48,8 @@ export type EngineHost = {
   readonly mode: Mode;
   /** Absolute path of the directory holding `entry.{rsc,ssr,browser}.mjs`. */
   readonly runtimeDir: string;
+  /** The bytes a Server Action's body may take. A mebibyte unless told. */
+  readonly actionBodyLimit?: number | undefined;
 };
 
 /**
@@ -62,6 +72,8 @@ const VIRTUAL_ENV = 'virtual:k8ordo/env';
 const RESOLVED_ENV = `\0${VIRTUAL_ENV}`;
 const VIRTUAL_DOCUMENT = 'virtual:k8ordo/document';
 const RESOLVED_DOCUMENT = `\0${VIRTUAL_DOCUMENT}`;
+const VIRTUAL_ON_ERROR = 'virtual:k8ordo/on-error';
+const RESOLVED_ON_ERROR = `\0${VIRTUAL_ON_ERROR}`;
 
 /**
  * The warning a module gets when the RSC plugin's list of Server Actions is
@@ -180,7 +192,7 @@ export const engine = (
   let routesDir = '';
   let localesModule = '';
   let envModule = '';
-  let colorSchemeModule = '';
+  let placedModules: readonly string[] = [];
   let envPrefix: readonly string[] = [];
   // 設定を読んだときに client スキーマが拒んだこと。投げずに持っておき、ビルドは
   // 始まるときに、vite dev はどのリクエストにも答える。型を書くだけの
@@ -273,7 +285,12 @@ export const engine = (
           'import.meta.env.K8ORDO_HEADERS': JSON.stringify(
             options.headers ?? {},
           ),
-          'import.meta.env.K8ORDO_CSP': JSON.stringify(options.csp ?? {}),
+          'import.meta.env.K8ORDO_ACTION_BODY_LIMIT': String(
+            host.actionBodyLimit ?? 1024 * 1024,
+          ),
+          'import.meta.env.K8ORDO_CSP': JSON.stringify(
+            allowingRegistration(appRoot, options.csp ?? {}),
+          ),
           ...publicVariables.define,
         },
         // The engine's runtime lives in node_modules while the application's
@@ -380,7 +397,11 @@ export const engine = (
       routesDir = path.resolve(root, ROUTES_DIR);
       localesModule = path.resolve(root, LOCALES_MODULE);
       envModule = path.resolve(root, ENV_MODULE);
-      colorSchemeModule = path.resolve(root, COLOR_SCHEME_MODULE);
+      placedModules = [
+        COLOR_SCHEME_MODULE,
+        SERVICE_WORKER_MODULE,
+        ...ON_ERROR_MODULES,
+      ].map((module) => path.resolve(root, module));
       envPrefix = resolveEnvPrefix({ envPrefix: config.envPrefix });
       published = config.command === 'serve' || host.mode === 'static';
       if (published) publishEnvSource(root, config.mode, config.envDir);
@@ -454,7 +475,7 @@ export const engine = (
         const changed = path.resolve(file);
         if (
           changed === envModule ||
-          (changed === colorSchemeModule &&
+          (placedModules.includes(changed) &&
             (event === 'add' || event === 'unlink'))
         ) {
           void server.restart();
@@ -511,6 +532,7 @@ export const engine = (
     resolveId(source, importer) {
       if (source === VIRTUAL_ENV) return RESOLVED_ENV;
       if (source === VIRTUAL_DOCUMENT) return RESOLVED_DOCUMENT;
+      if (source === VIRTUAL_ON_ERROR) return RESOLVED_ON_ERROR;
       if (
         source === ENV_ENTRY &&
         importer !== undefined &&
@@ -549,6 +571,9 @@ export const engine = (
           this.environment.name,
         );
       }
+      if (id === RESOLVED_ON_ERROR) {
+        return onErrorModuleSource(root, this.environment.name, host.mode);
+      }
       if (id !== RESOLVED_ENV) return null;
       const declared = await envModuleOf(root);
       return envModuleSource({
@@ -569,6 +594,9 @@ export const engine = (
   return [
     react({ compiler: options.reactCompiler === true }),
     mdxCss(),
+    fonts(),
+    images(),
+    serviceWorker(),
     rsc(),
     plugin,
   ];

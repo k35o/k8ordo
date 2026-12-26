@@ -114,6 +114,37 @@ describe('the HTML of each page', () => {
   );
 });
 
+/** The built scripts holding `text`, by the path the HTML names each with. */
+const holding = (text: string): string[] =>
+  [...scripts].flatMap(([asset, script]) =>
+    script.includes(text) ? [asset] : [],
+  );
+
+/**
+ * Has the host answer 404 for `asset` until the page has asked for
+ * `documents` documents — a deploy the HTML in hand predates — and returns
+ * the pathnames of the documents asked for.
+ */
+const goneUntil = async (
+  page: Page,
+  asset: string | undefined,
+  documents: number,
+): Promise<string[]> => {
+  if (asset === undefined) throw new Error('no built script to take away');
+  const asked: string[] = [];
+  page.on('request', (request) => {
+    if (request.isNavigationRequest()) {
+      asked.push(new URL(request.url()).pathname);
+    }
+  });
+  await page.route(`**${asset}`, (route) =>
+    asked.length < documents
+      ? route.fulfill({ status: 404 })
+      : route.continue(),
+  );
+  return asked;
+};
+
 /** Every asset the page asks for from now on, by its path. */
 const requested = (page: Page): Set<string> => {
   const assets = new Set<string>();
@@ -296,13 +327,63 @@ describe.each(browserTypes)('pages loading their own, in $name', ({ type }) => {
     expect(new URL(page.url()).pathname).toBe('/a');
     await page.close();
   }, 30_000);
+
+  it.each([
+    ['the page’s', 'MARK_A_CLIENT'],
+    ['the layout’s', 'only the browser runs the client'],
+  ])(
+    'loads the document again when a client component of %s is gone, as HTML from before a deploy names it',
+    async (_, text) => {
+      const page = await browser.newPage();
+      const asked = await goneUntil(page, holding(text)[0], 2);
+
+      await page.goto(`${origin}/a`);
+      await page.getByText('hydrated').waitFor();
+      await settled(page);
+
+      expect(asked).toStrictEqual(['/a', '/a']);
+      expect(await page.locator('main').textContent()).toContain('body a');
+      await page.close();
+    },
+    30_000,
+  );
+
+  it('asks for the document again only once when the client component stays gone', async () => {
+    const page = await browser.newPage();
+    const asked = await goneUntil(
+      page,
+      holding('MARK_A_CLIENT')[0],
+      Number.POSITIVE_INFINITY,
+    );
+    const again = page.waitForRequest(
+      (request) => request.isNavigationRequest() && asked.length > 1,
+    );
+
+    await page.goto(`${origin}/a`);
+    await again;
+    await settled(page);
+    await wait(SLOW);
+
+    expect(asked).toStrictEqual(['/a', '/a']);
+    await page.close();
+  }, 30_000);
+
+  it('loads the next page as a document when its client component is gone', async () => {
+    const page = await open('/a');
+    await settled(page);
+    const asked = await goneUntil(page, holding('MARK_B_CLIENT')[0], 1);
+
+    await page.getByRole('link', { name: 'to b' }).click();
+    await page.getByText('MARK_B_CLIENT').waitFor();
+    await page.getByText('hydrated').waitFor();
+
+    expect(asked).toStrictEqual(['/b']);
+    expect(await reloaded(page)).toBe(true);
+    await page.close();
+  }, 30_000);
 });
 
 describe('the chunks every page loads', () => {
-  const holding = (text: string): string[] =>
-    [...scripts].flatMap(([asset, script]) =>
-      script.includes(text) ? [asset] : [],
-    );
   // 枠の client コンポーネント（layout が描く）の文字
   const frameFile = (): string | undefined =>
     holding('only the browser runs the client')[0];

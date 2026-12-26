@@ -17,7 +17,7 @@ const sendsBack = (error: unknown): boolean =>
  * the error, and under `vite dev` where in the tree — except a navigation's
  * `notFound()`, which is no failure: the document load this boundary asks
  * for answers it, under a 404. Nor a shell's, which its `FallbackBoundary`
- * answers in place.
+ * answers in place. Returns whether it was a failure.
  */
 export const reportCaught = (
   error: unknown,
@@ -25,13 +25,14 @@ export const reportCaught = (
     readonly componentStack?: string | undefined;
     readonly errorBoundary?: unknown;
   },
-): void => {
-  if (sendsBack(error)) return;
+): boolean => {
+  if (sendsBack(error)) return false;
   if (saysNotFound(error) && info.errorBoundary instanceof FallbackCatch) {
-    return;
+    return false;
   }
   if (import.meta.env.DEV) console.error(error, info.componentStack);
   else console.error(error);
+  return true;
 };
 
 type State = { readonly error: unknown; readonly caught: boolean };

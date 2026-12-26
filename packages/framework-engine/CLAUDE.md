@@ -307,6 +307,13 @@ pnpm check         # check:write to auto-fix
   cookies and headers beside it kept, and `load` answers
   `redirectTo(payload.redirect)`, which the router follows before the URL
   commits. A static build writes that payload beside the redirect's page.
+- **A page has one URL.** The table matches `/about/` as `/about`, so the
+  handler redirects a read of the first to the second (`308`, the search
+  kept), as `href` spells it. It does so before the guards and whether or not
+  a route matched, since a static host redirects before it knows; a
+  `redirect.ts` still answers first, sparing a hop. A pathname with an empty
+  segment, a backslash or a control character is not redirected: a browser
+  reads `//evil.test` in a `Location` as another site.
 - **A server edit under `vite dev` reloads the payload, not the document.**
   The RSC plugin tells the browser `rsc:update` and leaves the rest to the
   framework: `app-router.tsx` loads the current URL's payload again, drops
@@ -852,6 +859,19 @@ pnpm check         # check:write to auto-fix
   hoisted (a `<title>`) stays behind. The cost is the page responding later
   than its shell paints, and a background tab hydrating when it is shown.
   It then waits for the client components the page renders (see above).
+- **A client component that would not load is answered with a document load.**
+  HTML from before a deploy — a tab the browser restores, a page it goes back
+  to — names scripts the host no longer has. `whenClientReady` resolves to
+  whether every client component loaded, so `entry.browser.tsx` knows before
+  it hydrates, while the page is still the server's HTML, and asks for the
+  document again (`reloadOnce`, `runtime/reload-once.ts`). Left to the
+  render, a page's component takes its surroundings with it, and the
+  layout's, which are the frame chunk, the whole document: every boundary
+  that would answer is in that chunk too. A module that throws as it is
+  evaluated reads the same and is asked for again as well. Once per client
+  script the HTML names, remembered in `sessionStorage`, so a file that stays
+  gone ends in the render's error as before. A navigation's `fetchPage`
+  rejects instead, which its `load` already answers with a document load.
 - **A `params` export is found by parsing, read before render.**
   It is a `field.object({ … })` declaration, built with `@k8ordo/field`.
   `generate/write.ts` reads each page/layout and asks Vite's parser
@@ -990,6 +1010,22 @@ pnpm check         # check:write to auto-fix
   whose work continues from promises made inside the request.
   `runtime/wait-until.test.ts` builds `fixtures/wait-until/` and calls the
   handler as a host would, with and without one.
+- **What `cached()` keeps is loaded in no request.** The answer is handed to
+  everyone, so `cached(load, { maxAge })` (`runtime/cached.ts`, on
+  `./server`) runs `load` through `outsideRequest`, which leaves the
+  request's async context and marks the one it enters: `cookies()`, `requestHeaders()`,
+  `responseHeaders()`, `nonce()` and `waitUntil()` refuse it by name rather
+  than read the request that happened to come first. The locale is not in the
+  scope, so the RSC entry plugs `refuseSharedLocale` into
+  `@k8ordo/contracts`, asked before the pathname is. An answer is kept by
+  its arguments, each with its type, since `1` and `'1'` load different
+  things; one that is an object is refused, having nothing to be compared by.
+  The promise is what is kept, so calls made while it loads share it, and one
+  that rejects is dropped unless `forget` or a later load already replaced it.
+  A `forget` while a load is under way drops that load too: it may have read
+  the value from before the write. The 1000 answers used last are kept for
+  each function, since arguments come from URLs, which anyone can make up.
+  `runtime/cached.test.ts` builds `fixtures/cached/` and calls the handler.
 - **A `route.ts` holds its place in the table and answers outside it.**
   It is a slot of the grammar that answers its directory's URL, so it
   conflicts with a `page.tsx` or a `redirect.ts` there and counts as a
@@ -1029,6 +1065,55 @@ pnpm check         # check:write to auto-fix
   refused param. The root's `onCaughtError` (`reportCaught`) reports what
   React would, except a `notFound()` `PageBoundary` sends back, so an error
   monitor reading the console does not count every 404 a link reached.
+- **The fonts are cut as their stylesheet is resolved.** `src/fonts.ts` is
+  loaded in Node (`runnerImport`), and `fonts()` cuts its fonts when
+  `virtual:k8ordo/fonts.css` is resolved, not in `buildStart`: every
+  plugin's `buildStart` is over by then, so a file one of them writes is
+  read for its characters. The stylesheet and the files are real files in
+  `.k8ordo/fonts/`, replaced by a rename, because `vite dev` and a
+  Storybook may cut the same fonts at once; a `.key` beside each says what
+  it was cut from. `?no-inline` keeps a small file out of the CSS, where a
+  preload of it would be a second copy. A cut goes through `subset-font`
+  twice: narrowing a weight axis rewrites the average character width, by
+  which Safari and Firefox size an input with no width, so it is put back
+  between the two. A character is in the last cut that names it and in no
+  other: a browser looks through overlapping `@font-face` rules from the
+  last, so a copy in an earlier file is weight nothing reads. The RSC entry
+  renders the stylesheet and the preloads
+  beside every tree, not in the root layout, so an application's `<html>`
+  is its own.
+- **An image is asked for where it is imported.** `?img` gives the
+  attributes of an `<img>`, not a component: an application's own component
+  decides `sizes`, `loading` and what is around it. The files are made in
+  Node as the module is loaded, never per request, so both modes and every
+  host serve them as assets. The three environments load the same module,
+  so one image is made once per plugin (`making`), and once per content
+  under `.k8ordo/images/`. Its type is `images.gen.d.ts`, the one generated
+  `.d.ts`: a wildcard module is declared only from a script.
+- **The service worker is a build of its own, the same under `vite dev`.**
+  The browser tells a new version by comparing the one file at an unchanging
+  URL, so a chunk shared with the pages would hide a change, and a hashed
+  name would register a second worker. A module graph served unbundled, as
+  dev serves the pages, is compared by its entry alone. The build takes the
+  application's aliases and defines but not its plugins, which hold
+  `framework()` itself. It is written in a `post` `buildApp`, after the
+  client build has emptied its directory and before the framework compresses
+  the files or copies them for Vercel. The registration calls
+  `createScriptURL` on its policy: taken off it, the method throws. Nothing
+  lists the build's files for it, since no application asked for one.
+- **The application is told of a failure once, beside the log.**
+  `virtual:k8ordo/on-error` hands the browser `src/on-error.client.ts` and
+  `src/document-error.tsx`, and the RSC environment
+  `src/on-error.server.ts`: files found by name, not options, because the
+  config is evaluated in neither place. React calls the root for every
+  boundary that passes an error on, so `rootErrorOptions` remembers what it
+  told. On the server one failure is met twice — by the RSC render, and by
+  the HTML render as the copy that carries a `digest` — so the copy is
+  marked as told (`failedInHtml`). `errorTeller` takes the request's scope as
+  the work starts: a stream is read in its reader's context, which is in no
+  request. What a handler throws is logged and never handed back to it.
+  `document-error.tsx` is in the browser's entry, so it needs no chunk a
+  deploy may have removed, and stands outside every provider placed.
 - **A document's page is in place in its HTML.** `watchPage` renders
   `PageShown` behind what the page returned, in the page's own row of the
   payload (a navigation's payload too, so its tree has the document's
@@ -1258,17 +1343,20 @@ src/
   runtime/head-scripts.ts    the head's inline scripts, moved ahead of its stylesheets
   runtime/joined-text.ts     a payload's chunks that are text, joined for a file to carry in one script
   runtime/bytes.ts           the bytes held back and those that came after, as one array
-  runtime/client-ready.ts    when the client components a payload's trees name have loaded, each element walked handed on
+  runtime/client-ready.ts    when the client components a payload's trees name have loaded, and whether all did, each element walked handed on
   runtime/recover.tsx        a failed client render falls back to a document load
   runtime/reload.ts          location.reload, the one seam a test can watch
+  runtime/reload-once.ts     the document loaded again for a client component that would not load, once per client script
+  runtime/action-body.ts     a Server Action's body, read no further than framework({ actionBodyLimit })
   runtime/params.ts          reads the params declarations along a matched stack, and above a not-found; hands acceptLocale what each read
   runtime/search.ts          the page state a page exports as search, checked before its parseUrl reads the search
   runtime/mount.tsx          hydrate the HTML as rendered; renderedHere, whether it was rendered where the browser is
   runtime/hydrating-pathname.ts  the pathname @k8ordo/i18n reads while HTML rendered elsewhere is hydrated, and when it is
-  runtime/pathname.ts        decodePathname, before a pathname may name a file
+  runtime/pathname.ts        decodePathname, before a pathname may name a file, and where a trailing slash is redirected
   runtime/redirect.ts        redirect(), what a guard, a route.ts or a Server Action throws; where a redirect.ts sends a pathname the table matched to it
   runtime/ended.ts           what a guard or a route.ts that threw ended the request with: a 303, or the not-found
   runtime/request-scope.ts   the request in progress: phases, cookies() / requestHeaders() read in every phase, currentCookies() for the seed, responseHeaders() and cookie writes in what answers, nonce(), answer(); waitUntil() and the host it hands promises to (HandlerContext), readInRequest
+  runtime/cached.ts          cached(): what a function answers, kept by its arguments and shared by every request
   runtime/server.ts          the request API, which is @k8ordo/framework/server: the framework points that entry here
   runtime/cookies.ts         the Cookie header parsed, the per-request cookie jar and its Set-Cookie lines
   runtime/route-files.ts     every route file's type: the props, Guard, Paths, RedirectTarget, what the generated table checks against, the framework's Register; ROUTE_METHODS; RoutesModule, the generated table as the handler reads it
@@ -1278,6 +1366,8 @@ src/
   runtime/client-reference.ts  whether a component is a client reference, by React's own mark
   runtime/page-watch.ts      a page called as the render calls it, its answer watched
   runtime/page-boundary.tsx  a navigation's late notFound() → a document load; anything else on to error.tsx
+  runtime/client-errors.ts   what the root does with an error, by how React met it, and the application told once
+  runtime/document-boundary.tsx  around the root layout and the providers: src/document-error.tsx in place of the document
   runtime/fallback-boundary.tsx  around a fallback.tsx: the URL read in the browser, its notFound() shown in place
   runtime/says-not-found.ts  whether a caught error is notFound(), thrown or as its digest
   runtime/shell.ts           whether a matched request is a shell, and the params it fills
@@ -1287,6 +1377,14 @@ src/
   runtime/env-store.ts       settleEnv, run as the handler loads, and what env reads
   runtime/env.ts             @k8ordo/framework/env: env, Register, Env
   runtime/testing.ts         @k8ordo/framework/testing: resetFramework, the hydrating pathname and the env sources forgotten
+  runtime/fonts.ts           @k8ordo/framework/fonts: defineFonts, what it refuses, and a unicode-range read
+  plugin/fonts.ts            fonts(): src/fonts.ts read, its cuts written to .k8ordo/fonts/, virtual:k8ordo/fonts.css and virtual:k8ordo/fonts
+  plugin/cut-font.ts         one cut of a font, through subset-font
+  plugin/images.ts           images(): an import with ?img, converted and resized into .k8ordo/images/
+  plugin/replace-file.ts     a file written whole before it takes its name
+  plugin/service-worker.ts   serviceWorker(): src/service-worker.ts bundled and served as /service-worker.js, virtual:k8ordo/service-worker
+  runtime/service-worker.ts  the registration, under its Trusted Types policy, once the page has loaded
+  plugin/on-error.ts         virtual:k8ordo/on-error: src/on-error.{client,server}.ts and src/document-error.tsx, per environment
   plugin/document.ts         virtual:k8ordo/document: the concerns placed (src/color-scheme.ts, @k8ordo/ui), per environment
   runtime/document-head.ts   the head scripts placed, marked, and taken out before hydration
   plugin/env.ts              publicEnv (the client declaration's defines), the environment handed to vite dev and a static build, virtual:k8ordo/env, the import refusal
@@ -1377,6 +1475,29 @@ fixtures/
                              it answered with, and a page calling it as it
                              renders, which runtime/wait-until.test.ts
                              builds and calls with and without a host
+  cached/src/                a page reading a cached function, a route.ts
+                             forgetting its answer, and two whose cached
+                             functions read a cookie and the locale, which
+                             runtime/cached.test.ts builds and calls
+  fonts/src/                 a src/fonts.ts cutting a package's font in two,
+                             which plugin/fonts.test.ts builds and serves
+                             under vite dev
+  images/src/                a page and a client component importing one
+                             image with ?img, which plugin/images.test.ts
+                             builds and serves under vite dev
+  service-worker/src/        a src/service-worker.ts importing a module, which
+                             plugin/service-worker.test.ts builds, serves
+                             under vite dev, and opens in each engine with
+                             Trusted Types enforced
+  on-error/src/              every place that throws as a request is answered (a
+                             Server and a client component, a route.ts, a
+                             guard, a Server Action, a waitUntil()), and an
+                             on-error.server.ts keeping what it is told,
+                             which runtime/on-error.test.ts builds and calls
+  document-error/src/        a root layout whose header throws in the browser
+                             under a document-error.tsx that imports CSS,
+                             which runtime/document-error.test.ts opens in
+                             each engine
   head-scripts/src/routes/   a layout writing an inline script in <head> and
                              importing CSS, which runtime/head-scripts.test.ts
                              opens in each engine with the CSS held back

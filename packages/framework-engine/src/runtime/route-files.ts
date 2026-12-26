@@ -29,6 +29,50 @@ import type { ComponentType, ReactNode } from 'react';
 // oxlint-disable-next-line typescript/consistent-type-definitions, typescript/no-empty-object-type -- augmentation needs a merge-open interface
 export interface Register {}
 
+/**
+ * What `import photo from './photo.png?img'` gives, for an `<img>` to take
+ * as its attributes beside `alt` and `sizes`.
+ */
+export type ImportedImage = {
+  readonly src: string;
+  /** `undefined` for an image too small to have a narrower copy. */
+  readonly srcSet: string | undefined;
+  readonly width: number;
+  readonly height: number;
+};
+
+type ClientErrorContext = {
+  readonly componentStack: string | undefined;
+  /** Whether React rendered again and the visitor saw no failure. */
+  readonly recovered: boolean;
+};
+
+/**
+ * What `src/on-error.client.ts` default-exports: called once for each error
+ * a component throws as it renders in the browser, whether an `error.tsx`
+ * caught it or nothing did.
+ */
+export type ClientErrorHandler = (
+  error: unknown,
+  context: ClientErrorContext,
+) => void;
+
+type ServerErrorContext = {
+  /** The request being answered. A Server Action has already read its body. */
+  readonly request: Request;
+};
+
+/**
+ * What `src/on-error.server.ts` default-exports, under `mode: 'server'`:
+ * called once for each error thrown as a request is answered, and for each
+ * `waitUntil()` that rejects. The host is kept running until the promise it
+ * returns settles.
+ */
+export type ServerErrorHandler = (
+  error: unknown,
+  context: ServerErrorContext,
+) => unknown;
+
 /** The request methods a `route.ts` answers by exporting a function named so. */
 export const ROUTE_METHODS = [
   'GET',

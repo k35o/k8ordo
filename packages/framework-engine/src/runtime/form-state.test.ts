@@ -63,4 +63,21 @@ describe('a form posted without JavaScript', () => {
     expect(response.status).toBe(200);
     expect(page).toContain('<strong data-testid="shout">K8O</strong>');
   });
+
+  it('answers 413 to a body longer than the limit, running no action', async () => {
+    const html = await (await answer(new Request(`${ORIGIN}/`))).text();
+    const body = formDataOf(html, 'shout-form');
+    body.set('name', 'a'.repeat(1024 * 1024));
+
+    const response = await answer(
+      new Request(`${ORIGIN}/`, {
+        method: 'POST',
+        headers: { origin: ORIGIN },
+        body,
+      }),
+    );
+
+    expect(response.status).toBe(413);
+    expect(await response.text()).toBe('request body too large');
+  });
 });

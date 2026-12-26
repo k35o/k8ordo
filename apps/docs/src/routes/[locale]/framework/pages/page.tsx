@@ -284,6 +284,22 @@ export default function FrameworkPagesPage() {
         <p>
           <Rich>
             {text({
+              ja: '一番外側のレイアウトが投げたエラーは、どの`error.tsx`でも受けられません。`src/document-error.tsx`を置くと、ページ全体の代わりに出ます。',
+              en: 'No `error.tsx` can catch what the outermost layout throws. Add `src/document-error.tsx`, and it shows in place of the whole page.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '起きたエラーを記録するときは、`src/on-error.client.ts`と、serverモードでは`src/on-error.server.ts`に、エラーを受け取る関数を書きます。',
+              en: 'To record the errors that happen, write a function that receives them in `src/on-error.client.ts`, and under server mode in `src/on-error.server.ts`.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
               ja: '`loading.tsx`は、画面遷移で次のページを待つ間、レイアウトの中に出ます。',
               en: '`loading.tsx` shows inside the layout while a client navigation waits for the next page.',
             })}

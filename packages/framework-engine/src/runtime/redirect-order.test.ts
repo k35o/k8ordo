@@ -37,6 +37,25 @@ describe('a [slug]/redirect.ts beside a literal page', () => {
     );
   });
 
+  it.each(['GET', 'HEAD'])(
+    'sends a %s of a page spelled with a trailing slash to its one URL, the search kept',
+    async (method) => {
+      const response = await answer('/about/?q=a%20b', { method });
+      expect(response.status).toBe(308);
+      expect(response.headers.get('location')).toBe('/about?q=a%20b');
+    },
+  );
+
+  it('leaves a POST its URL, the trailing slash included', async () => {
+    const response = await answer('/about/', {
+      method: 'POST',
+      headers: { origin: ORIGIN },
+      body: new FormData(),
+    });
+    expect(response.headers.get('location')).toBeNull();
+    expect(response.status).not.toBe(308);
+  });
+
   it('leaves a literal redirect beside it its own target', async () => {
     const response = await answer('/gone');
     expect(response.status).toBe(308);

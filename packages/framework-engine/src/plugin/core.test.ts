@@ -453,7 +453,12 @@ describe("the engine plugin's api", () => {
       ]);
       expect(
         (await readdir(path.join(root, '.k8ordo'))).toSorted(),
-      ).toStrictEqual(['.gitignore', 'register.gen.ts', 'routes.gen.ts']);
+      ).toStrictEqual([
+        '.gitignore',
+        'images.gen.d.ts',
+        'register.gen.ts',
+        'routes.gen.ts',
+      ]);
       expect(
         await readFile(path.join(root, '.k8ordo/routes.gen.ts'), 'utf8'),
       ).toContain("'../src/routes/page'");

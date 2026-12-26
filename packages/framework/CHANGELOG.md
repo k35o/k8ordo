@@ -1,5 +1,87 @@
 # @k8ordo/framework
 
+## 6.1.0
+
+### Minor Changes
+
+- Server Actionに送られた本文に上限を付けました。既定は1MiBで、`framework({ mode: 'server', actionBodyLimit: 4 * 1024 * 1024 })`のようにバイト数で変えられます。これまでは、どれだけ大きな本文も最後まで読んでいました。
+
+  - 上限を超えた本文には、Server Actionを動かす前に`413`を返します。超えた先は読みません。ファイルを受け取るフォームでは、上限を上げてください。
+  - `route.ts`は自分で本文を読むので、対象外です。
+  - ページではない答え（`403`・`413`や、guardが返した`Response`）がServer Actionの呼び出しに返ったとき、ブラウザで出るエラーがステータスを含むようになりました。これまでは「Connection closed.」とだけ出ていました。
+  - `serve`は、本文を読み終える前に答えたとき、`Connection: close`を付けます。
+
+- 読み込んだ値をリクエストをまたいで使い回す`cached()`を、`@k8ordo/framework/server`に追加しました。
+
+  ```ts
+  export const productOf = cached((id: number) => db.products.find(id), {
+    maxAge: 60,
+  });
+  ```
+
+  - 同じ引数の呼び出しには、`maxAge`秒が過ぎるまで同じ値を返します。読み込みの途中に来た呼び出しは、その1回の読み込みを待ちます。失敗は残しません。
+  - 値を書き換えた後は、`productOf.forget(id)`か`productOf.forgetAll()`で消します。
+  - 値はすべての訪問者で共有するので、包んだ関数の中で`cookies()`や現在のロケールなどを読むと、名前を挙げて止めます。
+  - 値はプロセスごとのメモリに、関数ごとに最近使った1000件まで持ちます。ほかの台の`forget()`は届きません。
+
+- `src/fonts.ts`に書いた書体を、フレームワークがサイトに出る字だけに切り出して配るようにしました。`@k8ordo/framework/fonts`の`defineFonts`で、書体の名前、元のファイル、太さ、切り出すファイルごとの字と`unicode-range`を書きます。`@font-face`、ハッシュの付いたファイル、先読みの`<link>`はフレームワークが置きます。
+
+  - 字は、文字列で書くか、ファイルのパターンで集めます。同じ字を2つのファイルに書いたときは、ブラウザが先に読む後ろのファイルにだけ入れます。
+  - 切り出しには`subset-font`を使います。`src/fonts.ts`を置くアプリケーションは、devDependenciesに足します。
+  - Storybookのようにフレームワークが動かないところでは、`@k8ordo/framework/vite`の`fonts()`を入れて、`virtual:k8ordo/fonts.css`を読み込みます。
+
+- 画像を`import photo from './photo.png?img'`のように読み込むと、AVIFに変換した画像と、それより幅の狭い版を配るようにしました。importした値は`src`・`srcSet`・`width`・`height`を持つので、`<img {...photo} alt="…" sizes="…" />`と書けます。
+
+  - 変換には`sharp`を使います。`?img`を使うアプリケーションは、devDependenciesに足します。
+  - SVGとアニメーションする画像は、名前を挙げてビルドを止めます。
+  - Storybookやテストのようにフレームワークが動かないところでは、`@k8ordo/framework/vite`の`images()`を入れます。
+  - `ImportedImage`は、importした値の型です。
+
+- デプロイの前のHTMLから開いたページが、もう配られていないクライアントコンポーネントのJSを読めなかったとき、hydrateする前に文書を1回だけ読み直すようにしました。ブラウザが復元したタブなどで起きます。これまでは、読めなかった部品の周りが`error.tsx`やアプリケーションのerror boundaryに落ち、layoutの部品のJSが読めないと画面全体が消えていました。
+
+  - 読み直すまで、画面にはサーバーのHTMLが出たままです。読み直しで直ったときは、`error.tsx`にもアプリケーションのerror boundaryにも届きません。
+  - 読み直すのは、同じデプロイのHTMLについてタブごとに1回です。それでも読めなければ、これまでどおり描くときに失敗します。オフラインのときと、`sessionStorage`に書けないときは読み直しません。
+  - クライアントの遷移で行き先の部品のJSを読めなかったときは、行き先を文書として読み込みます。
+
+- 起きたエラーをアプリケーションが受け取れるようにしました。ファイルを置くと、フレームワークが見つけて呼びます。
+
+  - `src/on-error.client.ts`は、ブラウザでコンポーネントが描くときに投げたエラーを受け取ります。`error.tsx`が受けたものも、どこも受けなかったものも、1件につき1回です。
+  - `src/on-error.server.ts`は、`mode: 'server'`で、guard・`route.ts`・Server Action・描画が投げたエラーと、失敗した`waitUntil()`を受け取ります。staticモードでは呼ばれる場面が無いので、置いてあるとビルドが止まります。
+  - 型は`ClientErrorHandler`と`ServerErrorHandler`です。コンソールへの出力はこれまでどおりです。
+
+  一番外側のレイアウトがブラウザで投げたときに出す画面を、`src/document-error.tsx`に書けるようにしました。これまでは、どの`error.tsx`でも受けられず、画面全体が消えていました。
+
+- ページのURLを1つにそろえました。これまでは`/about`と`/about/`のどちらも、同じページを`200`で返していました。
+
+  - 末尾に`/`の付いたURLを、付かないURLへ`308`で転送します。クエリは残します。`vite dev`・`vite preview`・`node dist/server.js`・`serve`・`vercel()`のどれでも同じです。
+  - staticモードでは、`/about/index.html`も`/about`へ転送し、`/404.html`を名指した要求には`404`で答えます。
+  - `public/`に自分で置いたディレクトリの`index.html`は、これまでどおり末尾の`/`付きで配ります。
+  - 転送するのは`GET`と`HEAD`だけです。`redirect.ts`のURLは、末尾の`/`が付いていても、これまでどおり直接その行き先へ転送します。
+
+  `vercel()`の`beforeFiles`に同じ転送を手で書いているなら、消せます。NetlifyやCloudflareでは、ホストの設定に従います。Cloudflareの既定は`/about`を`/about/`へ転送するので、`fallback.tsx`が無ければ`assets.html_handling`を`"drop-trailing-slash"`にしてください。`fallback.tsx`があるときは既定のままにします。
+
+- `src/service-worker.ts`を置くと、フレームワークが1つのファイルに束ねて`/service-worker.js`で配り、ページを読み込んだ後に登録するようにしました。プッシュ通知などのService Workerを、`public/`の素のJavaScriptではなく、TypeScriptで、ほかのモジュールをimportして書けます。
+
+  - URLはどのデプロイでも同じです。Viteの`base`の下に置くので、すべてのページが対象になります。
+  - `vite dev`でも、ビルドと同じ束ね方で配ります。
+  - Trusted Typesを強制しているサイトでも登録できます。登録に使うポリシーの名前は`k8ordo-service-worker`で、`framework({ csp })`に`trusted-types`があれば、フレームワークが足します。
+  - 画像のように別のファイルになるimportと、`public/service-worker.js`との重なりは、名前を挙げてビルドを止めます。
+
+- staticモードのビルドが書く`sitemap.xml`に、ページが自分のHTMLに書いたことを写すようにしました。設定はありません。
+
+  - robotsの`<meta>`が`noindex`のページは載せません。これまでは載せていました。
+  - `article:modified_time`の`<meta>`があるページには、その値を`<lastmod>`として書きます。`2026-01-31`や`2026-01-31T09:00:00Z`の形でない値があると、ページを名指ししてビルドを止めます。
+  - `src/i18n.ts`があるとき、`[locale]`の下で複数のロケールに同じページがあれば、互いのURLを`hreflang`付きで書きます。
+
+  `src/routes/sitemap.xml/route.ts`を置いたアプリケーションでは、これまでどおりその内容になります。
+
+- 保存していない入力が残っているページを離れる前に、ユーザーに確かめる`useConfirmLeave`を足しました。`useConfirmLeave(form.isDirty ? '保存せずに移動しますか？' : null)`のように、聞くことがある間だけ文を渡します。
+
+  - リンクと、戻る・進むでのページの切り替えは、渡した文で聞きます。
+  - タブを閉じるとき、再読み込みするとき、ほかのサイトへ移るときは、ブラウザが決まった文で聞きます。iOSのSafariは聞きません。
+  - `navigation.navigate()`や、Server Actionの後の`redirect()`のように、コードから移動するときは聞きません。フォームの送信でも聞きません。
+  - パスの変わらない移動では聞きません。
+
 ## 6.0.0
 
 ### Minor Changes

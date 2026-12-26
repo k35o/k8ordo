@@ -1,5 +1,6 @@
 import {
   normalizePathname,
+  plugLocaleSource,
   stateCookies,
   withBase,
   withoutBase,
@@ -19,12 +20,15 @@ import { rewritesHtml } from 'virtual:k8ordo/document';
 // 環境は、アプリのどのモジュールより先に読む。レイアウトがモジュールの最上位で
 // env を読んでも、決まった値が見える
 import { envProblem } from 'virtual:k8ordo/env';
+import { Fonts } from 'virtual:k8ordo/fonts';
 // locale の集合は評価されたときに自分を登録する。下の表が読み込むレイアウト
 // より先に評価させないと、集合を import しないルートの文言が集合を知らない
 import 'virtual:k8ordo/locales';
+import { onServerError } from 'virtual:k8ordo/on-error';
 import table from 'virtual:k8ordo/routes';
 
 import type { Mode } from '../host';
+import { actionBody } from './action-body';
 import { noticeCancel } from './cancel';
 import {
   defaultPolicy,
@@ -41,7 +45,11 @@ import { watchPage } from './page-watch';
 import type { WatchedPage } from './page-watch';
 import { parseCatchAllParams, parseParams } from './params';
 import type { ParsedParams } from './params';
-import { FALLBACK_SEGMENT, NOT_FOUND_SEGMENT } from './pathname';
+import {
+  FALLBACK_SEGMENT,
+  NOT_FOUND_SEGMENT,
+  withoutTrailingSlash,
+} from './pathname';
 import {
   ACTION_ID_HEADER,
   CLIENT_DEPS_HEADER,
@@ -60,8 +68,11 @@ import { renderMatch, renderNotFound } from './render';
 import {
   answer,
   currentCookies,
+  errorTeller,
   inPhase,
   nonce,
+  refuseSharedLocale,
+  tellErrorsTo,
   withRequest,
 } from './request-scope';
 import type { HandlerContext } from './request-scope';
@@ -89,6 +100,9 @@ type ActionResult = {
   /** Where the action sent the visitor instead of returning. */
   redirect?: string;
 };
+
+tellErrorsTo(onServerError);
+plugLocaleSource(refuseSharedLocale);
 
 const redirectFor = resolveRedirects(redirects);
 
@@ -308,10 +322,11 @@ type TemporaryReferences = ReturnType<typeof createTemporaryReferenceSet>;
  */
 const runAction = async (
   request: Request,
+  body: Response,
   temporaryReferences: TemporaryReferences,
 ): Promise<ActionResult> => {
   try {
-    return await invokeAction(request, temporaryReferences);
+    return await invokeAction(request, body, temporaryReferences);
   } catch (error) {
     // A redirect is how an action ends, not how it fails.
     if (error instanceof Redirect) return { redirect: error.to };
@@ -321,6 +336,7 @@ const runAction = async (
 
 const invokeAction = async (
   request: Request,
+  body: Response,
   temporaryReferences: TemporaryReferences,
 ): Promise<ActionResult> => {
   const id = request.headers.get(ACTION_ID_HEADER);
@@ -329,15 +345,15 @@ const invokeAction = async (
       ...args: unknown[]
     ) => unknown;
     const contentType = request.headers.get('content-type') ?? '';
-    const body = contentType.startsWith('multipart/form-data')
-      ? await request.formData()
-      : await request.text();
-    const args = await decodeReply(body, {
+    const sent = contentType.startsWith('multipart/form-data')
+      ? await body.formData()
+      : await body.text();
+    const args = await decodeReply(sent, {
       temporaryReferences,
     });
     return { returnValue: await action(...args) };
   }
-  const formData = await request.formData();
+  const formData = await body.formData();
   // React's own type says the decoded action returns nothing; it returns
   // whatever the action returned, and `useActionState` needs that value.
   // It returns null for a form that carries no action at all — a POST from
@@ -422,7 +438,10 @@ export default function handler(
                 reportFailed('answering', new URL(request.url).pathname, error);
                 return renderFailed(error);
               })
-            : respond(request)),
+            : respond(request).catch((error: unknown) => {
+                errorTeller().tell(error);
+                throw error;
+              })),
         ),
       ),
     host,
@@ -474,6 +493,17 @@ const respond = async (request: Request): Promise<Response> => {
       : redirected;
   }
 
+  // Before the guards, which would answer the URL twice, and for a URL
+  // nothing matches too: a static host answers it before it knows. A POST
+  // keeps its URL — an old document's form still posts to it.
+  const canonical =
+    request.method === 'GET' || request.method === 'HEAD'
+      ? withoutTrailingSlash(own)
+      : null;
+  if (canonical !== null) {
+    return redirectResponse(`${withBase(canonical)}${url.search}`, 308);
+  }
+
   // A guard or a route.ts that said notFound() leaves the URL to the nearest
   // not-found.tsx, as if nothing had answered it.
   const ended =
@@ -493,16 +523,28 @@ const respond = async (request: Request): Promise<Response> => {
   const isAction = request.method === 'POST' && !disowned;
   const addressed = request.headers.get(ACTION_ID_HEADER) !== null;
   const temporaryReferences = createTemporaryReferenceSet();
+  const body = isAction
+    ? await actionBody(request, import.meta.env.K8ORDO_ACTION_BODY_LIMIT)
+    : undefined;
+  if (body === null) {
+    return new Response('request body too large', {
+      status: 413,
+      headers: { 'content-type': 'text/plain;charset=utf-8' },
+    });
+  }
   // An action answers the request as much as a guard does: it reads and
   // writes the cookies, and what it writes goes on the answer. It runs in the
   // context the declarations of the page it was posted to left, as the guards and
   // the render do — the text() it calls is in the locale that page's URL
   // names.
-  const action: ActionResult = isAction
-    ? await parsed.enter(() =>
-        inPhase('action', () => runAction(request, temporaryReferences)),
-      )
-    : {};
+  const action: ActionResult =
+    body === undefined
+      ? {}
+      : await parsed.enter(() =>
+          inPhase('action', () =>
+            runAction(request, body, temporaryReferences),
+          ),
+        );
   if (action.redirect !== undefined && !addressed) {
     // A form posted without JavaScript: the browser follows a 303 with a GET.
     return redirectResponse(action.redirect, 303);
@@ -577,7 +619,15 @@ const respond = async (request: Request): Promise<Response> => {
   ): Rendered =>
     renderPayload(
       {
-        tree,
+        tree:
+          Fonts === null || tree === null ? (
+            tree
+          ) : (
+            <>
+              <Fonts />
+              {tree}
+            </>
+          ),
         pathname,
         search: renderedSearch,
         seed,
@@ -865,6 +915,7 @@ const answerHtml = async (
         nonce: nonce(),
         showsPage,
         carriesFormState,
+        failed: rendered.failedInHtml,
       }),
     );
     return new Response(html, {
@@ -971,6 +1022,7 @@ type Rendered = {
   readonly named: ReadonlyMap<string, ClientDeps>;
   /** What threw while rendering — notFound() aside, which is an answer. */
   readonly failures: readonly unknown[];
+  readonly failedInHtml: (error: unknown) => void;
   /** Whether a component said notFound() yet. */
   readonly notFound: () => boolean;
   /** Settles when one does. */
@@ -986,6 +1038,7 @@ const renderPayload = (
   temporaryReferences: TemporaryReferences,
 ): Rendered => {
   const failures: unknown[] = [];
+  const { tell, alreadyTold } = errorTeller();
   const named = new Map<string, ClientDeps>();
   let said = false;
   const { promise: saidNotFound, resolve } = Promise.withResolvers<undefined>();
@@ -1011,6 +1064,7 @@ const renderPayload = (
           if (controller.signal.aborted) return undefined;
           failures.push(error);
           reportFailed('rendering', payload.pathname, error);
+          tell(error);
           return undefined;
         },
       },
@@ -1032,6 +1086,12 @@ const renderPayload = (
     stream,
     named,
     failures,
+    failedInHtml: (error) => {
+      // Server Component の失敗は、HTML の描画には digest の付いた写しで届く。
+      // 元のほうは、上の onError がもう知らせている
+      if (error instanceof Error && 'digest' in error) alreadyTold(error);
+      else tell(error);
+    },
     notFound: () => said,
     saidNotFound,
     abort: () => {

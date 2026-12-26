@@ -13,6 +13,7 @@ export {
   isNotFound,
   matchPath,
   notFound,
+  useConfirmLeave,
   useMatch,
   usePageView,
   usePathname,
@@ -32,10 +33,13 @@ export type {
 } from '@k8ordo/router';
 export { href } from '@k8ordo/framework-engine/links';
 export type {
+  ClientErrorHandler,
+  ImportedImage,
   LayoutProps,
   PageProps,
   Paths,
   RedirectTarget,
   RegisteredPageParams,
   RouteContext,
+  ServerErrorHandler,
 } from '@k8ordo/framework-engine/route-files';

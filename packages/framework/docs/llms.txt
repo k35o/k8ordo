@@ -10,11 +10,14 @@ Start with the [guide](GUIDE.md), then open the reference for the part you are w
 
 - [Guide](GUIDE.md): install, a quick start, the route files, the rules, what it does not own
 - [framework()](references/framework.md): the Vite plugin and its options, the two modes, what static mode refuses, `scriptHash`, `k8ordo generate`
-- [Routes](references/routes.md): the `src/routes/` grammar, `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`, `redirect.ts`, `route.ts`, titles, what the framework places, MDX, `.k8ordo/`
+- [Routes](references/routes.md): the `src/routes/` grammar, `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `src/document-error.tsx`, `src/on-error.client.ts`, `src/on-error.server.ts`, `not-found.tsx`, `redirect.ts`, `route.ts`, titles, what the framework places, MDX, `.k8ordo/`
 - [Links](references/links.md): `href`, the router's re-exported names, prefetching, `data-k8ordo-prefetch`
 - [Params](references/params.md): `params` declarations, `[locale]`, `paths.ts`, `Paths`, `fallback.tsx`
-- [Request](references/request.md): `guard.ts`, `cookies`, `requestHeaders`, `responseHeaders`, `redirect`, `waitUntil`, Server Actions
+- [Request](references/request.md): `guard.ts`, `cookies`, `requestHeaders`, `responseHeaders`, `redirect`, `waitUntil`, `cached`, Server Actions
 - [CSP](references/csp.md): the framework's policy, `csp`, `nonce`, an inline script before the first paint
 - [Environment](references/env.md): `src/env.ts`, `env`, `import.meta.env`
+- [Fonts](references/fonts.md): `src/fonts.ts`, `defineFonts`, `subset-font`, `fonts()` and `virtual:k8ordo/fonts.css` in a Storybook
+- [Images](references/images.md): `import photo from './photo.png?img'`, `ImportedImage`, `sizes`, `sharp`, `images()` in a Storybook
+- [Service worker](references/service-worker.md): `src/service-worker.ts`, `k8ordo-service-worker`, taking one away
 - [Deploy](references/deploy.md): static hosts, `node dist/server.js`, `serve`, the handler on another runtime, `vercel()`
 - [Testing](references/testing.md): calling the built handler, `serve`, `resetFramework`

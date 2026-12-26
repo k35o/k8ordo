@@ -261,6 +261,14 @@ export const PACKAGES: PackageEntry[] = [
               }),
           },
           {
+            path: '/:locale/router/leaving',
+            label: () =>
+              text({
+                ja: 'ページを離れる前の確認',
+                en: 'Asking before leaving',
+              }),
+          },
+          {
             path: '/:locale/router/page-views',
             label: () =>
               text({ ja: 'ページビューの計測', en: 'Page view tracking' }),
@@ -312,6 +320,18 @@ export const PACKAGES: PackageEntry[] = [
           {
             path: '/:locale/framework/env',
             label: () => text({ ja: '環境変数', en: 'Environment' }),
+          },
+          {
+            path: '/:locale/framework/fonts',
+            label: () => text({ ja: 'フォント', en: 'Fonts' }),
+          },
+          {
+            path: '/:locale/framework/images',
+            label: () => text({ ja: '画像', en: 'Images' }),
+          },
+          {
+            path: '/:locale/framework/service-worker',
+            label: () => text({ ja: 'Service Worker', en: 'Service worker' }),
           },
           {
             path: '/:locale/framework/csp',

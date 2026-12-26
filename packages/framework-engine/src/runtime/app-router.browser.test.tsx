@@ -446,6 +446,20 @@ describe("a Server Action's answer", () => {
     expect(reloadDocument).not.toHaveBeenCalled();
   });
 
+  it('rejects the call, saying the status, when what answered it is no payload', async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(new Response('request body too large', { status: 413 })),
+    );
+    const screen = await render(
+      <AppRouter arrived={documentPayload('first page')} />,
+    );
+
+    await expect(serverCallback()('action-id', [])).rejects.toThrow(
+      'framework: a Server Action was answered 413, with no payload',
+    );
+    expect(screen.container.textContent).toBe('first page');
+  });
+
   it('is not applied, and the document loaded again, when rendered for a client deployed since', async () => {
     answerWith({
       tree: 'after the action',

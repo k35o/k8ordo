@@ -20,6 +20,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 
+import { leaveToBrowser, startLeaving, staysOnPage } from './confirm-leave';
 import { isDetour } from './detour';
 import type { Detour } from './detour';
 import { leftAt, rememberLeftAt, restoreLeftAt } from './left-at';
@@ -382,6 +383,7 @@ export function useInterceptedNavigation<T>(
     };
     const onNavigate = (event: NavigateEvent): void => {
       steps.heard(event.destination.url);
+      startLeaving();
       // 読み直しを頼んだ文書は去るところ。そのあとの遷移は横取りせずブラウザに任せる。
       // 横取りすると読み直しが止まり、currentEntry が null の文書では遷移も AbortError になる
       if (steps.reloading()) return;
@@ -418,6 +420,7 @@ export function useInterceptedNavigation<T>(
       if (!routerIntercepts(event)) {
         if (keyless) onScreenEntry.current = '';
         else if (onScreenEntry.current === '') onScreenEntry.current = null;
+        leaveToBrowser(event);
         return;
       }
       const url = new URL(event.destination.url);
@@ -448,7 +451,11 @@ export function useInterceptedNavigation<T>(
         });
         return;
       }
-      if (!claim(url)) return;
+      if (!claim(url)) {
+        leaveToBrowser(event);
+        return;
+      }
+      if (!inPlace && staysOnPage(event)) return;
 
       const id = count.current++;
       latest.current = id;
