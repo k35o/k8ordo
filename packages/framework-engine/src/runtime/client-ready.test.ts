@@ -58,7 +58,7 @@ const counted = (
 const Nothing = (): null => null;
 
 // マイクロタスクを流し切ってから、終わったかを見る
-const hasSettled = async (promise: Promise<void>): Promise<boolean> => {
+const hasSettled = async (promise: Promise<unknown>): Promise<boolean> => {
   let settled = false;
   void promise.then(() => {
     settled = true;
@@ -95,6 +95,7 @@ describe('whenClientReady', () => {
       component.arrive();
 
       expect(await hasSettled(ready)).toBe(true);
+      await expect(ready).resolves.toBe(true);
     });
 
     it('waits for one in a prop other than children, in an array and in a plain object', async () => {
@@ -255,22 +256,24 @@ describe('whenClientReady', () => {
   });
 
   describe('異常系', () => {
-    it('settles when a client component fails to load', async () => {
+    it('settles when a client component fails to load, and says so', async () => {
       const component = later(Nothing);
       const ready = whenClientReady([createElement(component.lazy)], LEAVE);
 
       component.fail();
 
       expect(await hasSettled(ready)).toBe(true);
+      await expect(ready).resolves.toBe(false);
     });
 
-    it('settles when a row fails', async () => {
+    it('settles when a row fails, which is no client component failing to load', async () => {
       const row = later(createElement('p'));
       const ready = whenClientReady([row.lazy], WAIT);
 
       row.fail();
 
       expect(await hasSettled(ready)).toBe(true);
+      await expect(ready).resolves.toBe(true);
     });
   });
 

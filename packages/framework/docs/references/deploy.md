@@ -107,7 +107,11 @@ With Vite's `base` set to `/docs/`, routes are still written from the root, `hre
 
 ## A tab older than the deploy
 
-A page open from before a deploy keeps working: a navigation whose payload names another client script becomes a document load.
+A page open from before a deploy keeps working:
+
+- A navigation whose payload names another client script becomes a document load.
+- HTML from before the deploy, as a tab the browser restores has, may name a client component's script the host no longer serves. The document is loaded again before it hydrates, with the page still on screen, so no `error.tsx` or error boundary sees it. That happens once per deploy in a tab, and not while the browser is offline. If the script still does not load, the page hydrates and the component fails where it renders.
+- A navigation to a page whose client component does not load becomes a document load.
 
 ## Types
 

@@ -12,6 +12,7 @@ import { mount, renderedHere } from './mount';
 import type { HydrateOptions } from './mount';
 import { reportCaught } from './page-boundary';
 import type { Payload } from './payload';
+import { reloadOnce } from './reload-once';
 import { whenRevealed } from './revealed';
 
 connectAppRouter();
@@ -47,7 +48,13 @@ const start = async (): Promise<void> => {
   // still loading suspends where it renders, and the boundary above it
   // shows its fallback in place of the server's HTML as soon as a context
   // above the boundary changes.
-  await whenClientReady([payload.tree, payload.notFound], { rows: 'wait' });
+  const loaded = await whenClientReady([payload.tree, payload.notFound], {
+    rows: 'wait',
+  });
+  // Before hydrating, while the page is still the server's HTML: hydrated
+  // without them, it would lose what they render, and all of it where one is
+  // the layout's.
+  if (!loaded && reloadOnce(payload.client)) return;
 
   removeMarkedHead(document.head);
   // Present only when a form was posted without JavaScript. Hydration has to
