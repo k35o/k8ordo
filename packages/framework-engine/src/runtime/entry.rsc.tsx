@@ -26,6 +26,7 @@ import { onServerError } from 'virtual:k8ordo/on-error';
 import table from 'virtual:k8ordo/routes';
 
 import type { Mode } from '../host';
+import { actionBody } from './action-body';
 import { noticeCancel } from './cancel';
 import {
   defaultPolicy,
@@ -313,10 +314,11 @@ type TemporaryReferences = ReturnType<typeof createTemporaryReferenceSet>;
  */
 const runAction = async (
   request: Request,
+  body: Response,
   temporaryReferences: TemporaryReferences,
 ): Promise<ActionResult> => {
   try {
-    return await invokeAction(request, temporaryReferences);
+    return await invokeAction(request, body, temporaryReferences);
   } catch (error) {
     // A redirect is how an action ends, not how it fails.
     if (error instanceof Redirect) return { redirect: error.to };
@@ -326,6 +328,7 @@ const runAction = async (
 
 const invokeAction = async (
   request: Request,
+  body: Response,
   temporaryReferences: TemporaryReferences,
 ): Promise<ActionResult> => {
   const id = request.headers.get(ACTION_ID_HEADER);
@@ -334,15 +337,15 @@ const invokeAction = async (
       ...args: unknown[]
     ) => unknown;
     const contentType = request.headers.get('content-type') ?? '';
-    const body = contentType.startsWith('multipart/form-data')
-      ? await request.formData()
-      : await request.text();
-    const args = await decodeReply(body, {
+    const sent = contentType.startsWith('multipart/form-data')
+      ? await body.formData()
+      : await body.text();
+    const args = await decodeReply(sent, {
       temporaryReferences,
     });
     return { returnValue: await action(...args) };
   }
-  const formData = await request.formData();
+  const formData = await body.formData();
   // React's own type says the decoded action returns nothing; it returns
   // whatever the action returned, and `useActionState` needs that value.
   // It returns null for a form that carries no action at all — a POST from
@@ -501,16 +504,28 @@ const respond = async (request: Request): Promise<Response> => {
   const isAction = request.method === 'POST' && !disowned;
   const addressed = request.headers.get(ACTION_ID_HEADER) !== null;
   const temporaryReferences = createTemporaryReferenceSet();
+  const body = isAction
+    ? await actionBody(request, import.meta.env.K8ORDO_ACTION_BODY_LIMIT)
+    : undefined;
+  if (body === null) {
+    return new Response('request body too large', {
+      status: 413,
+      headers: { 'content-type': 'text/plain;charset=utf-8' },
+    });
+  }
   // An action answers the request as much as a guard does: it reads and
   // writes the cookies, and what it writes goes on the answer. It runs in the
   // context the declarations of the page it was posted to left, as the guards and
   // the render do — the text() it calls is in the locale that page's URL
   // names.
-  const action: ActionResult = isAction
-    ? await parsed.enter(() =>
-        inPhase('action', () => runAction(request, temporaryReferences)),
-      )
-    : {};
+  const action: ActionResult =
+    body === undefined
+      ? {}
+      : await parsed.enter(() =>
+          inPhase('action', () =>
+            runAction(request, body, temporaryReferences),
+          ),
+        );
   if (action.redirect !== undefined && !addressed) {
     // A form posted without JavaScript: the browser follows a 303 with a GET.
     return redirectResponse(action.redirect, 303);

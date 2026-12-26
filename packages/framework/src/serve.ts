@@ -232,6 +232,9 @@ const sendAnswer = async (
     headers['content-encoding'] = encoding;
     delete headers['content-length'];
   }
+  // 読み残した本文の後ろには、次の要求を続けられない。閉じると言わないと、
+  // 同じ接続を使い回した相手の次の要求が切られる
+  if (!incoming.complete) headers.connection = 'close';
   response.writeHead(result.status, headers);
   if (result.body === null) {
     response.end();

@@ -128,6 +128,14 @@ export default function FrameworkServerPage() {
             })}
           </Rich>
         </p>
+        <p>
+          <Rich>
+            {text({
+              ja: '本文が1MiBを超えるPOSTは、Server Actionが動く前に413になります。ファイルを受け取るフォームでは、`framework({ actionBodyLimit })`にバイト数を渡して上限を上げます。',
+              en: 'A POST whose body is over 1 MiB gets 413 before the Server Action runs. For a form that takes files, raise the limit by passing a number of bytes to `framework({ actionBodyLimit })`.',
+            })}
+          </Rich>
+        </p>
         <Caution>
           <p>
             <Rich>

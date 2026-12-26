@@ -69,6 +69,8 @@ interface ImportMetaEnv {
   /** The mode the application chose in `framework({ mode })`. */
   readonly K8ORDO_MODE: 'static' | 'server';
   readonly K8ORDO_HEADERS: Readonly<Record<string, string>>;
+  /** `framework({ actionBodyLimit })`, in bytes. */
+  readonly K8ORDO_ACTION_BODY_LIMIT: number;
   /** What `framework({ csp })` adds to the framework's policy. */
   readonly K8ORDO_CSP: Readonly<Record<string, readonly string[]>>;
 }

@@ -14,14 +14,15 @@ Returns the framework's plugins, React's Vite plugin and the RSC plugin among th
 
 ### Parameters
 
-| Name            | Type                     | Description                                                                                                         |
-| --------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| `mode`          | `'static' \| 'server'`   | Required. `'static'` builds every route into files; `'server'` renders per request.                                 |
-| `site`          | `string`                 | Static mode only, and required there. The origin the site is served from, like `https://example.com`, with no path. |
-| `reactCompiler` | `boolean`                | Compiles the client environments with React Compiler. Needs `oxc-transform-react` installed. Defaults to `false`.   |
-| `headers`       | `Record<string, string>` | One set of headers on every response, whatever answers it. Defaults to `{}`.                                        |
-| `csp`           | `ContentSecurityPolicy`  | Sources added to the framework's Content-Security-Policy. See [CSP](csp.md).                                        |
-| `deploy`        | `VercelDeploy`           | Where the build is also written for: `vercel()`. Its options must fit the mode. See [Deploy](deploy.md#vercel).     |
+| Name              | Type                     | Description                                                                                                                                       |
+| ----------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`            | `'static' \| 'server'`   | Required. `'static'` builds every route into files; `'server'` renders per request.                                                               |
+| `site`            | `string`                 | Static mode only, and required there. The origin the site is served from, like `https://example.com`, with no path.                               |
+| `reactCompiler`   | `boolean`                | Compiles the client environments with React Compiler. Needs `oxc-transform-react` installed. Defaults to `false`.                                 |
+| `headers`         | `Record<string, string>` | One set of headers on every response, whatever answers it. Defaults to `{}`.                                                                      |
+| `csp`             | `ContentSecurityPolicy`  | Sources added to the framework's Content-Security-Policy. See [CSP](csp.md).                                                                      |
+| `actionBodyLimit` | `number`                 | Server mode only. The bytes a Server Action's body may take, files included. Defaults to `1024 * 1024`. See [Request](request.md#server-actions). |
+| `deploy`          | `VercelDeploy`           | Where the build is also written for: `vercel()`. Its options must fit the mode. See [Deploy](deploy.md#vercel).                                   |
 
 ### Behavior
 
@@ -40,6 +41,7 @@ All are `TypeError`s thrown when the config loads:
 - `framework() takes no reactcompiler — under mode: 'static' it takes mode, reactCompiler, headers, csp, deploy, site`
 - `framework() under mode: 'static' needs site, the origin the site is served from, like 'https://example.com' — and got none`. The last part names what is wrong: `'<v>' is not a URL`, `'<v>' has a path, /blog — where under the origin the site sits is Vite's base`, a query, a fragment, a protocol other than `http:` or `https:`, or an `@`, which no origin has (the value is then not quoted).
 - `framework() under mode: 'server' takes no site — only mode: 'static' writes files for it to describe`
+- `framework() takes actionBodyLimit as a whole number of bytes, like 4 * 1024 * 1024, and got '4mb'`
 - `framework() takes headers as an object of names and values, sent with every response`, and refusals of a header name, an empty value, a control character, or a name given twice in two spellings.
 - `framework() cannot add the "csp" it was given to the page's Content-Security-Policy:`, followed by one line per problem.
 - `framework() under mode: 'static' takes no vercel() maxDuration — a static build deploys no function for it to configure`, the same for `regions`, and `framework() under mode: 'server' takes no vercel() beforeFiles — the handler answers every URL no file names`, the same for `beforeNotFound`. The type of `deploy` refuses these too.
