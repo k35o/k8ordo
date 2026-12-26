@@ -1066,6 +1066,14 @@ pnpm check         # check:write to auto-fix
   renders the stylesheet and the preloads
   beside every tree, not in the root layout, so an application's `<html>`
   is its own.
+- **An image is asked for where it is imported.** `?img` gives the
+  attributes of an `<img>`, not a component: an application's own component
+  decides `sizes`, `loading` and what is around it. The files are made in
+  Node as the module is loaded, never per request, so both modes and every
+  host serve them as assets. The three environments load the same module,
+  so one image is made once per plugin (`making`), and once per content
+  under `.k8ordo/images/`. Its type is `images.gen.d.ts`, the one generated
+  `.d.ts`: a wildcard module is declared only from a script.
 - **The application is told of a failure once, beside the log.**
   `virtual:k8ordo/on-error` hands the browser `src/on-error.client.ts` and
   `src/document-error.tsx`, and the RSC environment
@@ -1344,6 +1352,8 @@ src/
   runtime/fonts.ts           @k8ordo/framework/fonts: defineFonts, what it refuses, and a unicode-range read
   plugin/fonts.ts            fonts(): src/fonts.ts read, its cuts written to .k8ordo/fonts/, virtual:k8ordo/fonts.css and virtual:k8ordo/fonts
   plugin/cut-font.ts         one cut of a font, through subset-font
+  plugin/images.ts           images(): an import with ?img, converted and resized into .k8ordo/images/
+  plugin/replace-file.ts     a file written whole before it takes its name
   plugin/on-error.ts         virtual:k8ordo/on-error: src/on-error.{client,server}.ts and src/document-error.tsx, per environment
   plugin/document.ts         virtual:k8ordo/document: the concerns placed (src/color-scheme.ts, @k8ordo/ui), per environment
   runtime/document-head.ts   the head scripts placed, marked, and taken out before hydration
@@ -1438,6 +1448,9 @@ fixtures/
   fonts/src/                 a src/fonts.ts cutting a package's font in two,
                              which plugin/fonts.test.ts builds and serves
                              under vite dev
+  images/src/                a page and a client component importing one
+                             image with ?img, which plugin/images.test.ts
+                             builds and serves under vite dev
   on-error/src/              every place that throws as a request is answered (a
                              Server and a client component, a route.ts, a
                              guard, a Server Action, a waitUntil()), and an

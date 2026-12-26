@@ -33,6 +33,7 @@ pnpm add -D @k8ordo/framework @k8ordo/router vite typescript @types/react @types
 | `@k8ordo/ui`           | ^6.1.0            | optional | the `ToastProvider` the framework places around every page            |
 | `oxc-transform-react`  | ≥0.152.0 <0.157.0 | optional | `reactCompiler: true` (React Compiler)                                |
 | `@vercel/functions`    | ^3.0.0            | optional | `waitUntil()` on Vercel, under `deploy: vercel()`                     |
+| `sharp`                | ^0.35.0           | optional | images imported with `?img`, which it converts                        |
 | `subset-font`          | ^2.6.0            | optional | `src/fonts.ts`, whose fonts it cuts                                   |
 
 <!-- /peers -->

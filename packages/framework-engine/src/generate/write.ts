@@ -11,6 +11,7 @@ import type { Mode } from '../host';
 import { ENV_MODULE } from '../runtime/env-schema';
 import { ROUTE_METHODS } from '../runtime/route-files';
 import {
+  emitImagesDeclaration,
   emitRegisterModule,
   emitRoutesModule,
   LOCALES_MODULE,
@@ -328,6 +329,10 @@ export const generate = async (
   await writeIfChanged(
     path.join(options.outDir, 'register.gen.ts'),
     registerSource,
+  );
+  await writeIfChanged(
+    path.join(options.outDir, 'images.gen.d.ts'),
+    emitImagesDeclaration(),
   );
   await writeIfChanged(
     path.join(options.outDir, '.gitignore'),

@@ -58,6 +58,8 @@ catalog:
   react-dom: 19.3.1
   rsc-html-stream: 0.0.8
   server-only: 0.0.1
+  # @k8ordo/framework が ?img の画像を縮めるのに使う、任意の peer
+  sharp: 0.35.6
   shiki: 4.6.0
   # @k8ordo/framework が src/fonts.ts の書体を切り出すのに使う、任意の peer
   subset-font: 2.10.0

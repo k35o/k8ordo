@@ -29,6 +29,18 @@ import type { ComponentType, ReactNode } from 'react';
 // oxlint-disable-next-line typescript/consistent-type-definitions, typescript/no-empty-object-type -- augmentation needs a merge-open interface
 export interface Register {}
 
+/**
+ * What `import photo from './photo.png?img'` gives, for an `<img>` to take
+ * as its attributes beside `alt` and `sizes`.
+ */
+export type ImportedImage = {
+  readonly src: string;
+  /** `undefined` for an image too small to have a narrower copy. */
+  readonly srcSet: string | undefined;
+  readonly width: number;
+  readonly height: number;
+};
+
 type ClientErrorContext = {
   readonly componentStack: string | undefined;
   /** Whether React rendered again and the visitor saw no failure. */

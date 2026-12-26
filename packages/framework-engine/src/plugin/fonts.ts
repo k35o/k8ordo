@@ -1,6 +1,6 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { glob, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { glob, mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { runnerImport } from 'vite';
@@ -9,6 +9,7 @@ import type { Plugin } from 'vite';
 import { defineFonts, fontName, readRange } from '../runtime/fonts';
 import type { Font, FontCut } from '../runtime/fonts';
 import { cutFont } from './cut-font';
+import { replaceFile } from './replace-file';
 
 /** Where an application says what its fonts are, from its root. */
 export const FONTS_MODULE = 'src/fonts.ts';
@@ -116,19 +117,6 @@ const faceOf = (font: Font, { file, cut }: CutFile): string =>
     '}',
     '',
   ].join('\n');
-
-/**
- * dev と Storybook のように 2 つのプロセスが同じ書体を切り出すことがあるので、
- * 書きかけを配らせないよう、別の名前で書き終えてから置き換える。
- */
-const replaceFile = async (
-  file: string,
-  content: Buffer | string,
-): Promise<void> => {
-  const written = `${file}.${randomUUID()}.tmp`;
-  await writeFile(written, content);
-  await rename(written, file);
-};
 
 const readOr = async (file: string): Promise<string | null> =>
   existsSync(file) ? readFile(file, 'utf8') : null;

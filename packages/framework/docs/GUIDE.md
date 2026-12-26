@@ -105,6 +105,7 @@ A directory is a URL segment: `[name]` is a param, `[...name]` a rest param (ser
 - Static mode refuses Server Actions, `guard.ts`, `[...name]`, a page's `search` and `@k8ordo/framework/server`, each file named and the refusal ending `this application wants mode: 'server'`.
 - A page is a render, not an answer. It reads the request; a guard, a `route.ts` or a Server Action writes the response.
 - Read the server's environment from `env`, declared in `src/env.ts`. Never read `process.env`.
+- Import an image with `?img` and spread it on an `<img>` with `sizes`. Never write a `srcSet` by hand.
 - The Content-Security-Policy is the framework's. Add sources with `framework({ csp })`.
 
 ## What it does not own
@@ -128,5 +129,6 @@ A directory is a URL segment: `[name]` is a param, `[...name]` a rest param (ser
 - [CSP](references/csp.md): the framework's policy, `csp`, `nonce`, `scriptHash`
 - [Environment](references/env.md): `src/env.ts`, `env`, `import.meta.env`
 - [Fonts](references/fonts.md): `src/fonts.ts`, `defineFonts`, the fonts in a Storybook
+- [Images](references/images.md): `?img`, `sizes`, the images in a Storybook
 - [Deploy](references/deploy.md): static hosts, `serve`, `dist/server.js`, other runtimes, `vercel()`
 - [Testing](references/testing.md): testing a built handler, `serve`, `resetFramework`

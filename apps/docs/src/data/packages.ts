@@ -318,6 +318,10 @@ export const PACKAGES: PackageEntry[] = [
             label: () => text({ ja: 'フォント', en: 'Fonts' }),
           },
           {
+            path: '/:locale/framework/images',
+            label: () => text({ ja: '画像', en: 'Images' }),
+          },
+          {
             path: '/:locale/framework/csp',
             label: () => text({ ja: 'CSP', en: 'CSP' }),
           },

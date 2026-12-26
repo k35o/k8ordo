@@ -37,7 +37,7 @@ export type ServerOptions = EngineOptions & {
  */
 export type FrameworkOptions = StaticOptions | ServerOptions;
 
-export { fonts } from '@k8ordo/framework-engine';
+export { fonts, images } from '@k8ordo/framework-engine';
 export { scriptHash } from './documents';
 export type { ContentSecurityPolicy } from './documents';
 export type { StaticOptions } from './static';

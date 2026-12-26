@@ -191,6 +191,19 @@ describe('the static build', () => {
     expect(html).toContain('guide');
   });
 
+  it('writes the image a page imports with ?img, at each width its srcset names', () => {
+    const files = String(
+      /srcSet="(?<value>[^"]+)"/u.exec(read('guide', 'index.html'))?.groups
+        ?.value,
+    )
+      .split(', ')
+      .map((candidate) => candidate.split(' '));
+    expect(files.map(([, width]) => width)).toStrictEqual(['640w', '1000w']);
+    expect(
+      files.filter(([url = '']) => !existsSync(path.join(client, url))),
+    ).toStrictEqual([]);
+  });
+
   it('writes not-found.tsx as the file a host serves for an unknown URL', () => {
     expect(read('404.html')).toContain('not found');
   });
