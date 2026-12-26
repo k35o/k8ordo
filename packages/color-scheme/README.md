@@ -21,8 +21,8 @@ pnpm add @k8ordo/color-scheme @k8ordo/state @k8ordo/field
 
 | Package         | Version | Required | Needed for                                |
 | --------------- | ------- | -------- | ----------------------------------------- |
-| `@k8ordo/field` | ^6.1.0  | yes      | the declaration of the stored preference  |
-| `@k8ordo/state` | ^6.1.0  | yes      | where the preference lives (localStorage) |
+| `@k8ordo/field` | ^6.2.0  | yes      | the declaration of the stored preference  |
+| `@k8ordo/state` | ^6.2.0  | yes      | where the preference lives (localStorage) |
 | `react`         | ≥19.3.0 | yes      | the provider and the hook                 |
 | `typescript`    | ≥7.0.0  | optional | the shipped type declarations             |
 | `@types/react`  | ≥19.3.0 | optional | the shipped type declarations             |

@@ -50,6 +50,8 @@ On `?page=abc`, the state reads `page` as its default, `1`. The GET form built f
 
 A library outside the family that takes a [Standard Schema](https://standardschema.dev), such as the MCP TypeScript SDK, the AI SDK or Hono's validator, is handed `toStandardSchema(declaration)` from `@k8ordo/field/standard`.
 
+To check a JSON value in your own code, such as a request body, call `parse(declaration, value)` of the same entry. It returns the typed value or the refusals.
+
 ## Rules
 
 - Import `field` from `@k8ordo/field` alone. No other package exports one.
@@ -77,5 +79,5 @@ A library outside the family that takes a [Standard Schema](https://standardsche
 - [Choices and dates](references/choices-and-dates.md): `boolean`, `enum`, `date`, `time`, `datetime`
 - [Lists, objects and files](references/lists-and-objects.md): `list`, `object`, `record`, `union`, `either`, `unknown`, `nullable`, `optional`, `file`
 - [Reading](references/reading.md): `read`, `readText`, `salvage`, `write`, `explain` and the flags
-- [Standard Schema](references/standard-schema.md): `toStandardSchema`, and the JSON Schema of each kind
+- [Standard Schema](references/standard-schema.md): `parse`, `toStandardSchema`, and the JSON Schema of each kind
 - [Types](references/types.md): `Field`, `ValueOf`, `ValuesOf` and the data types

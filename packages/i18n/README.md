@@ -21,7 +21,7 @@ pnpm add @k8ordo/i18n @k8ordo/field
 
 | Package         | Version | Required | Needed for                                                  |
 | --------------- | ------- | -------- | ----------------------------------------------------------- |
-| `@k8ordo/field` | ^6.1.0  | yes      | the `[locale]` params declaration, `locales.params`         |
+| `@k8ordo/field` | ^6.2.0  | yes      | the `[locale]` params declaration, `locales.params`         |
 | `react`         | ≥19.3.0 | yes      | reading the current locale                                  |
 | `next`          | ≥16.3.0 | optional | `@k8ordo/i18n/next` (`next/root-params`, `next/navigation`) |
 | `@types/react`  | ≥19.3.0 | optional | the shipped type declarations                               |

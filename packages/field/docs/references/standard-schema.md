@@ -1,6 +1,64 @@
 # Standard Schema
 
-Handing a declaration to a library that takes any [Standard Schema](https://standardschema.dev): a tool's input for the MCP TypeScript SDK or the AI SDK, a validator of Hono. These exports come from `@k8ordo/field/standard`, which nothing else in the package loads.
+Checking a JSON value against a declaration, with `parse` in your own code, and with `toStandardSchema` in a library that takes any [Standard Schema](https://standardschema.dev): a tool's input for the MCP TypeScript SDK or the AI SDK, a validator of Hono. These exports come from `@k8ordo/field/standard`, which nothing else in the package loads.
+
+## `parse`
+
+```ts
+function parse<const F extends Field>(
+  field: F,
+  input: unknown,
+): Parsed<OutputOf<F>>;
+```
+
+Reads a value as JSON holds it — a request body, a response of another service — and returns either the value, typed, or why it was refused.
+
+### Parameters
+
+| Name    | Type      | Description               |
+| ------- | --------- | ------------------------- |
+| `field` | `Field`   | A declaration.            |
+| `input` | `unknown` | A value as JSON holds it. |
+
+### Returns
+
+```ts
+type Parsed<Value> =
+  | { success: true; value: Value }
+  | {
+      success: false;
+      issues: readonly {
+        message: string;
+        path: readonly (string | number)[];
+      }[];
+    };
+```
+
+### Behavior
+
+- It accepts and refuses exactly what the `validate` of [`toStandardSchema`](#tostandardschema) does, with the same value and the same issues, and answers without a promise.
+- It does not throw for a refused value. What a refusal becomes — a 400, `null`, an error of your own — is the caller's.
+- To show a fallback beside the refusal, or to tell refusals apart by `flag`, use [`read`](reading.md#read).
+
+### Errors
+
+`parse: default "" is refused as a JSON value (tooShort) (at "note")`, a `TypeError`, for a `default` its own declaration refuses in JSON, whatever the input. `(at …)` is there for one inside another kind.
+
+### Example
+
+```ts
+import { field } from '@k8ordo/field';
+import { parse } from '@k8ordo/field/standard';
+
+const order = field.object({
+  id: field.integer({ min: 1 }),
+  note: field.optional(field.string({ maxLength: 200 })),
+});
+
+const parsed = parse(order, await request.json());
+if (!parsed.success) return Response.json(parsed.issues, { status: 400 });
+await ship(parsed.value); // { id: number; note: string | undefined }
+```
 
 ## `toStandardSchema`
 
@@ -10,7 +68,7 @@ function toStandardSchema<const F extends Field>(
 ): StandardSchema<InputOf<F>, OutputOf<F>>;
 ```
 
-Wraps a declaration as a Standard Schema V1 that is also a Standard JSON Schema V1. The declaration stays the plain data it was.
+Wraps a declaration as a Standard Schema V1 that is also a Standard JSON Schema V1, to hand to a library. To check a value yourself, use [`parse`](#parse). The declaration stays the plain data it was.
 
 ### Parameters
 
@@ -156,8 +214,9 @@ A value the input schema refuses can be taken by `validate`:
 | Type                            | What it is                                                                              |
 | ------------------------------- | --------------------------------------------------------------------------------------- |
 | `StandardSchema<Input, Output>` | What `toStandardSchema` returns. It fits `StandardSchemaV1` and `StandardJSONSchemaV1`. |
+| `Parsed<Value>`                 | What `parse` returns.                                                                   |
 | `InputOf<F>`                    | What a caller writes for a declaration.                                                 |
 | `InputsOf<Fields>`              | `InputOf` over a record of declarations.                                                |
-| `OutputOf<F>`                   | What `validate` returns: `undefined` only where an `optional` stands.                   |
+| `OutputOf<F>`                   | What `parse` and `validate` return: `undefined` only where an `optional` stands.        |
 
 [`ValueOf`](types.md#valueof-and-valuesof) is the value a form, a state or a route param gives, where a control left empty reads as `undefined`. A type annotation such as `Field<number, NumberData>` drops the mark of a `default`, and `InputOf` then asks for the key.
