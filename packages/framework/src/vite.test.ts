@@ -46,9 +46,30 @@ describe('framework', () => {
       framework({ mode: 'server', reactcompiler: true, paths: [] }),
     ).toThrow(
       new TypeError(
-        "framework() takes no reactcompiler, paths — under mode: 'server' it takes mode, reactCompiler, headers, csp, deploy",
+        "framework() takes no reactcompiler, paths — under mode: 'server' it takes mode, reactCompiler, headers, csp, deploy, actionBodyLimit",
       ),
     );
+  });
+
+  it('refuses an actionBodyLimit that is no number of bytes, and one under a static build, which runs no Server Action', () => {
+    for (const actionBodyLimit of [0, 1.5, '4mb']) {
+      expect(() =>
+        framework({
+          mode: 'server',
+          actionBodyLimit: actionBodyLimit as number,
+        }),
+      ).toThrow(
+        /^framework\(\) takes actionBodyLimit as a whole number of bytes/u,
+      );
+    }
+    expect(() =>
+      framework({
+        mode: 'static',
+        site: 'https://example.test',
+        // @ts-expect-error a static build runs no Server Action
+        actionBodyLimit: 1024,
+      }),
+    ).toThrow(/^framework\(\) takes no actionBodyLimit/u);
   });
 
   it('takes every key its options types declare, so no option the type accepts is refused when the config loads', () => {

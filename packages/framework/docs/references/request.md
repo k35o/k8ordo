@@ -145,6 +145,8 @@ export async function createTalk(formData: FormData) {
 ```
 
 - A `POST` whose `Origin` is not the request URL's host gets `403 cross-origin action` before anything runs. A proxy in front must pass the public host.
+- A body longer than `framework({ actionBodyLimit })`, a mebibyte unless set, is answered `413 request body too large` before the action runs, and is not read past the limit. Raise it for a form that takes files, below what the host itself accepts. A `route.ts` reads its own body, and limits it itself.
+- What answers an action other than a page — the `403` and `413` above, a guard's `Response` — rejects the call in the browser: `framework: a Server Action was answered 413, with no payload`.
 - An action runs in the posted page's context: its params declarations, and the locale `[locale]` accepted.
 - An action uses the same request API as a guard. Calling it renders the page again, and both come back in one round trip.
 - Without JavaScript the form posts as a document, and the page is rendered again, or `303` after `redirect()`. `useActionState` keeps its state either way.

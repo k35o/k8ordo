@@ -41,6 +41,8 @@ export type EngineHost = {
   readonly mode: Mode;
   /** Absolute path of the directory holding `entry.{rsc,ssr,browser}.mjs`. */
   readonly runtimeDir: string;
+  /** The bytes a Server Action's body may take. A mebibyte unless told. */
+  readonly actionBodyLimit?: number | undefined;
 };
 
 /**
@@ -275,6 +277,9 @@ export const engine = (
           'import.meta.env.K8ORDO_MODE': JSON.stringify(host.mode),
           'import.meta.env.K8ORDO_HEADERS': JSON.stringify(
             options.headers ?? {},
+          ),
+          'import.meta.env.K8ORDO_ACTION_BODY_LIMIT': String(
+            host.actionBodyLimit ?? 1024 * 1024,
           ),
           'import.meta.env.K8ORDO_CSP': JSON.stringify(options.csp ?? {}),
           ...publicVariables.define,
