@@ -1042,6 +1042,19 @@ pnpm check         # check:write to auto-fix
   refused param. The root's `onCaughtError` (`reportCaught`) reports what
   React would, except a `notFound()` `PageBoundary` sends back, so an error
   monitor reading the console does not count every 404 a link reached.
+- **The application is told of a failure once, beside the log.**
+  `virtual:k8ordo/on-error` hands the browser `src/on-error.client.ts` and
+  `src/document-error.tsx`, and the RSC environment
+  `src/on-error.server.ts`: files found by name, not options, because the
+  config is evaluated in neither place. React calls the root for every
+  boundary that passes an error on, so `rootErrorOptions` remembers what it
+  told. On the server one failure is met twice — by the RSC render, and by
+  the HTML render as the copy that carries a `digest` — so the copy is
+  marked as told (`failedInHtml`). `errorTeller` takes the request's scope as
+  the work starts: a stream is read in its reader's context, which is in no
+  request. What a handler throws is logged and never handed back to it.
+  `document-error.tsx` is in the browser's entry, so it needs no chunk a
+  deploy may have removed, and stands outside every provider placed.
 - **A document's page is in place in its HTML.** `watchPage` renders
   `PageShown` behind what the page returned, in the page's own row of the
   payload (a navigation's payload too, so its tree has the document's
@@ -1292,6 +1305,8 @@ src/
   runtime/client-reference.ts  whether a component is a client reference, by React's own mark
   runtime/page-watch.ts      a page called as the render calls it, its answer watched
   runtime/page-boundary.tsx  a navigation's late notFound() → a document load; anything else on to error.tsx
+  runtime/client-errors.ts   what the root does with an error, by how React met it, and the application told once
+  runtime/document-boundary.tsx  around the root layout and the providers: src/document-error.tsx in place of the document
   runtime/fallback-boundary.tsx  around a fallback.tsx: the URL read in the browser, its notFound() shown in place
   runtime/says-not-found.ts  whether a caught error is notFound(), thrown or as its digest
   runtime/shell.ts           whether a matched request is a shell, and the params it fills
@@ -1301,6 +1316,7 @@ src/
   runtime/env-store.ts       settleEnv, run as the handler loads, and what env reads
   runtime/env.ts             @k8ordo/framework/env: env, Register, Env
   runtime/testing.ts         @k8ordo/framework/testing: resetFramework, the hydrating pathname and the env sources forgotten
+  plugin/on-error.ts         virtual:k8ordo/on-error: src/on-error.{client,server}.ts and src/document-error.tsx, per environment
   plugin/document.ts         virtual:k8ordo/document: the concerns placed (src/color-scheme.ts, @k8ordo/ui), per environment
   runtime/document-head.ts   the head scripts placed, marked, and taken out before hydration
   plugin/env.ts              publicEnv (the client declaration's defines), the environment handed to vite dev and a static build, virtual:k8ordo/env, the import refusal
@@ -1391,6 +1407,15 @@ fixtures/
                              it answered with, and a page calling it as it
                              renders, which runtime/wait-until.test.ts
                              builds and calls with and without a host
+  on-error/src/              every place that throws as a request is answered (a
+                             Server and a client component, a route.ts, a
+                             guard, a Server Action, a waitUntil()), and an
+                             on-error.server.ts keeping what it is told,
+                             which runtime/on-error.test.ts builds and calls
+  document-error/src/        a root layout whose header throws in the browser
+                             under a document-error.tsx that imports CSS,
+                             which runtime/document-error.test.ts opens in
+                             each engine
   head-scripts/src/routes/   a layout writing an inline script in <head> and
                              importing CSS, which runtime/head-scripts.test.ts
                              opens in each engine with the CSS held back

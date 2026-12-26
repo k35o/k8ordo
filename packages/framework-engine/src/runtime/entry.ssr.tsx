@@ -82,6 +82,7 @@ export async function renderHtml(
     carriesFormState,
     named = [],
     linked,
+    failed,
   }: {
     /**
      * The request's: every script written here carries it. What else does,
@@ -107,6 +108,8 @@ export async function renderHtml(
      * payload links, as the walk meets it: every one before the HTML is read.
      */
     readonly linked?: (href: string) => void;
+    /** Under mode: 'server', handed what a component threw in this render. */
+    readonly failed?: (error: unknown) => void;
   },
 ): Promise<ReadableStream> {
   const [forRender, forHydration] = rscStream.tee();
@@ -184,7 +187,9 @@ export async function renderHtml(
       // A visitor who left cancels the render, which then reports whatever it
       // was still rendering as failed. That is not a failure.
       onError: (error: unknown) => {
-        if (!readerLeft) console.error(error);
+        if (readerLeft) return;
+        console.error(error);
+        failed?.(error);
       },
     },
   );

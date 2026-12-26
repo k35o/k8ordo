@@ -32,10 +32,12 @@ export type {
 } from '@k8ordo/router';
 export { href } from '@k8ordo/framework-engine/links';
 export type {
+  ClientErrorHandler,
   LayoutProps,
   PageProps,
   Paths,
   RedirectTarget,
   RegisteredPageParams,
   RouteContext,
+  ServerErrorHandler,
 } from '@k8ordo/framework-engine/route-files';

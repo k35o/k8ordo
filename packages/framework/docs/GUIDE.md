@@ -85,6 +85,14 @@ With `mode: 'server'` and no `site`, `node dist/server.js` renders any id per re
 | `fallback.tsx`  | values of a parameter the build did not write                 | static                      |
 | `guard.ts`      | runs before whatever answers below it                         | server                      |
 
+Outside `src/routes/`, the framework also finds these by name:
+
+| File                     | Does                                                              | Modes  |
+| ------------------------ | ----------------------------------------------------------------- | ------ |
+| `src/document-error.tsx` | shown in place of the document when the root layout itself throws | both   |
+| `src/on-error.client.ts` | called with what a component throws as it renders in the browser  | both   |
+| `src/on-error.server.ts` | called with what throws as a request is answered                  | server |
+
 A directory is a URL segment: `[name]` is a param, `[...name]` a rest param (server mode only), and `(name)` a group that adds no segment.
 
 ## Rules

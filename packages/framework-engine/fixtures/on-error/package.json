@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Everything that can throw as a request is answered, which runtime/on-error.test.ts tells src/on-error.server.ts of.",
+  "type": "module"
+}

@@ -22,6 +22,7 @@ import { envProblem } from 'virtual:k8ordo/env';
 // locale の集合は評価されたときに自分を登録する。下の表が読み込むレイアウト
 // より先に評価させないと、集合を import しないルートの文言が集合を知らない
 import 'virtual:k8ordo/locales';
+import { onServerError } from 'virtual:k8ordo/on-error';
 import table from 'virtual:k8ordo/routes';
 
 import type { Mode } from '../host';
@@ -60,8 +61,10 @@ import { renderMatch, renderNotFound } from './render';
 import {
   answer,
   currentCookies,
+  errorTeller,
   inPhase,
   nonce,
+  tellErrorsTo,
   withRequest,
 } from './request-scope';
 import type { HandlerContext } from './request-scope';
@@ -89,6 +92,8 @@ type ActionResult = {
   /** Where the action sent the visitor instead of returning. */
   redirect?: string;
 };
+
+tellErrorsTo(onServerError);
 
 const redirectFor = resolveRedirects(redirects);
 
@@ -422,7 +427,10 @@ export default function handler(
                 reportFailed('answering', new URL(request.url).pathname, error);
                 return renderFailed(error);
               })
-            : respond(request)),
+            : respond(request).catch((error: unknown) => {
+                errorTeller().tell(error);
+                throw error;
+              })),
         ),
       ),
     host,
@@ -865,6 +873,7 @@ const answerHtml = async (
         nonce: nonce(),
         showsPage,
         carriesFormState,
+        failed: rendered.failedInHtml,
       }),
     );
     return new Response(html, {
@@ -971,6 +980,7 @@ type Rendered = {
   readonly named: ReadonlyMap<string, ClientDeps>;
   /** What threw while rendering — notFound() aside, which is an answer. */
   readonly failures: readonly unknown[];
+  readonly failedInHtml: (error: unknown) => void;
   /** Whether a component said notFound() yet. */
   readonly notFound: () => boolean;
   /** Settles when one does. */
@@ -986,6 +996,7 @@ const renderPayload = (
   temporaryReferences: TemporaryReferences,
 ): Rendered => {
   const failures: unknown[] = [];
+  const { tell, alreadyTold } = errorTeller();
   const named = new Map<string, ClientDeps>();
   let said = false;
   const { promise: saidNotFound, resolve } = Promise.withResolvers<undefined>();
@@ -1011,6 +1022,7 @@ const renderPayload = (
           if (controller.signal.aborted) return undefined;
           failures.push(error);
           reportFailed('rendering', payload.pathname, error);
+          tell(error);
           return undefined;
         },
       },
@@ -1032,6 +1044,12 @@ const renderPayload = (
     stream,
     named,
     failures,
+    failedInHtml: (error) => {
+      // Server Component の失敗は、HTML の描画には digest の付いた写しで届く。
+      // 元のほうは、上の onError がもう知らせている
+      if (error instanceof Error && 'digest' in error) alreadyTold(error);
+      else tell(error);
+    },
     notFound: () => said,
     saidNotFound,
     abort: () => {

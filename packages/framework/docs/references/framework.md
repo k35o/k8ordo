@@ -73,6 +73,7 @@ Each refusal starts with `framework:`, and all but the last end with `this appli
 - `framework: static build cannot write a [...name] directory — it answers a pathname of any depth, which only a request names, and these are:`
 - `framework: static build cannot hand a page the search — a file is the same for every search, and these pages export search:`
 - `framework: static build writes a route.ts as the file its GET answers, and a file cannot answer another method — these export one:`
+- `framework: src/on-error.server.ts is told of what fails as a request is answered, and a static build answers none, so nothing would ever call it`
 - `framework: static build reads a route.ts's methods and a page's search by name, and export * names none of them — these re-export another module whole:`, which ends with `name what they export, as export { GET } from '../../lib/feed' does`
 
 `import type` from `@k8ordo/framework/server` is erased and passes. A dependency whose `dependencies` or `peerDependencies` list `@k8ordo/framework` is compiled with the application, so its import is named the same way, under `node_modules/`. A dependency imported only by one that does not list it is loaded by Node with a copy of `@k8ordo/framework/server` of its own: the build does not name it, and its `cookies()`, `requestHeaders()`, `responseHeaders()` and `nonce()` fail as if called outside a request. A page or a `404.html` that throws as it renders stops the build: `framework: static build could not render /products/2 — see the error above`.

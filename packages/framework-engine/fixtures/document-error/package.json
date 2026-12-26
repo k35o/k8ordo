@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "A root layout that fails in the browser, which runtime/document-error.test.ts opens to see src/document-error.tsx in its place.",
+  "type": "module"
+}
