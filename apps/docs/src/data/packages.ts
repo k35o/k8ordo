@@ -261,6 +261,14 @@ export const PACKAGES: PackageEntry[] = [
               }),
           },
           {
+            path: '/:locale/router/leaving',
+            label: () =>
+              text({
+                ja: 'ページを離れる前の確認',
+                en: 'Asking before leaving',
+              }),
+          },
+          {
             path: '/:locale/router/page-views',
             label: () =>
               text({ ja: 'ページビューの計測', en: 'Page view tracking' }),
