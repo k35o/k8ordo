@@ -70,6 +70,7 @@ On `/products/42`, `id` is `'42'`. Clicking the link changes the page without lo
 | Whether a pattern is on screen | `useMatch`                          |
 | Where a page change is going   | `usePendingPathname`                |
 | A page change from code        | `navigation.navigate(href(…))`      |
+| Asking before a page is left   | `useConfirmLeave`                   |
 | Each page the visitor is shown | `usePageView`                       |
 
 ## Rules
@@ -101,6 +102,7 @@ On `/products/42`, `id` is `'42'`. Clicking the link changes the page without lo
 - [Links](references/links.md): `href`, `bindParams`, `withBase`
 - [Location](references/location.md): `usePathname`, `useMatch`, `matchPath`, `usePendingPathname`
 - [Navigation](references/navigation.md): which navigations change the page, `finished`, scroll, focus, back and forward, transition types
+- [Leaving a page](references/leaving.md): `useConfirmLeave`
 - [Page views](references/page-views.md): `usePageView`
 - [Types](references/types.md): `Register`, the pattern and params types
 - [Host](references/host.md): `@k8ordo/router/host`, `useInterceptedNavigation`, `redirectTo`, `loadDocument` and `HostProvider`, for building a host of your own

@@ -13,6 +13,7 @@ export {
   isNotFound,
   matchPath,
   notFound,
+  useConfirmLeave,
   useMatch,
   usePageView,
   usePathname,

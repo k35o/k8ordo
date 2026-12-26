@@ -933,5 +933,78 @@ describe.each(browserTypes)(
       await heading('host.html');
       expect(await scrollY()).toBe(left);
     }, 30_000);
+
+    // 答えるまでページのスクリプトは止まるので、聞かれたらその場で答える
+    const answerDialogs = (answer: 'leave' | 'stay'): string[] => {
+      const asked: string[] = [];
+      page.on('dialog', (dialog) => {
+        asked.push(
+          dialog.type() === 'beforeunload' ? 'beforeunload' : dialog.message(),
+        );
+        void (answer === 'leave' ? dialog.accept() : dialog.dismiss());
+      });
+      return asked;
+    };
+
+    const writeDraft = async (): Promise<void> => {
+      await open('/about');
+      await navigate('/draft');
+      await heading('draft');
+      // fill は値を差し込むだけで、キーを押さない。ブラウザが閉じるときに聞くのは、
+      // 訪問者が操作したページだけ
+      await page.getByLabel('draft').pressSequentially('unsaved');
+    };
+
+    it('keeps the page and its URL when the visitor goes back and answers that they stay', async () => {
+      const asked = answerDialogs('stay');
+      await writeDraft();
+
+      await commit('back').catch(() => undefined);
+
+      expect(asked).toStrictEqual(['Leave the draft?']);
+      expect(new URL(page.url()).pathname).toBe('/draft');
+      await expect
+        .poll(() => page.getByLabel('draft').inputValue())
+        .toBe('unsaved');
+    }, 30_000);
+
+    it('goes back when the visitor answers that they leave', async () => {
+      const asked = answerDialogs('leave');
+      await writeDraft();
+
+      await commit('back');
+
+      await heading('about');
+      expect(asked).toStrictEqual(['Leave the draft?']);
+    }, 30_000);
+
+    it('has the browser ask when the visitor closes a page with something to lose', async () => {
+      // browser.newPage() のページは、runBeforeUnload を渡してもコンテキストごと閉じ、
+      // beforeunload を起こさない
+      await page.close();
+      const context = await browser.newContext();
+      page = await context.newPage();
+      const asked = answerDialogs('leave');
+      await writeDraft();
+
+      const closed = page.waitForEvent('close');
+      await page.close({ runBeforeUnload: true });
+      await closed;
+
+      expect(asked).toStrictEqual(['beforeunload']);
+      await context.close();
+    }, 30_000);
+
+    it('loads a document the code asks for without the browser asking', async () => {
+      const asked = answerDialogs('stay');
+      await writeDraft();
+
+      await page.evaluate((url) => {
+        location.assign(url);
+      }, outsideOrigin);
+
+      await heading('outside');
+      expect(asked).toStrictEqual([]);
+    }, 30_000);
   },
 );

@@ -14,6 +14,7 @@ Start with the [guide](GUIDE.md), then open the reference for the part you are w
 - [Links](references/links.md): `href`, `bindParams`, `withBase`
 - [Location](references/location.md): `usePathname`, `useMatch`, `matchPath`, `usePendingPathname`
 - [Navigation](references/navigation.md): what is intercepted, page and state changes, `finished`, scroll, focus, transition types
+- [Leaving a page](references/leaving.md): `useConfirmLeave`
 - [Page views](references/page-views.md): `usePageView`, `PageView`
 - [Types](references/types.md): `Register`, pattern and params types
 - [Host](references/host.md): `@k8ordo/router/host`, `useInterceptedNavigation`, `redirectTo`, `loadDocument`, `HostProvider`, `useNavigationGeneration`, `BrowserPathname`

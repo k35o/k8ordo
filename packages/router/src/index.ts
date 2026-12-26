@@ -1,6 +1,7 @@
 export { withBase } from '@k8ordo/contracts';
 
 export type { ErrorComponent, ErrorProps } from './boundary';
+export { useConfirmLeave } from './confirm-leave';
 export { defineRoutes } from './define-routes';
 export type {
   Match,
