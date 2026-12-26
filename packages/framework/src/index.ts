@@ -33,6 +33,7 @@ export type {
 export { href } from '@k8ordo/framework-engine/links';
 export type {
   ClientErrorHandler,
+  ImportedImage,
   LayoutProps,
   PageProps,
   Paths,

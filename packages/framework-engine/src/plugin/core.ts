@@ -32,6 +32,8 @@ import {
   publicEnv,
   publishEnvSource,
 } from './env';
+import { fonts } from './fonts';
+import { images } from './images';
 import { mdxCss } from './mdx-css';
 import { ON_ERROR_MODULES, onErrorModuleSource } from './on-error';
 import { sharedDir } from './shared-dir';
@@ -583,6 +585,8 @@ export const engine = (
   return [
     react({ compiler: options.reactCompiler === true }),
     mdxCss(),
+    fonts(),
+    images(),
     rsc(),
     plugin,
   ];

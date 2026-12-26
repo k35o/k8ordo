@@ -5,57 +5,7 @@
 @import '@k8ordo/ui/styles.css';
 
 /*
- * フォントは自前で配る。外部への <link> を置くと、HTML を書き換える経路
- * （Cloudflare Fonts など）が <head> を差し替えてしまい、document 全体を
- * hydrate するこの構成では hydration mismatch になる。書き換える材料を
- * 持たなければ起きない。
- *
- * npm で配られているものは 1 つの書体が 100 を超えるファイルに分かれていて、
- * 1 つ届くたびにブラウザがページ全体を組み直す。そこで、サイトに出る字だけを
- * scripts/generate-fonts.ts で切り出して読む。英数字と日本語の unicode-range を
- * 重ねると、英数字だけのページも日本語のファイルを読む。
- */
-@font-face {
-  font-family: 'M PLUS 2';
-  font-weight: 700;
-  font-display: swap;
-  src: url('./fonts/generated/m-plus-2-latin.woff2') format('woff2');
-  unicode-range: U+0-2FFF;
-}
-
-@font-face {
-  font-family: 'M PLUS 2';
-  font-weight: 700;
-  font-display: swap;
-  src: url('./fonts/generated/m-plus-2-japanese.woff2') format('woff2');
-  unicode-range: U+3000-FFEF;
-}
-
-@font-face {
-  font-family: 'Noto Sans JP';
-  font-weight: 400 700;
-  font-display: swap;
-  src: url('./fonts/generated/noto-sans-jp-latin.woff2') format('woff2');
-  unicode-range: U+0-2FFF;
-}
-
-@font-face {
-  font-family: 'Noto Sans JP';
-  font-weight: 400 700;
-  font-display: swap;
-  src: url('./fonts/generated/noto-sans-jp-japanese.woff2') format('woff2');
-  unicode-range: U+3000-FFEF;
-}
-
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-weight: 400 700;
-  font-display: swap;
-  src: url('./fonts/generated/jetbrains-mono.woff2') format('woff2');
-}
-
-/*
- * フォントを読み込むのは利用側なので、そのトークンもここで定義する。
+ * フォントを読み込むのは利用側（src/fonts.ts）なので、そのトークンもここで定義する。
  * --font-family-code で OS の等幅の書体を Noto Sans JP より前に並べるのは、
  * JetBrains Mono が届くまで、幅の違う Noto Sans JP の英数字で描かせないため。
  * 届いたときに幅が変わると、まわりの行が動く。

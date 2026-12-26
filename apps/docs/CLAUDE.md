@@ -238,17 +238,15 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   Mono, served by the site itself and cut down to the characters it shows.
   `src/styles/fonts/` holds the whole of the first two with their licences
   (from google/fonts; JetBrains Mono comes from its fontsource package), and
-  `scripts/site-fonts.ts` cuts from them the five files `globals.css` reads,
+  `src/fonts.ts` says how the framework cuts five files from them,
   Latin and Japanese apart so that an English page never reads Japanese.
-  `dev` and `build` write those files (`pnpm generate:fonts`) into
-  `src/styles/fonts/generated/`, git-ignored. The characters are the ones in
-  `src/`, in every package's shipped docs and in its `src/i18n/`; ASCII and
-  kana are always in, since a visitor may type them into a demo, and any
+  The characters are the ones in `src/`, in every package's shipped docs and
+  in its `src/i18n/`; ASCII and kana are always in, since a visitor may type them into a demo, and any
   other kanji typed there is drawn in the visitor's own font. What a page
   shows and no source spells, because `Intl` or the browser itself writes it,
   is listed in `NOT_WRITTEN`. A kanji new to the site is drawn in the OS's
-  font under a running `vp dev` until `pnpm generate:fonts` cuts the files
-  again. The root layout preloads the two Latin files and nothing else.
+  font under a running `vp dev` until it starts again. The two Latin files
+  are preloaded and nothing else.
 - **Root provider**: the framework places `ToastProvider` around the
   whole page, since the site depends on `@k8ordo/ui`; nothing here
   renders one. Component
@@ -288,14 +286,13 @@ src/
     ui/components/     # the catalog's interactive previews, <name>-previews.tsx
   data/                # PACKAGES (packages.ts), which packages ship docs (shipped-docs), the sidebars (components-nav, ai-nav)
   color-scheme.ts      # defineColorScheme — found by the framework, which places its script and provider
+  fonts.ts             # defineFonts — which characters the fonts are cut to; the framework cuts and places them
   i18n.ts              # defineLocales — the locale set (its Register is generated)
   links.ts             # SitePath, the patterns navigation data may name
   styles/              # globals.css (the CSS entry), page.module.css, pages/<path>.module.css, fonts/
   theme/               # state.ts (writing-mode defineLocalState) + its context, design-tokens.ts (/design.md)
 scripts/
   copy-reference-docs.ts  # the markdown twins, into public/ (git-ignored)
-  site-fonts.ts        # which characters the fonts are cut to, and how
-  generate-fonts.ts    # the cut fonts, into src/styles/fonts/generated/ (git-ignored)
 tests/
   build.test.ts        # builds the site and opens every page in each engine
   fonts.test.ts        # what the cut fonts hold

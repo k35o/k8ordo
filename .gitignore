@@ -16,9 +16,6 @@ storybook-static
 # Copied at build from each package's docs (apps/docs/scripts/copy-reference-docs.ts)
 apps/docs/public/**/docs/
 
-# Cut at build from the fonts next to it (apps/docs/scripts/generate-fonts.ts)
-apps/docs/src/styles/fonts/generated/
-
 # Testing
 coverage
 # vitest 5 のレポート出力先 (html レポータ / blob / attachments)

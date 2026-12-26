@@ -97,6 +97,7 @@ describe('the root entry', () => {
         name: 'ClientErrorHandler',
         from: '@k8ordo/framework-engine/route-files',
       },
+      { name: 'ImportedImage', from: '@k8ordo/framework-engine/route-files' },
       { name: 'LayoutProps', from: '@k8ordo/framework-engine/route-files' },
       { name: 'PageProps', from: '@k8ordo/framework-engine/route-files' },
       { name: 'Paths', from: '@k8ordo/framework-engine/route-files' },

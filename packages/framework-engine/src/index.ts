@@ -52,6 +52,8 @@ export {
 export { ROUTE_METHODS } from './runtime/route-files';
 export { engine } from './plugin/core';
 export type { EngineApi } from './plugin/core';
+export { fonts } from './plugin/fonts';
+export { images } from './plugin/images';
 export { sharedDir } from './plugin/shared-dir';
 export type { EngineOptions } from './host';
 export {

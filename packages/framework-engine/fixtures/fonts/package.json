@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "An application whose src/fonts.ts names its fonts, for plugin/fonts.test.ts.",
+  "type": "module"
+}

@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "A page and a client component importing one image with ?img, for plugin/images.test.ts.",
+  "type": "module"
+}

@@ -7,7 +7,7 @@ import type { Browser, BrowserContext, Page } from 'playwright';
 import { preview } from 'vite';
 import { beforeAll, describe, expect, it } from 'vite-plus/test';
 
-import { siteCharacters } from '../scripts/site-fonts.ts';
+import { siteCharacters } from './site-characters.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const client = path.join(root, 'dist', 'client');
@@ -232,14 +232,17 @@ describe.each(browserTypes)('the built site in $name', ({ type }) => {
     [
       '/ja/state',
       [
-        'jetbrains-mono',
-        'm-plus-2-japanese',
-        'm-plus-2-latin',
-        'noto-sans-jp-japanese',
-        'noto-sans-jp-latin',
+        'jetbrains-mono-400-700-0',
+        'm-plus-2-700-0',
+        'm-plus-2-700-1',
+        'noto-sans-jp-400-700-0',
+        'noto-sans-jp-400-700-1',
       ],
     ],
-    ['/en/state', ['jetbrains-mono', 'm-plus-2-latin', 'noto-sans-jp-latin']],
+    [
+      '/en/state',
+      ['jetbrains-mono-400-700-0', 'm-plus-2-700-0', 'noto-sans-jp-400-700-0'],
+    ],
   ])(
     'reads each font %s needs once, and no other',
     async (pathname, fonts) => {

@@ -228,6 +228,7 @@ An `.mdx` module's default export is a Server Component. CSS it imports reaches 
 The generated route table and type wiring, git-ignored. `vite dev`, `vite build` and `k8ordo generate` write it when it changes.
 
 - `routes.gen.ts` holds the table, and checks every route file against the types `@k8ordo/framework` exports for it, so a mistyped param is a type error there.
+- `images.gen.d.ts` types an import with [`?img`](images.md).
 - `register.gen.ts` augments the router's `Register` with the table and the params a link takes, the framework's own with the search a page reads, and `@k8ordo/i18n`'s and `@k8ordo/framework/env`'s when they apply.
 - `vite build` does not type-check. Run `tsc` to see a prop mismatch.
 - Without it, or with `tsconfig.json` not including it, every pattern is a type error that says `no route table is registered`.
