@@ -14,7 +14,12 @@ export {
   slotOf,
 } from './grammar/tree';
 export type { FallbackShape, PathsFile, RouteDir } from './grammar/tree';
-export { buildTable, declaredPatterns, ROUTES_DIR } from './generate/emit';
+export {
+  buildTable,
+  declaredPatterns,
+  LOCALES_MODULE,
+  ROUTES_DIR,
+} from './generate/emit';
 export type { DeclaredPattern } from './generate/emit';
 export {
   decodePathname,

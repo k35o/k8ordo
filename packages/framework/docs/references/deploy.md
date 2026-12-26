@@ -6,13 +6,23 @@ Where each mode's build runs.
 
 `vite build` writes `dist/client/`, which any static host serves.
 
-- Each page is `index.html` beside its `index.rsc` payload, plus `404.html` from the `not-found.tsx`, and `sitemap.xml` with every page at `site`'s origin.
+- Each page is `index.html` beside its `index.rsc` payload, plus `404.html` from the `not-found.tsx`, and [`sitemap.xml`](#the-sitemap).
 - `_redirects` is written when there are `fallback.tsx` shells. Netlify and Cloudflare read it. The application's own `public/_redirects` is kept inside it.
 - `_headers` is written when `headers` is declared: a `/*` rule, then the application's own `public/_headers`.
 - `client-files.json` lists each page's scripts and stylesheets, which a client navigation links ahead of the payload.
 - The build warns where Cloudflare would read `_redirects` wrongly or past its rule limits.
 - `vite preview` serves `dist/client/` as a static host would: a page's other spellings redirected to [its URL](#a-pages-url), the file, a directory's `index.html`, the first `200` rule of `_redirects`, then `404.html`.
 - Serve it from a host that sends HTML with a charset, or keep `<meta charSet="utf-8" />` first in `<head>`.
+
+### The sitemap
+
+`sitemap.xml` lists every page the build rendered, at `site`'s origin and under the `base`. It says what each page's own HTML says:
+
+- A page whose `<meta name="robots">` has `noindex` or `none` is left out.
+- A page's `<meta property="article:modified_time">` is its `<lastmod>`. A value that is not a date like `2026-01-31` or `2026-01-31T09:00:00Z` stops the build: `framework: sitemap.xml takes a page's last modification from its article:modified_time, a date like 2026-01-31 or 2026-01-31T09:00:00Z, and these say another: /blog/first ("Jan 31, 2026")`.
+- With `src/i18n.ts`, a page below a first `[locale]` directory names its URL in every locale that has it, by `hreflang`. The page needs no `<link rel="alternate">` for them.
+
+`redirect.ts`, `route.ts`, shells and `404.html` are not pages, so they are not listed. A `src/routes/sitemap.xml/route.ts` replaces the file with a list of your own. A server build writes no sitemap.
 
 ## A server build
 

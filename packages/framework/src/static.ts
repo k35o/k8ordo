@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { mkdir, readdir, writeFile, readFile } from 'node:fs/promises';
 import type { ServerResponse } from 'node:http';
 import path from 'node:path';
@@ -13,6 +14,7 @@ import {
   fallbackShapes,
   isPayloadPath,
   isServerActionModule,
+  LOCALES_MODULE,
   pagePathFor,
   pagesReadingSearch,
   NONCE_HEADER,
@@ -54,14 +56,17 @@ import {
   asFile,
   clientFiles,
   redirectPage,
+  isLastModified,
+  saidToSearch,
   sitemap,
   writtenOutsideScripts,
 } from './documents';
-import type { ContentSecurityPolicy } from './documents';
+import type { ContentSecurityPolicy, SaidToSearch } from './documents';
 import { formatHeaders } from './headers';
 import type { StaticVercelDeploy } from './options';
 import {
   answersOf,
+  localesOf,
   catchAllPath,
   catchAllRefusals,
   dirFor,
@@ -104,7 +109,7 @@ export type StaticOptions = EngineOptions & {
    * path. The build asks for every page and `route.ts` under it, so it is
    * the origin of the `request.url` a `route.ts` reads, and it writes
    * `sitemap.xml`, listing every page it rendered at its URL, Vite's `base`
-   * included. A `route.ts` that writes `sitemap.xml` is the application's
+   * included, but a page whose robots `<meta>` says `noindex`. A `route.ts` that writes `sitemap.xml` is the application's
    * own list, and the build leaves the file to it.
    */
   readonly site: string;
@@ -798,13 +803,6 @@ export const staticMode = (
           );
         }
         await writeClientFiles(clientDir, rendered);
-        const notPages = new Set(
-          rendered.flatMap((each) =>
-            each.kind === 'route' || each.kind === 'redirect'
-              ? [each.pathname]
-              : [],
-          ),
-        );
         // リダイレクトはペイロードを書く。ペイロードの無いのは route.ts のファイルだけ
         const payloadless = rendered.flatMap((each) =>
           each.kind === 'route' ? [each.pathname] : [],
@@ -812,12 +810,28 @@ export const staticMode = (
         // アプリが route.ts で書いた sitemap.xml は、そのサイトの一覧。上書きしない
         const listed = answers.get(SITEMAP_PATHNAME)?.kind !== 'route';
         if (listed) {
-          await writeSitemap(
-            clientDir,
-            origin,
-            plan.paths
-              .filter((pathname) => !notPages.has(pathname))
-              .map((pathname) => withBase(pathname, base)),
+          const pages = new Map(
+            rendered.flatMap((each) =>
+              each.kind === 'document' &&
+              each.page !== null &&
+              !each.page.said.noindex
+                ? [[each.page.pathname, each.page.said.modified] as const]
+                : [],
+            ),
+          );
+          const locales = existsSync(path.join(root, LOCALES_MODULE))
+            ? localesOf([...pages.keys()], answers)
+            : null;
+          await writeFile(
+            path.join(clientDir, SITEMAP_PATHNAME),
+            sitemap(
+              render.urlFor,
+              [...pages].map(([pathname, modified]) => ({
+                pathname,
+                modified,
+                alternates: locales?.get(pathname),
+              })),
+            ),
           );
         }
         const { deploy } = options;
@@ -1018,8 +1032,13 @@ type Rendered =
       readonly kind: 'document';
       /** `null` when the handler did not say. */
       readonly files: readonly string[] | null;
-      /** A page's payload, as a browser's URL spells its path. */
-      readonly payload: string | null;
+      /** `null` for `404.html` and a shell, which are at no URL of their own. */
+      readonly page: {
+        readonly pathname: string;
+        /** Its payload, as a browser's URL spells its path. */
+        readonly payload: string;
+        readonly said: SaidToSearch;
+      } | null;
     };
 
 const FAILURES = {
@@ -1041,6 +1060,8 @@ const FAILURES = {
       )
       .join('\n'),
   shellTaken: (names: readonly string[]) => names.join('\n'),
+  modified: (names: readonly string[]) =>
+    `sitemap.xml takes a page's last modification from its article:modified_time, a date like 2026-01-31 or 2026-01-31T09:00:00Z, and these say another: ${names.join(', ')}`,
 };
 
 const failed = (failure: Failure, name: string): Rendered => ({
@@ -1080,7 +1101,7 @@ const renderPage = async (
 ): Promise<Rendered> => {
   // URL はエスケープのまま頼み、ファイルの名前だけを復号する
   const dir = path.join(render.clientDir, dirFor(pathname));
-  const { status, notFound, files, payload } = await writeHtml(
+  const { status, notFound, files, payload, said } = await writeHtml(
     path.join(dir, 'index.html'),
     render,
     render.urlFor(pathname),
@@ -1102,12 +1123,19 @@ const renderPage = async (
   }
   // 200 の文書は、描いたペイロードを必ず持つ。持たないなら約束が破れているので、
   // index.rsc の無いページを黙って書かない
-  if (payload === null) return failed('render', pathname);
+  if (payload === null || said === null) return failed('render', pathname);
+  if (said.modified !== null && !isLastModified(said.modified)) {
+    return failed('modified', `${pathname} ("${said.modified}")`);
+  }
   await writeFile(path.join(dir, 'index.rsc'), Buffer.from(payload));
   return {
     kind: 'document',
     files,
-    payload: new URL(render.urlFor(payloadPathFor(pathname))).pathname,
+    page: {
+      pathname,
+      payload: new URL(render.urlFor(payloadPathFor(pathname))).pathname,
+      said,
+    },
   };
 };
 
@@ -1123,7 +1151,7 @@ const renderNotFound = async (
   );
   return status === 500
     ? failed('render', '404.html')
-    : { kind: 'document', files, payload: null };
+    : { kind: 'document', files, page: null };
 };
 
 const renderShell = async (
@@ -1160,7 +1188,7 @@ const renderShell = async (
   }
   if (answered.payload === null) return failed('render', shell.location);
   await writeFile(path.join(dir, 'index.rsc'), Buffer.from(answered.payload));
-  return { kind: 'document', files: answered.files, payload: null };
+  return { kind: 'document', files: answered.files, page: null };
 };
 
 /** The shells whose HTML outside its scripts holds the shell pathname. */
@@ -1196,24 +1224,13 @@ const writeClientFiles = async (
     JSON.stringify(
       clientFiles(
         new Map(
-          documents.flatMap(({ payload, files }) =>
-            payload === null || files === null ? [] : [[payload, files]],
+          documents.flatMap(({ page, files }) =>
+            page === null || files === null ? [] : [[page.payload, files]],
           ),
         ),
         documents.map(({ files }) => files ?? []),
       ),
     ),
-  );
-};
-
-const writeSitemap = async (
-  clientDir: string,
-  origin: string,
-  pathnames: readonly string[],
-): Promise<void> => {
-  await writeFile(
-    path.join(clientDir, 'sitemap.xml'),
-    sitemap(origin, pathnames),
   );
 };
 
@@ -1254,6 +1271,8 @@ type Written = {
    * `null` for what was not written as HTML, or whose handler did not say.
    */
   readonly files: readonly string[] | null;
+  /** What that HTML says to a search engine; `null` where none was written. */
+  readonly said: SaidToSearch | null;
   /** The payload that HTML was rendered from; `null` where no HTML was. */
   readonly payload: ArrayBuffer | null;
 };
@@ -1285,6 +1304,7 @@ const writeHtml = async (
     notFound,
     shell: answered,
     files: null,
+    said: null,
     payload: payloadOf(response) ?? null,
   };
   // A page that failed to render is not a page, and neither is a 404 anywhere
@@ -1313,11 +1333,13 @@ const writeHtml = async (
       `framework: ${url} answered HTML without saying the nonce it signed its scripts with`,
     );
   }
-  await writeFile(file, asFile(await response.text(), nonce, policy));
+  const html = await response.text();
+  await writeFile(file, asFile(html, nonce, policy));
   const named = response.headers.get(CLIENT_DEPS_HEADER);
   const linked = response.headers.get(SERVER_STYLESHEETS_HEADER);
   return {
     ...written,
+    said: saidToSearch(html),
     files:
       named === null
         ? null

@@ -652,6 +652,39 @@ export const answersOf = (
   );
 };
 
+const LOCALE_SEGMENT = /^\/:locale(?=\/|$)/u;
+
+/**
+ * Each page's pathname in every locale it is written in, by pathname then by
+ * locale — for the pages below `[locale]` that more than one locale has. The
+ * locale is the first segment, as `@k8ordo/i18n` puts it.
+ */
+export const localesOf = (
+  pathnames: readonly string[],
+  answers: ReadonlyMap<string, DeclaredPattern>,
+): Map<string, ReadonlyMap<string, string>> => {
+  const localized = pathnames.filter((pathname) =>
+    LOCALE_SEGMENT.test(answers.get(pathname)?.pattern ?? ''),
+  );
+  const segments = localized.map((pathname) => {
+    const [, locale = '', ...rest] = pathname.split('/');
+    return { pathname, locale, page: rest.join('/') };
+  });
+  return new Map(
+    Map.groupBy(segments, ({ page }) => page)
+      .values()
+      .filter((group) => group.length > 1)
+      .flatMap((group) => {
+        const byLocale = new Map(
+          group
+            .toSorted((a, b) => (a.locale < b.locale ? -1 : 1))
+            .map(({ locale, pathname }) => [locale, pathname]),
+        );
+        return group.map(({ pathname }) => [pathname, byLocale] as const);
+      }),
+  );
+};
+
 /**
  * Each route.ts the build cannot write as the file its GET answers, in one
  * message: at `/`, below which every file goes; where something else is
