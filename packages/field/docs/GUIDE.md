@@ -1,6 +1,6 @@
 # @k8ordo/field
 
-The vocabulary the `@k8ordo/*` packages declare a value in: its kind, its constraints, its default and the words a form shows. A declaration is written once with `field`, and every package that takes one reads it by the same rules, so a URL, a form and a route param agree on what `?page=abc` means.
+The vocabulary the `@k8ordo/*` packages declare a value in: its kind, its constraints, its default and the words a form shows. A declaration is written once with `field`, and every package that takes one reads it by the same rules, so a URL, a form and a route param agree on what `?page=abc` means. The same declaration validates JSON, as a [Standard Schema](https://standardschema.dev) too, and is what `@k8ordo/ui/catalog` declares its props in.
 
 ## Install
 

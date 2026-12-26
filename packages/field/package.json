@@ -1,7 +1,7 @@
 {
   "name": "@k8ordo/field",
   "version": "6.1.0",
-  "description": "A value declared once — its kind, its constraints, its default, and the words a form shows — as plain data that @k8ordo/state, @k8ordo/form and @k8ordo/framework each read for their own place.",
+  "description": "Declare a value once — its kind, its constraints, its default — as plain data. @k8ordo/state, @k8ordo/form and @k8ordo/framework read their values by it, @k8ordo/ui/catalog declares its props in it, and any JSON is validated against it, as a Standard Schema too.",
   "keywords": [
     "declaration",
     "form",
