@@ -1,8 +1,10 @@
 import { normalizePathname, withoutBase } from '@k8ordo/contracts';
+import type { ErrorComponent } from '@k8ordo/router';
 import { hydrateRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 
 import { AppRouter } from './app-router';
+import { DocumentBoundary } from './document-boundary';
 import { DocumentRoot } from './document-root';
 import type { DocumentProviders } from './document-root';
 import { hydrateAs } from './hydrating-pathname';
@@ -38,13 +40,21 @@ export const mount = (
   reread: Promise<Payload> | undefined,
   options?: HydrateOptions,
   providers?: DocumentProviders | null,
+  errorScreen: ErrorComponent | null = null,
 ): Root => {
   if (reread !== undefined) hydrateAs(payload.pathname);
-  return hydrateRoot(
-    container,
+  const root = (
     <DocumentRoot providers={providers}>
       <AppRouter arrived={payload} reread={reread} />
-    </DocumentRoot>,
+    </DocumentRoot>
+  );
+  return hydrateRoot(
+    container,
+    errorScreen === null ? (
+      root
+    ) : (
+      <DocumentBoundary screen={errorScreen}>{root}</DocumentBoundary>
+    ),
     options,
   );
 };

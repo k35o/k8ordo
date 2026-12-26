@@ -35,6 +35,16 @@ declare module 'virtual:k8ordo/env' {
   export const envProblem: string | null;
 }
 
+declare module 'virtual:k8ordo/on-error' {
+  import type { ErrorComponent } from '@k8ordo/router';
+
+  // oxlint-disable-next-line typescript/consistent-type-imports -- an ambient module cannot import a relative path (TS2439)
+  export const onClientError: import('./route-files').ClientErrorHandler | null;
+  // oxlint-disable-next-line typescript/consistent-type-imports -- an ambient module cannot import a relative path (TS2439)
+  export const onServerError: import('./route-files').ServerErrorHandler | null;
+  export const DocumentError: ErrorComponent | null;
+}
+
 declare module 'virtual:k8ordo/routes' {
   // oxlint-disable-next-line typescript/consistent-type-imports -- an ambient module cannot import a relative path (TS2439)
   const table: import('./route-files').RoutesModule;

@@ -4,13 +4,14 @@ import { DocumentProviders } from 'virtual:k8ordo/document';
 // locale の集合は評価されたときに自分を登録する。どの client コンポーネントも
 // import しないアプリでは、ブラウザの文言が集合を知らないまま読まれる
 import 'virtual:k8ordo/locales';
+import { DocumentError, onClientError } from 'virtual:k8ordo/on-error';
 
 import { connectAppRouter } from './browser-payloads';
+import { rootErrorOptions } from './client-errors';
 import { whenClientReady } from './client-ready';
 import { removeMarkedHead } from './document-head';
 import { mount, renderedHere } from './mount';
 import type { HydrateOptions } from './mount';
-import { reportCaught } from './page-boundary';
 import type { Payload } from './payload';
 import { reloadOnce } from './reload-once';
 import { whenRevealed } from './revealed';
@@ -66,9 +67,10 @@ const start = async (): Promise<void> => {
     reread,
     {
       formState: payload.formState as HydrateOptions['formState'],
-      onCaughtError: reportCaught,
+      ...rootErrorOptions(onClientError),
     },
     DocumentProviders,
+    DocumentError,
   );
 };
 

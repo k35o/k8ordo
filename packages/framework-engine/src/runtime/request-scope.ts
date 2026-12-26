@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 
 import { createCookies, parseCookies } from './cookies';
 import type { Cookies } from './cookies';
+import type { ServerErrorHandler } from './route-files';
 
 /**
  * What is running for the request: a `guard.ts`, a `route.ts`, a Server
@@ -39,6 +40,7 @@ type Scope = {
   readonly outgoing: Outgoing;
   /** What this answer's inline scripts are signed with. */
   readonly nonce: string;
+  readonly toldErrors: Set<unknown>;
 };
 
 const storage = new AsyncLocalStorage<Scope>();
@@ -107,9 +109,51 @@ export const withRequest = <T>(
       currentCookies: jar.current,
       outgoing: { headers: new ResponseHeaders(), cookies: jar.lines },
       nonce: freshNonce(),
+      toldErrors: new Set(),
     },
     fn,
   );
+};
+
+let onError: ServerErrorHandler | null = null;
+
+export const tellErrorsTo = (handler: ServerErrorHandler | null): void => {
+  onError = handler;
+};
+
+const tellIn = async (scope: Scope, error: unknown): Promise<void> => {
+  const { request, toldErrors } = scope;
+  if (onError === null || toldErrors.has(error)) return;
+  toldErrors.add(error);
+  const handler = onError;
+  try {
+    await storage.run(scope, () => handler(error, { request }));
+  } catch (failure) {
+    // 受け口の失敗を受け口に渡すと、いつまでも終わらない
+    console.error('k8ordo: src/on-error.server.ts failed', failure);
+  }
+};
+
+/**
+ * Tells the application of the errors of the request in progress. Taken as
+ * the work starts, not where it fails: a stream is read in the context of
+ * whoever reads it, which is in no request.
+ */
+export const errorTeller = (): {
+  readonly tell: (error: unknown) => void;
+  readonly alreadyTold: (error: unknown) => void;
+} => {
+  const scope = storage.getStore();
+  return {
+    tell: (error) => {
+      if (scope === undefined) return;
+      const telling = tellIn(scope, error);
+      scope.host.waitUntil?.(telling);
+    },
+    alreadyTold: (error) => {
+      scope?.toldErrors.add(error);
+    },
+  };
 };
 
 /**
@@ -306,6 +350,7 @@ export const waitUntil = (promise: Promise<unknown>): void => {
         new URL(request.url).pathname,
         error,
       );
+      return tellIn(scope, error);
     },
   );
   // ホストのメソッドのまま呼ぶ。Worker の ctx.waitUntil は ctx から外すと動かない
