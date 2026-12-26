@@ -102,7 +102,9 @@ describe('serviceWorker', () => {
   const cleanups: Array<() => Promise<void>> = [];
 
   afterEach(async () => {
-    for (const cleanup of cleanups.splice(0)) await cleanup();
+    // 後に足したものから片付ける。サーバーを閉じる前に消し始めると、消している
+    // フォルダーにキャッシュを書かれて rm が失敗する
+    for (const cleanup of cleanups.splice(0).toReversed()) await cleanup();
   });
 
   const app = async (
