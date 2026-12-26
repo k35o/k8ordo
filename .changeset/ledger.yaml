@@ -313,6 +313,19 @@
   intents:
     - field-either
     - field-types-exact-optional
+"@k8ordo/framework@6.1.0":
+  dir: packages/framework
+  intents:
+    - framework-action-body-limit
+    - framework-cached
+    - framework-fonts
+    - framework-images
+    - framework-missing-client-file
+    - framework-on-error
+    - framework-one-url
+    - framework-service-worker
+    - framework-sitemap-from-pages
+    - router-confirm-leave
 "@k8ordo/i18n@1.0.0":
   dir: packages/i18n
   intents:
@@ -481,6 +494,10 @@
   dir: packages/router
   intents:
     - router-without-precommit-handler
+"@k8ordo/router@6.1.0":
+  dir: packages/router
+  intents:
+    - router-confirm-leave
 "@k8ordo/state@0.2.0":
   dir: packages/state
   intents:
