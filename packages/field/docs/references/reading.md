@@ -47,7 +47,7 @@ A refusal of a `union`'s key carries an `enum` of the variants' names as its `fi
 - An `unknown` returns the input as it is, and only `undefined` is absent to it.
 - A list takes an array. A `null` item in it is `typeMismatch` at its index and is left out, unless the item is a `nullable` or an `unknown`. A scalar handed an array is `typeMismatch`.
 - An object takes a plain object and reads only its declared keys. Other keys are ignored. A record takes a plain object and reads every key, leaving out a value it refuses. A union reads the variant its key names, and an either the declaration of the value's JSON type.
-- `value` is typed `unknown`. [`toStandardSchema`](standard-schema.md) types it from the declaration, as `OutputOf`.
+- `value` is typed `unknown`. Where a refused value is of no use, [`parse`](standard-schema.md#parse) returns either the value, typed from the declaration, or the refusals.
 
 ### Example
 

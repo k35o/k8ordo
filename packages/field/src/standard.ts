@@ -410,26 +410,76 @@ const childrenOf = (field: FieldData): ReadonlyArray<[string, FieldData]> => {
 
 // field.* は default をフォームや URL と同じ寛容な読み方で確かめるので、JSON では
 // 断る default（minLength のある '' など）も宣言できている
-const refuseDefaults = (field: FieldData, path: readonly string[]): void => {
+const refuseDefaults = (
+  api: string,
+  field: FieldData,
+  path: readonly string[],
+): void => {
   if (field['~kind'] === 'optional' || field['~kind'] === 'nullable') {
-    refuseDefaults(field.inner, path);
+    refuseDefaults(api, field.inner, path);
     return;
   }
   if (field['~kind'] === 'either') {
-    for (const each of field.branches) refuseDefaults(each, path);
+    for (const each of field.branches) refuseDefaults(api, each, path);
     return;
   }
   if (hasDefault(field)) {
     const [issue] = read(field, field.default).issues;
     if (issue !== undefined) {
       throw new TypeError(
-        `toStandardSchema: default ${JSON.stringify(field.default)} is refused as a JSON value (${issue.flag})${placeOf(path)}`,
+        `${api}: default ${JSON.stringify(field.default)} is refused as a JSON value (${issue.flag})${placeOf(path)}`,
       );
     }
   }
   for (const [key, child] of childrenOf(field)) {
-    refuseDefaults(child, [...path, key]);
+    refuseDefaults(api, child, [...path, key]);
   }
+};
+
+/** What `parse` returns: the value, or why it was refused. */
+export type Parsed<Value> =
+  | { readonly success: true; readonly value: Value }
+  | {
+      readonly success: false;
+      readonly issues: ReadonlyArray<{
+        readonly message: string;
+        readonly path: ReadonlyArray<string | number>;
+      }>;
+    };
+
+const parsedBy = <F extends Field>(
+  field: F,
+  input: unknown,
+): Parsed<OutputOf<F>> => {
+  const { value, issues } = read(field, input);
+  return issues.length > 0
+    ? {
+        success: false,
+        issues: issues.map((issue) => ({
+          message: explain(issue),
+          path: issue.path,
+        })),
+      }
+    : { success: true, value: value as OutputOf<F> };
+};
+
+/**
+ * Reads a value as JSON holds it — a request body, a response of another
+ * service — and returns it typed when nothing was refused, else the refusals.
+ * It accepts what `toStandardSchema`'s `validate` does. It never throws for
+ * the value, only for a `default` the declaration refuses in JSON.
+ *
+ * @example
+ * const parsed = parse(order, await request.json());
+ * if (!parsed.success) return Response.json(parsed.issues, { status: 400 });
+ * ship(parsed.value);
+ */
+export const parse = <const F extends Field>(
+  field: F,
+  input: unknown,
+): Parsed<OutputOf<F>> => {
+  refuseDefaults('parse', field, []);
+  return parsedBy(field, input);
 };
 
 /**
@@ -441,7 +491,7 @@ const refuseDefaults = (field: FieldData, path: readonly string[]): void => {
 export const toStandardSchema = <const F extends Field>(
   field: F,
 ): StandardSchema<InputOf<F>, OutputOf<F>> => {
-  refuseDefaults(field, []);
+  refuseDefaults('toStandardSchema', field, []);
   const converter =
     (side: Side) =>
     ({ target }: { readonly target: string }): JsonSchema => {
@@ -461,15 +511,10 @@ export const toStandardSchema = <const F extends Field>(
       version: 1,
       vendor: '@k8ordo/field',
       validate: (input) => {
-        const { value, issues } = read(field, input);
-        return issues.length > 0
-          ? {
-              issues: issues.map((issue) => ({
-                message: explain(issue),
-                path: issue.path,
-              })),
-            }
-          : { value: value as OutputOf<F> };
+        const parsed = parsedBy(field, input);
+        return parsed.success
+          ? { value: parsed.value }
+          : { issues: parsed.issues };
       },
       jsonSchema: { input: converter('input'), output: converter('output') },
     },
