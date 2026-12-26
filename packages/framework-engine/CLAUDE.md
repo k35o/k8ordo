@@ -307,6 +307,13 @@ pnpm check         # check:write to auto-fix
   cookies and headers beside it kept, and `load` answers
   `redirectTo(payload.redirect)`, which the router follows before the URL
   commits. A static build writes that payload beside the redirect's page.
+- **A page has one URL.** The table matches `/about/` as `/about`, so the
+  handler redirects a read of the first to the second (`308`, the search
+  kept), as `href` spells it. It does so before the guards and whether or not
+  a route matched, since a static host redirects before it knows; a
+  `redirect.ts` still answers first, sparing a hop. A pathname with an empty
+  segment, a backslash or a control character is not redirected: a browser
+  reads `//evil.test` in a `Location` as another site.
 - **A server edit under `vite dev` reloads the payload, not the document.**
   The RSC plugin tells the browser `rsc:update` and leaves the rest to the
   framework: `app-router.tsx` loads the current URL's payload again, drops
@@ -1293,7 +1300,7 @@ src/
   runtime/search.ts          the page state a page exports as search, checked before its parseUrl reads the search
   runtime/mount.tsx          hydrate the HTML as rendered; renderedHere, whether it was rendered where the browser is
   runtime/hydrating-pathname.ts  the pathname @k8ordo/i18n reads while HTML rendered elsewhere is hydrated, and when it is
-  runtime/pathname.ts        decodePathname, before a pathname may name a file
+  runtime/pathname.ts        decodePathname, before a pathname may name a file, and where a trailing slash is redirected
   runtime/redirect.ts        redirect(), what a guard, a route.ts or a Server Action throws; where a redirect.ts sends a pathname the table matched to it
   runtime/ended.ts           what a guard or a route.ts that threw ended the request with: a 303, or the not-found
   runtime/request-scope.ts   the request in progress: phases, cookies() / requestHeaders() read in every phase, currentCookies() for the seed, responseHeaders() and cookie writes in what answers, nonce(), answer(); waitUntil() and the host it hands promises to (HandlerContext), readInRequest

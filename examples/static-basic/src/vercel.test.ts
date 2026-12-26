@@ -63,7 +63,7 @@ describe('the application built for Vercel', () => {
     });
   });
 
-  it('adds the declared headers, then tries the files, then the shells, then 404.html', () => {
+  it('adds the declared headers, sends each other spelling to the page’s URL, then tries the files, then the shells, then 404.html', () => {
     const answering = config.routes.slice(
       0,
       config.routes.findIndex((route) => route.handle === 'hit'),
@@ -74,6 +74,9 @@ describe('the application built for Vercel', () => {
         headers: { 'X-Content-Type-Options': 'nosniff' },
         continue: true,
       },
+      { headers: { Location: '/' }, status: 308 },
+      { headers: { Location: '$1' }, status: 308 },
+      { dest: '/404.html', status: 404 },
       { handle: 'filesystem' },
       { dest: '/en/posts/!fallback/index.html' },
       { dest: '/ja/posts/!fallback/index.html' },

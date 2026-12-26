@@ -57,7 +57,6 @@ describe('a [...name] directory, answered by the built handler', () => {
 
   it('leaves zero segments to the page of the directory above', async () => {
     expect(await htmlOf('/files')).toContain('<h1>files</h1>');
-    expect(await htmlOf('/files/')).toContain('<h1>files</h1>');
   });
 
   it('leaves zero segments to the not-found when the directory above has no page', async () => {

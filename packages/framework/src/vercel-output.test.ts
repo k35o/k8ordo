@@ -32,6 +32,8 @@ type Route = {
   readonly dest?: string;
   readonly status?: number;
   readonly handle?: string;
+  readonly headers?: { readonly Location?: string };
+  readonly continue?: boolean;
   readonly caseSensitive?: boolean;
 };
 
@@ -274,6 +276,27 @@ const destOf = (routes: readonly Route[], pathname: string) =>
     )
     .find((route) => matches(route, pathname)) ?? null;
 
+/** The first route ahead of the files that answers it, or `null`. */
+const answeredBeforeFiles = (routes: readonly Route[], pathname: string) =>
+  routes
+    .slice(
+      0,
+      routes.findIndex((route) => route.handle === 'filesystem'),
+    )
+    .find((route) => route.continue !== true && matches(route, pathname)) ??
+  null;
+
+/** Where Vercel redirects it before looking for a file, or `null`. */
+const redirectedTo = (
+  routes: readonly Route[],
+  pathname: string,
+): string | null => {
+  const route = answeredBeforeFiles(routes, pathname);
+  const location = route?.headers?.Location;
+  if (route?.src === undefined || location === undefined) return null;
+  return pathname.replace(new RegExp(route.src, 'iu'), location);
+};
+
 describe('writeStaticVercelOutput', () => {
   let built: string;
 
@@ -337,6 +360,15 @@ describe('writeStaticVercelOutput', () => {
       path.join(client, 'en', 'posts', '!fallback', 'index.html'),
       '<p>shell</p>',
     );
+    await writeFile(
+      path.join(client, 'en', 'posts', '!fallback', 'index.rsc'),
+      'shell payload',
+    );
+    await mkdir(path.join(client, 'story book'));
+    await writeFile(
+      path.join(client, 'story book', 'index.html'),
+      '<p>its own</p>',
+    );
     await writeFile(path.join(client, 'assets', 'app-abc123.js'), 'export {};');
     await writeFile(path.join(client, '404.html'), '<p>not found</p>');
     await writeFile(path.join(client, '_redirects'), '/a /b 200\n');
@@ -370,7 +402,9 @@ describe('writeStaticVercelOutput', () => {
       '404.html',
       path.join('assets', 'app-abc123.js'),
       path.join('en', 'posts', '!fallback', 'index.html'),
+      path.join('en', 'posts', '!fallback', 'index.rsc'),
       'index.html',
+      path.join('story book', 'index.html'),
     ]);
     expect(await readdir(written)).not.toContain('functions');
   });
@@ -378,29 +412,93 @@ describe('writeStaticVercelOutput', () => {
   it('rewrites only once no file answered, in the order _redirects gives', async () => {
     const routes = await writeStatic('/', true);
 
-    expect(routes[0]).toStrictEqual({ handle: 'filesystem' });
-    expect(routes.slice(1, 4).map((route) => route.dest)).toStrictEqual([
+    const rewrites = routes.slice(
+      routes.findIndex((route) => route.handle === 'filesystem') + 1,
+    );
+    expect(rewrites.slice(0, 3).map((route) => route.dest)).toStrictEqual([
       '/en/posts/!fallback/index.html',
       '/en/posts/!fallback/index.html',
       '/en/posts/!fallback/index.rsc',
     ]);
     expect(
-      routes.slice(1, 4).every((route) => route.caseSensitive === true),
+      rewrites.slice(0, 3).every((route) => route.caseSensitive === true),
     ).toBe(true);
   });
 
   it.each([
     ['/en/posts/3', '/en/posts/!fallback/index.html'],
-    ['/en/posts/3/', '/en/posts/!fallback/index.html'],
     ['/en/posts/3/index.rsc', '/en/posts/!fallback/index.rsc'],
     ['/en/posts/first/index.rsc', '/en/posts/!fallback/index.html'],
     ['/EN/posts/3', '/404.html'],
     ['/en/posts/3/4', '/404.html'],
-    ['/en/posts/3/index.rsc/', '/404.html'],
   ])('answers %s with %s', async (pathname, dest) => {
     const routes = await writeStatic('/', true);
 
     expect(destOf(routes, pathname)?.dest).toBe(dest);
+  });
+
+  it.each([
+    ['/en/posts/3/', '/en/posts/3'],
+    ['/en/posts/3/index.html', '/en/posts/3'],
+    ['/en/posts/%E3%81%82/', '/en/posts/%E3%81%82'],
+    ['/index.html', '/'],
+    ['/nope/', '/nope'],
+  ])('redirects %s to its one URL, %s', async (pathname, location) => {
+    const routes = await writeStatic('/', true);
+
+    expect(redirectedTo(routes, pathname)).toBe(location);
+  });
+
+  it.each(['/', '/en/posts/3', '/en/posts/3/index.rsc', '/assets/app.js'])(
+    'leaves %s to the files',
+    async (pathname) => {
+      const routes = await writeStatic('/', true);
+
+      expect(answeredBeforeFiles(routes, pathname)).toBeNull();
+    },
+  );
+
+  it.each([
+    '//evil.test/',
+    '/\\evil.test/',
+    '/\t/evil.test/',
+    '//evil.test/index.html',
+  ])(
+    'makes no Location of %j, which a browser reads as another host',
+    async (pathname) => {
+      const routes = await writeStatic('/', true);
+
+      expect(redirectedTo(routes, pathname)).toBeNull();
+    },
+  );
+
+  it.each(['/story%20book/', '/story%20book/index.html'])(
+    'serves %s from public/ at its trailing slash, which its relative URLs need',
+    async (pathname) => {
+      const routes = await writeStatic('/', true);
+
+      expect(answeredBeforeFiles(routes, pathname)?.dest).toBe(
+        '/story%20book/index.html',
+      );
+    },
+  );
+
+  it('answers 404.html asked for by name under 404', async () => {
+    const routes = await writeStatic('/', true);
+
+    expect(answeredBeforeFiles(routes, '/404.html')).toMatchObject({
+      dest: '/404.html',
+      status: 404,
+    });
+  });
+
+  it('redirects to the URL under the base, and leaves the base itself alone', async () => {
+    const routes = await writeStatic('/site/', true);
+
+    expect(redirectedTo(routes, '/site/en/posts/3/')).toBe('/site/en/posts/3');
+    expect(redirectedTo(routes, '/site/index.html')).toBe('/site/');
+    expect(redirectedTo(routes, '/site/')).toBeNull();
+    expect(redirectedTo(routes, '/other/')).toBeNull();
   });
 
   it('answers what nothing rewrote with 404.html under 404', async () => {
@@ -502,6 +600,18 @@ describe('writeStaticVercelOutput', () => {
         check: true,
         caseSensitive: true,
       },
+      {
+        src: '^\\/story\\x2520book\\/(?:index\\.html)?$',
+        dest: '/story%20book/index.html',
+        caseSensitive: true,
+      },
+      { src: '^\\/index\\.html$', status: 308, headers: { Location: '/' } },
+      {
+        src: '^(/(?:[^/\\\\\\x00-\\x20\\x7f]+/)*[^/\\\\\\x00-\\x20\\x7f]+)/(?:index\\.html)?$',
+        status: 308,
+        headers: { Location: '$1' },
+      },
+      { src: '^\\/404\\.html$', dest: '/404.html', status: 404 },
       { handle: 'filesystem' },
       {
         src: '^\\/en\\/posts\\/first\\/index\\.rsc$',
@@ -509,7 +619,7 @@ describe('writeStaticVercelOutput', () => {
         caseSensitive: true,
       },
       {
-        src: '^\\/en\\/posts\\/[^/]+/?$',
+        src: '^\\/en\\/posts\\/[^/]+$',
         dest: '/en/posts/!fallback/index.html',
         caseSensitive: true,
       },
@@ -554,10 +664,9 @@ describe('writeStaticVercelOutput', () => {
       ),
     ) as Config;
 
-    expect(routes.slice(0, 3)).toStrictEqual([
+    expect(routes.slice(0, 2)).toStrictEqual([
       { src: '^/.*$', headers: { 'X-Frame-Options': 'DENY' }, continue: true },
       ...beforeFiles,
-      { handle: 'filesystem' },
     ]);
   });
 
