@@ -18,5 +18,6 @@ Start with the [guide](GUIDE.md), then open the reference for the part you are w
 - [Environment](references/env.md): `src/env.ts`, `env`, `import.meta.env`
 - [Fonts](references/fonts.md): `src/fonts.ts`, `defineFonts`, `subset-font`, `fonts()` and `virtual:k8ordo/fonts.css` in a Storybook
 - [Images](references/images.md): `import photo from './photo.png?img'`, `ImportedImage`, `sizes`, `sharp`, `images()` in a Storybook
+- [Service worker](references/service-worker.md): `src/service-worker.ts`, `k8ordo-service-worker`, taking one away
 - [Deploy](references/deploy.md): static hosts, `node dist/server.js`, `serve`, the handler on another runtime, `vercel()`
 - [Testing](references/testing.md): calling the built handler, `serve`, `resetFramework`

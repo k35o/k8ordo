@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "An application with a src/service-worker.ts, for plugin/service-worker.test.ts.",
+  "type": "module"
+}

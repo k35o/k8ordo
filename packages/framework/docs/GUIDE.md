@@ -93,6 +93,7 @@ Outside `src/routes/`, the framework also finds these by name:
 | `src/on-error.client.ts` | called with what a component throws as it renders in the browser  | both   |
 | `src/on-error.server.ts` | called with what throws as a request is answered                  | server |
 | `src/fonts.ts`           | the fonts the site serves, cut to the characters it shows         | both   |
+| `src/service-worker.ts`  | the service worker, bundled, served and registered                | both   |
 
 A directory is a URL segment: `[name]` is a param, `[...name]` a rest param (server mode only), and `(name)` a group that adds no segment.
 
@@ -130,5 +131,6 @@ A directory is a URL segment: `[name]` is a param, `[...name]` a rest param (ser
 - [Environment](references/env.md): `src/env.ts`, `env`, `import.meta.env`
 - [Fonts](references/fonts.md): `src/fonts.ts`, `defineFonts`, the fonts in a Storybook
 - [Images](references/images.md): `?img`, `sizes`, the images in a Storybook
+- [Service worker](references/service-worker.md): `src/service-worker.ts`, its types, Trusted Types, taking it away
 - [Deploy](references/deploy.md): static hosts, `serve`, `dist/server.js`, other runtimes, `vercel()`
 - [Testing](references/testing.md): testing a built handler, `serve`, `resetFramework`

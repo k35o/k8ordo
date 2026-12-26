@@ -330,6 +330,10 @@ export const PACKAGES: PackageEntry[] = [
             label: () => text({ ja: '画像', en: 'Images' }),
           },
           {
+            path: '/:locale/framework/service-worker',
+            label: () => text({ ja: 'Service Worker', en: 'Service worker' }),
+          },
+          {
             path: '/:locale/framework/csp',
             label: () => text({ ja: 'CSP', en: 'CSP' }),
           },

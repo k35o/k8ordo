@@ -5,6 +5,7 @@ import { DocumentProviders } from 'virtual:k8ordo/document';
 // import しないアプリでは、ブラウザの文言が集合を知らないまま読まれる
 import 'virtual:k8ordo/locales';
 import { DocumentError, onClientError } from 'virtual:k8ordo/on-error';
+import { serviceWorkerUrl } from 'virtual:k8ordo/service-worker';
 
 import { connectAppRouter } from './browser-payloads';
 import { rootErrorOptions } from './client-errors';
@@ -15,6 +16,7 @@ import type { HydrateOptions } from './mount';
 import type { Payload } from './payload';
 import { reloadOnce } from './reload-once';
 import { whenRevealed } from './revealed';
+import { registerServiceWorker } from './service-worker';
 
 connectAppRouter();
 
@@ -76,3 +78,4 @@ const start = async (): Promise<void> => {
 
 // oxlint-disable-next-line unicorn/prefer-top-level-await -- awaited at the top, the wait for client components would never end (see above)
 void start();
+if (serviceWorkerUrl !== null) void registerServiceWorker(serviceWorkerUrl);

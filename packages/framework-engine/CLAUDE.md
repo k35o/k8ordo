@@ -1074,6 +1074,17 @@ pnpm check         # check:write to auto-fix
   so one image is made once per plugin (`making`), and once per content
   under `.k8ordo/images/`. Its type is `images.gen.d.ts`, the one generated
   `.d.ts`: a wildcard module is declared only from a script.
+- **The service worker is a build of its own, the same under `vite dev`.**
+  The browser tells a new version by comparing the one file at an unchanging
+  URL, so a chunk shared with the pages would hide a change, and a hashed
+  name would register a second worker. A module graph served unbundled, as
+  dev serves the pages, is compared by its entry alone. The build takes the
+  application's aliases and defines but not its plugins, which hold
+  `framework()` itself. It is written in a `post` `buildApp`, after the
+  client build has emptied its directory and before the framework compresses
+  the files or copies them for Vercel. The registration calls
+  `createScriptURL` on its policy: taken off it, the method throws. Nothing
+  lists the build's files for it, since no application asked for one.
 - **The application is told of a failure once, beside the log.**
   `virtual:k8ordo/on-error` hands the browser `src/on-error.client.ts` and
   `src/document-error.tsx`, and the RSC environment
@@ -1354,6 +1365,8 @@ src/
   plugin/cut-font.ts         one cut of a font, through subset-font
   plugin/images.ts           images(): an import with ?img, converted and resized into .k8ordo/images/
   plugin/replace-file.ts     a file written whole before it takes its name
+  plugin/service-worker.ts   serviceWorker(): src/service-worker.ts bundled and served as /service-worker.js, virtual:k8ordo/service-worker
+  runtime/service-worker.ts  the registration, under its Trusted Types policy, once the page has loaded
   plugin/on-error.ts         virtual:k8ordo/on-error: src/on-error.{client,server}.ts and src/document-error.tsx, per environment
   plugin/document.ts         virtual:k8ordo/document: the concerns placed (src/color-scheme.ts, @k8ordo/ui), per environment
   runtime/document-head.ts   the head scripts placed, marked, and taken out before hydration
@@ -1451,6 +1464,10 @@ fixtures/
   images/src/                a page and a client component importing one
                              image with ?img, which plugin/images.test.ts
                              builds and serves under vite dev
+  service-worker/src/        a src/service-worker.ts importing a module, which
+                             plugin/service-worker.test.ts builds, serves
+                             under vite dev, and opens in each engine with
+                             Trusted Types enforced
   on-error/src/              every place that throws as a request is answered (a
                              Server and a client component, a route.ts, a
                              guard, a Server Action, a waitUntil()), and an

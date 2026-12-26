@@ -38,6 +38,8 @@ Under `framework() cannot add the "csp" it was given to the page's Content-Secur
 - `"'self' https:" in img-src is not one source — give each its own entry`
 - Under static mode only: `frame-ancestors is ignored in a <meta> — set it as a header at the host` (also `report-uri` and `sandbox`), `report-to names an endpoint only a Reporting-Endpoints response header defines — set the policy as a header at the host`, and `'strict-dynamic' in script-src would block the framework's module script, which a file allows by where it comes from ('self'), not by a hash`.
 
+Where `trusted-types` is among them, the framework adds the name it registers [`src/service-worker.ts`](service-worker.md) under.
+
 `responseHeaders()` refuses `Content-Security-Policy`, and `framework({ headers })` does not reach pages, so no answer carries two policies.
 
 ## `nonce`

@@ -56,6 +56,14 @@ declare module 'virtual:k8ordo/on-error' {
   export const DocumentError: ErrorComponent | null;
 }
 
+/**
+ * Where the application's `src/service-worker.ts` is served, or `null` for
+ * an application without one.
+ */
+declare module 'virtual:k8ordo/service-worker' {
+  export const serviceWorkerUrl: string | null;
+}
+
 declare module 'virtual:k8ordo/routes' {
   // oxlint-disable-next-line typescript/consistent-type-imports -- an ambient module cannot import a relative path (TS2439)
   const table: import('./route-files').RoutesModule;

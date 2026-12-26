@@ -13,7 +13,7 @@ import { chromium, firefox, webkit } from 'playwright';
 import { createBuilder, createLogger, createServer } from 'vite';
 import type { PluginOption, Rolldown } from 'vite';
 
-import type { Mode } from '../src/host';
+import type { EngineOptions, Mode } from '../src/host';
 import { engine } from '../src/plugin/core';
 import type { HandlerContext } from '../src/runtime/request-scope';
 
@@ -73,10 +73,13 @@ export const buildFixture = async (
   name: string,
   {
     mode = 'server',
+    csp = {},
     clientChunks,
     plugins = [],
   }: {
     readonly mode?: Mode;
+    /** What the application adds to the framework's policy. */
+    readonly csp?: EngineOptions['csp'];
     readonly clientChunks?: Rolldown.CodeSplittingOptions;
     /** An application's own plugins, placed before the framework's as in its config. */
     readonly plugins?: readonly PluginOption[];
@@ -102,7 +105,7 @@ export const buildFixture = async (
         warnings.push(message);
       },
     },
-    plugins: [...plugins, engine({}, { mode, runtimeDir })],
+    plugins: [...plugins, engine({ csp }, { mode, runtimeDir })],
     build: {
       // テストの下（NODE_ENV=test）では React の開発版を束ねるので、ブラウザの
       // 入口のチャンクは本番の出力よりずっと大きい。大きさの警告は数えない
@@ -205,7 +208,7 @@ const requestOf = async (
 
 /**
  * Serves a build as `@k8ordo/framework/serve` splits the work: a file under
- * `/assets/` from the client build, everything else from the handler, with
+ * `/assets/` and the service worker from the client build, everything else from the handler, with
  * the request's method, headers and body, and the answer streamed as it
  * comes. `hold` is awaited before an asset is sent, so a test can keep one
  * back; `rewrite` hands the handler another URL than the one asked for.
@@ -223,7 +226,10 @@ export const serveBuilt = async (
   let origin = '';
   const answer = async (incoming: IncomingMessage): Promise<Response> => {
     const url = new URL(incoming.url ?? '/', origin);
-    if (!url.pathname.startsWith('/assets/')) {
+    if (
+      !url.pathname.startsWith('/assets/') &&
+      url.pathname !== '/service-worker.js'
+    ) {
       return built.handler(await requestOf(incoming, rewrite(url)));
     }
     await hold?.(url);
