@@ -2,7 +2,7 @@
 
 The vocabulary the `@k8ordo/*` packages declare a value in: its kind, its constraints, its default and the words a form shows.
 
-Declare a value once with `field`, and every package that takes a declaration reads it by the same rules. A page state salvages `?page=abc` to its default, a form built from the same declaration refuses it with the same flag the browser would set, and the types follow from the declaration without `as const`.
+Declare a value once with `field`, and every package that takes a declaration reads it by the same rules. A page state salvages `?page=abc` to its default, a form built from the same declaration refuses it with the same flag the browser would set, and the types follow from the declaration without `as const`. The same declaration validates JSON, as a [Standard Schema](https://standardschema.dev) too, and is what `@k8ordo/ui/catalog` declares its props in.
 
 Like every [k8ordo](https://ordo.k8o.me) package it uses only what has reached Baseline newly available, and ships no polyfills. It imports nothing, not even React.
 
