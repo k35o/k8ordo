@@ -94,6 +94,14 @@ export default function FieldReadingPage() {
         <p>
           <Rich>
             {text({
+              ja: '値を使うか断るかだけを決めるときは、`@k8ordo/field/standard`の`parse`を使います。宣言から型の付いた値か、断った理由の一覧のどちらかを返します。',
+              en: 'To only take a value or refuse it, use `parse` of `@k8ordo/field/standard`. It returns either the value, typed from the declaration, or the list of refusals.',
+            })}
+          </Rich>
+        </p>
+        <p>
+          <Rich>
+            {text({
               ja: '前に保存した値は、`salvage`で読みます。無い値と読めない値をデフォルト値か空の値に直し、値だけを返します。',
               en: 'A value stored earlier goes through `salvage`. It replaces what is absent or refused with the default or the empty value, and returns the value alone.',
             })}

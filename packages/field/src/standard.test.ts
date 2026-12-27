@@ -2,7 +2,8 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { field } from './field';
 import type { Field } from './kinds';
-import { toStandardSchema } from './standard';
+import { parse, toStandardSchema } from './standard';
+import type { Parsed } from './standard';
 
 type Json = Record<string, unknown>;
 
@@ -150,6 +151,69 @@ describe('validate', () => {
     expect(validate(field.file({ required: true }), file)).toStrictEqual({
       value: file,
     });
+  });
+});
+
+describe('parse', () => {
+  const search = field.object({
+    q: field.string(),
+    page: field.integer({ min: 1, default: 1 }),
+    note: field.optional(field.string({ minLength: 2 })),
+  });
+
+  it('returns the value read, with defaults filled in', () => {
+    expect(parse(search, { q: 'a' })).toStrictEqual({
+      success: true,
+      value: { q: 'a', page: 1, note: undefined },
+    });
+  });
+
+  it('returns every refusal with its words and path, and no value', () => {
+    expect(parse(search, { page: 0 })).toStrictEqual({
+      success: false,
+      issues: [
+        { message: 'is missing', path: ['q'] },
+        { message: 'is below 1', path: ['page'] },
+      ],
+    });
+  });
+
+  it.each([
+    [{ q: '' }],
+    [{ q: 'a', page: '2' }],
+    [{ q: 'a', note: '' }],
+    [{ q: null }],
+    [undefined],
+    [null],
+    [[]],
+  ])('gives the verdict of validate for %j', (value) => {
+    const { success, ...rest } = parse(search, value);
+    const validated = validate(search, value);
+
+    expect(rest).toStrictEqual(validated);
+    expect(success).toBe(validated.issues === undefined);
+  });
+
+  it('refuses, under its own name, a default toStandardSchema refuses', () => {
+    const post = field.object({
+      note: field.string({ default: '', minLength: 3 }),
+    });
+
+    expect(() => parse(post, { note: 'long enough' })).toThrow(
+      new TypeError(
+        'parse: default "" is refused as a JSON value (tooShort) (at "note")',
+      ),
+    );
+  });
+
+  it('types the value as OutputOf, and only once success is checked', () => {
+    const parsed = parse(search, { q: 'a' });
+
+    expectTypeOf(parsed).toEqualTypeOf<
+      Parsed<{ q: string; page: number; note: string | undefined }>
+    >();
+    // @ts-expect-error 断ったかを見る前は、値を取り出せない
+    expect(parsed.value).toStrictEqual({ q: 'a', page: 1, note: undefined });
   });
 });
 
