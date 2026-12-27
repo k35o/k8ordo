@@ -85,6 +85,11 @@
     - field-either
     - field-json-absence
     - field-types-exact-optional
+"@k8ordo/field@6.2.0":
+  dir: packages/field
+  intents:
+    - field-description-text
+    - field-parse
 "@k8ordo/form@0.1.1":
   dir: packages/form
   intents:
