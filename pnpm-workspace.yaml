@@ -30,7 +30,7 @@ catalog:
   '@types/react-dom': 19.3.0
   '@vercel/functions': 3.12.0
   '@vitejs/plugin-basic-ssl': 2.3.0
-  '@vitejs/plugin-react': 6.3.1
+  '@vitejs/plugin-react': 6.4.0
   '@vitejs/plugin-rsc': 0.5.41
   '@vitest/browser': 5.1.2
   '@vitest/browser-playwright': 5.1.2
@@ -50,7 +50,7 @@ catalog:
   next: 16.4.6
   # @k8ordo/framework の reactCompiler が使う、@vitejs/plugin-react の任意の peer。
   # 版は plugin-react の peer の範囲から選ぶので、plugin-react と揃えて手で上げる (renovate.json)
-  oxc-transform-react: 0.156.0
+  oxc-transform-react: 0.164.0
   playwright: 1.65.1
   postcss: 8.5.34
   publint: 0.3.25
