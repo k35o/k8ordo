@@ -16,7 +16,7 @@ permissions:
 jobs:
   k8owl:
     if: ${{ github.event_name != 'issue_comment' || startsWith(github.event.comment.body, '/k8owl') }}
-    uses: k35o/k8owl/.github/workflows/review.yml@81ed4353d1bdbca7a7d7d2aa8034794fac3e22b0 # main
+    uses: k35o/k8owl/.github/workflows/review.yml@b4943689b5a3ea838d17a9a4e6df665a9eae9354 # main
     with:
       instructions: default,react,typescript
       extra_prompt: |
