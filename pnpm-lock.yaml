@@ -232,8 +232,8 @@ catalogs:
       specifier: 2.3.0
       version: 2.3.0
     '@vitejs/plugin-react':
-      specifier: 6.3.1
-      version: 6.3.1
+      specifier: 6.4.0
+      version: 6.4.0
     '@vitejs/plugin-rsc':
       specifier: 0.5.41
       version: 0.5.41
@@ -646,7 +646,7 @@ importers:
         version: 19.3.0(@types/react@19.3.3)
       '@vitejs/plugin-react':
         specifier: 'catalog:'
-        version: 6.3.1(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
+        version: 6.4.0(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -740,7 +740,7 @@ importers:
         version: 19.3.0(@types/react@19.3.3)
       '@vitejs/plugin-react':
         specifier: 'catalog:'
-        version: 6.3.1(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
+        version: 6.4.0(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
       '@vitest/browser-playwright':
         specifier: 5.1.2
         version: 5.1.2(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(playwright@1.65.1)(vitest@5.1.2)
@@ -788,7 +788,7 @@ importers:
         version: 19.3.0(@types/react@19.3.3)
       '@vitejs/plugin-react':
         specifier: 'catalog:'
-        version: 6.3.1(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
+        version: 6.4.0(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
       '@vitest/browser-playwright':
         specifier: 5.1.2
         version: 5.1.2(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(playwright@1.65.1)(vitest@5.1.2)
@@ -855,7 +855,7 @@ importers:
         version: 19.3.0(@types/react@19.3.3)
       '@vitejs/plugin-react':
         specifier: 'catalog:'
-        version: 6.3.1(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
+        version: 6.4.0(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
       '@vitest/browser-playwright':
         specifier: 5.1.2
         version: 5.1.2(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(playwright@1.65.1)(vitest@5.1.2)
@@ -927,7 +927,7 @@ importers:
         version: 19.3.3
       '@vitejs/plugin-react':
         specifier: 'catalog:'
-        version: 6.3.1(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
+        version: 6.4.0(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
       '@vitest/browser-playwright':
         specifier: 5.1.2
         version: 5.1.2(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(playwright@1.65.1)(vitest@5.1.2)
@@ -960,7 +960,7 @@ importers:
     dependencies:
       '@vitejs/plugin-react':
         specifier: 'catalog:'
-        version: 6.3.1(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
+        version: 6.4.0(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
       '@vitejs/plugin-rsc':
         specifier: 'catalog:'
         version: 0.5.41(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1066,7 +1066,7 @@ importers:
     dependencies:
       '@vitejs/plugin-react':
         specifier: 'catalog:'
-        version: 6.3.1(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
+        version: 6.4.0(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
       '@vitejs/plugin-rsc':
         specifier: 'catalog:'
         version: 0.5.41(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1229,7 +1229,7 @@ importers:
         version: 19.3.0(@types/react@19.3.3)
       '@vitejs/plugin-react':
         specifier: 'catalog:'
-        version: 6.3.1(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
+        version: 6.4.0(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
       '@vitest/browser-playwright':
         specifier: 5.1.2
         version: 5.1.2(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(playwright@1.65.1)(vitest@5.1.2)
@@ -1286,7 +1286,7 @@ importers:
         version: 2.3.0(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))
       '@vitejs/plugin-react':
         specifier: 'catalog:'
-        version: 6.3.1(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
+        version: 6.4.0(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
       '@vitest/browser-playwright':
         specifier: 5.1.2
         version: 5.1.2(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(playwright@1.65.1)(vitest@5.1.2)
@@ -1377,7 +1377,7 @@ importers:
         version: 6.0.2
       '@vitejs/plugin-react':
         specifier: 'catalog:'
-        version: 6.3.1(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
+        version: 6.4.0(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)
       '@vitest/browser-playwright':
         specifier: 5.1.2
         version: 5.1.2(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(playwright@1.65.1)(vitest@5.1.2)
@@ -3061,6 +3061,9 @@ packages:
   '@rolldown/pluginutils@1.1.1':
     resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
 
+  '@rolldown/pluginutils@1.1.2':
+    resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
+
   '@shikijs/core@4.6.0':
     resolution: {integrity: sha512-bfd4OKgvoyXYiYmMRuleA656P4V7M/Du9lcTl38Ngm6KszMj7bq4J1IGZwSYR4c95Tv5UQALtYNWUwaI9UT3xw==}
     engines: {node: '>=20'}
@@ -3587,13 +3590,13 @@ packages:
     peerDependencies:
       vite: ^6.0.0 || ^7.0.0 || ^8.0.0
 
-  '@vitejs/plugin-react@6.3.1':
-    resolution: {integrity: sha512-kYc/mQZ8hnpFXNJXdrbm6kUbLya+V+Q5o3V2j06tR+4lVSyY9Pgx0eBw+eYTVseNUiMY2hr/3PM/EHVOYNKuHw==}
+  '@vitejs/plugin-react@6.4.0':
+    resolution: {integrity: sha512-U2On1kEbvl6L9okr8m5FMTwYmw/FWRStnoiDDJ0LrQFX7MlwliwaauD8xlBwCRGc+GcqqNdymcKd0fdDpAnbfw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       '@rolldown/plugin-babel': ^0.1.7 || ^0.2.0 || ^0.3.0
       babel-plugin-react-compiler: ^1.0.0
-      oxc-transform-react: '>=0.152.0 <0.157.0'
+      oxc-transform-react: '>=0.152.0 <0.165.0'
       vite: ^8.0.0
     peerDependenciesMeta:
       '@rolldown/plugin-babel':
@@ -6538,6 +6541,8 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.1': {}
 
+  '@rolldown/pluginutils@1.1.2': {}
+
   '@shikijs/core@4.6.0':
     dependencies:
       '@shikijs/primitive': 4.6.0
@@ -6931,9 +6936,9 @@ snapshots:
     dependencies:
       vite: '@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2)'
 
-  '@vitejs/plugin-react@6.3.1(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)':
+  '@vitejs/plugin-react@6.4.0(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))(oxc-transform-react@0.156.0)':
     dependencies:
-      '@rolldown/pluginutils': 1.1.1
+      '@rolldown/pluginutils': 1.1.2
       vite: '@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2)'
     optionalDependencies:
       oxc-transform-react: 0.156.0
