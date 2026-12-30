@@ -7,7 +7,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import {
   TabsBasicPreview,
   TabsControlledPreview,
@@ -17,12 +16,7 @@ import page from '../../../../../styles/page.module.css';
 
 export default function TabsPage() {
   return (
-    <ComponentPage
-      description={pages.Tabs.description()}
-      importCode="import { Tabs } from '@k8ordo/ui';"
-      name="Tabs"
-      story="components-navigation-tabs--primary"
-    >
+    <ComponentPage name="Tabs" story="components-navigation-tabs--primary">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`<Tabs.Root defaultSelectedId="overview">

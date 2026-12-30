@@ -26,6 +26,10 @@
 //    次第で、書き忘れてもテストも publint も attw も通る。
 // 7. 公開するパッケージは、ルートと同じ LICENSE を持つ。tarball に入るのは
 //    パッケージのディレクトリだけで、ルートの LICENSE は npm に届かない。
+// 8. パッケージのテストで Playwright を使うものは *.page.test.ts と名付け、page の
+//    プロジェクトで走らせる。CI の Firefox と WebKit のジョブは、unit などの
+//    プロジェクトと、ブラウザを開かないパッケージ（ci.yml の --filter '!…'）を
+//    飛ばすので、そこに混ざると Chromium でしか走らないのに誰も気づかない。
 //
 // import は正規表現で拾う。コメントの中のコード例も拾うので、出荷する
 // ソースのコメントに @k8ordo/router などの import を書くと誤検知になる。
@@ -176,6 +180,53 @@ for (const { dir, manifest } of packages) {
         `${relative(ROOT, file)}: 公開する ${manifest.name} が npm に無い ${specifier} を import している（vite.config.ts の deps.alwaysBundle に入れる）`,
       );
     }
+  }
+}
+
+// ci.yml が Firefox と WebKit のジョブから外すパッケージ
+const oneEngine = new Set(
+  [
+    ...readFileSync(join(ROOT, '.github/workflows/ci.yml'), 'utf8').matchAll(
+      /--filter '!(@k8ordo\/[^']+)'/gu,
+    ),
+  ].map((match) => match[1]),
+);
+const PAGE_TESTS = 'src/**/*.page.test.ts';
+for (const { dir, manifest } of packages) {
+  const tests = walk(join(dir, 'src')).filter((file) =>
+    /\.test\.tsx?$/u.test(file),
+  );
+  for (const file of tests) {
+    if (file.endsWith('.page.test.ts')) continue;
+    // browserTypes は、Playwright のエンジンを束ねたフィクスチャの名前
+    if (
+      !importsOf(file).includes('playwright') &&
+      !/\bbrowserTypes\b/u.test(readFileSync(file, 'utf8'))
+    ) {
+      continue;
+    }
+    findings.push(
+      `${relative(ROOT, file)}: Playwright を使うテストの名前が *.page.test.ts でない（CI の Firefox と WebKit で走らない）`,
+    );
+  }
+  const opensPages = tests.some((file) => file.endsWith('.page.test.ts'));
+  if (opensPages) {
+    const config = readFileSync(join(dir, 'vite.config.ts'), 'utf8');
+    for (const key of ['include', 'exclude']) {
+      if (config.includes(`${key}: ['${PAGE_TESTS}']`)) continue;
+      findings.push(
+        `${relative(ROOT, dir)}: *.page.test.ts があるのに、vite.config.ts に ${key}: ['${PAGE_TESTS}'] が無い（unit から外し、page のプロジェクトで走らせる）`,
+      );
+    }
+  }
+  const uses = { ...manifest.dependencies, ...manifest.devDependencies };
+  if (
+    oneEngine.has(manifest.name) &&
+    (opensPages || 'playwright' in uses || '@vitest/browser-playwright' in uses)
+  ) {
+    findings.push(
+      `${relative(ROOT, dir)}: ブラウザを開くパッケージを、ci.yml が Firefox と WebKit のジョブから外している（--filter '!${manifest.name}' を消す）`,
+    );
   }
 }
 

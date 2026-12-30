@@ -8,7 +8,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import {
   RadioCardControlledPreview,
   RadioCardFormPreview,
@@ -36,12 +35,7 @@ const options = [
 
 export default function RadioCardPage() {
   return (
-    <ComponentPage
-      description={pages.RadioCard.description()}
-      importCode="import { RadioCard } from '@k8ordo/ui';"
-      name="RadioCard"
-      story="components-form-radio-card--default"
-    >
+    <ComponentPage name="RadioCard" story="components-form-radio-card--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`import { RadioCard } from '@k8ordo/ui';
@@ -57,8 +51,6 @@ const [value, setValue] = useState('pro');
 
 <p id="plan-label">Choose a plan</p>
 <RadioCard
-  disabled={false}
-  invalid={false}
   aria-labelledby="plan-label"
   changeAction={(value) => setValue(value)}
   options={options}
@@ -85,8 +77,6 @@ const [value, setValue] = useState('pro');
 <p id="plan-default-label">Choose a plan</p>
 <RadioCard
   defaultValue="starter"
-  disabled={false}
-  invalid={false}
   aria-labelledby="plan-default-label"
   options={options}
 />`}
@@ -97,8 +87,6 @@ const [value, setValue] = useState('pro');
             </p>
             <RadioCard
               defaultValue="starter"
-              disabled={false}
-              invalid={false}
               aria-labelledby="plan-default-label"
               options={options}
             />
@@ -132,8 +120,6 @@ const [value, setValue] = useState('pro');
   <p id="plan-form-label">Choose a plan</p>
   <RadioCard
     defaultValue="pro"
-    disabled={false}
-    invalid={false}
     aria-labelledby="plan-form-label"
     name="plan"
     options={options}

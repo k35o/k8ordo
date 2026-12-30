@@ -9,7 +9,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import { ComboboxAsyncPreview } from '../../../../../demos/ui/components/combobox-previews';
 
 import page from '../../../../../styles/page.module.css';
@@ -75,12 +74,7 @@ const { prefecture } = form.fields;
 
 export default function ComboboxPage() {
   return (
-    <ComponentPage
-      description={pages.Combobox.description()}
-      importCode="import { Combobox } from '@k8ordo/ui';"
-      name="Combobox"
-      story="components-form-combobox--default"
-    >
+    <ComponentPage name="Combobox" story="components-form-combobox--default">
       <ComponentExample title={basicUsageTitle()}>
         <p className={page.mute}>
           <Rich>

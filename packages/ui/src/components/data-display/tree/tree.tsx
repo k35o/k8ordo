@@ -5,8 +5,8 @@ import { useRef, useState } from 'react';
 import type { FC, HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 
 import { useControllableState } from '../../../hooks/controllable-state';
-import { readWritingMode } from '../../../hooks/writing-mode';
 import { useChangeAction } from '../../_internal/change-action';
+import { arrowKeyOf, oppositeOf, readFlow } from '../../_internal/flow';
 import { ChevronRightIcon } from '../../icons/chevron-right';
 
 import focusRing from '../../_internal/focus-ring.module.css';
@@ -47,24 +47,15 @@ const hasChildren = (item: TreeItem): boolean =>
 
 type Direction = 'next' | 'previous' | 'expand' | 'collapse';
 
-// 縦書きでは項目が右から左へ並び、深い階層ほど下へ下がる
-const directionOf = (
-  key: string,
-  isVertical: boolean,
-): Direction | undefined => {
-  const keys: Record<string, Direction> = isVertical
-    ? {
-        ArrowLeft: 'next',
-        ArrowRight: 'previous',
-        ArrowDown: 'expand',
-        ArrowUp: 'collapse',
-      }
-    : {
-        ArrowDown: 'next',
-        ArrowUp: 'previous',
-        ArrowRight: 'expand',
-        ArrowLeft: 'collapse',
-      };
+// 項目はブロック方向に並び、深い階層ほど行の進む向きへ下がる
+const directionOf = (key: string, element: Element): Direction | undefined => {
+  const { blockEnd, inlineEnd } = readFlow(element);
+  const keys: Record<string, Direction> = {
+    [arrowKeyOf(blockEnd)]: 'next',
+    [arrowKeyOf(oppositeOf(blockEnd))]: 'previous',
+    [arrowKeyOf(inlineEnd)]: 'expand',
+    [arrowKeyOf(oppositeOf(inlineEnd))]: 'collapse',
+  };
   return keys[key];
 };
 
@@ -167,10 +158,7 @@ export const Tree: FC<Props> = ({
   const onKeyDown = (event: KeyboardEvent<HTMLElement>, entry: VisibleItem) => {
     const index = visible.indexOf(entry);
     const { item } = entry;
-    const direction = directionOf(
-      event.key,
-      readWritingMode(event.currentTarget) === 'vertical',
-    );
+    const direction = directionOf(event.key, event.currentTarget);
     const isExpanded = expanded.includes(item.id);
 
     if (direction === 'next') {

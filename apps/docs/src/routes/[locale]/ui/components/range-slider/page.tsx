@@ -9,7 +9,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import { RangeSliderControlledPreview } from '../../../../../demos/ui/components/range-slider-previews';
 
 import page from '../../../../../styles/page.module.css';
@@ -43,8 +42,6 @@ const { priceMin, priceMax } = form.fields;
 export default function RangeSliderPage() {
   return (
     <ComponentPage
-      description={pages.RangeSlider.description()}
-      importCode="import { RangeSlider } from '@k8ordo/ui';"
       name="RangeSlider"
       story="components-form-range-slider--default"
     >

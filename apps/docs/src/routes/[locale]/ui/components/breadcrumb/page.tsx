@@ -6,7 +6,6 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 import {
   BreadcrumbBasicPreview,
   BreadcrumbCurrentPagePreview,
@@ -16,8 +15,6 @@ import {
 export default function BreadcrumbPage() {
   return (
     <ComponentPage
-      description={pages.Breadcrumb.description()}
-      importCode="import { Breadcrumb } from '@k8ordo/ui';"
       name="Breadcrumb"
       story="components-navigation-breadcrumb--medium"
     >

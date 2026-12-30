@@ -7,7 +7,6 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 import { CheckboxCardControlledPreview } from '../../../../../demos/ui/components/checkbox-card-previews';
 
 import styles from '../../../../../styles/pages/ui/components/checkbox-card.module.css';
@@ -33,8 +32,6 @@ const options = [
 export default function CheckboxCardPage() {
   return (
     <ComponentPage
-      description={pages.CheckboxCard.description()}
-      importCode="import { CheckboxCard } from '@k8ordo/ui';"
       name="CheckboxCard"
       story="components-form-checkbox-card--default"
     >
@@ -65,8 +62,6 @@ const [value, setValue] = useState(['comments']);
 
 <p id="features-label">Choose features to enable</p>
 <CheckboxCard
-  disabled={false}
-  invalid={false}
   aria-labelledby="features-label"
   changeAction={setValue}
   options={options}
@@ -105,8 +100,6 @@ const [value, setValue] = useState(['comments']);
 <p id="features-default-label">Choose features to enable</p>
 <CheckboxCard
   defaultValue={['history', 'share']}
-  disabled={false}
-  invalid={false}
   aria-labelledby="features-default-label"
   options={options}
 />`}
@@ -117,8 +110,6 @@ const [value, setValue] = useState(['comments']);
             </p>
             <CheckboxCard
               defaultValue={['history', 'share']}
-              disabled={false}
-              invalid={false}
               aria-labelledby="features-default-label"
               options={options}
             />

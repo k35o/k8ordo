@@ -7,16 +7,10 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 
 export default function BadgePage() {
   return (
-    <ComponentPage
-      description={pages.Badge.description()}
-      importCode="import { Badge } from '@k8ordo/ui';"
-      name="Badge"
-      story="components-data-display-badge--default"
-    >
+    <ComponentPage name="Badge" story="components-data-display-badge--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview code='<Badge label="New" />'>
           <Badge label="New" />

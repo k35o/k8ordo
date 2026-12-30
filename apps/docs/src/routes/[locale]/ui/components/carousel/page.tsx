@@ -8,7 +8,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/carousel.module.css';
@@ -27,8 +26,6 @@ const SeasonSlides = () =>
 export default function CarouselPage() {
   return (
     <ComponentPage
-      description={pages.Carousel.description()}
-      importCode="import { Carousel } from '@k8ordo/ui';"
       name="Carousel"
       story="components-data-display-carousel--default"
     >

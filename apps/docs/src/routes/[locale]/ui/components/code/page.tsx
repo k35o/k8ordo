@@ -8,16 +8,10 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 export default function CodePage() {
   return (
-    <ComponentPage
-      description={pages.Code.description()}
-      importCode="import { Code } from '@k8ordo/ui';"
-      name="Code"
-      story="components-data-display-code--default"
-    >
+    <ComponentPage name="Code" story="components-data-display-code--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`<p>

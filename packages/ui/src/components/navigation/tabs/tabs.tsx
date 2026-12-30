@@ -14,9 +14,15 @@ import {
 import type { FC, KeyboardEvent, PropsWithChildren, RefObject } from 'react';
 
 import { useChangeAction } from '../../_internal/change-action';
+import {
+  arrowKeyOf,
+  compareDocumentOrder,
+  oppositeOf,
+  readFlow,
+} from '../../_internal/flow';
+import type { Side } from '../../_internal/flow';
 import { createSafeContext } from './../../../helpers/create-safe-context';
-import { readWritingMode, useWritingMode } from './../../../hooks/writing-mode';
-import type { WritingMode } from './../../../hooks/writing-mode';
+import { useWritingMode } from './../../../hooks/writing-mode';
 
 import focusRing from '../../_internal/focus-ring.module.css';
 import motion from './tabs-motion.module.css';
@@ -24,31 +30,18 @@ import styles from './tabs.module.css';
 
 type Direction = 'forward' | 'backward';
 
-// タブの並びで後ろへ進むとき、パネルの中身が流れる物理の向き
-type Flow = 'right' | 'left' | 'down' | 'up';
-
 type TabsContext = {
   rootId: string;
   selectedId: string;
   shownId: string;
-  flow: Flow;
+  /** 行が進む向き。後ろのタブがある側で、そのパネルもここから入る */
+  inlineEnd: Side;
   select: (id: string, direction: Direction) => void;
-};
-
-const readFlow = (element: Element | null): Flow => {
-  if (element === null) {
-    return 'right';
-  }
-  const rtl = getComputedStyle(element).direction === 'rtl';
-  if (readWritingMode(element) === 'vertical') {
-    return rtl ? 'up' : 'down';
-  }
-  return rtl ? 'left' : 'right';
 };
 
 // 書字方向の切り替えを知らせるイベントは無いので、useWritingMode と同じく
 // 要素の論理サイズの変化を描き直すきっかけにする
-const useFlow = (element: Element | null): Flow => {
+const useInlineEnd = (element: Element | null): Side => {
   const subscribe = useCallback(
     (onChange: () => void) => {
       if (element === null) {
@@ -64,7 +57,7 @@ const useFlow = (element: Element | null): Flow => {
   );
   return useSyncExternalStore(
     subscribe,
-    () => readFlow(element),
+    () => (element === null ? 'right' : readFlow(element).inlineEnd),
     () => 'right',
   );
 };
@@ -106,19 +99,19 @@ export const Root: FC<RootProps> = ({
   const shownId = useDeferredValue(selection.value);
   const rootId = useId();
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
-  const flow = useFlow(root);
+  const inlineEnd = useInlineEnd(root);
   const { change } = selection;
   const contextValue = useMemo<TabsContext>(
     () => ({
       rootId,
       selectedId: selection.value,
       shownId,
-      flow,
+      inlineEnd,
       select: (id, direction) => {
         change(id, ['tabs', `tabs-${direction}`]);
       },
     }),
-    [rootId, selection.value, shownId, flow, change],
+    [rootId, selection.value, shownId, inlineEnd, change],
   );
 
   return (
@@ -136,7 +129,6 @@ export const Root: FC<RootProps> = ({
 
 const [TabsListProvider, useTabsListState] = createSafeContext<{
   tabsRef: RefObject<Map<string, HTMLDivElement>>;
-  writingMode: WritingMode;
 }>('Tabs: no <Tabs.List> above it');
 
 export const List: FC<
@@ -148,10 +140,7 @@ export const List: FC<
   const tabsRef = useRef(new Map<string, HTMLDivElement>());
   const [tablist, setTablist] = useState<HTMLDivElement | null>(null);
   const writingMode = useWritingMode(tablist);
-  const listContextValue = useMemo(
-    () => ({ tabsRef, writingMode }),
-    [writingMode],
-  );
+  const listContextValue = useMemo(() => ({ tabsRef }), []);
   return (
     <div
       aria-label={label}
@@ -167,25 +156,24 @@ export const List: FC<
   );
 };
 
-const inDocumentOrder = (
+const byDocumentOrder = (
   [, a]: [string, HTMLElement],
   [, b]: [string, HTMLElement],
-): number =>
-  a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+): number => compareDocumentOrder(a, b);
 
 export const Tab: FC<PropsWithChildren<{ id: string }>> = ({
   id,
   children,
 }) => {
   const { rootId, selectedId, shownId, select } = useTabsState();
-  const { tabsRef, writingMode } = useTabsListState();
+  const { tabsRef } = useTabsListState();
 
   const selectTab = (targetId: string) => {
     if (targetId === selectedId) {
       return;
     }
     const order = [...tabsRef.current]
-      .toSorted(inDocumentOrder)
+      .toSorted(byDocumentOrder)
       .map(([tabId]) => tabId);
     select(
       targetId,
@@ -196,19 +184,13 @@ export const Tab: FC<PropsWithChildren<{ id: string }>> = ({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const tabs = [...tabsRef.current].toSorted(inDocumentOrder);
+    const tabs = [...tabsRef.current].toSorted(byDocumentOrder);
     const index = tabs.findIndex(([tabId]) => tabId === id);
-    // 縦書きでは tablist の inline 軸が縦になるので、前後を上下キーに割り当てる
-    const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
-    const [previousKey, nextKey] =
-      writingMode === 'vertical'
-        ? ['ArrowUp', 'ArrowDown']
-        : rtl
-          ? ['ArrowRight', 'ArrowLeft']
-          : ['ArrowLeft', 'ArrowRight'];
+    const { inlineEnd } = readFlow(event.currentTarget);
     const target = {
-      [previousKey]: (index - 1 + tabs.length) % tabs.length,
-      [nextKey]: (index + 1) % tabs.length,
+      [arrowKeyOf(oppositeOf(inlineEnd))]:
+        (index - 1 + tabs.length) % tabs.length,
+      [arrowKeyOf(inlineEnd)]: (index + 1) % tabs.length,
       Home: 0,
       End: tabs.length - 1,
     }[event.key];
@@ -266,11 +248,11 @@ const MOTION = {
     forward: { enter: motion.enterFromLeft, exit: motion.exitToRight },
     backward: { enter: motion.enterFromRight, exit: motion.exitToLeft },
   },
-  down: {
+  bottom: {
     forward: { enter: motion.enterFromBelow, exit: motion.exitToAbove },
     backward: { enter: motion.enterFromAbove, exit: motion.exitToBelow },
   },
-  up: {
+  top: {
     forward: { enter: motion.enterFromAbove, exit: motion.exitToBelow },
     backward: { enter: motion.enterFromBelow, exit: motion.exitToAbove },
   },
@@ -280,13 +262,13 @@ export const Panel: FC<PropsWithChildren<{ id: string }>> = ({
   id,
   children,
 }) => {
-  const { rootId, shownId, flow } = useTabsState();
+  const { rootId, shownId, inlineEnd } = useTabsState();
 
   if (shownId !== id) {
     return null;
   }
 
-  const { forward, backward } = MOTION[flow];
+  const { forward, backward } = MOTION[inlineEnd];
   // 動くのは Tabs が付けた種類の transition の入退場だけ。default="none" で
   // パネルの中の transition（Button の action など）を、種類で絞って
   // ページの移動（router の navigation-*）を拾わない

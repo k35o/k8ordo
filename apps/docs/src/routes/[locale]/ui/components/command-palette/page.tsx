@@ -8,7 +8,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import { CommandPalettePreview } from '../../../../../demos/ui/components/command-palette-previews';
 
 import page from '../../../../../styles/page.module.css';
@@ -52,8 +51,6 @@ const SHORTCUT = `useEffect(() => {
 export default function CommandPalettePage() {
   return (
     <ComponentPage
-      description={pages.CommandPalette.description()}
-      importCode="import { CommandPalette } from '@k8ordo/ui';"
       name="CommandPalette"
       story="components-overlays-command-palette--default"
     >

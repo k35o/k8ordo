@@ -1,13 +1,11 @@
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, writeFile, readFile } from 'node:fs/promises';
+import { readdir, writeFile, readFile } from 'node:fs/promises';
 import type { ServerResponse } from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { normalizePathname, withBase, withoutBase } from '@k8ordo/contracts';
 import {
-  CLIENT_DEPS_HEADER,
-  CLIENT_FILES_PATH,
   decodePathname,
   exportsOf,
   FALLBACK_SEGMENT,
@@ -16,22 +14,11 @@ import {
   isServerActionModule,
   LOCALES_MODULE,
   pagePathFor,
-  pagesReadingSearch,
-  NONCE_HEADER,
-  NOT_FOUND_HEADER,
   parseRouteTree,
-  payloadPathFor,
-  readClientDeps,
   readExports,
-  readServerStylesheets,
-  REEXPORTS_ALL,
-  ROUTE_METHODS,
   ROUTES_DIR,
   scanRoutes,
-  SERVER_STYLESHEETS_HEADER,
   serverActionModules,
-  SHELL_HEADER,
-  restDirOf,
   slotOf,
   defaultPolicy,
   withAdded,
@@ -52,16 +39,7 @@ import type {
   ViteDevServer,
 } from 'vite';
 
-import {
-  asFile,
-  clientFiles,
-  redirectPage,
-  isLastModified,
-  saidToSearch,
-  sitemap,
-  writtenOutsideScripts,
-} from './documents';
-import type { ContentSecurityPolicy, SaidToSearch } from './documents';
+import { sitemap } from './documents';
 import { formatHeaders } from './headers';
 import type { StaticVercelDeploy } from './options';
 import {
@@ -69,8 +47,6 @@ import {
   localesOf,
   catchAllPath,
   catchAllRefusals,
-  dirFor,
-  fileAt,
   isConcrete,
   patternsNeedingPaths,
   answeringPatterns,
@@ -81,7 +57,7 @@ import {
   SITEMAP_PATHNAME,
   suppliedFrom,
 } from './paths';
-import type { Asked, PathPlan, Shell } from './paths';
+import type { Asked, Shell } from './paths';
 import {
   builtRules,
   cloudflareCounts,
@@ -93,8 +69,28 @@ import {
   rulesOf,
   shellRules,
 } from './rewrites';
-import type { Rewrite } from './rewrites';
 import { readRules, resolveStatic } from './static-host';
+import {
+  actionRefusal,
+  READ_BY_NAME,
+  refusing,
+  routeRefusals,
+  SERVER_ENTRY,
+  serverImportRefusal,
+} from './static-refusals';
+import {
+  failureMessages,
+  inParallel,
+  leakingShells,
+  renderNotFound,
+  renderPage,
+  renderRoute,
+  renderShell,
+  summaryOf,
+  typesOf,
+  writeClientFiles,
+} from './static-render';
+import type { Handler, Render } from './static-render';
 import { writeStaticVercelOutput } from './vercel-output';
 
 export type StaticOptions = EngineOptions & {
@@ -121,29 +117,10 @@ export type StaticOptions = EngineOptions & {
   readonly deploy?: StaticVercelDeploy;
 };
 
-type Handler = (request: Request) => Promise<Response>;
-
 type PathValues = (
   file: string,
   above: Readonly<Record<string, string>>,
 ) => Promise<Asked>;
-
-/**
- * What `.vercel/output/` is written from, once every file is in place,
- * besides the client build it publishes.
- */
-export type StaticOutput = {
-  /** `rewritesAfterFiles`. */
-  readonly rewrites: readonly Rewrite[];
-  /** Whether `404.html` was written. */
-  readonly notFound: boolean;
-  /**
-   * The `Content-Type` each route.ts's `GET` answered with, by the file it
-   * wrote: its path inside the client build, `/`-separated. A `GET` that
-   * named none is not here.
-   */
-  readonly types: ReadonlyMap<string, string>;
-};
 
 /** What `vite dev` reads of the routes: the tree, and its shells' shapes. */
 type DevRoutes = {
@@ -183,89 +160,6 @@ const filesBelow = async (dir: string): Promise<string[]> =>
 
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
-
-const WANTS_SERVER = "this application wants mode: 'server'";
-
-const refusing = (refusals: readonly string[]): Error =>
-  new Error(refusals.map((refusal) => `framework: ${refusal}`).join('\n\n'));
-
-/** The entry whose every export answers a request. */
-const SERVER_ENTRY = '@k8ordo/framework/server';
-
-/**
- * The request API answers a request — its cookies, its headers, a redirect
- * from an action — and a file is written once for every visitor. Named every
- * importer at once, as the Server Action refusal names every action module.
- */
-const serverImportRefusal = (files: readonly string[]): string =>
-  `static build cannot answer a request — a file is written once for every visitor, and these import ${SERVER_ENTRY}:\n${files
-    .map((file) => `  ${file}`)
-    .join('\n')}\n${WANTS_SERVER}`;
-
-/** The Server Action refusal, naming every module that declares one. */
-const actionRefusal = (files: readonly string[]): string =>
-  `static build cannot ship Server Actions — a file cannot receive one, and ${files.length === 1 ? 'this declares' : 'these declare'} 'use server':\n${files
-    .map((file) => `  ${file}`)
-    .join('\n')}\n${WANTS_SERVER}`;
-
-/**
- * A `guard.ts` decides how a request is answered, and a file is never
- * requested of anything that could run one. Named every one at once, as the
- * Server Action refusal names every action module.
- */
-const guardRefusal = (files: readonly string[]): string =>
-  `static build cannot run guard.ts — a file has no request to guard, and these are guards:\n${files
-    .map((file) => `  ${file}`)
-    .join('\n')}\n${WANTS_SERVER}`;
-
-/**
- * A `[...name]` directory answers pathnames of any depth, and a build writes
- * a file per pathname it is told of — `paths.ts` gives one parameter's values,
- * one segment each. Named every one at once.
- */
-const restRefusal = (dirs: readonly string[]): string =>
-  `static build cannot write a [...name] directory — it answers a pathname of any depth, which only a request names, and ${dirs.length === 1 ? 'this is one' : 'these are'}:\n${dirs
-    .map((dir) => `  ${dir}`)
-    .join('\n')}\n${WANTS_SERVER}`;
-
-/**
- * A page that reads the search is rendered for each search it is given, and a
- * file is the same whatever the search holds. Named every one at once.
- */
-const searchRefusal = (pages: readonly string[]): string =>
-  `static build cannot hand a page the search — a file is the same for every search, and these pages export search:\n${pages
-    .map((page) => `  ${page}`)
-    .join('\n')}\n${WANTS_SERVER}`;
-
-/** What a route.ts exports that a file cannot answer: anything but `GET`. */
-const unwritable = (names: ReadonlySet<string>): string[] =>
-  ROUTE_METHODS.filter((method) => method !== 'GET' && names.has(method));
-
-/**
- * The build writes a route.ts as the file its `GET` answers, and a file
- * answers nothing else. Named every one at once, with what it exports.
- */
-const routeRefusal = (
-  routes: ReadonlyArray<readonly [string, readonly string[]]>,
-): string =>
-  `static build writes a route.ts as the file its GET answers, and a file cannot answer another method — these export one:\n${routes
-    .map(([file, methods]) => `  ${file} (${methods.join(', ')})`)
-    .join('\n')}\n${WANTS_SERVER}`;
-
-/**
- * A route.ts's methods and a page's `search` are read from the file by name,
- * and `export *` names nothing — what it brings could be a `POST` the build
- * never sees and `vite dev` answers. Named every one at once.
- */
-const reexportRefusal = (files: readonly string[]): string =>
-  `static build reads a route.ts's methods and a page's search by name, and export * names none of them — ${files.length === 1 ? 'this re-exports' : 'these re-export'} another module whole:\n${files
-    .map((file) => `  ${file}`)
-    .join(
-      '\n',
-    )}\nname what ${files.length === 1 ? 'it exports' : 'they export'}, as export { GET } from '../../lib/feed' does`;
-
-/** The route files whose exports static mode reads. */
-const READ_BY_NAME = new Set(['route', 'page']);
 
 /**
  * Static mode: the same request handler the server mode runs per request is
@@ -671,9 +565,9 @@ export const staticMode = (
     // a running server that would happily accept the POST and run the guard,
     // and what works in development and does nothing in production is the
     // worst of the two. So the refusal is said here as well, the moment the
-    // module is compiled — asking the same questions the build asks (the
-    // registry for an action, the grammar for a guard), so the two cannot
-    // come to disagree.
+    // module is compiled — asking the same functions the build asks (the
+    // registry for an action, `routeRefusals` for a route file), so the two
+    // cannot come to disagree.
     transform: {
       // After `rsc:use-server`, which is what fills that registry. Its own
       // transform prepends a runtime import, so a module's text stops
@@ -688,27 +582,12 @@ export const staticMode = (
         const [module = id] = id.split('?');
         // 文法は / 区切りで読む。Windows の path.relative は \ で区切って返す
         const file = path.relative(routesDir, module).split(path.sep).join('/');
-        const slot = file.startsWith('..') ? null : slotOf(file);
-        const restDir = file.startsWith('..') ? null : restDirOf(file);
-        if (restDir !== null)
-          throw refusing([restRefusal([fromRoot(restDir)])]);
-        if (slot === 'guard') {
-          throw refusing([guardRefusal([path.relative(root, module)])]);
-        }
-        const names = READ_BY_NAME.has(slot ?? '')
-          ? exportsOf(await readFile(module, 'utf8'), file)
-          : new Set<string>();
-        if (names.has(REEXPORTS_ALL)) {
-          throw refusing([reexportRefusal([path.relative(root, module)])]);
-        }
-        const methods = slot === 'route' ? unwritable(names) : [];
-        if (methods.length > 0) {
-          throw refusing([
-            routeRefusal([[path.relative(root, module), methods]]),
-          ]);
-        }
-        if (slot === 'page' && names.has('search')) {
-          throw refusing([searchRefusal([path.relative(root, module)])]);
+        if (!file.startsWith('..')) {
+          const names = READ_BY_NAME.has(slotOf(file) ?? '')
+            ? exportsOf(await readFile(module, 'utf8'), file)
+            : new Set<string>();
+          const refusals = routeRefusals(new Map([[file, names]]), fromRoot);
+          if (refusals.length > 0) throw refusing(refusals);
         }
         if (!isServerActionModule({ plugins }, id)) return null;
         throw refusing([actionRefusal([path.relative(root, id)])]);
@@ -879,33 +758,16 @@ export const staticMode = (
       order: 'pre',
       async handler() {
         const files = await scanRoutes(routesDir);
-        const guards = files
-          .filter((file) => slotOf(file) === 'guard')
-          .map((file) => fromRoot(file));
-        const restDirs = [
-          ...new Set(files.flatMap((file) => restDirOf(file) ?? [])),
-        ].map((dir) => fromRoot(dir));
         const exported = await readExports(routesDir, files);
-        const routes = [...exported]
-          .filter(([file]) => slotOf(file) === 'route')
-          .map(([file, names]) => [fromRoot(file), unwritable(names)] as const)
-          .filter(([, methods]) => methods.length > 0);
-        const searching = [...pagesReadingSearch(exported)].map((file) =>
-          fromRoot(file),
+        const refusals = routeRefusals(
+          new Map(
+            files.map((file) => [
+              file,
+              exported.get(file) ?? new Set<string>(),
+            ]),
+          ),
+          fromRoot,
         );
-        const reexporting = [...exported]
-          .filter(
-            ([file, names]) =>
-              READ_BY_NAME.has(slotOf(file) ?? '') && names.has(REEXPORTS_ALL),
-          )
-          .map(([file]) => fromRoot(file));
-        const refusals = [
-          ...(restDirs.length > 0 ? [restRefusal(restDirs)] : []),
-          ...(guards.length > 0 ? [guardRefusal(guards)] : []),
-          ...(routes.length > 0 ? [routeRefusal(routes)] : []),
-          ...(searching.length > 0 ? [searchRefusal(searching)] : []),
-          ...(reexporting.length > 0 ? [reexportRefusal(reexporting)] : []),
-        ];
         if (refusals.length > 0) throw refusing(refusals);
       },
     },
@@ -950,414 +812,4 @@ const ownPublicFile = async (
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
     throw error;
   }
-};
-
-/**
- * A render is a whole page: components, their data, and whatever the app's
- * own highlighting or markdown does. Starting every one of them at once ties
- * peak memory to the size of the site, which is the number that grows. A
- * fixed width keeps the machine's cost flat while still overlapping the
- * waiting.
- */
-const WIDTH = 8;
-
-const inParallel = async <T>(
-  tasks: ReadonlyArray<() => Promise<T>>,
-): Promise<T[]> => {
-  const results: T[] = [];
-  let next = 0;
-  const worker = async (): Promise<void> => {
-    for (let at = next++; at < tasks.length; at = next++) {
-      // A worker is sequential on purpose — that is what bounds the width.
-      results[at] = await (tasks[at] as () => Promise<T>)();
-    }
-  };
-  await Promise.all(
-    Array.from({ length: Math.min(WIDTH, tasks.length) }, worker),
-  );
-  return results;
-};
-
-/** What the build asks the handler with, and where it writes the answers. */
-type Render = {
-  readonly handler: Handler;
-  /**
-   * The payload the handler rendered a document from (the engine's
-   * `payloadOf`): written beside the HTML as it is, so a page is rendered
-   * once and its two files are one render.
-   */
-  readonly payloadOf: (response: Response) => ArrayBuffer | undefined;
-  /** The client build, absolute. */
-  readonly clientDir: string;
-  /** A pathname in the table's terms as the URL the handler is asked for. */
-  readonly urlFor: (pathname: string) => string;
-  /** The policy every page's `<meta>` says, its hashes aside. */
-  readonly policy: ContentSecurityPolicy;
-};
-
-/** What stops the build, by kind; `FAILURES` words each. */
-type Failure = keyof typeof FAILURES;
-
-/** What writing one pathname, `404.html` or a shell came to. */
-type Rendered =
-  | {
-      readonly kind: 'failure';
-      readonly failure: Failure;
-      /** How the message names it. */
-      readonly name: string;
-    }
-  | {
-      readonly kind: 'route';
-      readonly pathname: string;
-      /** The `Content-Type` its `GET` answered with. */
-      readonly type: string | null;
-    }
-  | { readonly kind: 'redirect'; readonly pathname: string }
-  | {
-      readonly kind: 'document';
-      /** `null` when the handler did not say. */
-      readonly files: readonly string[] | null;
-      /** `null` for `404.html` and a shell, which are at no URL of their own. */
-      readonly page: {
-        readonly pathname: string;
-        /** Its payload, as a browser's URL spells its path. */
-        readonly payload: string;
-        readonly said: SaidToSearch;
-      } | null;
-    };
-
-const FAILURES = {
-  render: (names: readonly string[]) =>
-    `static build could not render ${names.join(', ')} — see the error above`,
-  route: (names: readonly string[]) =>
-    `static build writes a route.ts from a GET that answers 200, and these did not: ${names.join(', ')}`,
-  refused: (names: readonly string[]) =>
-    `a paths.ts returned values a params declaration refused: ${names.join(', ')}`,
-  disowned: (names: readonly string[]) =>
-    `a paths.ts returned values whose page called notFound(): ${names.join(', ')}`,
-  shellRefused: (names: readonly string[]) =>
-    `the shells stand where a params declaration refuses the values above them: ${names.join(', ')}`,
-  shellDisowned: (names: readonly string[]) =>
-    names
-      .map(
-        (location) =>
-          `the shell for ${location} called notFound() while it rendered, and a shell has no value to disown — call notFound() from the client component that reads the value in the browser`,
-      )
-      .join('\n'),
-  shellTaken: (names: readonly string[]) => names.join('\n'),
-  modified: (names: readonly string[]) =>
-    `sitemap.xml takes a page's last modification from its article:modified_time, a date like 2026-01-31 or 2026-01-31T09:00:00Z, and these say another: ${names.join(', ')}`,
-};
-
-const failed = (failure: Failure, name: string): Rendered => ({
-  kind: 'failure',
-  failure,
-  name,
-});
-
-/** Every kind that stopped the build, in `FAILURES`' order, each sorted. */
-const failureMessages = (rendered: readonly Rendered[]): string[] =>
-  Object.entries(FAILURES).flatMap(([failure, message]) => {
-    const names = rendered
-      .flatMap((each) =>
-        each.kind === 'failure' && each.failure === failure ? [each.name] : [],
-      )
-      .toSorted();
-    return names.length === 0 ? [] : [message(names)];
-  });
-
-const renderRoute = async (
-  { handler, clientDir, urlFor }: Render,
-  pathname: string,
-): Promise<Rendered> => {
-  const { status, type } = await writeBody(
-    path.join(clientDir, dirFor(pathname)),
-    handler,
-    urlFor(pathname),
-  );
-  return status === 200
-    ? { kind: 'route', pathname, type }
-    : failed('route', `${pathname} (${String(status)})`);
-};
-
-const renderPage = async (
-  render: Render,
-  pathname: string,
-): Promise<Rendered> => {
-  // URL はエスケープのまま頼み、ファイルの名前だけを復号する
-  const dir = path.join(render.clientDir, dirFor(pathname));
-  const { status, notFound, files, payload, said } = await writeHtml(
-    path.join(dir, 'index.html'),
-    render,
-    render.urlFor(pathname),
-    { notFoundIsPage: false },
-  );
-  if (status === 500) return failed('render', pathname);
-  if (status === 404)
-    return failed(notFound ? 'disowned' : 'refused', pathname);
-  // クライアントの遷移は、行き先を名指すペイロードを読んで URL を確定させる前に追う
-  if (status === 307 || status === 308) {
-    const answered = await writeBody(
-      path.join(dir, 'index.rsc'),
-      render.handler,
-      render.urlFor(payloadPathFor(pathname)),
-    );
-    return answered.status === 200
-      ? { kind: 'redirect', pathname }
-      : failed('render', pathname);
-  }
-  // 200 の文書は、描いたペイロードを必ず持つ。持たないなら約束が破れているので、
-  // index.rsc の無いページを黙って書かない
-  if (payload === null || said === null) return failed('render', pathname);
-  if (said.modified !== null && !isLastModified(said.modified)) {
-    return failed('modified', `${pathname} ("${said.modified}")`);
-  }
-  await writeFile(path.join(dir, 'index.rsc'), Buffer.from(payload));
-  return {
-    kind: 'document',
-    files,
-    page: {
-      pathname,
-      payload: new URL(render.urlFor(payloadPathFor(pathname))).pathname,
-      said,
-    },
-  };
-};
-
-const renderNotFound = async (
-  render: Render,
-  pathname: string,
-): Promise<Rendered> => {
-  const { status, files } = await writeHtml(
-    path.join(render.clientDir, '404.html'),
-    render,
-    render.urlFor(pathname),
-    { notFoundIsPage: true },
-  );
-  return status === 500
-    ? failed('render', '404.html')
-    : { kind: 'document', files, page: null };
-};
-
-const renderShell = async (
-  render: Render,
-  shell: Shell,
-  fallbacks: ReadonlyMap<string, string>,
-): Promise<Rendered> => {
-  const dir = path.join(render.clientDir, dirFor(shell.pathname));
-  const answered = await writeHtml(
-    path.join(dir, 'index.html'),
-    render,
-    render.urlFor(shell.pathname),
-    { notFoundIsPage: false, shell: shell.pattern },
-  );
-  const named = `${shell.location} (${fallbacks.get(shell.pattern) ?? ''})`;
-  if (answered.status === 500) return failed('render', shell.location);
-  if (answered.status === 404) {
-    return failed(
-      answered.notFound ? 'shellDisowned' : 'shellRefused',
-      shell.location,
-    );
-  }
-  if (answered.shell === null) {
-    return failed(
-      'shellTaken',
-      `the shell for ${named} was answered by another route, which took "${FALLBACK_SEGMENT}" as a value`,
-    );
-  }
-  if (answered.shell !== shell.pattern) {
-    return failed(
-      'shellTaken',
-      `the shell for ${named} was answered by ${fallbacks.get(answered.shell) ?? answered.shell}, which the table tries first — put the shell where that pattern cannot match, with a paths.ts above it`,
-    );
-  }
-  if (answered.payload === null) return failed('render', shell.location);
-  await writeFile(path.join(dir, 'index.rsc'), Buffer.from(answered.payload));
-  return { kind: 'document', files: answered.files, page: null };
-};
-
-/** The shells whose HTML outside its scripts holds the shell pathname. */
-const leakingShells = async (
-  clientDir: string,
-  shells: readonly Shell[],
-): Promise<string[]> =>
-  (
-    await Promise.all(
-      shells.map(async (shell) => {
-        const html = await readFile(
-          path.join(clientDir, dirFor(shell.pathname), 'index.html'),
-          'utf8',
-        );
-        return writtenOutsideScripts(html).some((written) =>
-          written.includes(FALLBACK_SEGMENT),
-        )
-          ? [shell.location]
-          : [];
-      }),
-    )
-  ).flat();
-
-const writeClientFiles = async (
-  clientDir: string,
-  rendered: readonly Rendered[],
-): Promise<void> => {
-  const documents = rendered.flatMap((each) =>
-    each.kind === 'document' && each.files !== null ? [each] : [],
-  );
-  await writeFile(
-    path.join(clientDir, CLIENT_FILES_PATH.slice(1)),
-    JSON.stringify(
-      clientFiles(
-        new Map(
-          documents.flatMap(({ page, files }) =>
-            page === null || files === null ? [] : [[page.payload, files]],
-          ),
-        ),
-        documents.map(({ files }) => files ?? []),
-      ),
-    ),
-  );
-};
-
-/** The type each route.ts's `GET` answered with, by the file it wrote. */
-const typesOf = (rendered: readonly Rendered[]): Map<string, string> =>
-  new Map(
-    rendered.flatMap((each) =>
-      each.kind === 'route' && each.type !== null
-        ? [[fileAt(each.pathname), each.type] as const]
-        : [],
-    ),
-  );
-
-/** What the build says it wrote, after `k8ordo: wrote `. */
-const summaryOf = (
-  plan: PathPlan,
-  {
-    notFound,
-    sitemap: listed,
-  }: { readonly notFound: boolean; readonly sitemap: boolean },
-): string => {
-  const shells =
-    plan.shells.length === 0
-      ? ''
-      : `, ${String(plan.shells.length)} ${plan.shells.length === 1 ? 'shell' : 'shells'} (${plan.shells.map((shell) => shell.location).join(', ')})`;
-  return `${String(plan.paths.length)} routes${shells}${notFound ? ' and 404.html' : ''}${listed ? ' and sitemap.xml' : ''}${plan.shells.length === 0 ? '' : ' and _redirects'}`;
-};
-
-type Written = {
-  readonly status: number;
-  /** The page itself said notFound(), rather than a declaration refusing it. */
-  readonly notFound: boolean;
-  /** The pattern whose shell the handler said it rendered, if any. */
-  readonly shell: string | null;
-  /**
-   * What the payload of the HTML written needs: the files of the client
-   * components it names, and the stylesheets its Server Components link;
-   * `null` for what was not written as HTML, or whose handler did not say.
-   */
-  readonly files: readonly string[] | null;
-  /** What that HTML says to a search engine; `null` where none was written. */
-  readonly said: SaidToSearch | null;
-  /** The payload that HTML was rendered from; `null` where no HTML was. */
-  readonly payload: ArrayBuffer | null;
-};
-
-/**
- * Writes the HTML the handler answered, and says with which status. A page's
- * HTML says the nonce the framework signed its scripts with, which the file
- * says as hashes in its policy: the framework's, with what the application
- * added.
- */
-const writeHtml = async (
-  file: string,
-  { handler, payloadOf, policy }: Render,
-  url: string,
-  {
-    notFoundIsPage,
-    shell,
-  }: {
-    readonly notFoundIsPage: boolean;
-    /** For a shell: the pattern that has to have answered, or nothing is written. */
-    readonly shell?: string;
-  },
-): Promise<Written> => {
-  const response = await handler(new Request(url));
-  const notFound = response.headers.has(NOT_FOUND_HEADER);
-  const answered = response.headers.get(SHELL_HEADER);
-  const written = {
-    status: response.status,
-    notFound,
-    shell: answered,
-    files: null,
-    said: null,
-    payload: payloadOf(response) ?? null,
-  };
-  // A page that failed to render is not a page, and neither is a 404 anywhere
-  // but the not-found's own file: nothing is written, and the caller stops
-  // the build with its name.
-  if (response.status === 500) {
-    console.error(`k8ordo: ${url} — ${await response.text()}`);
-    return written;
-  }
-  if (response.status === 404 && !notFoundIsPage) return written;
-  if (shell !== undefined && (response.status !== 200 || answered !== shell)) {
-    return written;
-  }
-  await mkdir(path.dirname(file), { recursive: true });
-  const location = response.headers.get('location');
-  if (
-    (response.status === 307 || response.status === 308) &&
-    location !== null
-  ) {
-    await writeFile(file, redirectPage(location));
-    return written;
-  }
-  const nonce = response.headers.get(NONCE_HEADER);
-  if (nonce === null) {
-    throw new Error(
-      `framework: ${url} answered HTML without saying the nonce it signed its scripts with`,
-    );
-  }
-  const html = await response.text();
-  await writeFile(file, asFile(html, nonce, policy));
-  const named = response.headers.get(CLIENT_DEPS_HEADER);
-  const linked = response.headers.get(SERVER_STYLESHEETS_HEADER);
-  return {
-    ...written,
-    said: saidToSearch(html),
-    files:
-      named === null
-        ? null
-        : [
-            ...readClientDeps(named).flatMap(({ js, css }) => js.concat(css)),
-            ...(linked === null ? [] : readServerStylesheets(linked)),
-          ],
-  };
-};
-
-/**
- * Writes the body a 200 answered as it is — a route.ts's file, a payload —
- * and says the type it answered with: a file keeps none, so a static host
- * serves it with the type its extension says, and only an adapter that can
- * name a file's type (`vercel()`) serves the GET's. Anything but a 200 is not
- * a file the site has, and nothing is written.
- */
-const writeBody = async (
-  file: string,
-  handler: Handler,
-  url: string,
-): Promise<{ readonly status: number; readonly type: string | null }> => {
-  const response = await handler(new Request(url));
-  if (response.status !== 200) {
-    if (response.status === 500) {
-      console.error(`k8ordo: ${url} — ${await response.text()}`);
-    }
-    return { status: response.status, type: null };
-  }
-  await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, Buffer.from(await response.arrayBuffer()));
-  return {
-    status: response.status,
-    type: response.headers.get('content-type'),
-  };
 };

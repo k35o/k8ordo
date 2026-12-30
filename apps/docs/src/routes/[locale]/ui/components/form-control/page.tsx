@@ -6,7 +6,6 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 import {
   FormControlBasicPreview,
   FormControlDisabledPreview,
@@ -19,8 +18,6 @@ import {
 export default function FormControlPage() {
   return (
     <ComponentPage
-      description={pages.FormControl.description()}
-      importCode="import { FormControl } from '@k8ordo/ui';"
       name="FormControl"
       story="components-form-form-control--default"
     >

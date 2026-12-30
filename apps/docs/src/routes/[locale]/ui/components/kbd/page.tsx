@@ -8,19 +8,13 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/kbd.module.css';
 
 export default function KbdPage() {
   return (
-    <ComponentPage
-      description={pages.Kbd.description()}
-      importCode="import { Kbd } from '@k8ordo/ui';"
-      name="Kbd"
-      story="components-data-display-kbd--default"
-    >
+    <ComponentPage name="Kbd" story="components-data-display-kbd--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview code="<Kbd>Esc</Kbd>">
           <Kbd>Esc</Kbd>

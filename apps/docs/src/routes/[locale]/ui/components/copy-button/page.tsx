@@ -8,7 +8,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import { CopyButtonLazyValuePreview } from '../../../../../demos/ui/components/copy-button-previews';
 
 import page from '../../../../../styles/page.module.css';
@@ -16,8 +15,6 @@ import page from '../../../../../styles/page.module.css';
 export default function CopyButtonPage() {
   return (
     <ComponentPage
-      description={pages.CopyButton.description()}
-      importCode="import { CopyButton } from '@k8ordo/ui';"
       name="CopyButton"
       story="components-buttons-copy-button--default"
     >

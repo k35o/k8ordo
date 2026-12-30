@@ -524,3 +524,30 @@ export const RightToLeft = meta.story({
     await expect(canvas.getByRole('tab', { name: '一' })).toHaveFocus();
   },
 });
+
+// 縦書きでも右から左へ書く中では、行が下から上へ進み、次のタブは上にある
+export const VerticalRightToLeft = meta.story({
+  parameters: { vrt: { skip: true } },
+  render: () => (
+    <div dir="rtl" style={{ writingMode: 'vertical-rl' }}>
+      <ThreeTabs label="下から上のタブ" />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const first = canvas.getByRole('tab', { name: '一' });
+    const second = canvas.getByRole('tab', { name: '二' });
+    await expect(second.getBoundingClientRect().top).toBeLessThan(
+      first.getBoundingClientRect().top,
+    );
+
+    first.focus();
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(second).toHaveFocus();
+    await waitFor(() => {
+      expect(canvas.getByRole('tabpanel')).toHaveTextContent('二の内容');
+    });
+
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(first).toHaveFocus();
+  },
+});

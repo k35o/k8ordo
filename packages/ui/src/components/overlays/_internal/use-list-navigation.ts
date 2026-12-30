@@ -9,6 +9,12 @@ import type {
 } from 'react';
 
 import { isComposing } from '../../_internal/composing';
+import {
+  arrowKeyOf,
+  compareDocumentOrder,
+  oppositeOf,
+  readFlow,
+} from '../../_internal/flow';
 
 export type ListItemProps = {
   id: string;
@@ -32,48 +38,6 @@ export type ListNavigation = {
   reset: () => void;
 };
 
-export type Side = 'top' | 'right' | 'bottom' | 'left';
-
-const OPPOSITE: Record<Side, Side> = {
-  top: 'bottom',
-  right: 'left',
-  bottom: 'top',
-  left: 'right',
-};
-
-export const oppositeOf = (side: Side): Side => OPPOSITE[side];
-
-const ARROW_KEY: Record<Side, string> = {
-  top: 'ArrowUp',
-  right: 'ArrowRight',
-  bottom: 'ArrowDown',
-  left: 'ArrowLeft',
-};
-
-/** その向きを指す矢印キーの `key` */
-export const arrowKeyOf = (side: Side): string => ARROW_KEY[side];
-
-/**
- * 一覧の項目が並んでいく向き（ブロック方向の終わり）と、行が進む向き
- * （インライン方向の終わり）を、要素の書字方向から読む。項目は前者の矢印キーで
- * 進み、サブメニューは後者の側に開く。
- */
-export const readListFlow = (
-  element: Element,
-): { blockEnd: Side; inlineEnd: Side } => {
-  const { writingMode, direction } = getComputedStyle(element);
-  const rtl = direction === 'rtl';
-  if (writingMode === 'horizontal-tb') {
-    return { blockEnd: 'bottom', inlineEnd: rtl ? 'left' : 'right' };
-  }
-  // sideways-lr だけは、行が下から上へ進む
-  const upward = (writingMode === 'sideways-lr') !== rtl;
-  return {
-    blockEnd: writingMode.endsWith('-lr') ? 'right' : 'left',
-    inlineEnd: upward ? 'top' : 'bottom',
-  };
-};
-
 // 続けて打った文字をつなぐ間隔
 const TYPEAHEAD_TIMEOUT = 500;
 
@@ -84,11 +48,6 @@ const isTypeaheadKey = (event: KeyboardEvent<HTMLElement>): boolean =>
   !event.altKey &&
   !event.metaKey &&
   !isComposing(event);
-
-const inDocumentOrder = (items: ReadonlySet<HTMLElement>): HTMLElement[] =>
-  [...items].toSorted((a, b) =>
-    a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
-  );
 
 /**
  * 矢印キーによる roving-tabindex のリストナビゲーション。
@@ -124,6 +83,8 @@ export const useListNavigation = ({
 }): ListNavigation => {
   const itemElementsRef = useRef(new Set<HTMLElement>());
   const typedRef = useRef({ text: '', at: Number.NEGATIVE_INFINITY });
+  const itemsInOrder = () =>
+    [...itemElementsRef.current].toSorted(compareDocumentOrder);
 
   useEffect(() => {
     if (activeId === null) {
@@ -139,11 +100,11 @@ export const useListNavigation = ({
   const activateAt = (
     pick: (items: HTMLElement[]) => HTMLElement | undefined,
   ) => {
-    setActiveId(pick(inDocumentOrder(itemElementsRef.current))?.id ?? null);
+    setActiveId(pick(itemsInOrder())?.id ?? null);
   };
 
   const move = (delta: 1 | -1) => {
-    const items = inDocumentOrder(itemElementsRef.current);
+    const items = itemsInOrder();
     const total = items.length;
     if (total === 0) {
       return;
@@ -168,7 +129,7 @@ export const useListNavigation = ({
     // 別の文字を打ち足したときは今の項目から探し、打ち足しても今の項目に留まる
     const cycling = text.replaceAll(key, '') === '';
     const search = cycling ? key : text;
-    const items = inDocumentOrder(itemElementsRef.current);
+    const items = itemsInOrder();
     setActiveId((prev) => {
       const current = items.findIndex((item) => item.id === prev);
       const start = cycling ? current + 1 : Math.max(current, 0);
@@ -181,7 +142,7 @@ export const useListNavigation = ({
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    const { blockEnd } = readListFlow(event.currentTarget);
+    const { blockEnd } = readFlow(event.currentTarget);
     switch (event.key) {
       case arrowKeyOf(blockEnd):
         event.preventDefault();
@@ -245,7 +206,7 @@ export const useListNavigation = ({
       activateAt((items) => items.at(0));
     },
     activateInitial: () => {
-      const items = inDocumentOrder(itemElementsRef.current);
+      const items = itemsInOrder();
       setActiveId((prev) => prev ?? items[0]?.id ?? null);
     },
     reset: () => {

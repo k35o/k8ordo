@@ -9,7 +9,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import { DatePickerControlledPreview } from '../../../../../demos/ui/components/date-previews';
 
 import page from '../../../../../styles/page.module.css';
@@ -33,8 +32,6 @@ const { checkIn } = form.fields;
 export default function DatePickerPage() {
   return (
     <ComponentPage
-      description={pages.DatePicker.description()}
-      importCode="import { DatePicker } from '@k8ordo/ui';"
       name="DatePicker"
       story="components-form-date-picker--default"
     >

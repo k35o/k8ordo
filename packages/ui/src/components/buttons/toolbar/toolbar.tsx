@@ -21,7 +21,13 @@ import type {
 
 import { createSafeContext } from '../../../helpers/create-safe-context';
 import { mergeRefs } from '../../../helpers/merge-refs';
-import { readWritingMode, useWritingMode } from '../../../hooks/writing-mode';
+import { useWritingMode } from '../../../hooks/writing-mode';
+import {
+  arrowKeyOf,
+  compareDocumentOrder,
+  oppositeOf,
+  readFlow,
+} from '../../_internal/flow';
 import { Separator as BaseSeparator } from '../../layout/separator';
 
 import styles from './toolbar.module.css';
@@ -68,11 +74,7 @@ export const Root: FC<
     () =>
       [...items.current.entries()]
         .filter(([, element]) => isEnabled(element))
-        .toSorted(([, a], [, b]) =>
-          a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
-            ? -1
-            : 1,
-        ),
+        .toSorted(([, a], [, b]) => compareDocumentOrder(a, b)),
     [],
   );
 
@@ -130,18 +132,11 @@ export const Root: FC<
     if (index === -1) {
       return;
     }
-    const vertical =
-      (orientation === 'vertical') !==
-      (readWritingMode(event.currentTarget) === 'vertical');
-    const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
-    const [previousKey, nextKey] = vertical
-      ? ['ArrowUp', 'ArrowDown']
-      : rtl
-        ? ['ArrowRight', 'ArrowLeft']
-        : ['ArrowLeft', 'ArrowRight'];
+    const { blockEnd, inlineEnd } = readFlow(event.currentTarget);
+    const end = orientation === 'vertical' ? blockEnd : inlineEnd;
     const target = {
-      [nextKey]: (index + 1) % list.length,
-      [previousKey]: (index - 1 + list.length) % list.length,
+      [arrowKeyOf(end)]: (index + 1) % list.length,
+      [arrowKeyOf(oppositeOf(end))]: (index - 1 + list.length) % list.length,
       Home: 0,
       End: list.length - 1,
     }[event.key];

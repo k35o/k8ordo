@@ -8,19 +8,13 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/callout.module.css';
 
 export default function CalloutPage() {
   return (
-    <ComponentPage
-      description={pages.Callout.description()}
-      importCode="import { Callout } from '@k8ordo/ui';"
-      name="Callout"
-      story="components-feedback-callout--info"
-    >
+    <ComponentPage name="Callout" story="components-feedback-callout--info">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`<Callout label="Note" tone="info">

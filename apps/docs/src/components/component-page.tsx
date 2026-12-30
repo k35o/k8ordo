@@ -3,6 +3,8 @@ import { Anchor } from '@k8ordo/ui';
 import type { ReactNode } from 'react';
 
 import { STORYBOOK_URL } from '../constants';
+import { pages } from '../data/components-nav';
+import type { ComponentNavName } from '../data/components-nav';
 import { headingIdsOf, referenceDocsOf, textOf } from '../data/references';
 import { CodeCard } from './code-card';
 import { PageTitle } from './page-title';
@@ -39,12 +41,15 @@ export const propsLink = () =>
   text({ ja: 'propsの一覧', en: 'Props reference' });
 
 type PageProps = {
-  /** The component's name, which is also its `### <name>` in components.md. */
-  name: string;
+  /**
+   * The component's name: its entry in `pages`, whose description the page
+   * leads with, and its `### <name>` in components.md.
+   */
+  name: ComponentNavName;
   /** Where the props are documented, when it is not the section named `name`. */
   reference?: string;
-  description: string;
-  importCode: string;
+  /** The import line, when it is not `name` alone from `@k8ordo/ui`. */
+  importCode?: string;
   /** The Storybook story id, such as `components-form-switch--default`. */
   story: string;
   children: ReactNode;
@@ -54,8 +59,7 @@ type PageProps = {
 export function ComponentPage({
   name,
   reference = name,
-  description,
-  importCode,
+  importCode = `import { ${name} } from '@k8ordo/ui';`,
   story,
   children,
 }: PageProps) {
@@ -65,7 +69,7 @@ export function ComponentPage({
       <header className={styles.header}>
         <h1 className={styles.title}>{name}</h1>
         <p className={styles.lead}>
-          <Phrases>{description}</Phrases>
+          <Phrases>{pages[name].description()}</Phrases>
         </p>
         <CodeCard code={importCode} lang="ts" />
         <p className={styles.links}>

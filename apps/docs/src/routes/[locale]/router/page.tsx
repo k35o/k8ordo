@@ -68,7 +68,7 @@ export default function RouterPage() {
   });
   return (
     <PackageLanding
-      install="pnpm add @k8ordo/router @k8ordo/field"
+      install="pnpm add @k8ordo/router"
       name="@k8ordo/router"
       start="/:locale/router/get-started"
       tagline={text({

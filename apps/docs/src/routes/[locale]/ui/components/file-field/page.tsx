@@ -7,7 +7,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import {
   FileFieldAcceptTypesPreview,
   FileFieldBasicPreview,
@@ -22,12 +21,7 @@ import page from '../../../../../styles/page.module.css';
 
 export default function FileFieldPage() {
   return (
-    <ComponentPage
-      description={pages.FileField.description()}
-      importCode="import { FileField } from '@k8ordo/ui';"
-      name="FileField"
-      story="components-form-file-field--default"
-    >
+    <ComponentPage name="FileField" story="components-form-file-field--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`<FileField.Root accept="image/*" multiple={false}>

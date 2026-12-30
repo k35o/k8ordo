@@ -8,9 +8,6 @@ export function PasswordInputControlledPreview() {
 
   return (
     <PasswordInput
-      disabled={false}
-      invalid={false}
-      required={false}
       onChange={(event) => {
         setValue(event.target.value);
       }}

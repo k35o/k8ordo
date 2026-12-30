@@ -26,6 +26,7 @@ import { carriesFiles } from '../../../internal/carries-files';
 import { droppedFiles } from '../../../internal/dropped-files';
 import { noRefusedFiles, sortFiles } from '../../../internal/sort-files';
 import type { Offered } from '../../../internal/sort-files';
+import { useFormReset } from '../../_internal/form-reset';
 import { RefusedFiles } from '../../_internal/refused-files';
 import { useRequiredName } from '../../_internal/required-name';
 import { Button } from '../../buttons/button';
@@ -140,36 +141,26 @@ export const Root = ({
   const [refused, setRefused] = useState(noRefusedFiles);
 
   // files は属性で渡せないので、既定のファイルは描いたあとに書く
-  const writeDefaults = useEffectEvent(() => {
+  const writeDefaults = () => {
     if (inputRef.current !== null) {
       inputRef.current.files = toFileList(defaultFiles);
     }
-  });
-  // form の reset は files を空にするが、change は飛ばないので一覧が取り残される
-  const resetList = useEffectEvent(() => {
-    setAcceptedFiles(toAccepted(defaultFiles));
-    setRefused(noRefusedFiles);
-  });
+  };
+  const writeFirst = useEffectEvent(writeDefaults);
 
   useEffect(() => {
-    writeDefaults();
-    const form = inputRef.current?.form;
-    if (!form) {
-      return undefined;
-    }
-    const listener = () => {
-      resetList();
-      // ブラウザが files を空にするのはこのイベントのあとなので、
-      // 既定のファイルはそれを待ってから書き戻す
-      setTimeout(() => {
-        writeDefaults();
-      }, 0);
-    };
-    form.addEventListener('reset', listener);
-    return () => {
-      form.removeEventListener('reset', listener);
-    };
+    writeFirst();
   }, []);
+
+  useFormReset(inputRef, {
+    // form の reset は files を空にするが、change は飛ばないので一覧が取り残される
+    onReset: () => {
+      setAcceptedFiles(toAccepted(defaultFiles));
+      setRefused(noRefusedFiles);
+    },
+    // 既定のファイルは、ブラウザが files を空にするのを待ってから書き戻す
+    onRestored: writeDefaults,
+  });
 
   const stacks = multiple || webkitDirectory;
   const room = stacks

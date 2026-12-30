@@ -9,7 +9,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 
@@ -30,21 +29,10 @@ const { eventDate } = form.fields;
 
 export default function TextFieldPage() {
   return (
-    <ComponentPage
-      description={pages.TextField.description()}
-      importCode="import { TextField } from '@k8ordo/ui';"
-      name="TextField"
-      story="components-form-text-field--default"
-    >
+    <ComponentPage name="TextField" story="components-form-text-field--default">
       <ComponentExample title={basicUsageTitle()}>
-        <ComponentPreview
-          code={`<TextField
-  disabled={false}
-  invalid={false}
-  required={false}
-/>`}
-        >
-          <TextField disabled={false} invalid={false} required={false} />
+        <ComponentPreview code="<TextField />">
+          <TextField />
         </ComponentPreview>
       </ComponentExample>
 
@@ -54,20 +42,8 @@ export default function TextFieldPage() {
           en: 'Placeholder',
         })}
       >
-        <ComponentPreview
-          code={`<TextField
-  disabled={false}
-  invalid={false}
-  required={false}
-  placeholder="Enter your name"
-/>`}
-        >
-          <TextField
-            disabled={false}
-            invalid={false}
-            required={false}
-            placeholder="Enter your name"
-          />
+        <ComponentPreview code='<TextField placeholder="Enter your name" />'>
+          <TextField placeholder="Enter your name" />
         </ComponentPreview>
       </ComponentExample>
 
@@ -144,20 +120,8 @@ export default function TextFieldPage() {
           en: 'Disabled',
         })}
       >
-        <ComponentPreview
-          code={`<TextField
-  disabled
-  invalid={false}
-  required={false}
-  placeholder="Disabled field"
-/>`}
-        >
-          <TextField
-            disabled
-            invalid={false}
-            required={false}
-            placeholder="Disabled field"
-          />
+        <ComponentPreview code='<TextField disabled placeholder="Disabled field" />'>
+          <TextField disabled placeholder="Disabled field" />
         </ComponentPreview>
       </ComponentExample>
 
@@ -167,20 +131,8 @@ export default function TextFieldPage() {
           en: 'Invalid',
         })}
       >
-        <ComponentPreview
-          code={`<TextField
-  disabled={false}
-  invalid
-  required={false}
-  defaultValue="invalid value"
-/>`}
-        >
-          <TextField
-            defaultValue="invalid value"
-            disabled={false}
-            invalid
-            required={false}
-          />
+        <ComponentPreview code='<TextField defaultValue="invalid value" invalid />'>
+          <TextField defaultValue="invalid value" invalid />
         </ComponentPreview>
       </ComponentExample>
     </ComponentPage>

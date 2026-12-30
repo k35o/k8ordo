@@ -8,7 +8,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/grid.module.css';
@@ -23,12 +22,7 @@ function Cell({ children }: { children: string }) {
 
 export default function GridPage() {
   return (
-    <ComponentPage
-      description={pages.Grid.description()}
-      importCode="import { Grid } from '@k8ordo/ui';"
-      name="Grid"
-      story="components-layout-grid--default"
-    >
+    <ComponentPage name="Grid" story="components-layout-grid--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`<Grid cols={3} gap="md">

@@ -7,18 +7,12 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 
 import styles from '../../../../../styles/pages/ui/components/separator.module.css';
 
 export default function SeparatorPage() {
   return (
-    <ComponentPage
-      description={pages.Separator.description()}
-      importCode="import { Separator } from '@k8ordo/ui';"
-      name="Separator"
-      story="components-layout-separator--block"
-    >
+    <ComponentPage name="Separator" story="components-layout-separator--block">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview code="">
           <div className={styles.frame} />

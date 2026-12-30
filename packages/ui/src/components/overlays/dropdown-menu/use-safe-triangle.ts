@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { PointerEvent, RefObject } from 'react';
 
+import type { Side } from '../../_internal/flow';
 import { fixedOriginOf } from '../_internal/fixed-origin';
 import type { Point } from '../_internal/fixed-origin';
-import type { Side } from '../_internal/use-list-navigation';
 
 type Triangle = readonly [Point, Point, Point];
 

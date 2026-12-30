@@ -32,8 +32,6 @@ export function RadioCardControlledPreview() {
         Choose a plan
       </p>
       <RadioCard
-        disabled={false}
-        invalid={false}
         aria-labelledby="radio-card-preview-label"
         changeAction={(nextValue) => {
           setValue(nextValue);
@@ -61,8 +59,6 @@ export function RadioCardFormPreview() {
         </p>
         <RadioCard
           defaultValue="pro"
-          disabled={false}
-          invalid={false}
           aria-labelledby="radio-card-form-label"
           name="plan"
           options={options}

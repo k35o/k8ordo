@@ -9,7 +9,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/empty-state.module.css';
@@ -17,8 +16,6 @@ import styles from '../../../../../styles/pages/ui/components/empty-state.module
 export default function EmptyStatePage() {
   return (
     <ComponentPage
-      description={pages.EmptyState.description()}
-      importCode="import { EmptyState } from '@k8ordo/ui';"
       name="EmptyState"
       story="components-feedback-empty-state--default"
     >

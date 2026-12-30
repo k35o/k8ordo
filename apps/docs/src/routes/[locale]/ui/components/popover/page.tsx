@@ -6,7 +6,6 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 import {
   PopoverBasicPreview,
   PopoverPlacementPreview,
@@ -14,12 +13,7 @@ import {
 
 export default function PopoverPage() {
   return (
-    <ComponentPage
-      description={pages.Popover.description()}
-      importCode="import { Popover } from '@k8ordo/ui';"
-      name="Popover"
-      story="components-overlays-popover--default"
-    >
+    <ComponentPage name="Popover" story="components-overlays-popover--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`<Popover.Root>

@@ -8,7 +8,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 
@@ -20,12 +19,7 @@ const options = [
 
 export default function SelectPage() {
   return (
-    <ComponentPage
-      description={pages.Select.description()}
-      importCode="import { Select } from '@k8ordo/ui';"
-      name="Select"
-      story="components-form-select--default"
-    >
+    <ComponentPage name="Select" story="components-form-select--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`const options = [
@@ -34,23 +28,9 @@ export default function SelectPage() {
   { label: 'Cherry', value: 'cherry' },
 ];
 
-<Select
-  id="select-basic"
-  aria-describedby={undefined}
-  disabled={false}
-  invalid={false}
-  required={false}
-  options={options}
-/>`}
+<Select id="select-basic" options={options} />`}
         >
-          <Select
-            aria-describedby={undefined}
-            id="select-basic"
-            disabled={false}
-            invalid={false}
-            required={false}
-            options={options}
-          />
+          <Select id="select-basic" options={options} />
         </ComponentPreview>
       </ComponentExample>
 
@@ -71,19 +51,13 @@ export default function SelectPage() {
         <ComponentPreview
           code={`<Select
   id="select-required"
-  aria-describedby={undefined}
-  disabled={false}
-  invalid={false}
   required
   options={options}
   placeholder="Choose a fruit"
 />`}
         >
           <Select
-            aria-describedby={undefined}
             id="select-required"
-            disabled={false}
-            invalid={false}
             required
             options={options}
             placeholder="Choose a fruit"
@@ -101,20 +75,12 @@ export default function SelectPage() {
           code={`<Select
   id="select-default-value"
   defaultValue="cherry"
-  aria-describedby={undefined}
-  disabled={false}
-  invalid={false}
-  required={false}
   options={options}
 />`}
         >
           <Select
             defaultValue="cherry"
-            aria-describedby={undefined}
             id="select-default-value"
-            disabled={false}
-            invalid={false}
-            required={false}
             options={options}
           />
         </ComponentPreview>
@@ -126,24 +92,8 @@ export default function SelectPage() {
           en: 'Disabled',
         })}
       >
-        <ComponentPreview
-          code={`<Select
-  id="select-disabled"
-  aria-describedby={undefined}
-  disabled
-  invalid={false}
-  required={false}
-  options={options}
-/>`}
-        >
-          <Select
-            aria-describedby={undefined}
-            id="select-disabled"
-            disabled
-            invalid={false}
-            required={false}
-            options={options}
-          />
+        <ComponentPreview code='<Select id="select-disabled" disabled options={options} />'>
+          <Select id="select-disabled" disabled options={options} />
         </ComponentPreview>
       </ComponentExample>
 
@@ -153,24 +103,8 @@ export default function SelectPage() {
           en: 'Invalid',
         })}
       >
-        <ComponentPreview
-          code={`<Select
-  id="select-invalid"
-  aria-describedby={undefined}
-  disabled={false}
-  invalid
-  required={false}
-  options={options}
-/>`}
-        >
-          <Select
-            aria-describedby={undefined}
-            id="select-invalid"
-            disabled={false}
-            invalid
-            required={false}
-            options={options}
-          />
+        <ComponentPreview code='<Select id="select-invalid" invalid options={options} />'>
+          <Select id="select-invalid" invalid options={options} />
         </ComponentPreview>
       </ComponentExample>
     </ComponentPage>

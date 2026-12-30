@@ -20,8 +20,6 @@ export function RadioControlledPreview() {
         Framework
       </p>
       <Radio
-        defaultValue={undefined}
-        disabled={false}
         aria-labelledby="radio-controlled-label"
         changeAction={(nextValue) => {
           setValue(nextValue);

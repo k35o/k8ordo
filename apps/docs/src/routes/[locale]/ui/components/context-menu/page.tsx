@@ -7,7 +7,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import { ContextMenuPreview } from '../../../../../demos/ui/components/context-menu-previews';
 
 import page from '../../../../../styles/page.module.css';
@@ -33,8 +32,6 @@ const CODE = `<ContextMenu.Root>
 export default function ContextMenuPage() {
   return (
     <ComponentPage
-      description={pages.ContextMenu.description()}
-      importCode="import { ContextMenu } from '@k8ordo/ui';"
       name="ContextMenu"
       story="components-overlays-context-menu--opens-at-the-pointer"
     >

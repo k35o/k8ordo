@@ -1,7 +1,14 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useId, useMemo, useRef, useState } from 'react';
+import {
+  useEffectEvent,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { FC, KeyboardEvent, Ref } from 'react';
 
 import { mergeRefs } from '../../../helpers/merge-refs';
@@ -112,6 +119,27 @@ export const CommandPalette: FC<Props> = ({
   });
   const { listboxId, active } = nav;
 
+  // 次に開いたときは空の検索から始める。Modal の onChange は isOpen を変えて
+  // 閉じたときには来ないので、だれが閉じても届く dialog のイベントを聞く。toggle は
+  // 後のタスクで届き、閉じた直後に <Activity> で隠れると聞き逃す。閉じるのと隠すのを
+  // 1 回の更新で済ませたときは、このイベントも聞く前に外れるので、検索が残る
+  const startOver = useEffectEvent(() => {
+    setQuery('');
+    nav.point(0);
+  });
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    const beforeToggle = (event: ToggleEvent) => {
+      if (event.newState === 'closed') {
+        startOver();
+      }
+    };
+    dialog?.addEventListener('beforetoggle', beforeToggle);
+    return () => {
+      dialog?.removeEventListener('beforetoggle', beforeToggle);
+    };
+  }, []);
+
   // 閉じるのは dialog 自身に任せる。閉じたことは Modal の onChange で届く
   const run = (item: CommandPaletteItem) => {
     dialogRef.current?.close();
@@ -170,14 +198,7 @@ export const CommandPalette: FC<Props> = ({
       defaultOpen={defaultOpen}
       isOpen={isOpen}
       label={label ?? messages.commandPalette}
-      onChange={(next) => {
-        if (!next) {
-          // 次に開いたときは空の検索から始める
-          setQuery('');
-          nav.point(0);
-        }
-        onChange?.(next);
-      }}
+      onChange={onChange}
       ref={mergedRef}
     >
       <div className={styles.root}>

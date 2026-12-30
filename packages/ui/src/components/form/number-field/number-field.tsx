@@ -1,7 +1,7 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type {
   ChangeEvent,
   FC,
@@ -14,6 +14,7 @@ import { useFormStatus } from 'react-dom';
 
 import { getLocale, getMessages } from '../../../i18n/current';
 import { isComposing } from '../../_internal/composing';
+import { useFormReset } from '../../_internal/form-reset';
 import { ChevronDownIcon } from '../../icons/chevron-down';
 import { ChevronUpIcon } from '../../icons/chevron-up';
 import { chain, mergeRefs } from './../../../helpers';
@@ -132,25 +133,13 @@ export const NumberField: FC<Props> = ({
     setShownValue(currentValue);
   }
 
-  const handleReset = useEffectEvent(() => {
-    if (!isControlled) {
-      setCurrentValue(initialValue);
-    }
+  useFormReset(inputRef, {
+    onReset: () => {
+      if (!isControlled) {
+        setCurrentValue(initialValue);
+      }
+    },
   });
-
-  useEffect(() => {
-    const form = inputRef.current?.form;
-    if (!form) {
-      return undefined;
-    }
-    const listener = () => {
-      handleReset();
-    };
-    form.addEventListener('reset', listener);
-    return () => {
-      form.removeEventListener('reset', listener);
-    };
-  }, []);
 
   // コードから書き換えた値は input イベントを出さないので、変わったときだけ自分で
   // 出して @k8ordo/form などの form 側に知らせる。値トラッカーは代入を覚えるので、

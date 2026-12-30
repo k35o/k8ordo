@@ -7,7 +7,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import {
   TreeControlledPreview,
   TreePreview,
@@ -17,12 +16,7 @@ import page from '../../../../../styles/page.module.css';
 
 export default function TreePage() {
   return (
-    <ComponentPage
-      description={pages.Tree.description()}
-      importCode="import { Tree } from '@k8ordo/ui';"
-      name="Tree"
-      story="components-data-display-tree--keyboard"
-    >
+    <ComponentPage name="Tree" story="components-data-display-tree--keyboard">
       <ComponentExample title={basicUsageTitle()}>
         <p className={page.mute}>
           <Rich>

@@ -6,7 +6,6 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 import {
   FormActionStatePreview,
   FormBasicPreview,
@@ -14,12 +13,7 @@ import {
 
 export default function FormPage() {
   return (
-    <ComponentPage
-      description={pages.Form.description()}
-      importCode="import { Form } from '@k8ordo/ui';"
-      name="Form"
-      story="components-form-form--with-action"
-    >
+    <ComponentPage name="Form" story="components-form-form--with-action">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`<Form

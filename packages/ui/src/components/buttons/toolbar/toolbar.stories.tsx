@@ -154,6 +154,52 @@ export const Vertical = meta.story({
   },
 });
 
+// 縦書きでも右から左へ書く中では、行が下から上へ進み、次の項目は上にある
+export const VerticalWritingRightToLeft = meta.story({
+  parameters: { vrt: { skip: true } },
+  render: () => (
+    <div dir="rtl" style={{ writingMode: 'vertical-rl' }}>
+      <EditorToolbar />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const copy = canvas.getByRole('button', { name: 'コピー' });
+    const link = canvas.getByRole('button', { name: 'リンク' });
+    await expect(link.getBoundingClientRect().top).toBeLessThan(
+      copy.getBoundingClientRect().top,
+    );
+
+    copy.focus();
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(link).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(copy).toHaveFocus();
+  },
+});
+
+// 縦書きの中で縦に積むと、項目は行の並びと同じく右から左へ並ぶ
+export const VerticalInVerticalWriting = meta.story({
+  parameters: { vrt: { skip: true } },
+  render: () => (
+    <div style={{ writingMode: 'vertical-rl' }}>
+      <EditorToolbar orientation="vertical" />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const copy = canvas.getByRole('button', { name: 'コピー' });
+    const link = canvas.getByRole('button', { name: 'リンク' });
+    await expect(link.getBoundingClientRect().left).toBeLessThan(
+      copy.getBoundingClientRect().left,
+    );
+
+    copy.focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect(link).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(copy).toHaveFocus();
+  },
+});
+
 /**
  * ツールバーは押した項目を濃い地（`bg-emphasize`）で示し、文字をその地と対に
  * なる `fg-base` にする。スケルトンの `Button` がツールバーの外で使う info の

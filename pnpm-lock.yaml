@@ -1191,9 +1191,6 @@ importers:
       '@k8ordo/contracts':
         specifier: workspace:^
         version: link:../contracts
-      '@k8ordo/field':
-        specifier: workspace:^
-        version: link:../field
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4

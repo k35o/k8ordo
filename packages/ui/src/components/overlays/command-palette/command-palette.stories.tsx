@@ -259,6 +259,49 @@ export const Shortcut = meta.story({
   },
 });
 
+const ToggledByParent = () => {
+  const [isOpen, setIsOpen] = useState(true);
+  useEffect(() => {
+    const toggle = (event: KeyboardEvent) => {
+      if (event.key === 'k' && event.ctrlKey) {
+        event.preventDefault();
+        setIsOpen((current) => !current);
+      }
+    };
+    document.addEventListener('keydown', toggle);
+    return () => {
+      document.removeEventListener('keydown', toggle);
+    };
+  }, []);
+  return <CommandPalette isOpen={isOpen} items={ITEMS} onChange={setIsOpen} />;
+};
+
+// 開いたキーで閉じるときのように、アプリが isOpen を変えて閉じても検索は残さない
+export const ClosedByParent = meta.story({
+  parameters: { vrt: { skip: true } },
+  render: () => <ToggledByParent />,
+  play: async ({ canvas, userEvent }) => {
+    const input = await waitFor(() =>
+      canvas.getByRole('combobox', { name: 'コマンドを検索' }),
+    );
+    const dialog = canvas.getByRole('dialog', { name: 'コマンド' });
+    await userEvent.type(input, 'テーマ');
+    await expect(canvas.getAllByRole('option')).toHaveLength(1);
+
+    await userEvent.keyboard('{Control>}k{/Control}');
+    await waitFor(() => {
+      expect(dialog).not.toHaveAttribute('open');
+    });
+    await userEvent.keyboard('{Control>}k{/Control}');
+    await waitFor(() => {
+      expect(dialog).toHaveAttribute('open');
+    });
+
+    await expect(input).toHaveValue('');
+    await expect(canvas.getAllByRole('option')).toHaveLength(ITEMS.length);
+  },
+});
+
 export const Labelled = meta.story({
   args: { label: 'ページへ移動' },
   play: async ({ canvas }) => {
@@ -310,7 +353,8 @@ const HidingCommandRender = ({
 };
 
 // 項目を選ぶとパレットを閉じてから onAction を呼ぶ。onAction がパレットのいる
-// 画面を <Activity> で隠しても、閉じたことは onChange に届き、戻っても開かない
+// 画面を <Activity> で隠しても、閉じたことは onChange に届き、戻っても開かず、
+// 検索も残らない
 export const ActionHidesItsView = meta.story({
   args: { onChange: fn() },
   render: ({ onChange }) => (
@@ -321,6 +365,8 @@ export const ActionHidesItsView = meta.story({
       canvas.getByRole('dialog', { name: 'コマンド' }),
     );
 
+    const input = canvas.getByRole('combobox', { name: 'コマンドを検索' });
+    await userEvent.type(input, '別');
     await userEvent.click(
       canvas.getByRole('option', { name: '別の画面へ移る' }),
     );
@@ -332,5 +378,6 @@ export const ActionHidesItsView = meta.story({
 
     await expect(dialog).not.toHaveAttribute('open');
     await expect(args.onChange).toHaveBeenCalledOnce();
+    await expect(input).toHaveValue('');
   },
 });
