@@ -16,6 +16,10 @@ const WIDTHS = [640, 960, 1280, 1920, 2560, 3840];
 // sharp の既定の 50 では、画面を写した画像の文字がにじむ
 const QUALITY = 65;
 
+// 変換の時間は、ほとんどが AV1 の圧縮で決まる。sharp の既定の 4 と比べて、3 は見た目が変わらないまま
+// 時間が半分以下になり、数 % 重くなるだけで済む。2 からは細かい所の画質が落ちる
+const EFFORT = 3;
+
 // 作り方を変えた版に上げたとき、前の版が作ったファイルを使い回さない
 const RECIPE = 1;
 
@@ -84,7 +88,7 @@ const make = async (
       content: await sharp(source)
         .autoOrient()
         .resize({ width: each })
-        .avif({ quality: QUALITY })
+        .avif({ quality: QUALITY, effort: EFFORT })
         .toBuffer(),
     })),
   );
@@ -146,7 +150,7 @@ export const images = (): Plugin => {
   const madeOf = async (file: string): Promise<Made> => {
     const source = await readFile(file);
     const key = createHash('sha256')
-      .update(JSON.stringify([RECIPE, WIDTHS, QUALITY]))
+      .update(JSON.stringify([RECIPE, WIDTHS, QUALITY, EFFORT]))
       .update(source)
       .digest('hex')
       .slice(0, 16);
