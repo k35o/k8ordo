@@ -297,4 +297,27 @@ describe('the @k8ordo/ui Storybook under /storybook/', () => {
     const body = (await response.json()) as Record<string, object>;
     expect(Object.keys(body[key])).not.toHaveLength(0);
   });
+
+  // 部品のページの story は手で書いた文字列で、story の名前が変わると行き先を
+  // 失う。Storybook は無い story にも 200 で答えるので、ビルドの索引と突き合わせる
+  it('has every story the pages link to', () => {
+    const { entries } = JSON.parse(
+      readFileSync(path.join(client, 'storybook', 'index.json'), 'utf8'),
+    ) as { entries: Record<string, object> };
+    const linked = files
+      .filter((file) => path.basename(file) === 'index.html')
+      .flatMap((file) => {
+        const links = readFileSync(path.join(client, file), 'utf8').matchAll(
+          /storybook\/\?path=\/story\/([\w-]+)/g,
+        );
+        return [...new Set(Array.from(links, ([, story]) => story))].map(
+          (story) => ({ file, story }),
+        );
+      });
+    // リンクの書き方が変わって 1 つも拾えないときに、通ってしまわないように
+    expect(linked).not.toHaveLength(0);
+    expect(
+      linked.filter(({ story }) => !Object.hasOwn(entries, story)),
+    ).toStrictEqual([]);
+  });
 });

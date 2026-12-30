@@ -74,6 +74,9 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
 - **It also checks the fonts of what it built**: that they hold every character
   in the pages, scripts and styles, and that a page reads each file it needs
   once. `tests/fonts.test.ts` checks the cutting itself (Fonts below).
+- **It also checks the Storybook links**: that every story id the built pages
+  link to is in the index of the Storybook built beside them, so renaming a
+  story fails with the pages that link to it.
 
 ## Architecture
 
