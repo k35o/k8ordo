@@ -9,7 +9,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import {
   DropdownMenuBasicPreview,
   DropdownMenuIconTriggerPreview,
@@ -21,8 +20,6 @@ import {
 export default function DropdownMenuPage() {
   return (
     <ComponentPage
-      description={pages.DropdownMenu.description()}
-      importCode="import { DropdownMenu } from '@k8ordo/ui';"
       name="DropdownMenu"
       story="components-overlays-dropdown-menu--default"
     >

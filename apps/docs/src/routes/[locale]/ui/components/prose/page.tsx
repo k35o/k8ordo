@@ -8,19 +8,13 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/prose.module.css';
 
 export default function ProsePage() {
   return (
-    <ComponentPage
-      description={pages.Prose.description()}
-      importCode="import { Prose } from '@k8ordo/ui';"
-      name="Prose"
-      story="components-data-display-prose--default"
-    >
+    <ComponentPage name="Prose" story="components-data-display-prose--default">
       <ComponentExample title={basicUsageTitle()}>
         <p className={page.mute}>
           <Rich>

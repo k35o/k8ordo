@@ -8,7 +8,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import {
   AlertActionButtonPreview,
   AlertActionLinkPreview,
@@ -20,12 +19,7 @@ import page from '../../../../../styles/page.module.css';
 
 export default function AlertPage() {
   return (
-    <ComponentPage
-      description={pages.Alert.description()}
-      importCode="import { Alert } from '@k8ordo/ui';"
-      name="Alert"
-      story="components-feedback-alert--success"
-    >
+    <ComponentPage name="Alert" story="components-feedback-alert--success">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview code='<Alert message="This is an info alert." tone="info" />'>
           <Alert message="This is an info alert." tone="info" />

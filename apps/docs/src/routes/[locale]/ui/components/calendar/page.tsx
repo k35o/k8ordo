@@ -8,18 +8,12 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 
 export default function CalendarPage() {
   return (
-    <ComponentPage
-      description={pages.Calendar.description()}
-      importCode="import { Calendar } from '@k8ordo/ui';"
-      name="Calendar"
-      story="components-form-calendar--default"
-    >
+    <ComponentPage name="Calendar" story="components-form-calendar--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview code='<Calendar defaultValue="2026-09-25" changeAction={setDay} />'>
           <Calendar defaultValue="2026-09-25" />

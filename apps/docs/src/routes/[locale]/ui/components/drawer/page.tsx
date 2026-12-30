@@ -7,7 +7,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import {
   DrawerBasicPreview,
   DrawerCustomContentPreview,
@@ -18,12 +17,7 @@ import page from '../../../../../styles/page.module.css';
 
 export default function DrawerPage() {
   return (
-    <ComponentPage
-      description={pages.Drawer.description()}
-      importCode="import { Drawer } from '@k8ordo/ui';"
-      name="Drawer"
-      story="components-overlays-drawer--default"
-    >
+    <ComponentPage name="Drawer" story="components-overlays-drawer--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`<Drawer

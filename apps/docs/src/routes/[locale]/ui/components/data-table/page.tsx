@@ -7,7 +7,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import {
   DataTableEmptyPreview,
   DataTablePreview,
@@ -83,7 +82,6 @@ const rows = sortMembers(members, current);
 export default function DataTablePage() {
   return (
     <ComponentPage
-      description={pages.DataTable.description()}
       importCode="import { DataTable, type DataTableSort } from '@k8ordo/ui';"
       name="DataTable"
       story="components-data-display-data-table--sorting"

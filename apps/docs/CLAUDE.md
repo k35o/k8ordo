@@ -307,23 +307,21 @@ tests/
 
 Each component is a directory under `src/routes/[locale]/ui/components/`
 whose `page.tsx` is a `ComponentPage` (`src/components/component-page.tsx`):
-the name, the description (its entry in `pages`, `src/data/components-nav.ts`,
-which the catalog reads too), the import line, a link to the component's props in the shipped reference
+the name, the description, the import line, a link to the component's props in the shipped reference
 (`/:locale/ui/reference/components#<name>`, found from its `### <name>`
 heading — `## Icons` for the icons —, so a missing section fails the build) and its Storybook story, then a
 `ComponentExample` per example, each holding `ComponentPreview`s — the live
-component beside the code that draws it. The props are listed in the
+component beside the code that draws it. The page writes neither the
+description nor the import line: `name` is a key of `pages`
+(`src/data/components-nav.ts`), whose description the catalog reads too, and
+`importCode` is passed only when the import is not `name` alone from
+`@k8ordo/ui`. The props are listed in the
 reference alone, generated from the types into `components.md`.
 
 ```tsx
 export default function SwitchPage() {
   return (
-    <ComponentPage
-      description={pages.Switch.description()}
-      importCode="import { Switch } from '@k8ordo/ui';"
-      name="Switch"
-      story="components-form-switch--default"
-    >
+    <ComponentPage name="Switch" story="components-form-switch--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview code='<Switch label="Email notifications" />'>
           <Switch label="Email notifications" />

@@ -8,15 +8,12 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 
 export default function NumberFieldPage() {
   return (
     <ComponentPage
-      description={pages.NumberField.description()}
-      importCode="import { NumberField } from '@k8ordo/ui';"
       name="NumberField"
       story="components-form-number-field--default"
     >

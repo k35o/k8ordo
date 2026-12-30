@@ -7,7 +7,6 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 import { CheckboxCardControlledPreview } from '../../../../../demos/ui/components/checkbox-card-previews';
 
 import styles from '../../../../../styles/pages/ui/components/checkbox-card.module.css';
@@ -33,8 +32,6 @@ const options = [
 export default function CheckboxCardPage() {
   return (
     <ComponentPage
-      description={pages.CheckboxCard.description()}
-      importCode="import { CheckboxCard } from '@k8ordo/ui';"
       name="CheckboxCard"
       story="components-form-checkbox-card--default"
     >

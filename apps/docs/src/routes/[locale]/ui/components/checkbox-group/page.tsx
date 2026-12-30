@@ -7,7 +7,6 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 import { CheckboxGroupControlledPreview } from '../../../../../demos/ui/components/checkbox-group-previews';
 
 import styles from '../../../../../styles/pages/ui/components/checkbox-group.module.css';
@@ -27,8 +26,6 @@ const FRAMEWORKS_CODE = `const FRAMEWORKS = [
 export default function CheckboxGroupPage() {
   return (
     <ComponentPage
-      description={pages.CheckboxGroup.description()}
-      importCode="import { CheckboxGroup } from '@k8ordo/ui';"
       name="CheckboxGroup"
       story="components-form-checkbox-group--default"
     >

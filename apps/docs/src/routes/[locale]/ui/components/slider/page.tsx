@@ -7,18 +7,12 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 
 import styles from '../../../../../styles/pages/ui/components/slider.module.css';
 
 export default function SliderPage() {
   return (
-    <ComponentPage
-      description={pages.Slider.description()}
-      importCode="import { Slider } from '@k8ordo/ui';"
-      name="Slider"
-      story="components-form-slider--default"
-    >
+    <ComponentPage name="Slider" story="components-form-slider--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`<Slider

@@ -7,19 +7,13 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/heading.module.css';
 
 export default function HeadingPage() {
   return (
-    <ComponentPage
-      description={pages.Heading.description()}
-      importCode="import { Heading } from '@k8ordo/ui';"
-      name="Heading"
-      story="components-data-display-heading--h-1"
-    >
+    <ComponentPage name="Heading" story="components-data-display-heading--h-1">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview code='<Heading level="h2">Section Title</Heading>'>
           <Heading level="h2">Section Title</Heading>

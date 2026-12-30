@@ -7,7 +7,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import { ToolbarPreview } from '../../../../../demos/ui/components/toolbar-previews';
 
 import page from '../../../../../styles/page.module.css';
@@ -44,12 +43,7 @@ const CODE = `<Toolbar.Root aria-label="Formatting">
 
 export default function ToolbarPage() {
   return (
-    <ComponentPage
-      description={pages.Toolbar.description()}
-      importCode="import { Toolbar } from '@k8ordo/ui';"
-      name="Toolbar"
-      story="components-buttons-toolbar--default"
-    >
+    <ComponentPage name="Toolbar" story="components-buttons-toolbar--default">
       <ComponentExample title={basicUsageTitle()}>
         <p className={page.mute}>
           <Rich>

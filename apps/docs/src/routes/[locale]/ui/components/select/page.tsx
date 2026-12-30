@@ -8,7 +8,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 
@@ -20,12 +19,7 @@ const options = [
 
 export default function SelectPage() {
   return (
-    <ComponentPage
-      description={pages.Select.description()}
-      importCode="import { Select } from '@k8ordo/ui';"
-      name="Select"
-      story="components-form-select--default"
-    >
+    <ComponentPage name="Select" story="components-form-select--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`const options = [

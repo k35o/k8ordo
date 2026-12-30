@@ -7,15 +7,12 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 
 import styles from '../../../../../styles/pages/ui/components/accordion.module.css';
 
 export default function AccordionPage() {
   return (
     <ComponentPage
-      description={pages.Accordion.description()}
-      importCode="import { Accordion } from '@k8ordo/ui';"
       name="Accordion"
       story="components-data-display-accordion--primary"
     >

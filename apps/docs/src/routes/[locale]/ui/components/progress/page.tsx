@@ -8,7 +8,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/progress.module.css';
@@ -16,8 +15,6 @@ import styles from '../../../../../styles/pages/ui/components/progress.module.cs
 export default function ProgressPage() {
   return (
     <ComponentPage
-      description={pages.Progress.description()}
-      importCode="import { Progress } from '@k8ordo/ui';"
       name="Progress"
       story="components-feedback-progress--primary"
     >

@@ -9,7 +9,6 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import styles from '../../../../../styles/pages/ui/components/icons.module.css';
 
@@ -32,7 +31,6 @@ const IconCard = ({
 export default function IconsPage() {
   return (
     <ComponentPage
-      description={pages.Icons.description()}
       importCode="import { CheckIcon, XIcon } from '@k8ordo/ui/icons';"
       name="Icons"
       story="components-icons--sizes"

@@ -7,17 +7,11 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 import { SwitchControlledPreview } from '../../../../../demos/ui/components/switch-previews';
 
 export default function SwitchPage() {
   return (
-    <ComponentPage
-      description={pages.Switch.description()}
-      importCode="import { Switch } from '@k8ordo/ui';"
-      name="Switch"
-      story="components-form-switch--default"
-    >
+    <ComponentPage name="Switch" story="components-form-switch--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`<Switch

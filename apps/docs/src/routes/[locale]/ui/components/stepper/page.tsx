@@ -8,7 +8,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import { StepperInteractivePreview } from '../../../../../demos/ui/components/stepper-previews';
 
 import page from '../../../../../styles/page.module.css';
@@ -28,8 +27,6 @@ const STEPS_CODE = `const steps = [
 export default function StepperPage() {
   return (
     <ComponentPage
-      description={pages.Stepper.description()}
-      importCode="import { Stepper } from '@k8ordo/ui';"
       name="Stepper"
       story="components-navigation-stepper--default"
     >

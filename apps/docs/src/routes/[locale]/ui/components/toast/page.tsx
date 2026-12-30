@@ -8,7 +8,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import {
   ToastBasicPreview,
   ToastCloseAllPreview,
@@ -19,7 +18,6 @@ import page from '../../../../../styles/page.module.css';
 export default function ToastPage() {
   return (
     <ComponentPage
-      description={pages.Toast.description()}
       importCode="import { ToastProvider, useToast } from '@k8ordo/ui';"
       name="Toast"
       story="components-feedback-toast--primary"

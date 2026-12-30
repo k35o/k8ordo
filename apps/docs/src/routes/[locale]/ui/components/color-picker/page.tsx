@@ -9,7 +9,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import {
   ColorPickerControlledPreview,
   SWATCHES,
@@ -46,8 +45,6 @@ const { accent } = form.fields;
 export default function ColorPickerPage() {
   return (
     <ComponentPage
-      description={pages.ColorPicker.description()}
-      importCode="import { ColorPicker } from '@k8ordo/ui';"
       name="ColorPicker"
       story="components-form-color-picker--default"
     >

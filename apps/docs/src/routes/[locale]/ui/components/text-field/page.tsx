@@ -9,7 +9,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 
@@ -30,12 +29,7 @@ const { eventDate } = form.fields;
 
 export default function TextFieldPage() {
   return (
-    <ComponentPage
-      description={pages.TextField.description()}
-      importCode="import { TextField } from '@k8ordo/ui';"
-      name="TextField"
-      story="components-form-text-field--default"
-    >
+    <ComponentPage name="TextField" story="components-form-text-field--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`<TextField

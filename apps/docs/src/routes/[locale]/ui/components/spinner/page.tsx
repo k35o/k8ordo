@@ -7,16 +7,10 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 
 export default function SpinnerPage() {
   return (
-    <ComponentPage
-      description={pages.Spinner.description()}
-      importCode="import { Spinner } from '@k8ordo/ui';"
-      name="Spinner"
-      story="components-feedback-spinner--default"
-    >
+    <ComponentPage name="Spinner" story="components-feedback-spinner--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview code="<Spinner />">
           <Spinner />

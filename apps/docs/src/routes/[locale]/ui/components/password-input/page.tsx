@@ -7,14 +7,11 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 import { PasswordInputControlledPreview } from '../../../../../demos/ui/components/password-input-previews';
 
 export default function PasswordInputPage() {
   return (
     <ComponentPage
-      description={pages.PasswordInput.description()}
-      importCode="import { PasswordInput } from '@k8ordo/ui';"
       name="PasswordInput"
       story="components-form-password-input--default"
     >

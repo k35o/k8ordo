@@ -8,7 +8,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/code-block.module.css';
@@ -25,7 +24,6 @@ const rate = items.length === 0 ? 0 : done / items.length;`;
 export default function CodeBlockPage() {
   return (
     <ComponentPage
-      description={pages.CodeBlock.description()}
       importCode="import { CodeBlock } from '@k8ordo/ui/code-block';"
       name="CodeBlock"
       story="components-data-display-code-block--default"

@@ -8,7 +8,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import { CardActionPreview } from '../../../../../demos/ui/components/card-previews';
 
 import page from '../../../../../styles/page.module.css';
@@ -16,12 +15,7 @@ import styles from '../../../../../styles/pages/ui/components/card.module.css';
 
 export default function CardPage() {
   return (
-    <ComponentPage
-      description={pages.Card.description()}
-      importCode="import { Card } from '@k8ordo/ui';"
-      name="Card"
-      story="components-data-display-card--primary"
-    >
+    <ComponentPage name="Card" story="components-data-display-card--primary">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`<Card>

@@ -7,16 +7,10 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 
 export default function TextareaPage() {
   return (
-    <ComponentPage
-      description={pages.Textarea.description()}
-      importCode="import { Textarea } from '@k8ordo/ui';"
-      name="Textarea"
-      story="components-form-textarea--default"
-    >
+    <ComponentPage name="Textarea" story="components-form-textarea--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`<Textarea

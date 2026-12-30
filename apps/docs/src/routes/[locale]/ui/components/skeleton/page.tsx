@@ -7,13 +7,10 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 
 export default function SkeletonPage() {
   return (
     <ComponentPage
-      description={pages.Skeleton.description()}
-      importCode="import { Skeleton } from '@k8ordo/ui';"
       name="Skeleton"
       story="components-feedback-skeleton--default"
     >

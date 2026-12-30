@@ -7,17 +7,11 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 import { CheckboxControlledPreview } from '../../../../../demos/ui/components/checkbox-previews';
 
 export default function CheckboxPage() {
   return (
-    <ComponentPage
-      description={pages.Checkbox.description()}
-      importCode="import { Checkbox } from '@k8ordo/ui';"
-      name="Checkbox"
-      story="components-form-checkbox--default"
-    >
+    <ComponentPage name="Checkbox" story="components-form-checkbox--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview code='<Checkbox label="I agree to the terms" />'>
           <Checkbox label="I agree to the terms" />

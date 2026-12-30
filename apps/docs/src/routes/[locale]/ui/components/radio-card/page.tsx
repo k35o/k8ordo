@@ -8,7 +8,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import {
   RadioCardControlledPreview,
   RadioCardFormPreview,
@@ -36,12 +35,7 @@ const options = [
 
 export default function RadioCardPage() {
   return (
-    <ComponentPage
-      description={pages.RadioCard.description()}
-      importCode="import { RadioCard } from '@k8ordo/ui';"
-      name="RadioCard"
-      story="components-form-radio-card--default"
-    >
+    <ComponentPage name="RadioCard" story="components-form-radio-card--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`import { RadioCard } from '@k8ordo/ui';
