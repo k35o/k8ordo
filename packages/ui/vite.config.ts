@@ -191,7 +191,6 @@ export default defineConfig({
     // 切れていた。WebKit だけはプロジェクトごとに 1 枚にする。
     ...(process.env.TEST_BROWSER === 'webkit' && { maxWorkers: 1 }),
     coverage: {
-      all: false,
       provider: 'v8',
     },
     projects: [

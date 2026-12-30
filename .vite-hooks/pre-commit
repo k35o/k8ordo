@@ -1,1 +1,1 @@
-vp staged
+TSRS_LINT_RUN_EXTERNAL_CODE=1 vp staged
