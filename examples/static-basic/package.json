@@ -26,7 +26,6 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "better-css-modules": "catalog:",
-    "oxc-transform-react": "catalog:",
     "playwright": "catalog:",
     "sharp": "catalog:",
     "typescript": "catalog:",

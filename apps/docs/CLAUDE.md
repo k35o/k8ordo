@@ -228,7 +228,7 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   `routes/` holds only route files — so a page's module is
   `src/styles/pages/<URL path without [locale]>.module.css`
   (`router.module.css`, `home.module.css`), and the layout most pages share
-  is `src/styles/page.module.css` (`page`, `stack`, `stackLg`, `lead`, `mute`).
+  is `src/styles/page.module.css` (`stack`, `mute`).
   `@k8ordo/ui` components take no `className`: style the element around them,
   or reach their markup from `.x { @scope (&) { … } }` as
   `src/components/code-block.module.css` does to frame every `CodeBlock`

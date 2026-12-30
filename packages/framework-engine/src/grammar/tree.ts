@@ -359,8 +359,6 @@ export type FallbackShape = {
   readonly pattern: string;
   /** The fallback.tsx, relative to the routes root. */
   readonly file: string;
-  /** The page.tsx beside it, relative to the routes root. */
-  readonly page: string;
   /** Every param of the pattern, outermost first. */
   readonly params: readonly string[];
   /** The params no layout above it receives: the ones a shell may leave to the browser. */
@@ -417,7 +415,6 @@ const checkFallback = (
     shape: {
       pattern,
       file,
-      page: dir.page,
       params,
       open,
       layout: above?.file ?? null,

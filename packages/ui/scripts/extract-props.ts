@@ -469,9 +469,7 @@ for (const entry of ENTRIES) {
     const direct = componentFrom(name, symbol);
     if (direct) components.push(direct);
 
-    // Parts hang off the export either as a plain object (`{ Root, Header }`) or
-    // attached to the component itself (`Object.assign(Group, { Item })`), so
-    // look for them even when the export is already a component on its own.
+    // Parts hang off the export as a plain object (`{ Root, Header }`).
     const declaration = declarationOf(symbol);
     if (!declaration) continue;
     const type = checker.getTypeOfSymbolAtLocation(symbol, declaration);

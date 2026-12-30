@@ -201,10 +201,7 @@ export default defineConfig({
             headless: true,
             screenshotFailures: false,
             commands: { emulateMedia },
-            instances: browsers.map((browser) => ({
-              browser,
-              context: { reducedMotion: 'reduce' },
-            })),
+            instances: browsers.map((browser) => ({ browser })),
           },
         },
       },

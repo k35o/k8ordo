@@ -10,10 +10,6 @@ import { describe, expect, it } from 'vite-plus/test';
 const CLIENT_DIRECTIVE = /^['"]use client['"];/u;
 const COMPOUND_EXPORT = /^export const ([A-Z]\w*) = \{/gmu;
 
-// v2 で全ての複合コンポーネントを index.ts 合成へ移した。空のまま保つ:
-// ここに名前を足すのは server コンポーネントから使えない例外を認めることになる。
-const PENDING_MIGRATION = new Set<string>();
-
 const COMPONENTS_DIR = join(import.meta.dirname, '.');
 
 // 組み込みの文言は getMessages() で読む。hook ではないので、文言を読むためだけに
@@ -67,9 +63,8 @@ const clientComposedCompounds = (): string[] => {
 describe('複合コンポーネントの合成位置', () => {
   describe('正常系', () => {
     it("'use client' モジュール内で合成された複合コンポーネントを増やさない", () => {
-      expect(clientComposedCompounds()).toStrictEqual(
-        [...PENDING_MIGRATION].toSorted(),
-      );
+      // 例外を認めると、その部品は Server Component から使えない
+      expect(clientComposedCompounds()).toStrictEqual([]);
     });
   });
 });

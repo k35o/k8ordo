@@ -17,7 +17,7 @@ const prefersReducedMotion = () =>
 
 const [ConversationProvider, useConversationContext] = createSafeContext<{
   isAtBottom: boolean;
-  scrollToBottom: (behavior?: ScrollBehavior) => void;
+  scrollToBottom: () => void;
   viewport: HTMLDivElement | null;
   setViewport: (el: HTMLDivElement | null) => void;
   updateAtBottom: (next: boolean) => void;
@@ -27,19 +27,16 @@ export const Root: FC<{ children: ReactNode }> = ({ children }) => {
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
   const [isAtBottom, setIsAtBottom] = useState(true);
 
-  const scrollToBottom = useCallback(
-    (behavior: ScrollBehavior = 'smooth') => {
-      if (!viewport) {
-        return;
-      }
-      // 原点は下端（column-reverse）なので、下端は 0
-      viewport.scrollTo({
-        top: 0,
-        behavior: prefersReducedMotion() ? 'instant' : behavior,
-      });
-    },
-    [viewport],
-  );
+  const scrollToBottom = useCallback(() => {
+    if (!viewport) {
+      return;
+    }
+    // 原点は下端（column-reverse）なので、下端は 0
+    viewport.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+    });
+  }, [viewport]);
 
   const contextValue = useMemo(
     () => ({
@@ -112,7 +109,7 @@ export const ScrollButton: FC<{ label?: string }> = ({ label }) => {
       aria-label={label ?? messages.scrollToLatest}
       className={styles.scrollButton}
       onClick={() => {
-        scrollToBottom('smooth');
+        scrollToBottom();
       }}
       type="button"
     >

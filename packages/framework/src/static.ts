@@ -501,22 +501,13 @@ export const staticMode = (
     readonly clientDir: string;
     readonly shells: readonly Shell[];
     readonly notPages: readonly string[];
-    readonly publicDir: string | null;
+    readonly publicDir: string;
   }): Promise<string[]> => {
     const misread: string[] = [];
     const shellRewrites = shellRules(shells, base);
     // dist/client/ のものは、emptyOutDir: false なら前のビルドが重ねた後の
     // ファイルが残っている。アプリのものは public から読む
-    const ownFile =
-      publicDir === null ? null : path.join(publicDir, '_redirects');
-    let own: string | null = null;
-    if (ownFile !== null) {
-      try {
-        own = await readFile(ownFile, 'utf8');
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-      }
-    }
+    const own = await ownPublicFile(publicDir, '_redirects');
     const ownRules = own === null ? [] : rulesOf(own);
     const hiding = ownRules.flatMap(({ line, from }) => {
       if (!from.includes('*') && !PLACEHOLDER.test(from)) return [];
@@ -527,7 +518,7 @@ export const staticMode = (
         ? []
         : [
             `k8ordo: ${path
-              .relative(root, ownFile ?? '')
+              .relative(root, path.join(publicDir, '_redirects'))
               .split(path.sep)
               .join(
                 '/',
@@ -836,16 +827,13 @@ export const staticMode = (
         }
         const { deploy } = options;
         const declared = options.headers ?? {};
+        const publicDir = client.build.copyPublicDir
+          ? builder.config.publicDir
+          : '';
         if (Object.keys(declared).length > 0) {
           await writeFile(
             path.join(clientDir, '_headers'),
-            formatHeaders(
-              declared,
-              await ownPublicFile(
-                client.build.copyPublicDir ? builder.config.publicDir : '',
-                '_headers',
-              ),
-            ),
+            formatHeaders(declared, await ownPublicFile(publicDir, '_headers')),
           );
         }
         if (plan.shells.length > 0) {
@@ -853,10 +841,7 @@ export const staticMode = (
             clientDir,
             shells: plan.shells,
             notPages: payloadless,
-            publicDir:
-              client.build.copyPublicDir && builder.config.publicDir !== ''
-                ? builder.config.publicDir
-                : null,
+            publicDir,
           });
           // Vercel は _redirects を読まない。それでも書くのは vite preview と
           // serve のため

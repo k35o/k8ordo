@@ -20,8 +20,6 @@ export const Textarea: FC<Props> = ({
   autoResize = false,
   readOnly,
   ref,
-  value,
-  onInput,
   ...rest
 }) => {
   const { pending } = useFormStatus();
@@ -35,10 +33,8 @@ export const Textarea: FC<Props> = ({
         fullHeight && styles.fullHeight,
         autoResize && styles.autoResize,
       )}
-      onInput={onInput}
       readOnly={pending || readOnly}
       ref={ref}
-      value={value}
       {...rest}
     />
   );

@@ -44,7 +44,6 @@ export default defineConfig({
   },
   test: {
     fsModuleCache: true,
-    coverage: { provider: 'v8' },
     projects: [
       {
         extends: true,
@@ -67,10 +66,7 @@ export default defineConfig({
             provider: playwright(),
             headless: true,
             screenshotFailures: false,
-            instances: browsers.map((browser) => ({
-              browser,
-              context: { reducedMotion: 'reduce' },
-            })),
+            instances: browsers.map((browser) => ({ browser })),
           },
         },
       },
