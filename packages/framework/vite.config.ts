@@ -29,7 +29,7 @@ export default defineConfig({
   },
   test: {
     fsModuleCache: true,
-    coverage: { all: false, provider: 'v8' },
+    coverage: { provider: 'v8' },
     include: ['src/**/*.test.ts'],
   },
 });

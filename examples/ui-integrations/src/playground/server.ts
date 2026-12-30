@@ -108,9 +108,12 @@ export const handleGenerate = async (
     }
     const message = await stream.finalMessage();
     if (message.stop_reason === 'refusal') {
+      const details = message.stop_details;
+      const explanation =
+        details?.type === 'refusal' ? details.explanation : null;
       send({
         type: 'error',
-        message: `Claude が生成を断りました。${message.stop_details?.explanation ?? ''}`,
+        message: `Claude が生成を断りました。${explanation ?? ''}`,
       });
     } else if (message.stop_reason === 'max_tokens') {
       send({
