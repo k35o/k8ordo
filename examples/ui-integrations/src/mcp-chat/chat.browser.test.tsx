@@ -175,8 +175,9 @@ it('App が送った操作を次の発言にし、App がモデルに伝えた�
 it('App は別のオリジンのサンドボックスの中で動く', async () => {
   const frame = await showApp([]);
 
-  const sandbox = new URL(frame.src);
-  expect(sandbox.origin).not.toBe(window.location.origin);
+  // MCPAppRenderer は iframe を描いたあとの effect で src を入れる
+  await expect.poll(() => frame.src).not.toBe('');
+  expect(new URL(frame.src).origin).not.toBe(window.location.origin);
 });
 
 it('App が伝えた高さに合わせる', async () => {
