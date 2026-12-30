@@ -13,6 +13,7 @@ export default function PromisedNotFound() {
     <>
       <title>promised</title>
       <Holder
+        // oxlint-disable-next-line react/no-unstable-nested-components -- 部品の定義ではなく、Promise が解決する要素
         later={wait(1000).then(() => (
           <LateElement />
         ))}
