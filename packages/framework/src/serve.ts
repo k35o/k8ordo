@@ -235,13 +235,24 @@ const sendAnswer = async (
   // 読み残した本文の後ろには、次の要求を続けられない。閉じると言わないと、
   // 同じ接続を使い回した相手の次の要求が切られる
   if (!incoming.complete) headers.connection = 'close';
-  response.writeHead(result.status, headers);
-  if (result.body === null) {
+  // 読み終えた本文（使い回した Response）はここで投げる。writeHead より前なら、
+  // まだ 500 で答えられる。
+  // lib.dom と node:stream/web の ReadableStream は同じものの別宣言
+  const body =
+    result.body === null
+      ? null
+      : Readable.fromWeb(result.body as unknown as NodeReadableStream);
+  try {
+    response.writeHead(result.status, headers);
+  } catch (error) {
+    // 開いた本文を残すと、あとで失敗したときに誰も受けず、プロセスごと落ちる
+    body?.destroy();
+    throw error;
+  }
+  if (body === null) {
     response.end();
     return;
   }
-  // lib.dom と node:stream/web の ReadableStream は同じものの別宣言
-  const body = Readable.fromWeb(result.body as unknown as NodeReadableStream);
   // 静的ファイルと同じ理由。送信開始後の失敗は writeHead を打ち直せない
   await (
     encoding === null
@@ -466,6 +477,12 @@ export const serve = async (options: ServeOptions = {}): Promise<Server> => {
           incoming.url ?? '/',
           error,
         );
+        // 送り始めた答えは打ち直せない。ここで投げると誰も受けず、プロセスごと
+        // 落ちる
+        if (response.headersSent) {
+          response.destroy();
+          return;
+        }
         response.writeHead(500, { 'content-type': 'text/plain;charset=utf-8' });
         response.end('internal error');
       });
