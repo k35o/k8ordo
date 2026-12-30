@@ -1,4 +1,10 @@
-import { ROUTE_METHODS } from '@k8ordo/framework-engine';
+import {
+  pagesReadingSearch,
+  REEXPORTS_ALL,
+  restDirOf,
+  ROUTE_METHODS,
+  slotOf,
+} from '@k8ordo/framework-engine';
 
 const WANTS_SERVER = "this application wants mode: 'server'";
 
@@ -29,7 +35,7 @@ export const actionRefusal = (files: readonly string[]): string =>
  * requested of anything that could run one. Named every one at once, as the
  * Server Action refusal names every action module.
  */
-export const guardRefusal = (files: readonly string[]): string =>
+const guardRefusal = (files: readonly string[]): string =>
   `static build cannot run guard.ts — a file has no request to guard, and these are guards:\n${files
     .map((file) => `  ${file}`)
     .join('\n')}\n${WANTS_SERVER}`;
@@ -39,7 +45,7 @@ export const guardRefusal = (files: readonly string[]): string =>
  * a file per pathname it is told of — `paths.ts` gives one parameter's values,
  * one segment each. Named every one at once.
  */
-export const restRefusal = (dirs: readonly string[]): string =>
+const restRefusal = (dirs: readonly string[]): string =>
   `static build cannot write a [...name] directory — it answers a pathname of any depth, which only a request names, and ${dirs.length === 1 ? 'this is one' : 'these are'}:\n${dirs
     .map((dir) => `  ${dir}`)
     .join('\n')}\n${WANTS_SERVER}`;
@@ -48,20 +54,20 @@ export const restRefusal = (dirs: readonly string[]): string =>
  * A page that reads the search is rendered for each search it is given, and a
  * file is the same whatever the search holds. Named every one at once.
  */
-export const searchRefusal = (pages: readonly string[]): string =>
+const searchRefusal = (pages: readonly string[]): string =>
   `static build cannot hand a page the search — a file is the same for every search, and these pages export search:\n${pages
     .map((page) => `  ${page}`)
     .join('\n')}\n${WANTS_SERVER}`;
 
 /** What a route.ts exports that a file cannot answer: anything but `GET`. */
-export const unwritable = (names: ReadonlySet<string>): string[] =>
+const unwritable = (names: ReadonlySet<string>): string[] =>
   ROUTE_METHODS.filter((method) => method !== 'GET' && names.has(method));
 
 /**
  * The build writes a route.ts as the file its `GET` answers, and a file
  * answers nothing else. Named every one at once, with what it exports.
  */
-export const routeRefusal = (
+const routeRefusal = (
   routes: ReadonlyArray<readonly [string, readonly string[]]>,
 ): string =>
   `static build writes a route.ts as the file its GET answers, and a file cannot answer another method — these export one:\n${routes
@@ -73,7 +79,7 @@ export const routeRefusal = (
  * and `export *` names nothing — what it brings could be a `POST` the build
  * never sees and `vite dev` answers. Named every one at once.
  */
-export const reexportRefusal = (files: readonly string[]): string =>
+const reexportRefusal = (files: readonly string[]): string =>
   `static build reads a route.ts's methods and a page's search by name, and export * names none of them — ${files.length === 1 ? 'this re-exports' : 'these re-export'} another module whole:\n${files
     .map((file) => `  ${file}`)
     .join(
@@ -82,3 +88,40 @@ export const reexportRefusal = (files: readonly string[]): string =>
 
 /** The route files whose exports static mode reads. */
 export const READ_BY_NAME = new Set(['route', 'page']);
+
+/**
+ * What static mode refuses of route files, by where each is and what it
+ * exports, one refusal for each rule broken. `named` is how a message names a
+ * file. The build asks of every file at once and `vite dev` of the one it is
+ * compiling, so what one refuses the other does.
+ */
+export const routeRefusals = (
+  files: ReadonlyMap<string, ReadonlySet<string>>,
+  named: (file: string) => string,
+): string[] => {
+  const paths = [...files.keys()];
+  const restDirs = [
+    ...new Set(paths.flatMap((file) => restDirOf(file) ?? [])),
+  ].map((dir) => named(dir));
+  const guards = paths
+    .filter((file) => slotOf(file) === 'guard')
+    .map((file) => named(file));
+  const routes = [...files]
+    .filter(([file]) => slotOf(file) === 'route')
+    .map(([file, names]) => [named(file), unwritable(names)] as const)
+    .filter(([, methods]) => methods.length > 0);
+  const searching = [...pagesReadingSearch(files)].map((file) => named(file));
+  const reexporting = [...files]
+    .filter(
+      ([file, names]) =>
+        READ_BY_NAME.has(slotOf(file) ?? '') && names.has(REEXPORTS_ALL),
+    )
+    .map(([file]) => named(file));
+  return [
+    ...(restDirs.length > 0 ? [restRefusal(restDirs)] : []),
+    ...(guards.length > 0 ? [guardRefusal(guards)] : []),
+    ...(routes.length > 0 ? [routeRefusal(routes)] : []),
+    ...(searching.length > 0 ? [searchRefusal(searching)] : []),
+    ...(reexporting.length > 0 ? [reexportRefusal(reexporting)] : []),
+  ];
+};

@@ -14,14 +14,11 @@ import {
   isServerActionModule,
   LOCALES_MODULE,
   pagePathFor,
-  pagesReadingSearch,
   parseRouteTree,
   readExports,
-  REEXPORTS_ALL,
   ROUTES_DIR,
   scanRoutes,
   serverActionModules,
-  restDirOf,
   slotOf,
   defaultPolicy,
   withAdded,
@@ -75,16 +72,11 @@ import {
 import { readRules, resolveStatic } from './static-host';
 import {
   actionRefusal,
-  guardRefusal,
   READ_BY_NAME,
-  reexportRefusal,
   refusing,
-  restRefusal,
-  routeRefusal,
-  searchRefusal,
+  routeRefusals,
   SERVER_ENTRY,
   serverImportRefusal,
-  unwritable,
 } from './static-refusals';
 import {
   failureMessages,
@@ -573,9 +565,9 @@ export const staticMode = (
     // a running server that would happily accept the POST and run the guard,
     // and what works in development and does nothing in production is the
     // worst of the two. So the refusal is said here as well, the moment the
-    // module is compiled — asking the same questions the build asks (the
-    // registry for an action, the grammar for a guard), so the two cannot
-    // come to disagree.
+    // module is compiled — asking the same functions the build asks (the
+    // registry for an action, `routeRefusals` for a route file), so the two
+    // cannot come to disagree.
     transform: {
       // After `rsc:use-server`, which is what fills that registry. Its own
       // transform prepends a runtime import, so a module's text stops
@@ -590,27 +582,12 @@ export const staticMode = (
         const [module = id] = id.split('?');
         // 文法は / 区切りで読む。Windows の path.relative は \ で区切って返す
         const file = path.relative(routesDir, module).split(path.sep).join('/');
-        const slot = file.startsWith('..') ? null : slotOf(file);
-        const restDir = file.startsWith('..') ? null : restDirOf(file);
-        if (restDir !== null)
-          throw refusing([restRefusal([fromRoot(restDir)])]);
-        if (slot === 'guard') {
-          throw refusing([guardRefusal([path.relative(root, module)])]);
-        }
-        const names = READ_BY_NAME.has(slot ?? '')
-          ? exportsOf(await readFile(module, 'utf8'), file)
-          : new Set<string>();
-        if (names.has(REEXPORTS_ALL)) {
-          throw refusing([reexportRefusal([path.relative(root, module)])]);
-        }
-        const methods = slot === 'route' ? unwritable(names) : [];
-        if (methods.length > 0) {
-          throw refusing([
-            routeRefusal([[path.relative(root, module), methods]]),
-          ]);
-        }
-        if (slot === 'page' && names.has('search')) {
-          throw refusing([searchRefusal([path.relative(root, module)])]);
+        if (!file.startsWith('..')) {
+          const names = READ_BY_NAME.has(slotOf(file) ?? '')
+            ? exportsOf(await readFile(module, 'utf8'), file)
+            : new Set<string>();
+          const refusals = routeRefusals(new Map([[file, names]]), fromRoot);
+          if (refusals.length > 0) throw refusing(refusals);
         }
         if (!isServerActionModule({ plugins }, id)) return null;
         throw refusing([actionRefusal([path.relative(root, id)])]);
@@ -781,33 +758,16 @@ export const staticMode = (
       order: 'pre',
       async handler() {
         const files = await scanRoutes(routesDir);
-        const guards = files
-          .filter((file) => slotOf(file) === 'guard')
-          .map((file) => fromRoot(file));
-        const restDirs = [
-          ...new Set(files.flatMap((file) => restDirOf(file) ?? [])),
-        ].map((dir) => fromRoot(dir));
         const exported = await readExports(routesDir, files);
-        const routes = [...exported]
-          .filter(([file]) => slotOf(file) === 'route')
-          .map(([file, names]) => [fromRoot(file), unwritable(names)] as const)
-          .filter(([, methods]) => methods.length > 0);
-        const searching = [...pagesReadingSearch(exported)].map((file) =>
-          fromRoot(file),
+        const refusals = routeRefusals(
+          new Map(
+            files.map((file) => [
+              file,
+              exported.get(file) ?? new Set<string>(),
+            ]),
+          ),
+          fromRoot,
         );
-        const reexporting = [...exported]
-          .filter(
-            ([file, names]) =>
-              READ_BY_NAME.has(slotOf(file) ?? '') && names.has(REEXPORTS_ALL),
-          )
-          .map(([file]) => fromRoot(file));
-        const refusals = [
-          ...(restDirs.length > 0 ? [restRefusal(restDirs)] : []),
-          ...(guards.length > 0 ? [guardRefusal(guards)] : []),
-          ...(routes.length > 0 ? [routeRefusal(routes)] : []),
-          ...(searching.length > 0 ? [searchRefusal(searching)] : []),
-          ...(reexporting.length > 0 ? [reexportRefusal(reexporting)] : []),
-        ];
         if (refusals.length > 0) throw refusing(refusals);
       },
     },
