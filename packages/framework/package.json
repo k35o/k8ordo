@@ -128,7 +128,7 @@
     "@k8ordo/router": "workspace:^",
     "@k8ordo/state": "workspace:^",
     "@k8ordo/ui": "workspace:^",
-    "@vercel/functions": "^3.0.0",
+    "@vercel/functions": ">=3.0.0 <5.0.0",
     "oxc-transform-react": ">=0.152.0 <0.165.0",
     "react": ">=19.3.0",
     "react-dom": ">=19.3.0",
