@@ -108,10 +108,12 @@ describe.each(browserTypes)('the built site in $name', ({ type }) => {
     };
   });
 
-  const open = async (pathname: string): Promise<Opened> => {
+  const openIn = async (page: Page, pathname: string): Promise<Opened> => {
     const url = `${origin}${pathname}`;
-    const page = await context.newPage();
     const problems: string[] = [];
+    // タブは前のページから使い回されていることがある
+    page.removeAllListeners('pageerror');
+    page.removeAllListeners('console');
     page.on('pageerror', (error) => {
       problems.push(`thrown: ${error.message}`);
     });
@@ -136,8 +138,18 @@ describe.each(browserTypes)('the built site in $name', ({ type }) => {
         { cause: error },
       );
     }
-    await page.close();
+    // hydrated が dark にした配色を、このページのうちに light へ戻す。次のページを
+    // 開くときに戻すと、そこで出たエラーが次のページのものになる
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.locator('[data-scheme="light"]').waitFor({ state: 'attached' });
     return { status: response?.status(), problems };
+  };
+
+  const open = async (pathname: string): Promise<Opened> => {
+    const page = await context.newPage();
+    const opened = await openIn(page, pathname);
+    await page.close();
+    return opened;
   };
 
   const openEach = async (
@@ -147,9 +159,13 @@ describe.each(browserTypes)('the built site in $name', ({ type }) => {
     const rest = pathnames.values();
     await Promise.all(
       Array.from({ length: AT_ONCE }, async () => {
+        // Firefox はタブごとにプロセスを立てるので、URL ごとに開き直さず使い回す。
+        // goto はタブを使い回しても文書を読み込み直す
+        const page = await context.newPage();
         for (const pathname of rest) {
-          opened.push([pathname, await open(pathname)]);
+          opened.push([pathname, await openIn(page, pathname)]);
         }
+        await page.close();
       }),
     );
     return Object.fromEntries(opened);
