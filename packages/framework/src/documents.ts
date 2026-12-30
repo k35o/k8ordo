@@ -284,13 +284,8 @@ const hashOf = (source: string): string =>
  * `csp` option, which adds the hashes of the framework's own scripts alone.
  * A line break counts as the browser parses the page, a CR LF as one LF.
  */
-export const scriptHash = async (text: string): Promise<string> => {
-  const digest = await crypto.subtle.digest(
-    'SHA-256',
-    new TextEncoder().encode(asParsed(text)),
-  );
-  return `'sha256-${new Uint8Array(digest).toBase64()}'`;
-};
+export const scriptHash = (text: string): Promise<string> =>
+  Promise.resolve(hashOf(text));
 
 /**
  * The policy as the page's `<meta>` says it: the application's directives,
@@ -331,16 +326,15 @@ const serialize = (
 
 /**
  * The page as a file: without the nonce, which everyone reading the same file
- * makes worth nothing, and with a policy, what it signed named by hash.
+ * makes worth nothing, and what the policy signed named by hash.
  */
 export const asFile = (
   html: string,
   nonce: string,
-  policy?: ContentSecurityPolicy,
+  policy: ContentSecurityPolicy,
 ): string => {
   const signed = ` nonce="${nonce}"`;
   const unsigned = html.replaceAll(signed, '');
-  if (policy === undefined) return unsigned;
   const hashes = new Set<string>();
   for (const [, attributes = '', source = ''] of html.matchAll(SCRIPT)) {
     // src のあるスクリプトは中身を持たない。許すのはどこから来たか
