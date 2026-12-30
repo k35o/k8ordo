@@ -21,12 +21,11 @@
     "server-only": "catalog:"
   },
   "devDependencies": {
-    "@better-css-modules/cli": "catalog:",
-    "@better-css-modules/core": "catalog:",
     "@k8ordo/framework": "workspace:^",
     "@k8ordo/router": "workspace:^",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "better-css-modules": "catalog:",
     "playwright": "catalog:",
     "sharp": "catalog:",
     "typescript": "catalog:",

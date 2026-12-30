@@ -8,6 +8,6 @@
   ],
   "exclude": ["node_modules", "dist"],
   "contentMappers": [
-    { "package": "@better-css-modules/core", "extensions": [".module.css"] }
+    { "package": "better-css-modules", "extensions": [".module.css"] }
   ]
 }

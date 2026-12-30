@@ -16,12 +16,11 @@
     "@k8ordo/ui": "workspace:^"
   },
   "devDependencies": {
-    "@better-css-modules/cli": "catalog:",
-    "@better-css-modules/core": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "better-css-modules": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "vite": "catalog:",

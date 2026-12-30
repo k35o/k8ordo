@@ -25,5 +25,5 @@
     "noUncheckedSideEffectImports": true
   },
   "include": ["src", ".k8ordo/**/*.ts"],
-  "contentMappers": [{ "package": "@better-css-modules/core" }]
+  "contentMappers": [{ "package": "better-css-modules" }]
 }

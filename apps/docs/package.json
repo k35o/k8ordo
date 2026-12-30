@@ -29,14 +29,13 @@
     "shiki": "catalog:"
   },
   "devDependencies": {
-    "@better-css-modules/cli": "catalog:",
-    "@better-css-modules/core": "catalog:",
     "@better-css-modules/vite": "catalog:",
     "@fontsource-variable/jetbrains-mono": "catalog:",
     "@k8ordo/framework": "workspace:^",
     "@types/mdast": "4.0.4",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "better-css-modules": "catalog:",
     "cf": "catalog:",
     "playwright": "catalog:",
     "react": "catalog:",
