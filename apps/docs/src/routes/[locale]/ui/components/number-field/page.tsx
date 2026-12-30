@@ -18,14 +18,8 @@ export default function NumberFieldPage() {
       story="components-form-number-field--default"
     >
       <ComponentExample title={basicUsageTitle()}>
-        <ComponentPreview
-          code={`<NumberField
-  disabled={false}
-  invalid={false}
-  required={false}
-/>`}
-        >
-          <NumberField disabled={false} invalid={false} required={false} />
+        <ComponentPreview code="<NumberField />">
+          <NumberField />
         </ComponentPreview>
       </ComponentExample>
 
@@ -35,22 +29,8 @@ export default function NumberFieldPage() {
           en: 'Step and precision',
         })}
       >
-        <ComponentPreview
-          code={`<NumberField
-  disabled={false}
-  invalid={false}
-  required={false}
-  precision={2}
-  step={0.25}
-/>`}
-        >
-          <NumberField
-            disabled={false}
-            invalid={false}
-            required={false}
-            precision={2}
-            step={0.25}
-          />
+        <ComponentPreview code="<NumberField precision={2} step={0.25} />">
+          <NumberField precision={2} step={0.25} />
         </ComponentPreview>
       </ComponentExample>
 
@@ -68,24 +48,8 @@ export default function NumberFieldPage() {
             })}
           </Rich>
         </p>
-        <ComponentPreview
-          code={`<NumberField
-  disabled={false}
-  invalid={false}
-  required={false}
-  max={10}
-  min={0}
-  step={1}
-/>`}
-        >
-          <NumberField
-            disabled={false}
-            invalid={false}
-            required={false}
-            max={10}
-            min={0}
-            step={1}
-          />
+        <ComponentPreview code="<NumberField max={10} min={0} step={1} />">
+          <NumberField max={10} min={0} step={1} />
         </ComponentPreview>
       </ComponentExample>
 
@@ -95,14 +59,8 @@ export default function NumberFieldPage() {
           en: 'Disabled',
         })}
       >
-        <ComponentPreview
-          code={`<NumberField
-  disabled
-  invalid={false}
-  required={false}
-/>`}
-        >
-          <NumberField disabled invalid={false} required={false} />
+        <ComponentPreview code="<NumberField disabled />">
+          <NumberField disabled />
         </ComponentPreview>
       </ComponentExample>
 
@@ -112,14 +70,8 @@ export default function NumberFieldPage() {
           en: 'Invalid',
         })}
       >
-        <ComponentPreview
-          code={`<NumberField
-  disabled={false}
-  invalid
-  required={false}
-/>`}
-        >
-          <NumberField disabled={false} invalid required={false} />
+        <ComponentPreview code="<NumberField invalid />">
+          <NumberField invalid />
         </ComponentPreview>
       </ComponentExample>
     </ComponentPage>

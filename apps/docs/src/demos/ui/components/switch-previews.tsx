@@ -9,9 +9,6 @@ export function SwitchControlledPreview() {
   return (
     <Switch
       checked={checked}
-      disabled={false}
-      invalid={false}
-      required={false}
       label="Controlled switch"
       changeAction={(next) => {
         setChecked(next);

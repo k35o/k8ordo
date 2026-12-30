@@ -51,8 +51,6 @@ const [value, setValue] = useState('pro');
 
 <p id="plan-label">Choose a plan</p>
 <RadioCard
-  disabled={false}
-  invalid={false}
   aria-labelledby="plan-label"
   changeAction={(value) => setValue(value)}
   options={options}
@@ -79,8 +77,6 @@ const [value, setValue] = useState('pro');
 <p id="plan-default-label">Choose a plan</p>
 <RadioCard
   defaultValue="starter"
-  disabled={false}
-  invalid={false}
   aria-labelledby="plan-default-label"
   options={options}
 />`}
@@ -91,8 +87,6 @@ const [value, setValue] = useState('pro');
             </p>
             <RadioCard
               defaultValue="starter"
-              disabled={false}
-              invalid={false}
               aria-labelledby="plan-default-label"
               options={options}
             />
@@ -126,8 +120,6 @@ const [value, setValue] = useState('pro');
   <p id="plan-form-label">Choose a plan</p>
   <RadioCard
     defaultValue="pro"
-    disabled={false}
-    invalid={false}
     aria-labelledby="plan-form-label"
     name="plan"
     options={options}

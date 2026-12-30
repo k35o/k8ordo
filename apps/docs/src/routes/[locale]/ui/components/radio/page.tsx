@@ -33,7 +33,6 @@ const options = [
 <p id="radio-label">Framework</p>
 <Radio
   defaultValue="vue"
-  disabled={false}
   aria-labelledby="radio-label"
   options={options}
 />`}
@@ -44,7 +43,6 @@ const options = [
             </p>
             <Radio
               defaultValue="vue"
-              disabled={false}
               aria-labelledby="radio-label"
               options={options}
             />
@@ -63,7 +61,6 @@ const options = [
 
 <p id="radio-controlled-label">Framework</p>
 <Radio
-  disabled={false}
   aria-labelledby="radio-controlled-label"
   changeAction={(value) => setValue(value)}
   options={options}

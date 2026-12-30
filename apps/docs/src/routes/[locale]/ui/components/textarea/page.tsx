@@ -12,24 +12,8 @@ export default function TextareaPage() {
   return (
     <ComponentPage name="Textarea" story="components-form-textarea--default">
       <ComponentExample title={basicUsageTitle()}>
-        <ComponentPreview
-          code={`<Textarea
-  id="textarea-basic"
-  aria-describedby={undefined}
-  disabled={false}
-  invalid={false}
-  required={false}
-  placeholder="Enter text"
-/>`}
-        >
-          <Textarea
-            aria-describedby={undefined}
-            id="textarea-basic"
-            disabled={false}
-            invalid={false}
-            required={false}
-            placeholder="Enter text"
-          />
+        <ComponentPreview code='<Textarea id="textarea-basic" placeholder="Enter text" />'>
+          <Textarea id="textarea-basic" placeholder="Enter text" />
         </ComponentPreview>
       </ComponentExample>
 
@@ -39,26 +23,8 @@ export default function TextareaPage() {
           en: 'Rows',
         })}
       >
-        <ComponentPreview
-          code={`<Textarea
-  id="textarea-rows"
-  aria-describedby={undefined}
-  disabled={false}
-  invalid={false}
-  required={false}
-  placeholder="6 rows"
-  rows={6}
-/>`}
-        >
-          <Textarea
-            aria-describedby={undefined}
-            id="textarea-rows"
-            disabled={false}
-            invalid={false}
-            required={false}
-            placeholder="6 rows"
-            rows={6}
-          />
+        <ComponentPreview code='<Textarea id="textarea-rows" placeholder="6 rows" rows={6} />'>
+          <Textarea id="textarea-rows" placeholder="6 rows" rows={6} />
         </ComponentPreview>
       </ComponentExample>
 
@@ -71,21 +37,13 @@ export default function TextareaPage() {
         <ComponentPreview
           code={`<Textarea
   id="textarea-auto"
-  aria-describedby={undefined}
   autoResize
-  disabled={false}
-  invalid={false}
-  required={false}
   placeholder="Type to auto-resize"
 />`}
         >
           <Textarea
             autoResize
-            aria-describedby={undefined}
             id="textarea-auto"
-            disabled={false}
-            invalid={false}
-            required={false}
             placeholder="Type to auto-resize"
           />
         </ComponentPreview>
@@ -97,24 +55,8 @@ export default function TextareaPage() {
           en: 'Disabled',
         })}
       >
-        <ComponentPreview
-          code={`<Textarea
-  id="textarea-disabled"
-  aria-describedby={undefined}
-  disabled
-  invalid={false}
-  required={false}
-  placeholder="Disabled"
-/>`}
-        >
-          <Textarea
-            aria-describedby={undefined}
-            id="textarea-disabled"
-            disabled
-            invalid={false}
-            required={false}
-            placeholder="Disabled"
-          />
+        <ComponentPreview code='<Textarea id="textarea-disabled" disabled placeholder="Disabled" />'>
+          <Textarea id="textarea-disabled" disabled placeholder="Disabled" />
         </ComponentPreview>
       </ComponentExample>
 
@@ -127,20 +69,14 @@ export default function TextareaPage() {
         <ComponentPreview
           code={`<Textarea
   id="textarea-invalid"
-  aria-describedby={undefined}
-  disabled={false}
   invalid
-  required={false}
   defaultValue="invalid value"
 />`}
         >
           <Textarea
             defaultValue="invalid value"
-            aria-describedby={undefined}
             id="textarea-invalid"
-            disabled={false}
             invalid
-            required={false}
           />
         </ComponentPreview>
       </ComponentExample>

@@ -16,20 +16,8 @@ export default function PasswordInputPage() {
       story="components-form-password-input--default"
     >
       <ComponentExample title={basicUsageTitle()}>
-        <ComponentPreview
-          code={`<PasswordInput
-  disabled={false}
-  invalid={false}
-  required={false}
-  placeholder="Enter your password"
-/>`}
-        >
-          <PasswordInput
-            disabled={false}
-            invalid={false}
-            required={false}
-            placeholder="Enter your password"
-          />
+        <ComponentPreview code='<PasswordInput placeholder="Enter your password" />'>
+          <PasswordInput placeholder="Enter your password" />
         </ComponentPreview>
       </ComponentExample>
 
@@ -43,9 +31,6 @@ export default function PasswordInputPage() {
           code={`const [value, setValue] = useState('hunter2');
 
 <PasswordInput
-  disabled={false}
-  invalid={false}
-  required={false}
   onChange={(event) => setValue(event.target.value)}
   value={value}
 />`}
@@ -60,20 +45,8 @@ export default function PasswordInputPage() {
           en: 'Disabled',
         })}
       >
-        <ComponentPreview
-          code={`<PasswordInput
-  defaultValue="read-only-password"
-  disabled
-  invalid={false}
-  required={false}
-/>`}
-        >
-          <PasswordInput
-            defaultValue="read-only-password"
-            disabled
-            invalid={false}
-            required={false}
-          />
+        <ComponentPreview code='<PasswordInput defaultValue="read-only-password" disabled />'>
+          <PasswordInput defaultValue="read-only-password" disabled />
         </ComponentPreview>
       </ComponentExample>
     </ComponentPage>

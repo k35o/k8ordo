@@ -13,20 +13,8 @@ export default function SwitchPage() {
   return (
     <ComponentPage name="Switch" story="components-form-switch--default">
       <ComponentExample title={basicUsageTitle()}>
-        <ComponentPreview
-          code={`<Switch
-  disabled={false}
-  invalid={false}
-  required={false}
-  label="Email notifications"
-/>`}
-        >
-          <Switch
-            disabled={false}
-            invalid={false}
-            required={false}
-            label="Email notifications"
-          />
+        <ComponentPreview code='<Switch label="Email notifications" />'>
+          <Switch label="Email notifications" />
         </ComponentPreview>
       </ComponentExample>
 
@@ -36,22 +24,8 @@ export default function SwitchPage() {
           en: 'On by default',
         })}
       >
-        <ComponentPreview
-          code={`<Switch
-  defaultChecked
-  disabled={false}
-  invalid={false}
-  required={false}
-  label="Automatic backups"
-/>`}
-        >
-          <Switch
-            defaultChecked
-            disabled={false}
-            invalid={false}
-            required={false}
-            label="Automatic backups"
-          />
+        <ComponentPreview code='<Switch defaultChecked label="Automatic backups" />'>
+          <Switch defaultChecked label="Automatic backups" />
         </ComponentPreview>
       </ComponentExample>
 
@@ -66,9 +40,6 @@ export default function SwitchPage() {
 
 <Switch
   checked={checked}
-  disabled={false}
-  invalid={false}
-  required={false}
   label="Controlled switch"
   changeAction={(next) => setChecked(next)}
 />`}
@@ -84,22 +55,11 @@ export default function SwitchPage() {
         })}
       >
         <ComponentPreview
-          code={`<Switch disabled invalid={false} required={false} label="Airplane mode" />
-<Switch defaultChecked disabled invalid={false} required={false} label="Offline sync" />`}
+          code={`<Switch disabled label="Airplane mode" />
+<Switch defaultChecked disabled label="Offline sync" />`}
         >
-          <Switch
-            disabled
-            invalid={false}
-            required={false}
-            label="Airplane mode"
-          />
-          <Switch
-            defaultChecked
-            disabled
-            invalid={false}
-            required={false}
-            label="Offline sync"
-          />
+          <Switch disabled label="Airplane mode" />
+          <Switch defaultChecked disabled label="Offline sync" />
         </ComponentPreview>
       </ComponentExample>
 

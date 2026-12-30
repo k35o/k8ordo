@@ -208,13 +208,7 @@ export const componentPreviews = {
       <Calendar defaultValue="2026-09-30" />
     </div>
   ),
-  Select: (
-    <Select
-      aria-describedby={undefined}
-      id="preview-select"
-      options={selectOptions}
-    />
-  ),
+  Select: <Select id="preview-select" options={selectOptions} />,
   Checkbox: <Checkbox defaultChecked label="Checkbox" />,
   CheckboxCard: (
     <div className={styles.checkboxCard}>

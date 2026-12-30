@@ -14,15 +14,9 @@ export default function SliderPage() {
   return (
     <ComponentPage name="Slider" story="components-form-slider--default">
       <ComponentExample title={basicUsageTitle()}>
-        <ComponentPreview
-          code={`<Slider
-  defaultValue={50}
-  disabled={false}
-  invalid={false}
-/>`}
-        >
+        <ComponentPreview code="<Slider defaultValue={50} />">
           <div className={styles.frame}>
-            <Slider defaultValue={50} disabled={false} invalid={false} />
+            <Slider defaultValue={50} />
           </div>
         </ComponentPreview>
       </ComponentExample>
@@ -33,25 +27,9 @@ export default function SliderPage() {
           en: 'Min, max and step',
         })}
       >
-        <ComponentPreview
-          code={`<Slider
-  defaultValue={20}
-  disabled={false}
-  invalid={false}
-  max={50}
-  min={10}
-  step={5}
-/>`}
-        >
+        <ComponentPreview code="<Slider defaultValue={20} max={50} min={10} step={5} />">
           <div className={styles.frame}>
-            <Slider
-              defaultValue={20}
-              disabled={false}
-              invalid={false}
-              max={50}
-              min={10}
-              step={5}
-            />
+            <Slider defaultValue={20} max={50} min={10} step={5} />
           </div>
         </ComponentPreview>
       </ComponentExample>
@@ -62,15 +40,9 @@ export default function SliderPage() {
           en: 'Disabled',
         })}
       >
-        <ComponentPreview
-          code={`<Slider
-  defaultValue={30}
-  disabled
-  invalid={false}
-/>`}
-        >
+        <ComponentPreview code="<Slider defaultValue={30} disabled />">
           <div className={styles.frame}>
-            <Slider defaultValue={30} disabled invalid={false} />
+            <Slider defaultValue={30} disabled />
           </div>
         </ComponentPreview>
       </ComponentExample>

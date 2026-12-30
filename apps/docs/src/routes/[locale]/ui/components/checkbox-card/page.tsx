@@ -62,8 +62,6 @@ const [value, setValue] = useState(['comments']);
 
 <p id="features-label">Choose features to enable</p>
 <CheckboxCard
-  disabled={false}
-  invalid={false}
   aria-labelledby="features-label"
   changeAction={setValue}
   options={options}
@@ -102,8 +100,6 @@ const [value, setValue] = useState(['comments']);
 <p id="features-default-label">Choose features to enable</p>
 <CheckboxCard
   defaultValue={['history', 'share']}
-  disabled={false}
-  invalid={false}
   aria-labelledby="features-default-label"
   options={options}
 />`}
@@ -114,8 +110,6 @@ const [value, setValue] = useState(['comments']);
             </p>
             <CheckboxCard
               defaultValue={['history', 'share']}
-              disabled={false}
-              invalid={false}
               aria-labelledby="features-default-label"
               options={options}
             />
