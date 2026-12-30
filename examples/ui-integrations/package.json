@@ -12,8 +12,8 @@
     "check:write": "vp check --fix"
   },
   "dependencies": {
-    "@a2ui/react": "0.17.2",
-    "@a2ui/web_core": "0.19.0",
+    "@a2ui/react": "0.17.1",
+    "@a2ui/web_core": "0.18.0",
     "@ai-sdk/mcp": "2.0.121",
     "@ai-sdk/react": "4.0.214",
     "@json-render/core": "catalog:",

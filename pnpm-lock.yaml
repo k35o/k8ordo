@@ -666,11 +666,11 @@ importers:
   examples/ui-integrations:
     dependencies:
       '@a2ui/react':
-        specifier: 0.17.2
-        version: 0.17.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+        specifier: 0.17.1
+        version: 0.17.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       '@a2ui/web_core':
-        specifier: 0.19.0
-        version: 0.19.0
+        specifier: 0.18.0
+        version: 0.18.0
       '@ai-sdk/mcp':
         specifier: 2.0.121
         version: 2.0.121(zod@4.6.7)
@@ -1443,16 +1443,16 @@ packages:
     peerDependencies:
       '@a2ui/web_core': ^0.19.0
 
-  '@a2ui/react@0.17.2':
-    resolution: {integrity: sha512-fGjOQlKTJTAyKdclBCGmggtJdYQdXdeHepWvGhrb+lwCZpwZ+BxWWbt2Vjdkb2pPAPKQeeoOLj65wBr/qfcOjw==}
+  '@a2ui/react@0.17.1':
+    resolution: {integrity: sha512-5jCfSbI9sYo9vzNDnV7pP7giC+/jyZTLd4uXo1qttl7i7Vo950s4qrl1nkTybD/dL9JBPfoRlmM3Y08Ng4QWmA==}
     engines: {node: '>=18.0.0'}
     peerDependencies:
       react: ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^17.0.0 || ^18.0.0 || ^19.0.0
-      zod: ^4.6.6
+      zod: ^3.25.76
 
-  '@a2ui/web_core@0.19.0':
-    resolution: {integrity: sha512-2fjC9324PtR5dmPafRy4zww8OoElXQXLx9Z6b1lLMmCHftKaWiEiySFWP7aQ4zRq57ovc2a2eP576OJj4LP3lg==}
+  '@a2ui/web_core@0.18.0':
+    resolution: {integrity: sha512-XI8RDE73v3y2PrIlJBbpwWEoi2tlqgrlsJpK0vt/OkK3YTnymerp42N/N47sXLU9S1nDWO/m02UK8npnr91ibQ==}
 
   '@ai-sdk/anthropic@4.0.127':
     resolution: {integrity: sha512-xo74LjBLk4HirzCS8GmQSqngZv8+CXQ9MEsYVFlfAFew2y8PQhFnmNdmtSDC+ehcxWWMBj2l41c5lsy+c5GSdg==}
@@ -5520,6 +5520,9 @@ packages:
     peerDependencies:
       zod: ^3.25.28 || ^4
 
+  zod@3.25.76:
+    resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
+
   zod@4.6.6:
     resolution: {integrity: sha512-4UmzQUF5fxvfcYHlbjBmejU+w+hbDnWFx4aS8kBx7nPBHcO2SqPbpAG8snbdg+Xse4pRefR98hgjFgIMCI/UhA==}
 
@@ -5531,30 +5534,30 @@ packages:
 
 snapshots:
 
-  '@a2ui/markdown-it@0.2.7(@a2ui/web_core@0.19.0)':
+  '@a2ui/markdown-it@0.2.7(@a2ui/web_core@0.18.0)':
     dependencies:
-      '@a2ui/web_core': 0.19.0
+      '@a2ui/web_core': 0.18.0
       dompurify: 3.5.0
       markdown-it: 14.3.3
 
-  '@a2ui/react@0.17.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
+  '@a2ui/react@0.17.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
     dependencies:
-      '@a2ui/markdown-it': 0.2.7(@a2ui/web_core@0.19.0)
-      '@a2ui/web_core': 0.19.0
+      '@a2ui/markdown-it': 0.2.7(@a2ui/web_core@0.18.0)
+      '@a2ui/web_core': 0.18.0
       clsx: 2.1.1
       markdown-it: 14.3.3
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       zod: 4.6.7
 
-  '@a2ui/web_core@0.19.0':
+  '@a2ui/web_core@0.18.0':
     dependencies:
       '@lit/context': 1.1.6
       '@preact/signals-core': 1.14.5
       lit: 3.3.3
       validate-color: 2.2.4
-      zod: 4.6.7
-      zod-to-json-schema: 3.25.2(zod@4.6.7)
+      zod: 3.25.76
+      zod-to-json-schema: 3.25.2(zod@3.25.76)
 
   '@ai-sdk/anthropic@4.0.127(zod@4.6.7)':
     dependencies:
@@ -9256,9 +9259,11 @@ snapshots:
       '@yuku-toolchain/win32-arm64': 0.30.1
       '@yuku-toolchain/win32-x64': 0.30.1
 
-  zod-to-json-schema@3.25.2(zod@4.6.7):
+  zod-to-json-schema@3.25.2(zod@3.25.76):
     dependencies:
-      zod: 4.6.7
+      zod: 3.25.76
+
+  zod@3.25.76: {}
 
   zod@4.6.6: {}
 
