@@ -345,6 +345,11 @@
     - framework-serve-shared-response
     - framework-static-dev-refusals
     - framework-vercel-functions-4
+"@k8ordo/framework@6.2.2":
+  dir: packages/framework
+  intents:
+    - framework-faster-fonts-images
+    - framework-static-dev-csp
 "@k8ordo/i18n@1.0.0":
   dir: packages/i18n
   intents:

@@ -1,5 +1,7 @@
 # @k8ordo/router
 
+## 6.2.2
+
 ## 6.2.1
 
 ### Patch Changes
