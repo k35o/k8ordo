@@ -1,15 +1,7 @@
 'use client';
 
 import { clsx } from 'clsx';
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 import type {
   FC,
   FocusEvent,
@@ -22,6 +14,7 @@ import { readWritingMode } from '../../../hooks';
 import type { WritingMode } from '../../../hooks';
 import { usePopoverFocus } from '../../../internal/popover-focus';
 import type { Placement } from '../../../types/variables';
+import { useBrowserOpen } from '../_internal/browser-open';
 import { contentAnchorClass, flowOf } from './anchor-positioning';
 import type { Flow } from './anchor-positioning';
 import {
@@ -37,6 +30,10 @@ import highContrast from '../../_internal/high-contrast.module.css';
 import styles from './popover.module.css';
 
 export type { PopoverTriggerProps } from './hooks';
+
+const hidePopover = (element: HTMLElement) => {
+  element.hidePopover();
+};
 
 export const Root: FC<
   PropsWithChildren<{
@@ -149,130 +146,49 @@ export const Content: FC<{
     null,
   );
 
-  // 開け閉めの途中（beforetoggle から toggle まで）は、ブラウザが向かっている
-  // 状態。beforetoggle で知らせた onChange で isOpen を変えると、その描画が
-  // beforetoggle の中で走り、開け閉めの途中の popover をもう一度開け閉めしようと
-  // して InvalidStateError になる。途中は手を出さず、toggle で isOpen に合わせ直す
-  const headingRef = useRef<'open' | 'closed' | null>(null);
-  // isOpen に合わせたときと <Activity> で隠れたときは、自分で開け閉めしたので
-  // onChange で知らせない。知らせるのはブラウザで起きた開閉だけ
-  const quietRef = useRef(false);
-  const drive = useCallback(
-    (open: boolean) => {
-      if (
-        headingRef.current !== null ||
-        popoverRef.current?.matches(':popover-open') === open
-      ) {
-        return;
-      }
-      quietRef.current = true;
-      try {
-        if (open) {
-          show();
-        } else {
-          hide();
-        }
-      } finally {
-        quietRef.current = false;
-      }
-    },
-    [popoverRef, show, hide],
-  );
-
   // manual の popover には close watcher が無いので、自分で 1 つ持つ。
   // 開いた直後の Escape にも間に合うよう、toggle ではなく beforetoggle で作る
   const closeWatcherRef = useRef<CloseWatcher | null>(null);
-  const destroyCloseWatcher = useCallback(() => {
+  const destroyCloseWatcher = () => {
     closeWatcherRef.current?.destroy();
     closeWatcherRef.current = null;
-  }, []);
+  };
 
-  // 閉じたことは beforetoggle のその場で知らせる。後のタスクで届く toggle を
-  // 待つと、閉じた直後に <Activity> で隠れたときに知らせが届かない
-  const handleBeforeToggle = useEffectEvent((event: ToggleEvent) => {
-    const element = popoverRef.current;
-    if (!element) {
-      return;
-    }
-    headingRef.current = event.newState === 'open' ? 'open' : 'closed';
-    if (event.newState === 'open') {
-      const trigger = triggerRef.current;
-      if (trigger) {
-        setWritingMode(readWritingMode(trigger));
-        setFlows({
-          page: flowOf(trigger.ownerDocument.body),
-          trigger: flowOf(trigger),
-        });
-      }
-      if (popover === 'manual') {
+  useBrowserOpen(popoverRef, {
+    isOpen,
+    defaultOpen,
+    onChange,
+    show,
+    hide: hidePopover,
+    onBeforeToggle: (element, isOpening) => {
+      if (isOpening) {
+        const trigger = triggerRef.current;
+        if (trigger) {
+          setWritingMode(readWritingMode(trigger));
+          setFlows({
+            page: flowOf(trigger.ownerDocument.body),
+            trigger: flowOf(trigger),
+          });
+        }
+        if (popover === 'manual') {
+          destroyCloseWatcher();
+          const watcher = new CloseWatcher();
+          watcher.addEventListener('close', hide);
+          closeWatcherRef.current = watcher;
+        }
+      } else if (popover === 'manual') {
         destroyCloseWatcher();
-        const watcher = new CloseWatcher();
-        watcher.addEventListener('close', hide);
-        closeWatcherRef.current = watcher;
+        // manual の popover は、中で開いた auto の popover（サブメニュー）を
+        // 道連れに閉じない
+        for (const nested of element.querySelectorAll<HTMLElement>(
+          ':popover-open',
+        )) {
+          nested.hidePopover();
+        }
       }
-    } else if (popover === 'manual') {
-      destroyCloseWatcher();
-      // manual の popover は、中で開いた auto の popover（サブメニュー）を
-      // 道連れに閉じない
-      for (const nested of element.querySelectorAll<HTMLElement>(
-        ':popover-open',
-      )) {
-        nested.hidePopover();
-      }
-    }
-    if (!quietRef.current) {
-      onChange?.(event.newState === 'open');
-    }
+    },
+    onCleanup: destroyCloseWatcher,
   });
-
-  const handleToggle = useEffectEvent(() => {
-    headingRef.current = null;
-    if (isOpen !== undefined) {
-      drive(isOpen);
-    }
-  });
-
-  // 非制御の開閉はブラウザだけが持つ。<Activity> で隠れると後始末で閉じるので、
-  // 表示し直したときに開き直せるよう、閉じる直前の状態だけを覚えておく
-  const reopenRef = useRef(defaultOpen);
-  const reopen = useEffectEvent(() => {
-    if (isOpen === undefined && reopenRef.current) {
-      drive(true);
-    }
-  });
-  // 描いた直後のイベント（ContextMenu を開く右クリック）で開いても beforetoggle を
-  // 聞き逃さないよう、commit と同時に付ける
-  useLayoutEffect(() => {
-    const element = popoverRef.current;
-    if (!element) {
-      return undefined;
-    }
-    const beforeToggle = (event: ToggleEvent) => {
-      handleBeforeToggle(event);
-    };
-    const toggle = () => {
-      handleToggle();
-    };
-    element.addEventListener('beforetoggle', beforeToggle);
-    element.addEventListener('toggle', toggle);
-    reopen();
-    return () => {
-      element.removeEventListener('beforetoggle', beforeToggle);
-      element.removeEventListener('toggle', toggle);
-      headingRef.current = null;
-      destroyCloseWatcher();
-      reopenRef.current = element.matches(':popover-open');
-      if (reopenRef.current) {
-        element.hidePopover();
-      }
-    };
-  }, [popoverRef, destroyCloseWatcher]);
-
-  useEffect(() => {
-    if (isOpen !== undefined) {
-      drive(isOpen);
-    }
-  }, [isOpen, drive]);
 
   usePopoverFocus(popoverRef, triggerRef, moveFocus);
 

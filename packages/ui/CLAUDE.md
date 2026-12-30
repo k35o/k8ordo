@@ -77,7 +77,9 @@ never copied into React state. Uncontrolled, the element alone holds it. With
 `onChange` reports what the browser did, from `beforetoggle` (`toggle` on a
 `<details>`, which has no `beforetoggle`). A popover or `<dialog>` change
 `isOpen` does not take up is undone once the browser has finished it; a
-controlled `<details>`'s summary does not toggle it at all. A copy is kept only where an attribute must say it and the
+controlled `<details>`'s summary does not toggle it at all. `useBrowserOpen`
+(`src/components/overlays/_internal/browser-open.ts`) does this for a popover
+and a `<dialog>` alike. A copy is kept only where an attribute must say it and the
 browser does not.
 
 - **State (controlled)**: `isOpen` for open/closed; a meaningful name such as `selectedId` or `value` for a selection.

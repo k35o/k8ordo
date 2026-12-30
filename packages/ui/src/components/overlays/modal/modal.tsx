@@ -1,18 +1,12 @@
 'use client';
 
 import { clsx } from 'clsx';
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-} from 'react';
+import { useMemo, useRef } from 'react';
 import type { FC, MouseEvent, PropsWithChildren, Ref } from 'react';
 
 import type { ModalSide } from '../../../types/variables';
 import { ToastLayer } from '../../feedback/toast/provider';
+import { useBrowserOpen } from '../_internal/browser-open';
 import { mergeRefs } from './../../../helpers/merge-refs';
 
 import highContrast from '../../_internal/high-contrast.module.css';
@@ -44,6 +38,13 @@ const isOnBackdrop = (event: MouseEvent<HTMLDialogElement>): boolean => {
   );
 };
 
+const showModal = (dialog: HTMLDialogElement) => {
+  dialog.showModal();
+};
+const close = (dialog: HTMLDialogElement) => {
+  dialog.close();
+};
+
 export const Modal: FC<
   PropsWithChildren<{
     ref?: Ref<HTMLDialogElement> | undefined;
@@ -73,87 +74,13 @@ export const Modal: FC<
   const dialogRef = useRef<HTMLDialogElement>(null);
   const mergedRef = useMemo(() => mergeRefs(dialogRef, ref), [ref]);
 
-  // 開け閉めの途中（beforetoggle から toggle まで）は、ブラウザが向かっている
-  // 状態。beforetoggle で知らせた onChange で isOpen を変えると、その描画が
-  // beforetoggle の中で走り、開け閉めの途中の <dialog> をもう一度開け閉めしようと
-  // する。途中は手を出さず、toggle で isOpen に合わせ直す
-  const headingRef = useRef<'open' | 'closed' | null>(null);
-  // isOpen に合わせたときと <Activity> で隠れたときは、自分で開け閉めしたので
-  // onChange で知らせない。知らせるのはブラウザで起きた開閉だけ
-  const quietRef = useRef(false);
-  const drive = useCallback((dialog: HTMLDialogElement, open: boolean) => {
-    if (headingRef.current !== null || dialog.open === open) {
-      return;
-    }
-    quietRef.current = true;
-    try {
-      if (open) {
-        dialog.showModal();
-      } else {
-        dialog.close();
-      }
-    } finally {
-      quietRef.current = false;
-    }
-  }, []);
-
-  // 閉じたことは beforetoggle のその場で知らせる。close や toggle は後のタスクで
-  // 届くので、閉じた直後に <Activity> で隠れたときに知らせが届かない
-  const handleBeforeToggle = useEffectEvent((event: ToggleEvent) => {
-    headingRef.current = event.newState === 'open' ? 'open' : 'closed';
-    if (!quietRef.current) {
-      onChange?.(event.newState === 'open');
-    }
+  useBrowserOpen(dialogRef, {
+    isOpen,
+    defaultOpen: defaultOpen ?? false,
+    onChange,
+    show: showModal,
+    hide: close,
   });
-  const handleToggle = useEffectEvent((dialog: HTMLDialogElement) => {
-    headingRef.current = null;
-    if (isOpen !== undefined) {
-      drive(dialog, isOpen);
-    }
-  });
-
-  // 非制御の開閉はブラウザだけが持つ。<Activity> で隠れたときも、showModal した
-  // <dialog> が文書を inert にしたまま残らないよう後始末で閉じるので、表示し直した
-  // ときに開き直せるよう、閉じる直前の状態だけを覚えておく
-  const reopenRef = useRef(defaultOpen ?? false);
-  const reopen = useEffectEvent((dialog: HTMLDialogElement) => {
-    if (isOpen === undefined && reopenRef.current) {
-      drive(dialog, true);
-    }
-  });
-  // 描いた直後に ref の showModal() で開いても beforetoggle を聞き逃さないよう、
-  // commit と同時に付ける
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog === null) {
-      return undefined;
-    }
-    const beforeToggle = (event: ToggleEvent) => {
-      handleBeforeToggle(event);
-    };
-    const toggle = () => {
-      handleToggle(dialog);
-    };
-    dialog.addEventListener('beforetoggle', beforeToggle);
-    dialog.addEventListener('toggle', toggle);
-    reopen(dialog);
-    return () => {
-      dialog.removeEventListener('beforetoggle', beforeToggle);
-      dialog.removeEventListener('toggle', toggle);
-      headingRef.current = null;
-      reopenRef.current = dialog.open;
-      if (dialog.open) {
-        dialog.close();
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (isOpen !== undefined && dialog !== null) {
-      drive(dialog, isOpen);
-    }
-  }, [isOpen, drive]);
 
   // click は押した要素と離した要素の共通の祖先に届くので、中の文字を選んで背景で
   // 離しても <dialog> に届く。
