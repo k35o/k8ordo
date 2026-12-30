@@ -1,7 +1,7 @@
 // パッケージ間の原則のうち、ソースと生成物を読めば確かめられるものを守る
 // チェック。原則そのものはルートの CLAUDE.md にある。
 //
-// 1. 関心のパッケージ（state・i18n・form・color-scheme・ui）は、土台の router と
+// 1. 関心のパッケージ（state・i18n・form・color-scheme・ui・effects）は、土台の router と
 //    framework を import しない。Next.js や素の Vite でも単体で動くことが、
 //    パッケージを分ける理由だから。
 // 2. どのパッケージも、optional peer にしか置いていない @k8ordo/* を import

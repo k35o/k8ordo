@@ -23,8 +23,9 @@ runs:
       run: pnpm ci
 
     # apps/docs is deliberately absent: most jobs never read the site, so they
-    # do not pay for prerendering every route. The ones that read its output
-    # or its generated route table build it themselves.
+    # do not pay for prerendering every route. The one that reads its output
+    # builds it itself, and the ones that read its generated route table write
+    # that alone with `k8ordo generate`.
     - name: Build
       shell: bash
       env:
