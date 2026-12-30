@@ -18,13 +18,9 @@ import type {
 
 import { mergeRefs } from '../../../helpers';
 import type { Placement } from '../../../types/variables';
+import { arrowKeyOf, oppositeOf, readFlow } from '../../_internal/flow';
 import { ChevronRightIcon } from '../../icons/chevron-right';
 import { useCanHover, useHoverIntent, useListNavigation } from '../_internal';
-import {
-  arrowKeyOf,
-  oppositeOf,
-  readListFlow,
-} from '../_internal/use-list-navigation';
 import { PopoverBase } from '../popover';
 import {
   popoverIdOf,
@@ -46,10 +42,10 @@ export type SubMenuProps = PropsWithChildren<{
 // サブメニューは行の終わり側に開き、その側の矢印キーで開いて、反対側で閉じる。
 // 右から左の一覧では左右が、縦書きでは上下が、その向きになる
 const openKeyOf = (element: Element): string =>
-  arrowKeyOf(readListFlow(element).inlineEnd);
+  arrowKeyOf(readFlow(element).inlineEnd);
 
 const closeKeyOf = (element: Element): string =>
-  arrowKeyOf(oppositeOf(readListFlow(element).inlineEnd));
+  arrowKeyOf(oppositeOf(readFlow(element).inlineEnd));
 
 export const SubMenu: FC<SubMenuProps> = ({ label, children }) => {
   // メニューの外に置かれたとき、共有のポップオーバーの文ではなくメニューの文で
@@ -132,7 +128,7 @@ const SubMenuInner: FC<
   const handleBeforeToggle = useEffectEvent((event: ToggleEvent) => {
     const trigger = triggerRef.current;
     if (event.newState === 'open' && trigger !== null) {
-      onPlacement(`${readListFlow(trigger).inlineEnd}-start`);
+      onPlacement(`${readFlow(trigger).inlineEnd}-start`);
     }
   });
   useLayoutEffect(() => {

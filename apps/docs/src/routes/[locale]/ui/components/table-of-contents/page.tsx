@@ -8,7 +8,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/table-of-contents.module.css';
@@ -45,8 +44,6 @@ const ITEMS = () => [
 export default function TableOfContentsPage() {
   return (
     <ComponentPage
-      description={pages.TableOfContents.description()}
-      importCode="import { TableOfContents } from '@k8ordo/ui';"
       name="TableOfContents"
       story="components-navigation-table-of-contents--default"
     >

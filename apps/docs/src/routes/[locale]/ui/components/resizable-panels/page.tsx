@@ -8,7 +8,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 import { ResizablePanelsControlledPreview } from '../../../../../demos/ui/components/resizable-panels-previews';
 
 import page from '../../../../../styles/page.module.css';
@@ -17,8 +16,6 @@ import styles from '../../../../../styles/pages/ui/components/resizable-panels.m
 export default function ResizablePanelsPage() {
   return (
     <ComponentPage
-      description={pages.ResizablePanels.description()}
-      importCode="import { ResizablePanels } from '@k8ordo/ui';"
       name="ResizablePanels"
       story="components-layout-resizable-panels--default"
     >

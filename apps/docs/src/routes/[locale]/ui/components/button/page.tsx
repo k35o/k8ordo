@@ -9,18 +9,12 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import styles from '../../../../../styles/pages/ui/components/button.module.css';
 
 export default function ButtonPage() {
   return (
-    <ComponentPage
-      description={pages.Button.description()}
-      importCode="import { Button } from '@k8ordo/ui';"
-      name="Button"
-      story="components-buttons-button--primary"
-    >
+    <ComponentPage name="Button" story="components-buttons-button--primary">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`<Button variant="solid" color="primary">

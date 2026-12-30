@@ -7,7 +7,6 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 import { RadioControlledPreview } from '../../../../../demos/ui/components/radio-previews';
 
 import styles from '../../../../../styles/pages/ui/components/radio.module.css';
@@ -20,12 +19,7 @@ const options = [
 
 export default function RadioPage() {
   return (
-    <ComponentPage
-      description={pages.Radio.description()}
-      importCode="import { Radio } from '@k8ordo/ui';"
-      name="Radio"
-      story="components-form-radio--default"
-    >
+    <ComponentPage name="Radio" story="components-form-radio--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`import { Radio } from '@k8ordo/ui';
@@ -39,7 +33,6 @@ const options = [
 <p id="radio-label">Framework</p>
 <Radio
   defaultValue="vue"
-  disabled={false}
   aria-labelledby="radio-label"
   options={options}
 />`}
@@ -50,7 +43,6 @@ const options = [
             </p>
             <Radio
               defaultValue="vue"
-              disabled={false}
               aria-labelledby="radio-label"
               options={options}
             />
@@ -69,7 +61,6 @@ const options = [
 
 <p id="radio-controlled-label">Framework</p>
 <Radio
-  disabled={false}
   aria-labelledby="radio-controlled-label"
   changeAction={(value) => setValue(value)}
   options={options}

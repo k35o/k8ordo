@@ -119,6 +119,42 @@ export const Nested = meta.story({
   },
 });
 
+// 右から左の木では、閉じた段の印は左を、開いた段の印は下を向く
+export const RightToLeft = meta.story({
+  parameters: { vrt: { skip: true } },
+  render: () => (
+    <div className={styles.sidebar} dir="rtl">
+      <SideNav.Root label="UI">
+        <SideNav.Group title="コンポーネント">
+          <SideNav.Sub title="ボタン">
+            <SideNav.Link href="/button">Button</SideNav.Link>
+          </SideNav.Sub>
+          <SideNav.Sub defaultOpen title="ナビゲーション">
+            <SideNav.Link href="/tabs">Tabs</SideNav.Link>
+          </SideNav.Sub>
+        </SideNav.Group>
+      </SideNav.Root>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const chevronOf = (title: string) => {
+      const summary = canvas.getByText(title).closest('summary');
+      const { scale, rotate } = getComputedStyle(
+        summary?.querySelector('[class*="chevron"]') ?? document.body,
+      );
+      return { scale, rotate };
+    };
+    await expect(chevronOf('ボタン')).toStrictEqual({
+      scale: '-1 1',
+      rotate: 'none',
+    });
+    await expect(chevronOf('ナビゲーション')).toStrictEqual({
+      scale: '-1 1',
+      rotate: '-90deg',
+    });
+  },
+});
+
 // 回る・動く変化だけを数える。色の移り変わりは動きを減らす設定でも残す
 const motionsIn = (element: Element): Animation[] =>
   element

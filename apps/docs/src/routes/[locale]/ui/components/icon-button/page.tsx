@@ -8,13 +8,10 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 
 export default function IconButtonPage() {
   return (
     <ComponentPage
-      description={pages.IconButton.description()}
-      importCode="import { IconButton } from '@k8ordo/ui';"
       name="IconButton"
       story="components-buttons-icon-button--large"
     >

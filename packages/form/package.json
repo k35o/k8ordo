@@ -79,7 +79,6 @@
     "@k8ordo/i18n": "workspace:^",
     "@types/react": ">=19.3.0",
     "react": ">=19.3.0",
-    "react-dom": ">=19.3.0",
     "typescript": ">=7.0.0"
   },
   "peerDependenciesMeta": {

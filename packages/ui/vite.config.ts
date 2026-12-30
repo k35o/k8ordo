@@ -36,6 +36,7 @@ const storiesProject = ({
   tags,
   context,
   initialGlobals,
+  engines = browsers,
   withVrt = false,
 }: {
   label: string;
@@ -43,6 +44,7 @@ const storiesProject = ({
   tags: { include?: string[]; exclude?: string[] };
   context?: { forcedColors?: 'active'; contrast?: 'more' };
   initialGlobals?: Record<string, unknown>;
+  engines?: typeof browsers;
   withVrt?: boolean;
 }) => ({
   extends: true,
@@ -66,7 +68,7 @@ const storiesProject = ({
       }),
       headless: true,
       screenshotFailures: false,
-      instances: browsers.map((browser) => ({ browser })),
+      instances: engines.map((browser) => ({ browser })),
     },
   },
 });
@@ -194,13 +196,21 @@ export default defineConfig({
         ? []
         : [
             // axe の color-contrast はそのとき描かれている配色しか見ないので、
-            // ダークでも全ストーリーを走らせる
-            storiesProject({
-              label: 'components-dark',
-              color: 'red',
-              tags: { exclude: ['forced-colors', 'contrast-more'] },
-              initialGlobals: { theme: 'dark' },
-            }),
+            // ダークでも全ストーリーを走らせる。コントラストは解決した色から計算し、
+            // その色はどのエンジンでも同じなので、Chromium だけで走らせる。
+            // light-dark() の解決は tokens-css-* が全エンジンで確かめる。エンジンの
+            // 無いプロジェクトは作れないので、ほかに絞ったときは外す
+            ...(browsers.includes('chromium')
+              ? [
+                  storiesProject({
+                    label: 'components-dark',
+                    color: 'red',
+                    tags: { exclude: ['forced-colors', 'contrast-more'] },
+                    initialGlobals: { theme: 'dark' },
+                    engines: ['chromium'],
+                  }),
+                ]
+              : []),
             // OS の配色設定はストーリーごとには切り替えられないので、設定ごとに
             // プロジェクトを分け、その設定で確かめるストーリーだけを走らせる
             storiesProject({

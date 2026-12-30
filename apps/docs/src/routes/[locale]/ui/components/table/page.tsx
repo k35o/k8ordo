@@ -8,18 +8,12 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 
 export default function TablePage() {
   return (
-    <ComponentPage
-      description={pages.Table.description()}
-      importCode="import { Table } from '@k8ordo/ui';"
-      name="Table"
-      story="components-data-display-table--default"
-    >
+    <ComponentPage name="Table" story="components-data-display-table--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`<Table.Root>

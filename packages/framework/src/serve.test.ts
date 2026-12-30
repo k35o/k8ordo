@@ -58,8 +58,20 @@ beforeAll(async () => {
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
     };
+    const DENIED = new Response('denied', { status: 403 });
     export default async (request, host) => {
       const url = new URL(request.url);
+      if (url.pathname === '/shared') return DENIED;
+      if (url.pathname === '/bad-header') {
+        const body = new ReadableStream({
+          start(controller) {
+            setTimeout(() => controller.error(new Error('db lost')), 50);
+          },
+        });
+        return new Response(body, {
+          headers: { 'content-disposition': 'attachment; filename="\\x7f"' },
+        });
+      }
       if (url.pathname === '/waits') {
         host.waitUntil(globalThis.k8ordoWork);
         return new Response('answered');
@@ -531,6 +543,39 @@ describe('serve', () => {
       expect(response.status).toBe(500);
       expect(await response.text()).toBe('internal error');
     } finally {
+      log.mockRestore();
+    }
+  });
+
+  it('answers 500 for a response the handler handed back before, and keeps serving', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const statuses: number[] = [];
+      for (const _ of [1, 2, 3]) {
+        const response = await fetch(`${server.url}/shared`);
+        await response.text();
+        statuses.push(response.status);
+      }
+      expect(statuses).toStrictEqual([403, 500, 500]);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it('answers 500 for a header Node refuses, and survives its body failing later', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const uncaught = vi.fn<(error: Error) => void>();
+    process.on('uncaughtExceptionMonitor', uncaught);
+    try {
+      const refused = await fetch(`${server.url}/bad-header`);
+      await refused.text();
+      expect(refused.status).toBe(500);
+      await new Promise((resolve) => {
+        setTimeout(resolve, 150);
+      });
+      expect(uncaught).not.toHaveBeenCalled();
+    } finally {
+      process.off('uncaughtExceptionMonitor', uncaught);
       log.mockRestore();
     }
   });

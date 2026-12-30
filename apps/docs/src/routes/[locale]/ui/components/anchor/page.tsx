@@ -9,15 +9,12 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import styles from '../../../../../styles/pages/ui/components/anchor.module.css';
 
 export default function AnchorPage() {
   return (
     <ComponentPage
-      description={pages.Anchor.description()}
-      importCode="import { Anchor } from '@k8ordo/ui';"
       name="Anchor"
       story="components-navigation-anchor--open-in-new-tab"
     >

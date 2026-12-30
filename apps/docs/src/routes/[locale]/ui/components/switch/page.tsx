@@ -7,32 +7,14 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 import { SwitchControlledPreview } from '../../../../../demos/ui/components/switch-previews';
 
 export default function SwitchPage() {
   return (
-    <ComponentPage
-      description={pages.Switch.description()}
-      importCode="import { Switch } from '@k8ordo/ui';"
-      name="Switch"
-      story="components-form-switch--default"
-    >
+    <ComponentPage name="Switch" story="components-form-switch--default">
       <ComponentExample title={basicUsageTitle()}>
-        <ComponentPreview
-          code={`<Switch
-  disabled={false}
-  invalid={false}
-  required={false}
-  label="Email notifications"
-/>`}
-        >
-          <Switch
-            disabled={false}
-            invalid={false}
-            required={false}
-            label="Email notifications"
-          />
+        <ComponentPreview code='<Switch label="Email notifications" />'>
+          <Switch label="Email notifications" />
         </ComponentPreview>
       </ComponentExample>
 
@@ -42,22 +24,8 @@ export default function SwitchPage() {
           en: 'On by default',
         })}
       >
-        <ComponentPreview
-          code={`<Switch
-  defaultChecked
-  disabled={false}
-  invalid={false}
-  required={false}
-  label="Automatic backups"
-/>`}
-        >
-          <Switch
-            defaultChecked
-            disabled={false}
-            invalid={false}
-            required={false}
-            label="Automatic backups"
-          />
+        <ComponentPreview code='<Switch defaultChecked label="Automatic backups" />'>
+          <Switch defaultChecked label="Automatic backups" />
         </ComponentPreview>
       </ComponentExample>
 
@@ -72,9 +40,6 @@ export default function SwitchPage() {
 
 <Switch
   checked={checked}
-  disabled={false}
-  invalid={false}
-  required={false}
   label="Controlled switch"
   changeAction={(next) => setChecked(next)}
 />`}
@@ -90,22 +55,11 @@ export default function SwitchPage() {
         })}
       >
         <ComponentPreview
-          code={`<Switch disabled invalid={false} required={false} label="Airplane mode" />
-<Switch defaultChecked disabled invalid={false} required={false} label="Offline sync" />`}
+          code={`<Switch disabled label="Airplane mode" />
+<Switch defaultChecked disabled label="Offline sync" />`}
         >
-          <Switch
-            disabled
-            invalid={false}
-            required={false}
-            label="Airplane mode"
-          />
-          <Switch
-            defaultChecked
-            disabled
-            invalid={false}
-            required={false}
-            label="Offline sync"
-          />
+          <Switch disabled label="Airplane mode" />
+          <Switch defaultChecked disabled label="Offline sync" />
         </ComponentPreview>
       </ComponentExample>
 

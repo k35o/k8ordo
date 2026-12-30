@@ -285,3 +285,93 @@ export const Vertical = meta.story({
     await expect(byName('components')).toHaveFocus();
   },
 });
+
+// 右から左へ書く中では階層が左へ下がるので、左が開き、閉じた印も左を指す
+export const RightToLeft = meta.story({
+  args: {
+    items: FILES,
+    label: 'ファイル',
+  },
+  render: (args) => (
+    <div dir="rtl">
+      <Tree {...args} />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const byName = item(canvas);
+    const src = byName('src');
+    // 印の先は右を向いた絵なので、返しと回転を右向きの 1 点に当てて読む
+    const pointing = () => {
+      const chevron = src.querySelector('[aria-hidden]');
+      const { scale, rotate } = getComputedStyle(chevron ?? src);
+      return new DOMMatrix()
+        .rotate(Number.parseFloat(rotate) || 0)
+        .scale(...(scale === 'none' ? [1] : scale.split(' ').map(Number)))
+        .transformPoint({ x: 1, y: 0 });
+    };
+    await expect(pointing().x).toBeCloseTo(-1);
+
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect(src).toHaveAttribute('aria-expanded', 'true');
+    await expect(pointing().y).toBeCloseTo(1);
+
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect(byName('components')).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+    await expect(src).toHaveAttribute('aria-expanded', 'false');
+  },
+});
+
+// rtl のページに置いた ltr の木は、キーも印も左から右のまま
+export const LeftToRightInRightToLeft = meta.story({
+  parameters: { vrt: { skip: true } },
+  args: {
+    items: FILES,
+    label: 'ファイル',
+  },
+  render: (args) => (
+    <div dir="rtl">
+      <div dir="ltr">
+        <Tree {...args} />
+      </div>
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const src = item(canvas)('src');
+    const chevron = src.querySelector('[aria-hidden]') ?? src;
+    await expect(getComputedStyle(chevron).scale).toBe('none');
+
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(src).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() => {
+      expect(getComputedStyle(chevron).rotate).toBe('90deg');
+    });
+  },
+});
+
+// 項目が左から右へ並ぶ縦書きでは、右が次になる
+export const VerticalLeftToRight = meta.story({
+  parameters: { vrt: { skip: true } },
+  args: {
+    items: FILES,
+    label: 'ファイル',
+  },
+  render: (args) => (
+    <div style={{ writingMode: 'vertical-lr' }}>
+      <Tree {...args} />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const byName = item(canvas);
+
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(byName('src')).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(byName('components')).toHaveFocus();
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect(byName('src')).toHaveFocus();
+  },
+});

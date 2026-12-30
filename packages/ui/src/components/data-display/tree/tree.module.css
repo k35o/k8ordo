@@ -64,8 +64,23 @@
   visibility: hidden;
 }
 
+/* :dir() はビルドで :lang() の一覧に置き換わり、dir 属性を見なくなる。
+   rtl のページにも、左から右のファイル名のような ltr の木は置かれる */
+.chevron:where(:dir(rtl), [dir='rtl'], [dir='rtl'] *):where(
+    :not([dir='ltr'], [dir='ltr'] *)
+  ) {
+  scale: -1 1;
+}
+
+/* 左右を返した印は、逆に回すと下を向く */
 .expanded {
   rotate: 90deg;
+
+  &:where(:dir(rtl), [dir='rtl'], [dir='rtl'] *):where(
+      :not([dir='ltr'], [dir='ltr'] *)
+    ) {
+    rotate: -90deg;
+  }
 }
 
 .icon {

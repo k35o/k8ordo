@@ -6,7 +6,6 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 import {
   PaginationDisabledPreview,
   PaginationPreview,
@@ -15,8 +14,6 @@ import {
 export default function PaginationPage() {
   return (
     <ComponentPage
-      description={pages.Pagination.description()}
-      importCode="import { Pagination } from '@k8ordo/ui';"
       name="Pagination"
       story="components-navigation-pagination--default"
     >

@@ -2156,6 +2156,8 @@ import { Tree } from '@k8ordo/ui';
   `aria-posinset` / `aria-setsize`. A node's accessible name is its own label.
 - Under `.writing-v` the nodes run right to left, so Left / Right move between
   them and Down / Up open and close.
+- The keys and the chevron follow the text direction: under `dir="rtl"` a
+  closed parent's chevron points left, Left opens it, and Right closes it.
 
 Props:
 

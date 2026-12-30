@@ -9,7 +9,6 @@ import {
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
 import { Rich } from '../../../../../components/rich';
-import { pages } from '../../../../../data/components-nav';
 
 import page from '../../../../../styles/page.module.css';
 import styles from '../../../../../styles/pages/ui/components/side-nav.module.css';
@@ -17,8 +16,6 @@ import styles from '../../../../../styles/pages/ui/components/side-nav.module.cs
 export default function SideNavPage() {
   return (
     <ComponentPage
-      description={pages.SideNav.description()}
-      importCode="import { SideNav } from '@k8ordo/ui';"
       name="SideNav"
       story="components-navigation-side-nav--default"
     >

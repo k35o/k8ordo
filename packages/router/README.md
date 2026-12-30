@@ -12,20 +12,19 @@ Like every [k8ordo](https://ordo.k8o.me) package it assumes React 19 and Server 
 ## Installation
 
 ```bash
-pnpm add @k8ordo/router @k8ordo/field
+pnpm add @k8ordo/router
 ```
 
 ## Peer Dependencies
 
 <!-- peers -->
 
-| Package         | Version | Required | Needed for                                                                      |
-| --------------- | ------- | -------- | ------------------------------------------------------------------------------- |
-| `@k8ordo/field` | ^6.2.1  | yes      | the kind of a param, which `@k8ordo/framework` reads into `Register`'s `params` |
-| `react`         | ≥19.3.0 | yes      | `<Router>` and the hooks                                                        |
-| `react-dom`     | ≥19.3.0 | yes      | `BrowserPathname` (`browser()`)                                                 |
-| `typescript`    | ≥7.0.0  | optional | the shipped type declarations                                                   |
-| `@types/react`  | ≥19.3.0 | optional | the shipped type declarations                                                   |
+| Package        | Version | Required | Needed for                      |
+| -------------- | ------- | -------- | ------------------------------- |
+| `react`        | ≥19.3.0 | yes      | `<Router>` and the hooks        |
+| `react-dom`    | ≥19.3.0 | yes      | `BrowserPathname` (`browser()`) |
+| `typescript`   | ≥7.0.0  | optional | the shipped type declarations   |
+| `@types/react` | ≥19.3.0 | optional | the shipped type declarations   |
 
 <!-- /peers -->
 

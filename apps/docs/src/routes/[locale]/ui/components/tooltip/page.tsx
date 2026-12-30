@@ -6,7 +6,6 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 import {
   TooltipBasicPreview,
   TooltipPlacementPreview,
@@ -14,12 +13,7 @@ import {
 
 export default function TooltipPage() {
   return (
-    <ComponentPage
-      description={pages.Tooltip.description()}
-      importCode="import { Tooltip } from '@k8ordo/ui';"
-      name="Tooltip"
-      story="components-overlays-tooltip--default"
-    >
+    <ComponentPage name="Tooltip" story="components-overlays-tooltip--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`<Tooltip.Root placement="bottom-start">

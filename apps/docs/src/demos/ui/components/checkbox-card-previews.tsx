@@ -32,8 +32,6 @@ export function CheckboxCardControlledPreview() {
         Choose features to enable
       </p>
       <CheckboxCard
-        disabled={false}
-        invalid={false}
         aria-labelledby="checkbox-card-preview-label"
         changeAction={setValue}
         options={options}

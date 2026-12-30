@@ -7,7 +7,7 @@ It does not own field declarations (`@k8ordo/field`), the pathname, the base pat
 ## Commands
 
 ```bash
-pnpm test        # unit (node; going back in a top-level page via Playwright) + browser (chromium, firefox, webkit, over HTTPS)
+pnpm test        # unit (node) + page (node; going back in a top-level page via Playwright) + browser (chromium, firefox, webkit, over HTTPS)
 pnpm build
 pnpm typecheck
 pnpm check       # check:write to auto-fix
@@ -36,7 +36,7 @@ pnpm check       # check:write to auto-fix
 ## Tests
 
 - Browser tests play the router with `mountPageUrl()` (the `./testing` entry). Without it, `navigation.navigate()` in Vitest's iframe is a cross-document load that kills the runner.
-- Going back is tested in `traversal.test.ts`, never in the browser tests: inside Vitest's iframe, Firefox runs a traversal's handler twice and then loses `currentEntry`.
+- Going back is tested in `traversal.page.test.ts`, never in the browser tests: inside Vitest's iframe, Firefox runs a traversal's handler twice and then loses `currentEntry`.
 - The browser tests run over HTTPS (`@vitejs/plugin-basic-ssl`): the Cookie Store API always sets `Secure`, and WebKit drops a `Secure` cookie from `http://localhost`. HTTPS puts Vite on HTTP/2, which resets an unread request stream; the config drains every GET (`drainRequests`) so Firefox does not fail a module load.
 - The `storage` event fires only in other tabs, so a test simulates a foreign write with `setItem` and a dispatched `StorageEvent`. The cookie `change` event fires in this tab too, so a test's own `cookieStore.set()` is the foreign write.
 - Test names state a guarantee, in English. Comments and commits are Japanese, except `docs/` and this file.

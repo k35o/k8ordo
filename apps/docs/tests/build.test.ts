@@ -108,10 +108,12 @@ describe.each(browserTypes)('the built site in $name', ({ type }) => {
     };
   });
 
-  const open = async (pathname: string): Promise<Opened> => {
+  const openIn = async (page: Page, pathname: string): Promise<Opened> => {
     const url = `${origin}${pathname}`;
-    const page = await context.newPage();
     const problems: string[] = [];
+    // タブは前のページから使い回されていることがある
+    page.removeAllListeners('pageerror');
+    page.removeAllListeners('console');
     page.on('pageerror', (error) => {
       problems.push(`thrown: ${error.message}`);
     });
@@ -136,8 +138,18 @@ describe.each(browserTypes)('the built site in $name', ({ type }) => {
         { cause: error },
       );
     }
-    await page.close();
+    // hydrated が dark にした配色を、このページのうちに light へ戻す。次のページを
+    // 開くときに戻すと、そこで出たエラーが次のページのものになる
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.locator('[data-scheme="light"]').waitFor({ state: 'attached' });
     return { status: response?.status(), problems };
+  };
+
+  const open = async (pathname: string): Promise<Opened> => {
+    const page = await context.newPage();
+    const opened = await openIn(page, pathname);
+    await page.close();
+    return opened;
   };
 
   const openEach = async (
@@ -147,9 +159,13 @@ describe.each(browserTypes)('the built site in $name', ({ type }) => {
     const rest = pathnames.values();
     await Promise.all(
       Array.from({ length: AT_ONCE }, async () => {
+        // Firefox はタブごとにプロセスを立てるので、URL ごとに開き直さず使い回す。
+        // goto はタブを使い回しても文書を読み込み直す
+        const page = await context.newPage();
         for (const pathname of rest) {
-          opened.push([pathname, await open(pathname)]);
+          opened.push([pathname, await openIn(page, pathname)]);
         }
+        await page.close();
       }),
     );
     return Object.fromEntries(opened);
@@ -280,5 +296,28 @@ describe('the @k8ordo/ui Storybook under /storybook/', () => {
     expect(response.status).toBe(200);
     const body = (await response.json()) as Record<string, object>;
     expect(Object.keys(body[key])).not.toHaveLength(0);
+  });
+
+  // 部品のページの story は手で書いた文字列で、story の名前が変わると行き先を
+  // 失う。Storybook は無い story にも 200 で答えるので、ビルドの索引と突き合わせる
+  it('has every story the pages link to', () => {
+    const { entries } = JSON.parse(
+      readFileSync(path.join(client, 'storybook', 'index.json'), 'utf8'),
+    ) as { entries: Record<string, object> };
+    const linked = files
+      .filter((file) => path.basename(file) === 'index.html')
+      .flatMap((file) => {
+        const links = readFileSync(path.join(client, file), 'utf8').matchAll(
+          /storybook\/\?path=\/story\/([\w-]+)/g,
+        );
+        return [...new Set(Array.from(links, ([, story]) => story))].map(
+          (story) => ({ file, story }),
+        );
+      });
+    // リンクの書き方が変わって 1 つも拾えないときに、通ってしまわないように
+    expect(linked).not.toHaveLength(0);
+    expect(
+      linked.filter(({ story }) => !Object.hasOwn(entries, story)),
+    ).toStrictEqual([]);
   });
 });

@@ -7,13 +7,10 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 
 export default function AvatarPage() {
   return (
     <ComponentPage
-      description={pages.Avatar.description()}
-      importCode="import { Avatar } from '@k8ordo/ui';"
       name="Avatar"
       story="components-data-display-avatar--default"
     >

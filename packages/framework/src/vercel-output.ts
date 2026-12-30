@@ -7,7 +7,6 @@ import { sharedDir, SLASHLESS_PATHNAME } from '@k8ordo/framework-engine';
 import type { DeclaredHeaders } from './headers';
 import { isParamSegment } from './paths';
 import type { Rewrite } from './rewrites';
-import type { StaticOutput } from './static';
 import { isFile } from './static-file';
 import { bundleWaitUntil, WAIT_UNTIL_FILE } from './vercel-wait-until';
 
@@ -75,6 +74,23 @@ export type BuildDirs = {
   readonly client: string;
   readonly rsc: string;
   readonly ssr: string;
+};
+
+/**
+ * What `.vercel/output/` is written from, once every file is in place,
+ * besides the client build it publishes.
+ */
+export type StaticOutput = {
+  /** `rewritesAfterFiles`. */
+  readonly rewrites: readonly Rewrite[];
+  /** Whether `404.html` was written. */
+  readonly notFound: boolean;
+  /**
+   * The `Content-Type` each route.ts's `GET` answered with, by the file it
+   * wrote: its path inside the client build, `/`-separated. A `GET` that
+   * named none is not here.
+   */
+  readonly types: ReadonlyMap<string, string>;
 };
 
 /** The function every request that names no file is rewritten to. */

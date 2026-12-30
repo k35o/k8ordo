@@ -7,7 +7,6 @@ import {
   basicUsageTitle,
 } from '../../../../../components/component-page';
 import { ComponentPreview } from '../../../../../components/component-preview';
-import { pages } from '../../../../../data/components-nav';
 
 import styles from '../../../../../styles/pages/ui/components/stack.module.css';
 
@@ -16,12 +15,7 @@ const SAMPLE_TONE = ['success', 'warning', 'error'] as const;
 
 export default function StackPage() {
   return (
-    <ComponentPage
-      description={pages.Stack.description()}
-      importCode="import { Stack } from '@k8ordo/ui';"
-      name="Stack"
-      story="components-layout-stack--default"
-    >
+    <ComponentPage name="Stack" story="components-layout-stack--default">
       <ComponentExample title={basicUsageTitle()}>
         <ComponentPreview
           code={`<Stack direction="row" gap="sm">

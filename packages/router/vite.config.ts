@@ -33,6 +33,16 @@ export default defineConfig({
         test: {
           name: { label: 'unit', color: 'blue' },
           include: ['src/**/*.test.ts'],
+          exclude: ['src/**/*.page.test.ts'],
+        },
+      },
+      {
+        extends: true,
+        // Node で動き、Playwright でブラウザを開くテスト。CI の Firefox と
+        // WebKit のジョブは unit を飛ばすので、分けておく
+        test: {
+          name: { label: 'page', color: 'cyan' },
+          include: ['src/**/*.page.test.ts'],
         },
       },
       {

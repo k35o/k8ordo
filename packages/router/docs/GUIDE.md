@@ -5,7 +5,7 @@ The pathname of the URL, owned by one route table. From `defineRoutes` come the 
 ## Install
 
 ```bash
-pnpm add @k8ordo/router @k8ordo/field
+pnpm add @k8ordo/router
 ```
 
 It needs React 19.3 or later and Vite, whose `import.meta.env.BASE_URL` the links and the matching read. A client-rendered application also needs a server that answers every pathname of the table with its `index.html`, which Vite's dev server and `vite preview` do. Under `@k8ordo/framework`, import these names from `@k8ordo/framework` instead: the framework renders the table from your route files.

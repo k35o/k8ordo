@@ -32,6 +32,7 @@ beforeAll(async () => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 afterAll(async () => {
@@ -65,6 +66,25 @@ describe('a reader that leaves mid-stream', () => {
     // 描きかけだった部分（800ms 待つ）が片付くまで待つ
     await wait(1200);
 
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a document', '/left'],
+    ['a payload', '/left/index.rsc'],
+  ])('stops the Server Components of %s', async (_, pathname) => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const record: string[] = [];
+    vi.stubGlobal('k8ordoLeft', record);
+    const response = await handler(pathname);
+    const reader = (response.body as ReadableStream<Uint8Array>).getReader();
+    await reader.read();
+
+    await reader.cancel(new Error('Premature close'));
+    // 描きかけだった部分（600ms 待つ）のデータが届いたあとまで待つ
+    await wait(900);
+
+    expect(record).toStrictEqual(['aborted']);
     expect(errors).not.toHaveBeenCalled();
   });
 
