@@ -397,8 +397,11 @@ unchanged (each field's `WithForm` story holds it to that). Five rules follow:
   state: a form reset — React's after every action included — restores the
   DOM without a change event, and the form reads dirtiness from the
   element's own default. Draw the look from `:checked` rather than from state.
-  Where state is unavoidable (a filled track, a file list), listen for the
-  form's `reset` and put it back, and take the element's value up in a
+  Where state is unavoidable (a filled track, a file list), put it back
+  through `useFormReset` (`src/components/_internal/form-reset.ts`), never a
+  `reset` listener of the field's own: `onReset` runs before the browser
+  restores the element and `onRestored` after it, and neither runs for a
+  reset the application cancelled. Take the element's value up in a
   layout effect when it mounts, through `useControllableState`'s
   `syncUncontrolled`: a value typed before hydration, or one Firefox restores
   on reload, is in the element only. That calls no `onChange`, since

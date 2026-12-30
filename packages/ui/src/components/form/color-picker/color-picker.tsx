@@ -1,14 +1,7 @@
 'use client';
 
 import { clsx } from 'clsx';
-import {
-  useEffect,
-  useEffectEvent,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import type {
   ChangeEvent,
   FC,
@@ -23,6 +16,7 @@ import { getMessages } from '../../../i18n/current';
 import { commitInputValue } from '../../../internal/commit-input-value';
 import { hexToHsl, hslToHex, parseHex } from '../../../internal/hex-color';
 import type { Hsl } from '../../../internal/hex-color';
+import { useFormReset } from '../../_internal/form-reset';
 import { rangeInputClass } from '../slider/range-input-class';
 
 import focusRing from '../../_internal/focus-ring.module.css';
@@ -165,32 +159,17 @@ export const ColorPicker: FC<Props> = ({
     }
   }
 
-  const handleRestored = useEffectEvent(() => {
-    const input = inputRef.current;
-    if (isControlled || input === null) {
-      return;
-    }
-    const restored = parseHex(input.value, { shorthand: true });
-    setShown(restored);
-    setHsl(restored === null ? EMPTY : hexToHsl(restored, hsl.h));
+  useFormReset(inputRef, {
+    onRestored: () => {
+      const input = inputRef.current;
+      if (isControlled || input === null) {
+        return;
+      }
+      const restored = parseHex(input.value, { shorthand: true });
+      setShown(restored);
+      setHsl(restored === null ? EMPTY : hexToHsl(restored, hsl.h));
+    },
   });
-
-  useEffect(() => {
-    const form = inputRef.current?.form;
-    if (!form) {
-      return undefined;
-    }
-    // reset はブラウザが値を戻す前に飛ぶので、戻り切った値を読む
-    const listener = () => {
-      setTimeout(() => {
-        handleRestored();
-      }, 0);
-    };
-    form.addEventListener('reset', listener);
-    return () => {
-      form.removeEventListener('reset', listener);
-    };
-  }, []);
 
   const apply = (nextHsl: Hsl, hex = hslToHex(nextHsl)) => {
     setHsl(nextHsl);

@@ -2,7 +2,6 @@
 
 import { clsx } from 'clsx';
 import {
-  useEffect,
   useEffectEvent,
   useId,
   useLayoutEffect,
@@ -13,6 +12,7 @@ import type { ChangeEvent, FC, HTMLAttributes, Ref } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { getMessages } from '../../../i18n/current';
+import { useFormReset } from '../../_internal/form-reset';
 import { ignoreStepKeys } from '../../_internal/ignore-changes';
 import { useRequiredName } from '../../_internal/required-name';
 import { rangeInputClass } from '../slider/range-input-class';
@@ -94,37 +94,20 @@ export const RangeSlider: FC<Props> = ({
   );
   const [start, end] = value ?? shown;
 
-  useEffect(() => {
-    const form = startRef.current?.form;
-    if (isControlled || form === null || form === undefined) {
-      return undefined;
-    }
-    const handleReset = () => {
-      // reset イベントの時点ではまだ値が戻っていない
-      setTimeout(() => {
-        const startInput = startRef.current;
-        const endInput = endRef.current;
-        if (startInput !== null && endInput !== null) {
-          setShown([Number(startInput.value), Number(endInput.value)]);
-        }
-      }, 0);
-    };
-    form.addEventListener('reset', handleReset);
-    return () => {
-      form.removeEventListener('reset', handleReset);
-    };
-  }, [isControlled]);
-
-  // 再読み込みで Firefox が戻したつまみや、スクリプトが動く前に動かしたつまみは
-  // DOM にだけあり、React は hydrate で書き直さず onChange も出さない
-  const takeUpShownThumbs = useEffectEvent(() => {
+  const readThumbs = () => {
     const startInput = startRef.current;
     const endInput = endRef.current;
     if (isControlled || startInput === null || endInput === null) {
       return;
     }
     setShown([Number(startInput.value), Number(endInput.value)]);
-  });
+  };
+
+  useFormReset(startRef, { onRestored: readThumbs });
+
+  // 再読み込みで Firefox が戻したつまみや、スクリプトが動く前に動かしたつまみは
+  // DOM にだけあり、React は hydrate で書き直さず onChange も出さない
+  const takeUpShownThumbs = useEffectEvent(readThumbs);
 
   useLayoutEffect(() => {
     takeUpShownThumbs();

@@ -1,13 +1,9 @@
 'use client';
 
-import {
-  useEffect,
-  useEffectEvent,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { FC, RefObject } from 'react';
+
+import { useFormReset } from './form-reset';
 
 import srOnly from './sr-only.module.css';
 
@@ -110,36 +106,21 @@ export const FormValue: FC<Props> = ({
     }
   }, [valuesKey]);
 
-  const handleReset = useEffectEvent(() => {
-    onReset();
-  });
-  // A controlled caller does not go back to its defaults, so once the browser
-  // is through, what is submitted is put back in line with what is shown.
-  const handleRestored = useEffectEvent(() => {
-    const select = ref.current;
-    if (select !== null) {
-      write(select, values);
-    }
-  });
-
-  useEffect(() => {
-    const form = ref.current?.form;
-    if (!form) {
-      return undefined;
-    }
-    const listener = () => {
+  useFormReset(ref, {
+    onReset: () => {
       resetting.current = true;
-      handleReset();
-      setTimeout(() => {
-        resetting.current = false;
-        handleRestored();
-      }, 0);
-    };
-    form.addEventListener('reset', listener);
-    return () => {
-      form.removeEventListener('reset', listener);
-    };
-  }, []);
+      onReset();
+    },
+    // A controlled caller does not go back to its defaults, so once the browser
+    // is through, what is submitted is put back in line with what is shown.
+    onRestored: () => {
+      resetting.current = false;
+      const select = ref.current;
+      if (select !== null) {
+        write(select, values);
+      }
+    },
+  });
 
   // The selection first, so the submission keeps its order.
   const options = [

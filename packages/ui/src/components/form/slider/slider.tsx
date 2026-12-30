@@ -1,19 +1,14 @@
 'use client';
 
 import { clsx } from 'clsx';
-import {
-  useEffect,
-  useEffectEvent,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-} from 'react';
+import { useEffectEvent, useLayoutEffect, useMemo, useRef } from 'react';
 import type { FC, InputHTMLAttributes, Ref } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { chain } from '../../../helpers/chain';
 import { mergeRefs } from '../../../helpers/merge-refs';
 import { useControllableState } from '../../../hooks/controllable-state';
+import { useFormReset } from '../../_internal/form-reset';
 import { ignoreStepKeys } from '../../_internal/ignore-changes';
 import { rangeInputClass } from './range-input-class';
 
@@ -92,25 +87,13 @@ export const Slider: FC<Props> = ({
   const { pending } = useFormStatus();
   const disabledResolved = disabled || pending;
 
-  const handleReset = useEffectEvent(() => {
-    if (!isControlled) {
-      handleChange(initialValue);
-    }
+  useFormReset(inputRef, {
+    onReset: () => {
+      if (!isControlled) {
+        handleChange(initialValue);
+      }
+    },
   });
-
-  useEffect(() => {
-    const form = inputRef.current?.form;
-    if (!form) {
-      return undefined;
-    }
-    const listener = () => {
-      handleReset();
-    };
-    form.addEventListener('reset', listener);
-    return () => {
-      form.removeEventListener('reset', listener);
-    };
-  }, []);
 
   // 再読み込みで Firefox が戻したつまみや、スクリプトが動く前に動かしたつまみは
   // DOM にだけあり、React は hydrate で書き直さず onChange も出さない
