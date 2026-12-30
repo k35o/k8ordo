@@ -72,7 +72,7 @@ catalog:
   # peer に pnpm が本家 vite を自動で入れ、vitest の実体が割れて
   # expect.element の型が消えるため。
   vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
-  vite-plus: 1.10.0
+  vite-plus: 1.11.1
   vitefu: 1.1.4
   vitest: 5.1.2
   vitest-browser-react: 2.3.0

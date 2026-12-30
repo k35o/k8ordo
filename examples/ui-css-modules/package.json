@@ -7,9 +7,9 @@
     "build": "vp build",
     "test": "vp test",
     "typecheck": "tsc -b --runExternalCode",
-    "check": "vp check && pnpm check:css",
+    "check": "TSRS_LINT_RUN_EXTERNAL_CODE=1 vp check && pnpm check:css",
     "check:css": "better-css-modules check",
-    "check:write": "vp check --fix"
+    "check:write": "TSRS_LINT_RUN_EXTERNAL_CODE=1 vp check --fix"
   },
   "dependencies": {
     "@k8ordo/field": "workspace:^",

@@ -1202,6 +1202,7 @@ export type RadioCardProps = InputOf<typeof radioCardProps>;
 export type CheckboxCardProps = InputOf<typeof checkboxCardProps>;
 export type PaginationProps = InputOf<typeof paginationProps>;
 export type GridProps = InputOf<typeof gridProps>;
+// oxlint-disable-next-line typescript/no-generated-empty-object-type -- カタログの Form は prop を持たない。ほかの部品と同じく宣言から導く
 export type FormProps = InputOf<typeof formProps>;
 export type DialogProps = InputOf<typeof dialogProps>;
 export type DrawerProps = InputOf<typeof drawerProps>;
