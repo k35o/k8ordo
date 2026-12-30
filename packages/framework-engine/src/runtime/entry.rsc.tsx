@@ -916,6 +916,7 @@ const answerHtml = async (
         showsPage,
         carriesFormState,
         failed: rendered.failedInHtml,
+        left: rendered.abort,
       }),
     );
     return new Response(html, {

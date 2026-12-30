@@ -83,6 +83,7 @@ export async function renderHtml(
     named = [],
     linked,
     failed,
+    left,
   }: {
     /**
      * The request's: every script written here carries it. What else does,
@@ -110,6 +111,11 @@ export async function renderHtml(
     readonly linked?: (href: string) => void;
     /** Under mode: 'server', handed what a component threw in this render. */
     readonly failed?: (error: unknown) => void;
+    /**
+     * Under mode: 'server', told once the visitor gave up on the HTML: the
+     * render the payload comes from has nobody left to render for.
+     */
+    readonly left?: () => void;
   },
 ): Promise<ReadableStream> {
   const [forRender, forHydration] = rscStream.tee();
@@ -227,6 +233,7 @@ export async function renderHtml(
       ),
     () => {
       readerLeft = true;
+      left?.();
     },
   );
 }
