@@ -2,18 +2,18 @@ import { toPrecision } from '../../../internal/to-precision';
 
 const FLOATING_POINT_REGEX = /^[Ee0-9+\-.]$/u;
 
-const isInvalidCharacter = (value: string): boolean =>
+const isNumberCharacter = (value: string): boolean =>
   FLOATING_POINT_REGEX.test(value);
 
 const sanitize = (value: string): string =>
   value
     .split('')
-    .filter((char) => isInvalidCharacter(char))
+    .filter((char) => isNumberCharacter(char))
     .join('');
 
-const parse = (value: string | number): number =>
+const parse = (value: string): number =>
   // 入力途中の "1.1.1" や "1e" を NaN にせず先頭の数値として解釈する（下の test が保証する仕様）
-  Number.parseFloat(value.toString().replaceAll(/[^\w.-]+/gu, ''));
+  Number.parseFloat(value.replaceAll(/[^\w.-]+/gu, ''));
 
 // NFKC は全角の数字、符号、小数点を半角にするが、IME が「-」と「.」のキーで
 // 出す「ー」「。」と、数式の負号 U+2212 はそのまま残す

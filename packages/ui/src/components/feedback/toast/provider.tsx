@@ -246,7 +246,7 @@ export const ToastLayer: FC<
   // portalRef.current も document.body もレンダー中には読めない(SSR では存在せず、
   // ref はマウントまで埋まらない)。useSyncExternalStore はまさに「レンダーの外に
   // ある値」を読むための API で、サーバでは null、マウント後の再読み取りで実体を返す。
-  // 購読はしない: 差し替えの通知元がないのは state に移していた頃と同じ。
+  // 購読はしない: 差し替えを知らせるものがない。
   const container = useSyncExternalStore(
     subscribeNever,
     () => portalRef?.current ?? document.body,

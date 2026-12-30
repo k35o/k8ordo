@@ -40,8 +40,8 @@ export type { PopoverTriggerProps } from './hooks';
 
 export const Root: FC<
   PropsWithChildren<{
-    placement?: Placement;
-    role?: 'dialog' | 'menu' | 'listbox';
+    placement: Placement;
+    role: 'dialog' | 'menu';
     flipDisabled?: boolean;
     popover?: 'auto' | 'manual' | 'hint';
     moveFocus?: boolean;
@@ -51,8 +51,8 @@ export const Root: FC<
   }>
 > = ({
   children,
-  role = 'menu',
-  placement = 'bottom-start',
+  role,
+  placement,
   flipDisabled = false,
   popover = 'auto',
   moveFocus = true,

@@ -112,7 +112,7 @@ const filledShare = (slider: HTMLElement) => {
 
 // スパンが 1 未満（例: OKLCH の C は 0〜0.4）でも、塗りの進捗が
 // ネイティブのつまみ位置と一致することを保証する回帰テスト。
-// 0.2 / 0.4 = 50% になる（旧実装では range が 1 に丸められ 20% にズレていた）。
+// 0.2 / 0.4 = 50% になる。
 export const FractionalRange = meta.story({
   args: {
     min: 0,
