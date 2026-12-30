@@ -1016,9 +1016,6 @@ importers:
       '@k8ordo/ui':
         specifier: workspace:^
         version: link:../ui
-      '@types/compressible':
-        specifier: 2.0.3
-        version: 2.0.3
       '@types/fresh':
         specifier: 0.5.3
         version: 0.5.3
@@ -3370,9 +3367,6 @@ packages:
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
-
-  '@types/compressible@2.0.3':
-    resolution: {integrity: sha512-ywiUZGaJqaYMIzAFslaNq3GzaAKT+Hwq0Yh1wULe3HLCdr1+cfd5RQTLQUR7MMbIedlGrotRVcfqiY4R7K9QAQ==}
 
   '@types/debug@4.1.13':
     resolution: {integrity: sha512-KSVgmQmzMwPlmtljOomayoR89W4FynCAi3E8PPs7vmDVPe84hT+vGPKkJfThkmXs0x0jAaa9U8uW8bbfyS2fWw==}
@@ -6796,8 +6790,6 @@ snapshots:
     dependencies:
       '@types/deep-eql': 4.0.2
       assertion-error: 2.0.1
-
-  '@types/compressible@2.0.3': {}
 
   '@types/debug@4.1.13':
     dependencies:
