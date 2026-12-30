@@ -199,17 +199,17 @@ catalogs:
       specifier: 5.3.1
       version: 5.3.1
     '@json-render/core':
-      specifier: 0.23.2
-      version: 0.23.2
+      specifier: 0.24.0
+      version: 0.24.0
     '@json-render/react':
-      specifier: 0.23.2
-      version: 0.23.2
+      specifier: 0.24.0
+      version: 0.24.0
     '@openuidev/lang-core':
-      specifier: 1.2.0
-      version: 1.2.0
+      specifier: 1.4.1
+      version: 1.4.1
     '@openuidev/react-lang':
-      specifier: 1.2.0
-      version: 1.2.0
+      specifier: 1.4.1
+      version: 1.4.1
     '@tailwindcss/postcss':
       specifier: 4.3.5
       version: 4.3.5
@@ -679,10 +679,10 @@ importers:
         version: 4.0.214(react@19.3.1)(zod@4.6.7)
       '@json-render/core':
         specifier: 'catalog:'
-        version: 0.23.2(zod@4.6.7)
+        version: 0.24.0(zod@4.6.7)
       '@json-render/react':
         specifier: 'catalog:'
-        version: 0.23.2(react@19.3.1)(zod@4.6.7)
+        version: 0.24.0(react@19.3.1)(zod@4.6.7)
       '@k8ordo/field':
         specifier: workspace:^
         version: link:../../packages/field
@@ -700,10 +700,10 @@ importers:
         version: 2.2.0(@modelcontextprotocol/client@2.6.0)(@modelcontextprotocol/core@2.6.0)(@modelcontextprotocol/server@2.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       '@openuidev/lang-core':
         specifier: 'catalog:'
-        version: 1.2.0(zod@4.6.7)
+        version: 1.4.1(zod@4.6.7)
       '@openuidev/react-lang':
         specifier: 'catalog:'
-        version: 1.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+        version: 1.4.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       '@tailwindcss/vite':
         specifier: 'catalog:'
         version: 4.3.5(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2))
@@ -2155,15 +2155,15 @@ packages:
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
 
-  '@json-render/core@0.23.2':
-    resolution: {integrity: sha512-2BRXjS2uWLLmlPnlw9kvtCYJFSmnYqBhUyqf6dx7MheKhedGoz80rf4s0XTdGDVue2MLwnFqpcamcEnHi1HLeQ==}
+  '@json-render/core@0.24.0':
+    resolution: {integrity: sha512-RoKG8fNTXJ2ovwT1tvb3f6xyjDrzqZo9LTelZZoYnssuMA50oxTlWyBgjWJNy4TP+C/iFNNaI/Qcv/JPS7Te1w==}
     peerDependencies:
       zod: ^4.0.0
 
-  '@json-render/react@0.23.2':
-    resolution: {integrity: sha512-DzHB+UekHk5acxjFU2+qleFhCncOmYLEZXXQT6D3hlE0PsJ/kKEb2be0WfwqFJ0ypDC0DQmnKp3/pQDlW64oAQ==}
+  '@json-render/react@0.24.0':
+    resolution: {integrity: sha512-xDz/yA3Uyw1d+dZXRWpXOT84+xBt7qF6DiNZtFVGk5sCXiPElfgaq1ixv260G1/kD3duGupctr4hs+tLpOA1RQ==}
     peerDependencies:
-      react: ^19.2.3
+      react: ^18.0.0 || ^19.0.0
 
   '@k8o/oxc-config@1.1.1':
     resolution: {integrity: sha512-eEMUERAk3ZZtAf5+/FQP3Whn+g5GH84QxZr59KgOTtEdH5iuxhcpjZgE2lo8mIqEJ51bptVl7cctaaR2Ou/iYQ==}
@@ -2369,8 +2369,8 @@ packages:
     resolution: {integrity: sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==}
     engines: {node: '>=8.0.0'}
 
-  '@openuidev/devtools@0.3.1':
-    resolution: {integrity: sha512-kOCCsRGwY0w6xL1rVL1zOa9CO97ZrG6YGasRZyCv7FXaDAzbFkEgFy+FhYx6EP7sPKhkgr/jBqunADzhevpBDw==}
+  '@openuidev/devtools@0.3.2':
+    resolution: {integrity: sha512-ToTW6bDbCrz5pmPmtZ7tXddTBcE5R4D+pRyuyuF1cT3T2XhbwYfwMWF+Fpq+Fl9USNwUxWkMSSeiajtNbRbkOQ==}
     peerDependencies:
       '@openuidev/observability': '>=0.0.4 <0.1.0'
       '@openuidev/react-lang': '>=1.0.0 <2.0.0'
@@ -2380,8 +2380,8 @@ packages:
       '@openuidev/react-lang':
         optional: true
 
-  '@openuidev/lang-core@1.2.0':
-    resolution: {integrity: sha512-95O9k8oKo4GVuFddTECPCuAH7ossi1AsHXEqqeulXARDahHHTs1MHlbErg9uiDJ4OL1EWuyNWVWZSJJKwTtkwg==}
+  '@openuidev/lang-core@1.4.1':
+    resolution: {integrity: sha512-lpi/BHPosnNWxrOf0K+Ofj2xziVNfCXRMXqO0DWSD0Nf2ZJ5q0hSJiV+cujUBqV4t/ud4XvSJHF7yIAleoFeuQ==}
     peerDependencies:
       '@modelcontextprotocol/sdk': '>=1.0.0'
       zod: ^3.25.0 || ^4.0.0
@@ -2392,8 +2392,8 @@ packages:
   '@openuidev/observability@0.0.4':
     resolution: {integrity: sha512-4fjIrWu3TqTlfDE/m7cG10CH1vV7wQk5GPwMOmXeF9vJtkg92dg4Bdk3AjKgud7H7Xypwwjgt52VcLGZCE2CJQ==}
 
-  '@openuidev/react-lang@1.2.0':
-    resolution: {integrity: sha512-Hp2NtPWjqFie5EkkjUSDqeCfTgfqadgRwWDxqYo9HxnxvRl30/nGxUc4cm7BFlEYgWy98R9JcqPqeP/2EP0KtQ==}
+  '@openuidev/react-lang@1.4.1':
+    resolution: {integrity: sha512-8RN9v29U0NAiUpa82usCQGlzacsPmGg5YUbaayMKStO28QFdOR7gWgo2doj64MfwsGZY8L0Y5Dr/nS+PqPshMA==}
     peerDependencies:
       '@modelcontextprotocol/sdk': '>=1.0.0'
       react: '*'
@@ -4035,10 +4035,6 @@ packages:
 
   character-reference-invalid@2.0.1:
     resolution: {integrity: sha512-iBZ4F4wRbyORVsu0jPV7gXkOsGYjGHPmAyv+HiHG8gi5PtC9KI2j1+v8/tlibRvjoWX027ypmG/n0HtO5t7unw==}
-
-  ci-info@4.5.0:
-    resolution: {integrity: sha512-d1uM8k5UZEyPza1n/MG3ko8nKupKN0KJpFsipgPcgaCCvV+IqIfJ+NzTjetlLM+UcXZx3+cLrNr76+eAO7G1Mw==}
-    engines: {node: '>=8'}
 
   cjs-module-lexer@1.4.3:
     resolution: {integrity: sha512-9z8TZaGM1pfswYeXrUpzPrkx8UnWYdhJclsiYMm6x/w5+nN+8Tf/LnAgfLGQCm59qAOxU8WwHEq2vNwF6i4j+Q==}
@@ -6107,13 +6103,13 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@json-render/core@0.23.2(zod@4.6.7)':
+  '@json-render/core@0.24.0(zod@4.6.7)':
     dependencies:
       zod: 4.6.7
 
-  '@json-render/react@0.23.2(react@19.3.1)(zod@4.6.7)':
+  '@json-render/react@0.24.0(react@19.3.1)(zod@4.6.7)':
     dependencies:
-      '@json-render/core': 0.23.2(zod@4.6.7)
+      '@json-render/core': 0.24.0(zod@4.6.7)
       react: 19.3.1
     transitivePeerDependencies:
       - zod
@@ -6273,26 +6269,25 @@ snapshots:
 
   '@opentelemetry/api@1.9.1': {}
 
-  '@openuidev/devtools@0.3.1(@openuidev/observability@0.0.4)(@openuidev/react-lang@1.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@openuidev/devtools@0.3.2(@openuidev/observability@0.0.4)(@openuidev/react-lang@1.4.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@openuidev/observability': 0.0.4
       lucide-react: 0.575.0(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
-      '@openuidev/react-lang': 1.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@openuidev/react-lang': 1.4.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
 
-  '@openuidev/lang-core@1.2.0(zod@4.6.7)':
+  '@openuidev/lang-core@1.4.1(zod@4.6.7)':
     dependencies:
-      ci-info: 4.5.0
       zod: 4.6.7
 
   '@openuidev/observability@0.0.4': {}
 
-  '@openuidev/react-lang@1.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
+  '@openuidev/react-lang@1.4.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
     dependencies:
-      '@openuidev/devtools': 0.3.1(@openuidev/observability@0.0.4)(@openuidev/react-lang@1.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@openuidev/lang-core': 1.2.0(zod@4.6.7)
+      '@openuidev/devtools': 0.3.2(@openuidev/observability@0.0.4)(@openuidev/react-lang@1.4.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@openuidev/lang-core': 1.4.1(zod@4.6.7)
       '@openuidev/observability': 0.0.4
       react: 19.3.1
       zod: 4.6.7
@@ -7377,8 +7372,6 @@ snapshots:
   character-entities@2.0.2: {}
 
   character-reference-invalid@2.0.1: {}
-
-  ci-info@4.5.0: {}
 
   cjs-module-lexer@1.4.3: {}
 
