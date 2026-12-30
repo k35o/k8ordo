@@ -166,6 +166,14 @@ describe('vite dev under a value paths does not list', () => {
     expect(response.headers.get('x-content-type-options')).toBe('nosniff');
   });
 
+  it('allows the scripts the built page allows, its own by nonce', async () => {
+    const response = await fetch(new URL('/en/posts/1', origin()));
+
+    expect(response.headers.get('content-security-policy')).toMatch(
+      /^script-src 'nonce-[^']+' 'self' 'unsafe-eval' 'sha256-[^']+';/u,
+    );
+  });
+
   it('answers its payload with the shell’s', async () => {
     const { status, body } = await answerOf('/en/posts/3/index.rsc');
 

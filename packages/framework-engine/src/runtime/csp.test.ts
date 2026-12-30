@@ -10,7 +10,9 @@ import {
 describe('defaultPolicy', () => {
   it('allows a server’s answer its own scripts by the nonce, and what they load, and no plugin or <base>', () => {
     expect(
-      serializePolicy(defaultPolicy({ by: 'nonce', nonce: 'n0', dev: false })),
+      serializePolicy(
+        defaultPolicy({ by: 'nonce', nonce: 'n0', dev: false, mode: 'server' }),
+      ),
     ).toBe(
       "script-src 'nonce-n0' 'strict-dynamic'; object-src 'none'; base-uri 'none'",
     );
@@ -18,10 +20,20 @@ describe('defaultPolicy', () => {
 
   it('lets vite dev evaluate code', () => {
     expect(
-      serializePolicy(defaultPolicy({ by: 'nonce', nonce: 'n0', dev: true })),
+      serializePolicy(
+        defaultPolicy({ by: 'nonce', nonce: 'n0', dev: true, mode: 'server' }),
+      ),
     ).toBe(
       "script-src 'nonce-n0' 'strict-dynamic' 'unsafe-eval'; object-src 'none'; base-uri 'none'",
     );
+  });
+
+  it('allows under vite dev, for static mode, the scripts its file will', () => {
+    expect(
+      defaultPolicy({ by: 'nonce', nonce: 'n0', dev: true, mode: 'static' })[
+        'script-src'
+      ],
+    ).toStrictEqual(["'nonce-n0'", "'self'", "'unsafe-eval'"]);
   });
 
   it('allows a file’s module scripts from where they come, its inline ones left to the build’s hashes', () => {
@@ -96,7 +108,12 @@ describe('withFrameworkStyle', () => {
   });
 
   it('adds nothing where styles are not restricted', () => {
-    const policy = defaultPolicy({ by: 'nonce', nonce: 'n0', dev: false });
+    const policy = defaultPolicy({
+      by: 'nonce',
+      nonce: 'n0',
+      dev: false,
+      mode: 'server',
+    });
     expect(withFrameworkStyle(policy, signed)).toBe(policy);
   });
 });

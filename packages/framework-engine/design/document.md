@@ -355,7 +355,9 @@ preloads), and to `rsc-html-stream` (the payload written into the HTML).
 `answerHtml` puts `Content-Security-Policy` on every document it answers
 per request — under a server, and under `vite dev` in either mode —
 `defaultPolicy` (`runtime/csp.ts`: `script-src` by that nonce and
-`'strict-dynamic'`, `'unsafe-eval'` under `vite dev`, `object-src` and
+`'strict-dynamic'` — `'self'` where `vite dev` answers for static mode, as
+the file will have, so a script its page may not load is refused before the
+build — `'unsafe-eval'` under `vite dev`, `object-src` and
 `base-uri` `'none'`, styles left alone so a component's `style`
 attribute applies), with `framework({ csp })` laid over it (`withAdded`;
 `K8ORDO_CSP`), and the nonce — `'unsafe-inline'` under `vite dev`, whose

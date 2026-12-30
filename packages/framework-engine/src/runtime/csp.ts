@@ -1,3 +1,5 @@
+import type { Mode } from '../host';
+
 /**
  * A `Content-Security-Policy` as directives and their sources: what
  * `framework({ csp })` adds to the framework's own.
@@ -9,7 +11,12 @@ export type ContentSecurityPolicy = Readonly<Record<string, readonly string[]>>;
  * file whose inline scripts are named by hash.
  */
 export type Answering =
-  | { readonly by: 'nonce'; readonly nonce: string; readonly dev: boolean }
+  | {
+      readonly by: 'nonce';
+      readonly nonce: string;
+      readonly dev: boolean;
+      readonly mode: Mode;
+    }
   | { readonly by: 'hash' };
 
 const NONE = "'none'";
@@ -19,7 +26,10 @@ const NONE = "'none'";
  * the framework's own scripts, no plugins, and no `<base>`. Under a server
  * the answer's nonce allows them, and `'strict-dynamic'` what they load; in
  * a file their hashes do, which the build adds, and `'self'` the module
- * scripts. `vite dev` also evaluates code (React's development build).
+ * scripts. `vite dev` signs a static mode's page by nonce, having no build
+ * to hash it, and allows what the file will: `'self'`, since beside
+ * `'strict-dynamic'` a browser ignores `'self'` and every origin the
+ * application adds. It also evaluates code (React's development build).
  * Styles are left alone: a component's `style` attribute is no hazard a
  * policy has to stop.
  */
@@ -29,7 +39,7 @@ export const defaultPolicy = (answering: Answering): ContentSecurityPolicy => {
       ? ["'self'"]
       : [
           `'nonce-${answering.nonce}'`,
-          "'strict-dynamic'",
+          answering.mode === 'static' ? "'self'" : "'strict-dynamic'",
           ...(answering.dev ? ["'unsafe-eval'"] : []),
         ];
   return { 'script-src': scripts, 'object-src': [NONE], 'base-uri': [NONE] };
