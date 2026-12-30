@@ -9,8 +9,7 @@
  *   - typography / scales / z-index   ← the tokens of each category
  *
  * Only genuinely authored knowledge is hand-written here: the palette
- * descriptions (design rationale, not in CSS) and the spacing display scale
- * (a multiplicative view of the single `--spacing` unit).
+ * descriptions (design rationale, not in CSS).
  */
 import { tokens } from '@k8ordo/ui/tokens';
 
@@ -27,7 +26,6 @@ export type PaletteFamily = {
 export type SemanticToken = { name: string; light: string; dark: string };
 export type TextSize = { name: string; fontSize: string; lineHeight: number };
 export type NamedScale = { name: string; value: string };
-export type SpacingStep = { step: number; rem: string; px: string };
 export type Breakpoint = { name: string; rem: string; px: string };
 
 type Token = { $type?: string; $value: unknown };
@@ -225,9 +223,6 @@ export const TEXT_SIZES: readonly TextSize[] = scale(
   lineHeight: ratio(cssValue(`line-height-${name}`)),
 }));
 
-/** Line-height is already a numeric ratio; kept for call-site compatibility. */
-export const lineHeightToNumber = (lineHeight: number): number => lineHeight;
-
 export const FONT_WEIGHTS: readonly NamedScale[] = scale('font-weight-');
 export const LETTER_SPACINGS: readonly NamedScale[] = scale('letter-spacing-');
 // 文字の大きさと対の行の高さを除いた、文章の組みで選ぶ行の高さ
@@ -254,20 +249,3 @@ export const BREAKPOINTS: readonly Breakpoint[] = scale('breakpoint-').map(
 );
 
 export const Z_INDICES: readonly NamedScale[] = scale('z-index-');
-
-/** Display scale for docs — not derivable from CSS. */
-export const SPACING_SCALE: readonly SpacingStep[] = [
-  { step: 0.5, rem: '0.125rem', px: '2px' },
-  { step: 1, rem: '0.25rem', px: '4px' },
-  { step: 2, rem: '0.5rem', px: '8px' },
-  { step: 3, rem: '0.75rem', px: '12px' },
-  { step: 4, rem: '1rem', px: '16px' },
-  { step: 5, rem: '1.25rem', px: '20px' },
-  { step: 6, rem: '1.5rem', px: '24px' },
-  { step: 8, rem: '2rem', px: '32px' },
-  { step: 10, rem: '2.5rem', px: '40px' },
-  { step: 12, rem: '3rem', px: '48px' },
-  { step: 16, rem: '4rem', px: '64px' },
-  { step: 20, rem: '5rem', px: '80px' },
-  { step: 24, rem: '6rem', px: '96px' },
-];
