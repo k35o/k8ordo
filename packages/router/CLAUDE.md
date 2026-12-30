@@ -8,7 +8,7 @@ It does not own the search string, history-entry state or the fragment as data (
 
 ```bash
 pnpm build        # first: match.test.ts reads dist/match.mjs
-pnpm test         # unit (node) + browser (chromium, firefox, webkit)
+pnpm test         # unit (node) + page (node, driving Playwright) + browser (chromium, firefox, webkit)
 pnpm typecheck
 pnpm check        # check:write to auto-fix
 pnpm check:package
@@ -52,9 +52,9 @@ pnpm check:package
 
 ## Tests
 
-- Projects: `unit` runs `src/**/*.test.ts` in Node, including `register.test.ts` (real `tsc` on temporary apps, 60 s timeouts) and `traversal.test.ts` (a Vite dev server on `fixtures/traversal/`, an outside server as another origin and another site, and each engine launched by Playwright at top level). `browser` runs `src/**/*.browser.test.tsx` in Vitest browser mode. `TEST_BROWSER=<engine>` narrows both.
+- Projects: `unit` runs `src/**/*.test.ts` in Node, including `register.test.ts` (real `tsc` on temporary apps, 60 s timeouts). `page` runs `src/**/*.page.test.ts`, Node tests that open a browser: `traversal.page.test.ts` (a Vite dev server on `fixtures/traversal/`, an outside server as another origin and another site, and each engine launched by Playwright at top level). `browser` runs `src/**/*.browser.test.tsx` in Vitest browser mode. `TEST_BROWSER=<engine>` narrows `page` and `browser`.
 - A browser test that navigates must be intercepted: outside a mounted `<Router>`'s table, `navigation.navigate()` in the test iframe is a document load that kills the runner. Tests intercept setup and teardown moves with a temporary `navigate` listener and return to the start URL in `afterEach`.
-- Scroll restoration on back and forward is asserted only in `traversal.test.ts`. Inside Vitest's iframe, Firefox does not restore the position, runs a traversal's handler twice and sends two `popstate`, and can lose `currentEntry`; WebKit restores before an async handler completes and lands at 0.
-- WebKit refuses more than 200 navigations in 10 s, so `traversal.test.ts` pauses 110 ms between moves there. WebKit's `back()` that interrupted a pending navigation rejects `finished` with `AbortError` although the traversal commits, so tests await `committed`. Playwright's WebKit has no bfcache, so that test replays the event; the real one was checked by hand in a `WKWebView`.
+- Scroll restoration on back and forward is asserted only in `traversal.page.test.ts`. Inside Vitest's iframe, Firefox does not restore the position, runs a traversal's handler twice and sends two `popstate`, and can lose `currentEntry`; WebKit restores before an async handler completes and lands at 0.
+- WebKit refuses more than 200 navigations in 10 s, so `traversal.page.test.ts` pauses 110 ms between moves there. WebKit's `back()` that interrupted a pending navigation rejects `finished` with `AbortError` although the traversal commits, so tests await `committed`. Playwright's WebKit has no bfcache, so that test replays the event; the real one was checked by hand in a `WKWebView`.
 - Firefox restores scroll one frame after `finished` at top level, so assertions use `expect.poll`.
 - Test names state a guarantee, in English. Comments and commits are Japanese, except `docs/` and this file.

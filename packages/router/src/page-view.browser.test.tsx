@@ -304,7 +304,7 @@ it('tells the first page the document load showed', async () => {
 
   await render(<Router routes={root} />);
 
-  // iframe の文書の読み込みの種類はエンジンで違う。種類は traversal.test.ts が
+  // iframe の文書の読み込みの種類はエンジンで違う。種類は traversal.page.test.ts が
   // トップレベルの文書で確かめる
   const urls = (await waitUntilTold('home', 1)).map(
     (show) => show.split(' ')[1],

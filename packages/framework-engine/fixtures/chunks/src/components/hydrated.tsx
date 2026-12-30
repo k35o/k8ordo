@@ -6,7 +6,7 @@ import { browser } from 'react-dom';
 import { frameWord } from './kit';
 import { sharedMark } from './shared';
 
-// ブラウザでしか描かれない印。chunks.test.ts はこれを見て hydrate を待つ
+// ブラウザでしか描かれない印。chunks.page.test.ts はこれを見て hydrate を待つ
 function InTheBrowser() {
   use(browser('only the browser runs the client'));
   return (

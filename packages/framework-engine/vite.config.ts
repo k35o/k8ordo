@@ -9,6 +9,12 @@ const browsers = (['chromium', 'firefox', 'webkit'] as const).filter(
     process.env.TEST_BROWSER === browser,
 );
 
+// フィクスチャのビルド出力は、@k8ordo/framework/serve と同じく Node に
+// そのまま読ませる。既定ではモジュールランナーが最初のリクエストで
+// 2 万行近い SSR バンドルをメインプロセスに変換させ、CI の負荷の下では
+// それだけで 5 秒を超える
+const BUILT_FIXTURES = [/\/fixtures\/[^/]+\/dist(?:-static)?\//u];
+
 export default defineConfig({
   plugins: [react()],
   pack: {
@@ -33,13 +39,18 @@ export default defineConfig({
         test: {
           name: { label: 'unit', color: 'blue' },
           include: ['src/**/*.test.ts'],
-          // フィクスチャのビルド出力は、@k8ordo/framework/serve と同じく Node に
-          // そのまま読ませる。既定ではモジュールランナーが最初のリクエストで
-          // 2 万行近い SSR バンドルをメインプロセスに変換させ、CI の負荷の下では
-          // それだけで 5 秒を超える
-          server: {
-            deps: { external: [/\/fixtures\/[^/]+\/dist(?:-static)?\//u] },
-          },
+          exclude: ['src/**/*.page.test.ts'],
+          server: { deps: { external: BUILT_FIXTURES } },
+        },
+      },
+      {
+        extends: true,
+        // Node で動き、Playwright でブラウザを開くテスト。CI の Firefox と
+        // WebKit のジョブは unit を飛ばすので、分けておく
+        test: {
+          name: { label: 'page', color: 'cyan' },
+          include: ['src/**/*.page.test.ts'],
+          server: { deps: { external: BUILT_FIXTURES } },
         },
       },
       {

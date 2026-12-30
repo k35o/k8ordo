@@ -68,9 +68,27 @@ jobs:
       # どこが落ちるのかが 1 つずつしか見えない。全部回してから落とす。
       # 依存順に並べると、落ちたパッケージに依存するものは --no-bail でも黙って
       # 飛ばされる。ビルドは install で済んでいて、テストは互いを待たない。
-      # 分けたジョブでは、ファイルの少ないパッケージの取り分が 0 件になりうる。
       - name: Run tests
-        run: pnpm --filter './packages/*' --no-bail --no-sort test ${SHARD:+--shard=$SHARD --passWithNoTests}
+        if: matrix.browser == 'chromium'
+        run: pnpm --filter './packages/*' --no-bail --no-sort test
+
+      # ブラウザを開かないテストは、どのエンジンのジョブで走らせても同じ結果に
+      # なるので、Chromium のジョブだけで走らせる。Playwright を使わない
+      # パッケージと、ほかのパッケージの unit・helpers・rsc がそれに当たる。ここで外したものに
+      # ブラウザを開くテストが混ざると 1 つのエンジンでしか走らなくなるので、
+      # check:principles が止める。
+      # 分けたジョブでは、ファイルの少ないパッケージの取り分が 0 件になりうる。
+      - name: Run the tests that open a browser
+        if: matrix.browser != 'chromium'
+        run: >-
+          pnpm --filter './packages/*'
+          --filter '!@k8ordo/contracts'
+          --filter '!@k8ordo/field'
+          --filter '!@k8ordo/lint'
+          --filter '!@k8ordo/framework'
+          --no-bail --no-sort test
+          --project='!unit' --project='!helpers' --project='!rsc'
+          --shard=$SHARD --passWithNoTests
 
   lint:
     name: Lint

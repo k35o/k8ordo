@@ -457,7 +457,7 @@ pnpm check         # check:write to auto-fix
   navigations (and `vite dev`'s reload) have applied with the count taken
   as the action was sent, and only hands back the value when they differ.
   Answers do not count, so actions called in a row apply in turn.
-  `runtime/streaming.test.ts` holds both.
+  `runtime/streaming.page.test.ts` holds both.
 - **A tree once applied keeps its request.** A payload is applied before a
   page under a `<Suspense>` (its `loading.tsx`) has sent what it awaits, and
   that arrives later, inside a tree already applied — kept off the screen
@@ -470,7 +470,7 @@ pnpm check         # check:write to auto-fix
   cancels it after that: the page stays in the cache, and cut short it would
   come back broken. The router's "a superseded navigation's fetch is
   cancelled" still holds, one render later.
-  `runtime/streaming.test.ts` overtakes such a navigation with a click, and
+  `runtime/streaming.page.test.ts` overtakes such a navigation with a click, and
   overtakes one into a page awaiting its data outside any `<Suspense>`, which
   is not applied before it arrives, with a click, with Back and with a
   search.
@@ -491,7 +491,7 @@ pnpm check         # check:write to auto-fix
   (an element's `$$typeof`, `type` and `props`, a lazy's `$$typeof`,
   `_payload` and `_init`, which throws a thenable while it waits): a React
   that changed them would end the wait at once and bring the flicker back,
-  which `runtime/chunks.test.ts` sees in every engine.
+  which `runtime/chunks.page.test.ts` sees in every engine.
 - **The client build puts what every page loads in two chunks.** The
   client environment's `codeSplitting` has two groups: `index`, what the
   entry loads statically (Rolldown's `$initial` tag, priority 2), which keeps
@@ -513,11 +513,11 @@ pnpm check         # check:write to auto-fix
   application's `codeSplitting` with this one, so an application's group
   wins only with a priority above 2, its `manualChunks` is ignored, and
   `false` is overridden — `references/framework.md` says so.
-  `runtime/chunks.test.ts` holds that a module the frame shares with a page
+  `runtime/chunks.page.test.ts` holds that a module the frame shares with a page
   lands in the frame's file, and that a page's part of a module listing
   exports for both stays in the page's file; `examples/static-basic`'s
   `build.test.ts` that the entry imports no file of its own; and
-  `runtime/ssr-deps.test.ts` splits React off at priority 3.
+  `runtime/ssr-deps.page.test.ts` splits React off at priority 3.
 - **The browser entry has no top-level await.** A chunk of client components
   imports what it shares with the entry from the entry's chunk, and so waits
   for the entry to finish evaluating; an entry awaiting those components in
@@ -563,7 +563,7 @@ pnpm check         # check:write to auto-fix
   `runtime/joined-text.test.ts` holds that nothing is lost wherever a payload
   is cut, `runtime/file-payload.test.ts` that a built page has one script and
   that one with bytes in its payload reads back whole, and
-  `runtime/streaming.test.ts` that a server sends the payload ahead of what
+  `runtime/streaming.page.test.ts` that a server sends the payload ahead of what
   the page still waits for.
 - **Both entries render the same root.** `useId` derives an id from where
   its component sits among its siblings all the way up, and hydration keeps
@@ -577,7 +577,7 @@ pnpm check         # check:write to auto-fix
   `PageShownContext`, which only the SSR entry provides, is a context, which
   `useId` does not count. The browser renders its `<style>` too, with no
   nonce: React finds the HTML's by its `href` and keeps it.
-  `runtime/hydrate-id.test.ts` compares the ids of a layout's and a page's
+  `runtime/hydrate-id.page.test.ts` compares the ids of a layout's and a page's
   client component in the HTML and once hydrated, from a static build, a
   server build and `vite dev`.
 - **The SSR graph holds no browser Flight client.** `@vitejs/plugin-rsc/browser`
@@ -667,7 +667,7 @@ pnpm check         # check:write to auto-fix
   RSC environment's value holds client components as references the SSR
   cannot render, so when the payload carries one (`carriesFormState`, a
   form posted without JavaScript) another branch of the stream is read for
-  it first. `runtime/ssr-deps.test.ts` builds pages naming client
+  it first. `runtime/ssr-deps.page.test.ts` builds pages naming client
   components each of those ways — and, in static mode, in each of those
   containers, and in a not-found's promise that settles late — with React
   in a chunk of its own, so the client entry loads more than itself, and
@@ -682,7 +682,7 @@ pnpm check         # check:write to auto-fix
   `<style>` unsigned in a file and signed by a server; and it serves them
   under `vite dev`
   with one component's transform slowed, which fails without `use(ready)`;
-  `runtime/streaming.test.ts` holds that a server sends the shell before
+  `runtime/streaming.page.test.ts` holds that a server sends the shell before
   what a page waits for under a client component's `<Suspense>`, under an
   `error.tsx`, and in a prop never rendered; `runtime/form-state.test.ts`
   posts a form whose action returns a client component.
@@ -705,7 +705,7 @@ pnpm check         # check:write to auto-fix
   `<noscript>` is not one. Hydration finds a moved script, since React
   hydrates `<head>` skipping what it does not expect; under static mode
   the policy's `<meta>`, which `@k8ordo/framework` puts right after
-  `<head>` later, still comes first. `runtime/head-scripts.test.ts` holds
+  `<head>` later, still comes first. `runtime/head-scripts.page.test.ts` holds
   the reading on strings and split streams, and builds
   `fixtures/head-scripts/`, whose layout's script runs in every engine
   while the stylesheet is held back, and hydrates with nothing reported.
@@ -746,8 +746,8 @@ pnpm check         # check:write to auto-fix
   that returns a fragment of the stylesheets and the export, so a root
   layout that imports CSS returns no `<html>` itself. `vite dev` restarts
   when `src/color-scheme.ts` appears or goes. `plugin/document.test.ts`,
-  `runtime/head-scripts.test.ts`, `runtime/document-head.browser.test.tsx`
-  and `runtime/render.test.ts` hold the parts; `runtime/color-scheme.test.ts`
+  `runtime/head-scripts.page.test.ts`, `runtime/document-head.browser.test.tsx`
+  and `runtime/render.test.ts` hold the parts; `runtime/color-scheme.page.test.ts`
   hydrates, in every engine, a page pinned dark by its definition whose
   root layout imports CSS with nothing reported and its theme-color
   `<meta>` kept, from a build and under `vite dev`;
@@ -771,7 +771,7 @@ pnpm check         # check:write to auto-fix
   every element walked by then. Each value is URI-encoded JSON: a header is
   bytes, and a chunk two client components share is named after a module
   whose name need not be ASCII.
-  `runtime/ssr-deps.test.ts` holds that the header says, cold and loaded,
+  `runtime/ssr-deps.page.test.ts` holds that the header says, cold and loaded,
   one entry for each module the Flight rows written into the HTML name,
   with its files in the manifest — two default exports, a
   component passed as a value, ones in a prop's containers, and one in a
@@ -1314,7 +1314,7 @@ pnpm check         # check:write to auto-fix
   `renderFailed`, a build that stops naming the URL
   (`runtime/page-throws.test.ts`). Top-level `await import()` in the table
   would spare the handler all this and deadlock: a page's chunk imports the
-  RSC entry's chunk, which would be waiting for the page. `chunks.test.ts`
+  RSC entry's chunk, which would be waiting for the page. `chunks.page.test.ts`
   holds that each page's HTML and payload load only its own client
   components and CSS, and that the Server Components' stylesheets stay
   before the client components' across a navigation.
@@ -1401,7 +1401,7 @@ fixtures/
   written-payload.ts         the scripts a document carries its payload in,
                              and the bytes the browser reads out of them
   bare-not-found/src/routes/  an application with no not-found.tsx, which
-                             runtime/not-found.test.ts opens in each engine
+                             runtime/not-found.page.test.ts opens in each engine
   redirect-beside-literal/src/routes/  a [slug]/redirect.ts beside about/page.tsx,
                              whose handler runtime/redirect-order.test.ts calls
   rest/src/routes/           [...name] directories holding a page under a
@@ -1424,7 +1424,7 @@ fixtures/
                              on screen, one calling a Server Action, and ones
                              awaiting it under a client component's
                              <Suspense>, under an error.tsx, and in a prop
-                             never rendered), which runtime/streaming.test.ts
+                             never rendered), which runtime/streaming.page.test.ts
                              streams to each engine
   client-css/src/routes/     a layout rendering a client component that imports
                              CSS, whose HTML runtime/client-css.test.ts reads
@@ -1435,7 +1435,7 @@ fixtures/
   chunks/src/routes/         two pages and a not-found, each with a client
                              component and a CSS Module of its own, under a
                              provider that renders again as it hydrates, which
-                             runtime/chunks.test.ts builds and opens in each
+                             runtime/chunks.page.test.ts builds and opens in each
                              engine with the components' chunks held back
   page-throws/src/routes/    a page whose module throws as it is read, which
                              runtime/page-throws.test.ts builds in both modes
@@ -1450,7 +1450,7 @@ fixtures/
                              holds that settles after the HTML would be
                              rendered — two default exports, and
                              a page with a CSS Module beside one, which
-                             runtime/ssr-deps.test.ts builds in both modes
+                             runtime/ssr-deps.page.test.ts builds in both modes
                              and serves under vite dev
   form-state/src/routes/     a form whose Server Action returns a client
                              component, which runtime/form-state.test.ts
@@ -1486,7 +1486,7 @@ fixtures/
                              image with ?img, which plugin/images.test.ts
                              builds and serves under vite dev
   service-worker/src/        a src/service-worker.ts importing a module, which
-                             plugin/service-worker.test.ts builds, serves
+                             plugin/service-worker.page.test.ts builds, serves
                              under vite dev, and opens in each engine with
                              Trusted Types enforced
   on-error/src/              every place that throws as a request is answered (a
@@ -1496,14 +1496,14 @@ fixtures/
                              which runtime/on-error.test.ts builds and calls
   document-error/src/        a root layout whose header throws in the browser
                              under a document-error.tsx that imports CSS,
-                             which runtime/document-error.test.ts opens in
+                             which runtime/document-error.page.test.ts opens in
                              each engine
   head-scripts/src/routes/   a layout writing an inline script in <head> and
-                             importing CSS, which runtime/head-scripts.test.ts
+                             importing CSS, which runtime/head-scripts.page.test.ts
                              opens in each engine with the CSS held back
   color-scheme/src/          a src/color-scheme.ts the framework places, under
                              a root layout that imports CSS and leaves <html>
-                             as it wrote it, which runtime/color-scheme.test.ts
+                             as it wrote it, which runtime/color-scheme.page.test.ts
                              builds and serves under vite dev
   env/                       a src/env.ts of field.object declarations,
                              a .env, a layout reading env at its module's
