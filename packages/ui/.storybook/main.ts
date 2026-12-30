@@ -16,11 +16,6 @@ export default defineMain({
     options: {},
   },
   staticDirs: ['./public'],
-  // TypeScript 7 には部品の型を読む compiler API が無い。Storybook は typescript を
-  // TypeScript 6 の別名に差し替えるよう勧めるが、そうすると @k8ordo/* の typescript
-  // >=7 の peer が満たされず、vitest と vite-plus の実体も typescript の版ごとに
-  // 割れる。typescript は 7 のまま置き、docgen にだけ 6 を渡す
-  typescript: { docgenSpecifier: '@typescript/typescript6' },
   // CodeBlock はサーバーで描く部品で、server-only を import してブラウザに
   // 届かないようにしている。Storybook だけはそれをブラウザで描いて確かめる
   viteFinal: (viteConfig) => ({
