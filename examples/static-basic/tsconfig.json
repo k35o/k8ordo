@@ -5,5 +5,5 @@
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", ".k8ordo/**/*.ts", "*.ts"],
   "exclude": ["node_modules", "dist"],
-  "contentMappers": [{ "package": "@better-css-modules/core" }]
+  "contentMappers": [{ "package": "better-css-modules" }]
 }

@@ -109,8 +109,6 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
-    "@better-css-modules/cli": "catalog:",
-    "@better-css-modules/core": "catalog:",
     "@better-css-modules/vite": "catalog:",
     "@k8ordo/contracts": "workspace:^",
     "@k8ordo/field": "workspace:^",
@@ -127,6 +125,7 @@
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "@vitest/ui": "catalog:",
+    "better-css-modules": "catalog:",
     "postcss": "catalog:",
     "publint": "catalog:",
     "react": "catalog:",

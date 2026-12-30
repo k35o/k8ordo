@@ -1,5 +1,5 @@
-import { defineConfig } from '@better-css-modules/core';
+import { defineConfig } from 'better-css-modules';
 
 export default defineConfig({
-  baseline: true,
+  rules: { baseline: 'error' },
 });
