@@ -971,8 +971,8 @@ importers:
         specifier: 2.0.18
         version: 2.0.18
       fresh:
-        specifier: 2.0.0
-        version: 2.0.0
+        specifier: 3.0.0
+        version: 3.0.0
       mime-types:
         specifier: 3.0.2
         version: 3.0.2
@@ -4185,9 +4185,9 @@ packages:
   fontverter@2.1.0:
     resolution: {integrity: sha512-UhH5aYymXL1bM8V5CA88V+aUe5Ypxu810AYjepQpdk5mLb8SA3xs+HeSr/vUkhEBL9oLhWCx7ezuge6/mqpT0A==}
 
-  fresh@2.0.0:
-    resolution: {integrity: sha512-Rx/WycZ60HOaqLKAi6cHRKKI7zxWbJ31MhntmtwMoaTeF7XFH9hhBp8vITaMidfljRQ6eYWCKkaTK+ykVJHP2A==}
-    engines: {node: '>= 0.8'}
+  fresh@3.0.0:
+    resolution: {integrity: sha512-fy/52mIkHdrocRiOmCKplEWYp3BMt0wW1vNtJPkdX/MNaAIlnD3wqG5z+/pLU5EsUdn2i0HXjjdb0mkGGElK0Q==}
+    engines: {node: '>=22'}
 
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
@@ -7464,7 +7464,7 @@ snapshots:
       wawoff2: 2.0.1
       woff2sfnt-sfnt2woff: 1.0.0
 
-  fresh@2.0.0: {}
+  fresh@3.0.0: {}
 
   fsevents@2.3.3:
     optional: true
