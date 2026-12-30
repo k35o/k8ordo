@@ -27,7 +27,6 @@
     "@k8ordo/router": "workspace:^",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "oxc-transform-react": "catalog:",
     "playwright": "catalog:",
     "sharp": "catalog:",
     "typescript": "catalog:",
