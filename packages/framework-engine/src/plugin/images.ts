@@ -16,6 +16,10 @@ const WIDTHS = [640, 960, 1280, 1920, 2560, 3840];
 // sharp の既定の 50 では、画面を写した画像の文字がにじむ
 const QUALITY = 65;
 
+// 変換の時間は、ほとんどが AV1 の圧縮で決まる。sharp の既定の 4 と比べて、3 は見た目が変わらないまま
+// 時間が半分以下になり、数 % 重くなるだけで済む。2 からは細かい所の画質が落ちる
+const EFFORT = 3;
+
 // 作り方を変えた版に上げたとき、前の版が作ったファイルを使い回さない
 const RECIPE = 1;
 
@@ -74,22 +78,23 @@ const make = async (
   }
 
   await mkdir(dir, { recursive: true });
-  const encoded = await Promise.all(
-    [...WIDTHS.filter((narrower) => narrower < width), width].map(
-      async (each) => ({
-        width: each,
-        content: await sharp(source)
-          .autoOrient()
-          .resize({ width: each })
-          .avif({ quality: QUALITY })
-          .toBuffer(),
-      }),
-    ),
-  );
-  // AVIF をもう一度 AVIF にすると、大きくなるか荒れるだけなので、元のファイルを配る
+  // AVIF をもう一度 AVIF にすると、大きくなるか荒れるだけなので、元のファイルを配り、
+  // いちばん時間のかかる元の幅では作らない
   const servedAsIs = compression === 'av1' && orientation === 1;
-  const own = encoded.at(-1)?.content;
-  const heaviest = servedAsIs ? source.length : (own?.length ?? 0);
+  const narrower = WIDTHS.filter((each) => each < width);
+  const encoded = await Promise.all(
+    (servedAsIs ? narrower : [...narrower, width]).map(async (each) => ({
+      width: each,
+      content: await sharp(source)
+        .autoOrient()
+        .resize({ width: each })
+        .avif({ quality: QUALITY, effort: EFFORT })
+        .toBuffer(),
+    })),
+  );
+  const heaviest = servedAsIs
+    ? source.length
+    : (encoded.at(-1)?.content.length ?? 0);
   const { name } = path.parse(file);
   const copies = await Promise.all(
     encoded
@@ -98,13 +103,16 @@ const make = async (
         (copy) => copy.width === width || copy.content.length < heaviest * 0.9,
       )
       .map(async (copy): Promise<Copy> => {
-        if (copy.width === width && servedAsIs) return { width, file };
         const target = path.join(dir, `${name}-${String(copy.width)}w.avif`);
         await replaceFile(target, copy.content);
         return { width: copy.width, file: target };
       }),
   );
-  return { width, height, copies };
+  return {
+    width,
+    height,
+    copies: servedAsIs ? [...copies, { width, file }] : copies,
+  };
 };
 
 const imageModuleSource = ({ width, height, copies }: Made): string => {
@@ -142,7 +150,7 @@ export const images = (): Plugin => {
   const madeOf = async (file: string): Promise<Made> => {
     const source = await readFile(file);
     const key = createHash('sha256')
-      .update(JSON.stringify([RECIPE, WIDTHS, QUALITY]))
+      .update(JSON.stringify([RECIPE, WIDTHS, QUALITY, EFFORT]))
       .update(source)
       .digest('hex')
       .slice(0, 16);

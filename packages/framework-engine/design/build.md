@@ -135,34 +135,37 @@ under which no URL says which page it is.
 
 ## The fonts are cut as their stylesheet is resolved.
 
-`src/fonts.ts` is
-loaded in Node (`runnerImport`), and `fonts()` cuts its fonts when
-`virtual:k8ordo/fonts.css` is resolved, not in `buildStart`: every
-plugin's `buildStart` is over by then, so a file one of them writes is
-read for its characters. The stylesheet and the files are real files in
-`.k8ordo/fonts/`, replaced by a rename, because `vite dev` and a
-Storybook may cut the same fonts at once; a `.key` beside each says what
-it was cut from. `?no-inline` keeps a small file out of the CSS, where a
-preload of it would be a second copy. A cut goes through `subset-font`
-twice: narrowing a weight axis rewrites the average character width, by
-which Safari and Firefox size an input with no width, so it is put back
-between the two. A character is in the last cut that names it and in no
+`src/fonts.ts` is loaded in Node (`runnerImport`), and `fonts()` cuts
+its fonts when `virtual:k8ordo/fonts.css` is resolved, not in
+`buildStart`: every plugin's `buildStart` is over by then, so a file one
+of them writes is read for its characters. The stylesheet and the files
+are real files in `.k8ordo/fonts/`, replaced by a rename, because `vite
+dev` and a Storybook may cut the same fonts at once; a `.key` beside
+each says what it was cut from. `?no-inline` keeps a small file out of
+the CSS, where a preload of it would be a second copy. A cut goes
+through `subset-font` twice: narrowing a weight axis rewrites the
+average character width, by which Safari and Firefox size an input with
+no width, so it is put back between the two. The second pass, which
+compresses the file, runs in a worker of its own: it takes seconds for a
+cut of kanji, and WebAssembly holds the thread that calls it, so on the
+build's own thread the cuts would wait for each other and every other
+plugin for them. A character is in the last cut that names it and in no
 other: a browser looks through overlapping `@font-face` rules from the
-last, so a copy in an earlier file is weight nothing reads. The RSC entry
-renders the stylesheet and the preloads
-beside every tree, not in the root layout, so an application's `<html>`
-is its own.
+last, so a copy in an earlier file is weight nothing reads. The RSC
+entry renders the stylesheet and the preloads beside every tree, not in
+the root layout, so an application's `<html>` is its own.
 
 ## An image is asked for where it is imported.
 
-`?img` gives the
-attributes of an `<img>`, not a component: an application's own component
-decides `sizes`, `loading` and what is around it. The files are made in
-Node as the module is loaded, never per request, so both modes and every
-host serve them as assets. The three environments load the same module,
-so one image is made once per plugin (`making`), and once per content
-under `.k8ordo/images/`. Its type is `images.gen.d.ts`, the one generated
-`.d.ts`: a wildcard module is declared only from a script.
+`?img` gives the attributes of an `<img>`, not a component: an
+application's own component decides `sizes`, `loading` and what is
+around it. The files are made in Node as the module is loaded, never per
+request, so both modes and every host serve them as assets. The three
+environments load the same module, so one image is made once per plugin
+(`making`), and once per content under `.k8ordo/images/`. An AVIF is
+served as it is, so it is encoded at the narrower widths alone. Its type
+is `images.gen.d.ts`, the one generated `.d.ts`: a wildcard module is
+declared only from a script.
 
 ## The service worker is a build of its own, the same under `vite dev`.
 

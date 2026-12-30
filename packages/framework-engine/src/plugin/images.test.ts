@@ -144,6 +144,19 @@ describe('images() by itself', () => {
     );
   }, 30_000);
 
+  it('serves a small AVIF as it is, with no copy to make', async () => {
+    const image = await importing(
+      'small.avif',
+      await drawn(64, 32).avif().toBuffer(),
+    );
+    expect(image).toMatchObject({
+      src: '/src/small.avif?no-inline',
+      srcSet: undefined,
+      width: 64,
+      height: 32,
+    });
+  });
+
   it('gives a small image no srcset', async () => {
     const image = await importing(
       'icon.png',
