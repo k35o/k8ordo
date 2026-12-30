@@ -13,7 +13,7 @@ pnpm test                                    # Run all tests
 pnpm test --project=helpers                  # Helper tests only (no browser)
 pnpm test --project=hooks                    # Hook tests only (Playwright)
 pnpm test --project=components               # Component tests only (Storybook + Playwright)
-pnpm test --project=components-dark          # The same stories with the dark theme
+pnpm test --project=components-dark          # The same stories with the dark theme (Chromium only)
 pnpm test --project=components-forced-colors # Stories tagged forced-colors, under forced colors
 pnpm test --project=components-forced-colors-contrast-more # The same under forced colors and prefers-contrast: more together
 pnpm test --project=components-contrast-more # Stories tagged contrast-more, under prefers-contrast: more
@@ -593,7 +593,7 @@ The stylesheet follows `prefers-contrast: more` and `forced-colors: active`; `@k
 - **Helper tests** are standard unit tests, no browser needed.
 - **There is no jsdom project, and components are not written to survive one.** They call `ResizeObserver`, `matchMedia`, `dialog.showModal`, and the Popover API directly — no support checks, no null branches. Consumers are told to test in a real browser (`docs/GUIDE.md`); do not reintroduce a guard layer to make a synthetic DOM work.
 - Storybook preview wraps all stories in `ToastProvider` with light/dark theme toggle, and defines a `@k8ordo/i18n` locale set (`.storybook/locales.ts`, default `ja`) so the built-in wording is Japanese; a story renders in English with `beforeEach: inEnglish` from the same file.
-- Every story runs twice: `components` in light and `components-dark` in dark (`storybookTest({ initialGlobals: { theme: 'dark' } })`), because axe only checks the colors on screen. A story that pins `parameters.theme` stays in that theme in both.
+- Every story runs twice: `components` in light and `components-dark` in dark (`storybookTest({ initialGlobals: { theme: 'dark' } })`), because axe only checks the colors on screen. The dark run is Chromium only, and `TEST_BROWSER=firefox` or `webkit` leaves the project out: axe computes contrast from resolved colors, which every engine resolves alike, and the `tokens-css-*` projects check `light-dark()` in each. A story that pins `parameters.theme` stays in that theme in both.
 - A form field in a story is given a name (`aria-label` in the meta `args`, and on any field a custom `render` draws), not a disabled `label` rule.
 - `src/styles/contrast.stories.tsx` renders every pair in `docs/references/color.md`'s contrast table, AAA rows under `color-contrast-enhanced`; keep the two in step.
 - The OS color settings cannot be switched per story, so they get projects of their own: `components-forced-colors` (Playwright `forcedColors: 'active'`) runs only stories tagged `forced-colors`, `components-contrast-more` (`contrast: 'more'`) only those tagged `contrast-more`, and `components` excludes both tags. `components-forced-colors-contrast-more` runs the `forced-colors` stories again with both settings, as a Windows contrast theme sets them: a `prefers-contrast: more` rule can then win over a `forced-colors: active` one. Those stories live in `src/styles/high-contrast.stories.tsx`, hidden from the sidebar (`!dev`). Browser context options go in `playwright({ contextOptions })`; Vitest 5 ignores `instances[].context`.
