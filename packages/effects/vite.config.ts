@@ -20,7 +20,6 @@ export default defineConfig({
   },
   test: {
     fsModuleCache: true,
-    coverage: { provider: 'v8' },
     include: ['src/**/*.browser.test.tsx'],
     browser: {
       enabled: true,

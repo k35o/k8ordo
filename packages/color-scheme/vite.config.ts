@@ -31,7 +31,6 @@ export default defineConfig({
   },
   test: {
     fsModuleCache: true,
-    coverage: { provider: 'v8' },
     projects: [
       {
         extends: true,
@@ -51,10 +50,7 @@ export default defineConfig({
             headless: true,
             screenshotFailures: false,
             commands: { emulateMedia },
-            instances: browsers.map((browser) => ({
-              browser,
-              context: { reducedMotion: 'reduce' },
-            })),
+            instances: browsers.map((browser) => ({ browser })),
           },
         },
       },
