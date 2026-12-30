@@ -1,7 +1,7 @@
 import type { Transform } from 'node:stream';
 import { constants, createBrotliCompress, createGzip } from 'node:zlib';
 
-import compressible from 'compressible';
+import { compressible } from 'compressible';
 import Negotiator from 'negotiator';
 
 /** The content codings `serve` sends, the more compact first. */
@@ -32,8 +32,7 @@ export const negotiateEncoding = (
 };
 
 /** Whether a body of this `content-type` is worth compressing. */
-export const isCompressible = (type: string): boolean =>
-  compressible(type) === true;
+export const isCompressible = (type: string): boolean => compressible(type);
 
 /**
  * A compressor that hands on what it has after every chunk. React writes a
