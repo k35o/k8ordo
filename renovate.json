@@ -1,10 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>k35o/renovate-config"],
-  "mise": {
-    "enabled": true,
-    "managerFilePatterns": ["/^mise\\.toml$/"]
-  },
   "customManagers": [
     {
       "customType": "regex",

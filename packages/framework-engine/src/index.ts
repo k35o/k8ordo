@@ -9,11 +9,10 @@
 export {
   fallbackShapes,
   parseRouteTree,
-  pathsFiles,
   restDirOf,
   slotOf,
 } from './grammar/tree';
-export type { FallbackShape, PathsFile, RouteDir } from './grammar/tree';
+export type { FallbackShape, RouteDir } from './grammar/tree';
 export {
   buildTable,
   declaredPatterns,
@@ -56,13 +55,8 @@ export { fonts } from './plugin/fonts';
 export { images } from './plugin/images';
 export { sharedDir } from './plugin/shared-dir';
 export type { EngineOptions } from './host';
-export {
-  defaultPolicy,
-  serializePolicy,
-  withAdded,
-  withFrameworkStyle,
-} from './runtime/csp';
-export type { Answering, ContentSecurityPolicy } from './runtime/csp';
+export { defaultPolicy, withAdded } from './runtime/csp';
+export type { ContentSecurityPolicy } from './runtime/csp';
 export {
   isServerActionModule,
   serverActionModules,

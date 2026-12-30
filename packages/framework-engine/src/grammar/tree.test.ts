@@ -640,7 +640,6 @@ describe('fallbackShapes', () => {
       {
         pattern: '/:section/posts/:id',
         file: '(blog)/[section]/posts/[id]/fallback.tsx',
-        page: '(blog)/[section]/posts/[id]/page.tsx',
         params: ['section', 'id'],
         open: ['section', 'id'],
         layout: '(blog)/layout.tsx',
@@ -659,7 +658,6 @@ describe('fallbackShapes', () => {
       {
         pattern: '/:section/posts/:id',
         file: '[section]/posts/[id]/fallback.tsx',
-        page: '[section]/posts/[id]/page.tsx',
         params: ['section', 'id'],
         open: ['id'],
         layout: '[section]/layout.tsx',

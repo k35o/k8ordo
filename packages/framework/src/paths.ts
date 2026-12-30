@@ -528,7 +528,6 @@ const overlapOf = (
   return url.join('/');
 };
 
-/** How a pathname is named in a message: its file, as a person finds it. */
 const isPage = (file: string): boolean =>
   file === 'page.tsx' || file.endsWith('/page.tsx');
 

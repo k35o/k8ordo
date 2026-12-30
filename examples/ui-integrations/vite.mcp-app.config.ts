@@ -11,6 +11,6 @@ export default defineConfig({
   build: {
     cssTarget,
     outDir: 'dist/mcp-app',
-    rollupOptions: { input: 'mcp-app.html' },
+    rolldownOptions: { input: 'mcp-app.html' },
   },
 });

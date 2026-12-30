@@ -116,8 +116,7 @@
     "subset-font": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vite-plus": "catalog:",
-    "vitest": "catalog:"
+    "vite-plus": "catalog:"
   },
   "peerDependencies": {
     "@k8ordo/color-scheme": "workspace:^",

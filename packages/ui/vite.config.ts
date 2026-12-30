@@ -66,16 +66,6 @@ const storiesProject = ({
       }),
       headless: true,
       screenshotFailures: false,
-      // @storybook/addon-vitest はストーリーごとに page.viewport() で
-      // 1200x900 を敷いていた。その実装は `@vitest/browser/context` を
-      // 動的 import して失敗を握り潰す形をしており、vitest 5 では
-      // この import が reject する ("vitest/browser can be imported only
-      // inside the Browser mode") ため、viewport 指定が黙って no-op に
-      // なる (addon の peer も vitest ^3 || ^4 のまま)。放っておくと全
-      // ストーリーが vitest 既定の 414x896、つまりモバイル幅で描かれる
-      // ので、addon が敷いていたのと同じ寸法をこちらで明示する。
-      // addon が vitest 5 に対応したら消してよい。
-      viewport: { width: 1200, height: 900 },
       instances: browsers.map((browser) => ({ browser })),
     },
   },
@@ -190,9 +180,6 @@ export default defineConfig({
     // WebKit のページが 18 枚並び、描画の更新が 1 秒以上止まって waitFor が
     // 切れていた。WebKit だけはプロジェクトごとに 1 枚にする。
     ...(process.env.TEST_BROWSER === 'webkit' && { maxWorkers: 1 }),
-    coverage: {
-      provider: 'v8',
-    },
     projects: [
       storiesProject({
         label: 'components',

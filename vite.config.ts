@@ -22,12 +22,9 @@ export default defineConfig({
     ],
   },
   lint: {
-    extends: [react, tailwind, i18n, baseline],
+    extends: [react, i18n, baseline],
     ignorePatterns: [
-      'CHANGELOG.md',
       '.claude/**',
-      // pnpm リリース管理が生成・所有するファイル (ledger.yaml 等)
-      '.changeset/**',
       // fixture がコミットしている node_modules はインストールされた依存の代わりで、
       // それが import する @k8ordo/framework へのリンクはテストが張るまで無い
       '**/node_modules/**',
@@ -39,21 +36,10 @@ export default defineConfig({
       typeCheck: true,
     },
     rules: {
-      // 非セマンティック要素への意図的な role 付与を許容する。
-      // avatar/code の role="img" は子要素を持つラッパー (img タグ化は不可)、
-      // progress の role="progressbar" はスタイル付き div、separator は span 設計。
-      'jsx-a11y/prefer-tag-over-role': 'off',
-      // type="text" の input は combobox/spinbutton の暗黙 role を持たないため、
-      // combobox/number-field の明示 role は冗長ではない (ルールの誤検知)。
+      // checkbox-card の <fieldset role="group"> と、calendar の
+      // <td role="gridcell"> 2 か所の、明示した role を許す。
       'jsx-a11y/no-redundant-roles': 'off',
-      // listbox/option など ARIA 複合ウィジェットでは ul/li に widget role を
-      // 付与するのが正規パターン (標準 eslint-plugin-jsx-a11y も許容)。
-      // oxlint は過剰に検出するため無効化。
-      'jsx-a11y/no-noninteractive-element-to-interactive-role': 'off',
-      // ErrorBoundary の fallbackRender などレンダープロップを許容する
-      // (コンポーネント定義ではなく描画関数。実コンポーネントの入れ子定義は引き続き検出)。
-      'react/no-unstable-nested-components': ['error', { allowAsProps: true }],
-      // `server-only` / `client-only` は値を持たない印で、副作用 import で
+      // `server-only` は値を持たない印で、副作用 import で
       // あることそのものが意味 (RSC の実行境界を宣言する)。
       // `virtual:k8ordo/locales` も、アプリの locale の集合を評価させて登録
       // させるためだけに読む。フレームワークの外のアプリ（examples/nextjs）は
@@ -63,7 +49,6 @@ export default defineConfig({
         {
           allow: [
             'server-only',
-            'client-only',
             '**/*.css',
             'virtual:k8ordo/locales',
             '**/i18n',
@@ -99,13 +84,8 @@ export default defineConfig({
         ...router,
       },
       {
-        // ui と docs は CSS Modules で書き、Tailwind のクラスを持たない。残る
-        // 文字列のクラス（writing-v、Markdown の task-list-item、コードの例の
-        // 中のクラスなど）は Tailwind のものではないので、Tailwind の規則を当てない
-        files: ['packages/ui/**', 'apps/docs/**'],
-        rules: Object.fromEntries(
-          Object.keys(tailwind.rules ?? {}).map((rule) => [rule, 'off']),
-        ),
+        files: ['examples/nextjs/**', 'examples/ui-integrations/**'],
+        ...tailwind,
       },
       {
         files: ['**/*.test.ts', '**/*.test.tsx'],
@@ -120,12 +100,7 @@ export default defineConfig({
         // Storybook stories と config は test 同等の relax + Storybook パターン特有の緩和
         files: ['**/*.stories.{ts,tsx}', '**/.storybook/**/*.{ts,tsx}'],
         rules: {
-          'no-console': 'off',
-          'jest/no-conditional-in-test': 'off',
-          'typescript/strict-void-return': 'off',
           'typescript/no-floating-promises': 'off',
-          'typescript/no-misused-promises': 'off',
-          'typescript/no-non-null-assertion': 'off',
           'typescript/no-unsafe-assignment': 'off',
         },
       },

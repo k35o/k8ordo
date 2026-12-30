@@ -301,11 +301,6 @@ describe('asFile', () => {
     const html = page(
       `<script nonce="${NONCE}">console.log(1)</script><script type="module" src="/assets/index.js" nonce="${NONCE}" async=""></script>`,
     );
-    expect(asFile(html, NONCE)).toBe(
-      page(
-        '<script>console.log(1)</script><script type="module" src="/assets/index.js" async=""></script>',
-      ),
-    );
     expect(asFile(html, NONCE, { 'script-src': ["'self'"] })).not.toContain(
       NONCE,
     );

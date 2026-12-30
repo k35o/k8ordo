@@ -95,7 +95,7 @@ const inDocumentOrder = (items: ReadonlySet<HTMLElement>): HTMLElement[] =>
  *
  * コンテンツの書字方向に追従してキーを割り当てる:
  * - 横書き: ↑=前 / ↓=次
- * - 縦書き(vertical-rl, 項目は右→左に並ぶ): ←=次 / →=前（↑/↓ も保険として有効）
+ * - 縦書き(vertical-rl, 項目は右→左に並ぶ): ←=次 / →=前
  *
  * roving-tabindex: アクティブな項目だけ tabIndex=0、他は -1。アクティブ変更時に
  * その項目へフォーカスを移す。開閉はブラウザの popover が持つので、開いた・

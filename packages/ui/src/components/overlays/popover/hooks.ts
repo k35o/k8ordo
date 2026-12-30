@@ -8,7 +8,7 @@ import { createSafeContext } from './../../../helpers/create-safe-context';
 
 type PopoverContext = {
   rootId: string;
-  role: 'dialog' | 'menu' | 'listbox';
+  role: 'dialog' | 'menu';
   popover: 'auto' | 'manual' | 'hint';
   moveFocus: boolean;
   isOpen: boolean | undefined;
@@ -64,7 +64,7 @@ export const usePopoverToggle = (listener: (isOpen: boolean) => void) => {
 
 export type PopoverContentProps = {
   id: string;
-  role: 'dialog' | 'menu' | 'listbox';
+  role: 'dialog' | 'menu';
   'aria-orientation'?: 'vertical';
 };
 
@@ -81,8 +81,6 @@ export const usePopoverContent = (): PopoverContentProps => {
         return { id, role: 'dialog' };
       case 'menu':
         return { id, role: 'menu', 'aria-orientation': 'vertical' };
-      case 'listbox':
-        return { id, role: 'listbox' };
       default: {
         const exhaustive: never = role;
         return exhaustive;

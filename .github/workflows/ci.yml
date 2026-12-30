@@ -150,8 +150,9 @@ jobs:
         run: pnpm --filter './packages/*' check:package
 
   # パッケージの下流（サイトと examples）は composite install の build から
-  # 外してある。Lint と TypeScript も route 表のために組むが、書き出した
-  # 全ルートを確かめるのは docs、examples の出力を確かめるのは examples だけ。
+  # 外してある。Lint と TypeScript は `k8ordo generate` で route 表だけを作る。
+  # 書き出した全ルートを確かめるのは docs、examples の出力を確かめるのは
+  # examples だけ。
   # docs は書き出した全ページをブラウザで開くので、tests と同じくエンジンごとに分ける。
   docs:
     name: Docs site (${{ matrix.browser }})
