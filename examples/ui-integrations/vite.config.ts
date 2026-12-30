@@ -187,6 +187,10 @@ export default defineConfig({
         // 注: dev の依存最適化はパッケージ名でコピーを畳むので、peer が
         // 2 コピーに割れていてもここでは再現しない。その規律は
         // `pnpm check:peer-copies` が解決グラフ側で見る。
+        //
+        // @modelcontextprotocol/client が読む @opentelemetry/api を vitest は依存の
+        // 最適化から外すので、名前のまま残る import をここから解決できるように、
+        // 直接の依存 (devDependencies) に置いている。
         extends: true,
         test: {
           name: { label: 'render', color: 'green' },

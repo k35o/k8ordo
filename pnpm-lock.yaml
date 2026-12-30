@@ -729,6 +729,9 @@ importers:
       '@modelcontextprotocol/server':
         specifier: 2.6.0
         version: 2.6.0
+      '@opentelemetry/api':
+        specifier: 1.10.0
+        version: 1.10.0
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
