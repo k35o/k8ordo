@@ -199,7 +199,7 @@ src/
   runtime/testing.ts         @k8ordo/framework/testing: resetFramework, the hydrating pathname and the env sources forgotten
   runtime/fonts.ts           @k8ordo/framework/fonts: defineFonts, what it refuses, and a unicode-range read
   plugin/fonts.ts            fonts(): src/fonts.ts read, its cuts written to .k8ordo/fonts/, virtual:k8ordo/fonts.css and virtual:k8ordo/fonts
-  plugin/cut-font.ts         one cut of a font, through subset-font
+  plugin/cut-font.ts         one cut of a font, through subset-font, compressed in a worker
   plugin/images.ts           images(): an import with ?img, converted and resized into .k8ordo/images/
   plugin/replace-file.ts     a file written whole before it takes its name
   plugin/service-worker.ts   serviceWorker(): src/service-worker.ts bundled and served as /service-worker.js, virtual:k8ordo/service-worker

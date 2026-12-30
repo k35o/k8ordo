@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { availableParallelism } from 'node:os';
 
 import subsetFont from 'subset-font';
 import { beforeAll, describe, expect, it } from 'vite-plus/test';
@@ -41,6 +42,20 @@ describe('cutFont', () => {
 
     const cut = await opened(await cutFont(source, CODE, 'a'));
     expect(averageWidth(cut)).toBe(averageWidth(await opened(source)));
+  });
+
+  it('makes the same files of cuts asked for at once as of one at a time', async () => {
+    // 同時に動かす上限（コア数）を超える数
+    const texts = Array.from(
+      { length: availableParallelism() + 2 },
+      (_, index) => String.fromCodePoint(97 + (index % 26), 65 + (index % 26)),
+    );
+    const alone: Buffer[] = [];
+    for (const text of texts) alone.push(await cutFont(source, CODE, text));
+
+    await expect(
+      Promise.all(texts.map((text) => cutFont(source, CODE, text))),
+    ).resolves.toStrictEqual(alone);
   });
 
   it('makes a variable font with one weight a static one', async () => {

@@ -1,3 +1,8 @@
+import { once } from 'node:events';
+import { createRequire } from 'node:module';
+import { availableParallelism } from 'node:os';
+import { Worker } from 'node:worker_threads';
+
 import type SubsetFont from 'subset-font';
 
 import type { Font } from '../runtime/fonts';
@@ -76,6 +81,55 @@ const axesFor = (
   return { wght: typeof weight === 'number' ? weight : { min, max } };
 };
 
+// woff2 の圧縮は、漢字の入った切り出し 1 つで数秒かかり、WebAssembly が呼んだスレッドの上で動く。
+// ここで圧縮すると、切り出しが 1 つずつ順に並ぶうえ、ビルドのほかの仕事も止まるので、別のスレッドで動かす。
+// ファイルに分けると、束ねて配る dist の中でも場所を合わせることになるので、字で渡す
+const COMPRESS = `
+const { parentPort, workerData } = require('node:worker_threads');
+const { subsetFont, font, characters, options } = workerData;
+require(subsetFont)(Buffer.from(font), characters, options).then((woff2) => {
+  parentPort.postMessage(woff2);
+});
+`;
+
+// 切り出しの数だけ同時に起こすと、細かく分けたフォントでメモリを使い切る
+const MOST = availableParallelism();
+let running = 0;
+const waiting: Array<() => void> = [];
+
+const compress = async (
+  font: Buffer,
+  characters: string,
+  options: Omit<Parameters<typeof SubsetFont>[2], 'targetFormat'>,
+): Promise<Buffer> => {
+  if (running === MOST) {
+    // 終わった方が、running を減らさずに場所を渡す
+    await new Promise<void>((resolve) => {
+      waiting.push(resolve);
+    });
+  } else {
+    running += 1;
+  }
+  try {
+    const worker = new Worker(COMPRESS, {
+      eval: true,
+      workerData: {
+        subsetFont: createRequire(import.meta.url).resolve('subset-font'),
+        font,
+        characters,
+        options: { ...options, targetFormat: 'woff2' },
+      },
+    });
+    // worker の中で投げたエラーは error として届き、once がそれで reject する
+    const [woff2] = (await once(worker, 'message')) as [Uint8Array];
+    return Buffer.from(woff2);
+  } finally {
+    const next = waiting.shift();
+    if (next === undefined) running -= 1;
+    else next();
+  }
+};
+
 /** Makes the woff2 of `font` holding `characters`, out of its whole file. */
 export const cutFont = async (
   source: Buffer,
@@ -99,8 +153,7 @@ export const cutFont = async (
   if (from !== null && to !== null) {
     cut.writeInt16BE(whole.readInt16BE(from), to);
   }
-  return subsetFont(cut, characters, {
-    targetFormat: 'woff2',
+  return compress(cut, characters, {
     ...features,
     preserveNameIds: LICENCE_NAMES,
   });
