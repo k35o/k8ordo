@@ -23,7 +23,7 @@ export default defineConfig({
     deps: { alwaysBundle: ['@k8ordo/contracts'] },
   },
   test: {
-    coverage: { all: false, provider: 'v8' },
+    coverage: { provider: 'v8' },
     projects: [
       {
         extends: true,

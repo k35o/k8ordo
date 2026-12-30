@@ -16,7 +16,7 @@ import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
 import { pathToFileURL } from 'node:url';
 
 import { withoutBase } from '@k8ordo/contracts';
-import fresh from 'fresh';
+import { fresh } from 'fresh';
 import { contentType } from 'mime-types';
 import { combineRanges, parse as parseRange } from 'range-parser';
 
@@ -324,7 +324,10 @@ export const serve = async (options: ServeOptions = {}): Promise<Server> => {
       etag,
       ...(variants.size > 0 ? { vary: 'Accept-Encoding' } : {}),
     };
-    if (status === 200 && fresh(incoming.headers, { etag })) {
+    const validators = {
+      getHeader: (name: string) => (name === 'etag' ? etag : undefined),
+    };
+    if (status === 200 && fresh(incoming.headers, validators)) {
       response.writeHead(304, cache);
       response.end();
       return;
