@@ -34,7 +34,10 @@ jobs:
     # ライブラリまで入ったイメージで走らせる。
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-resolute
-      options: --user 1001 --ipc=host
+      # Firefox は起動のたびに /tmp へプロファイルを書き、書き終わるまで最初の
+      # ページが開かない。ディスクの遅いランナーでは 10 秒を超えるので、/tmp を
+      # メモリに置く。
+      options: --user 1001 --ipc=host --tmpfs /tmp:exec
       env:
         # /etc/hosts が localhost を ::1 にも向け、試験の立てる Vite の dev・
         # preview のサーバーが待ち受ける番地と、fetch がつなぐ番地が食い違う
