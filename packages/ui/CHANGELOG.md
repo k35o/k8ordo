@@ -1,5 +1,19 @@
 # @k8ordo/ui
 
+## 6.2.1
+
+### Patch Changes
+
+- `Tree`・`Tabs`・`Toolbar`の矢印キーが、どの書字方向でも見た目の並びどおりに動くようになりました。`dir="rtl"`の`Tree`は左の矢印で開き、右の矢印で閉じます。閉じた親の印も左を指します。`vertical-lr`の`Tree`は右の矢印で次へ進み、縦書きで`dir="rtl"`の`Tabs`と`Toolbar`は下の矢印で下の項目へ移ります。縦書きの中に置いた`orientation="vertical"`の`Toolbar`も、項目の並ぶ右から左に従います。
+
+- `CommandPalette`は、アプリが`isOpen`を`false`に変えて閉じたときも、次に開くと空の検索から始まるようになりました。これまでは、開いたキーをもう一度押して閉じたときなどに、前の検索が残っていました。
+
+- `NumberField`・`Slider`・`Combobox`・`FileField`は、アプリが`onReset`で`preventDefault()`したリセットでは値を戻さなくなりました。これまでは、リセットを取り消しても、`Combobox`の選択と`FileField`のファイルが消え、`NumberField`と`Slider`の`aria-valuenow`が画面の値とずれていました。`form`属性で結んだフォームが欄よりあとに現れたときも、`RangeSlider`と`ColorPicker`を含めてリセットに従います。
+
+  リセットで届く欄の`onChange`は、フォームの`onReset`のあとに呼ばれるようになりました（これまでは先でした）。両方で同じ状態を書いているときは、`onChange`の値が残ります。
+
+- 右から左に書く言語で、`SideNav.Sub`の開いた段の矢印が上を向いていたのを、下を向くように直しました。
+
 ## 6.2.0
 
 ## 6.1.0

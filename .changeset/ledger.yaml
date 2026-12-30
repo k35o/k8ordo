@@ -170,6 +170,10 @@
   dir: packages/form
   intents:
     - field-either
+"@k8ordo/form@6.2.1":
+  dir: packages/form
+  intents:
+    - form-no-react-dom-peer
 "@k8ordo/framework@1.0.0":
   dir: packages/framework
   intents:
@@ -331,6 +335,16 @@
     - framework-service-worker
     - framework-sitemap-from-pages
     - router-confirm-leave
+"@k8ordo/framework@6.2.1":
+  dir: packages/framework
+  intents:
+    - framework-compressible-3
+    - framework-fresh-3
+    - framework-left-document
+    - framework-oxc-transform-react-0-164
+    - framework-serve-shared-response
+    - framework-static-dev-refusals
+    - framework-vercel-functions-4
 "@k8ordo/i18n@1.0.0":
   dir: packages/i18n
   intents:
@@ -503,6 +517,10 @@
   dir: packages/router
   intents:
     - router-confirm-leave
+"@k8ordo/router@6.2.1":
+  dir: packages/router
+  intents:
+    - router-no-field-peer
 "@k8ordo/state@0.2.0":
   dir: packages/state
   intents:
@@ -893,6 +911,13 @@
   dir: packages/ui
   intents:
     - ui-catalog-field
+"@k8ordo/ui@6.2.1":
+  dir: packages/ui
+  intents:
+    - ui-arrow-keys-flow
+    - ui-command-palette-parent-close
+    - ui-form-reset
+    - ui-side-nav-rtl-chevron
 docs@0.0.11:
   dir: apps/docs
   intents:

@@ -1,5 +1,11 @@
 # @k8ordo/form
 
+## 6.2.1
+
+### Patch Changes
+
+- 必須のpeerから`react-dom`を外しました。`@k8ordo/form`は読み込んでいません。
+
 ## 6.2.0
 
 ## 6.1.0
