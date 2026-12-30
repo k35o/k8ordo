@@ -130,8 +130,8 @@ afterAll(async () => {
 
 // 書いたとおりの要求を線に載せ、返ってきたバイトをそのまま読む。fetch は
 // HEAD の答えに本文が付いていても読まずに捨てるので、本文が送られていないことは
-// 線上でしか確かめられない。条件付きの GET に Cache-Control: no-cache を足して
-// 304 を封じるのも、パスでない要求対象や Host の無い要求を送れないのも fetch
+// 線上でしか確かめられない。パスでない要求対象や Host の無い要求も、fetch では
+// 送れない
 const send = (request: string): Promise<string> =>
   new Promise((resolve, reject) => {
     // URL の IPv6 の番地は角括弧つきで、connect はそれを受けない
@@ -378,6 +378,15 @@ describe('serve', () => {
     expect(head).toContain(`etag: ${etag}\r\n`);
     expect(head).toContain('cache-control: no-cache\r\n');
     expect(body.join('\r\n\r\n')).toBe('');
+  });
+
+  it('answers with 304 to a client that asks to revalidate the copy it holds', async () => {
+    const first = await fetch(`${server.url}/index.html`);
+    const received = await exchange('GET', '/index.html', {
+      'if-none-match': String(first.headers.get('etag')),
+      'cache-control': 'no-cache',
+    });
+    expect(received).toMatch(/^HTTP\/1\.1 304 Not Modified\r\n/u);
   });
 
   it('tags each coding of a file apart, since they are different bytes', async () => {
