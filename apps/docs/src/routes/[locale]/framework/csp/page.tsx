@@ -111,8 +111,8 @@ export default function FrameworkCspPage() {
         <p>
           <Rich>
             {text({
-              ja: "`style-src`は無いので、スタイルは制限されません。`vite dev`はどちらのモードでもポリシーをヘッダーで送り、`'unsafe-eval'`を足します。",
-              en: "There is no `style-src`, so styles are not restricted. `vite dev` sends the policy as a header in either mode, with `'unsafe-eval'` added.",
+              ja: "`style-src`は無いので、スタイルは制限されません。`vite dev`はどちらのモードでもポリシーをヘッダーで送り、`'unsafe-eval'`を足します。staticモードでは、インラインのスクリプトをハッシュの代わりにnonceで許し、`'self'`はビルドと同じです。",
+              en: "There is no `style-src`, so styles are not restricted. `vite dev` sends the policy as a header in either mode, with `'unsafe-eval'` added. In static mode it allows inline scripts by nonce instead of by hash, and keeps the build’s `'self'`.",
             })}
           </Rich>
         </p>

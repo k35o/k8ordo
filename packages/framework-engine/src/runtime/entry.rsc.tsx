@@ -884,7 +884,11 @@ const policyHeader = (): string => {
   return serializePolicy(
     withFrameworkStyle(
       withAdded(
-        defaultPolicy({ by: 'nonce', ...signed }),
+        defaultPolicy({
+          by: 'nonce',
+          mode: import.meta.env.K8ORDO_MODE,
+          ...signed,
+        }),
         import.meta.env.K8ORDO_CSP,
       ),
       signed,
