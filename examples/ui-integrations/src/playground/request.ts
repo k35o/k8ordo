@@ -1,3 +1,6 @@
+import { refuseOtherOrigins } from '../refuse-other-origins';
+import type { Headers, Refusal } from '../refuse-other-origins';
+
 export const FORMATS = ['a2ui', 'json-render', 'openui'] as const;
 
 export type Format = (typeof FORMATS)[number];
@@ -38,17 +41,12 @@ const isConversation = (value: unknown): value is Turn[] =>
  * developer's key, and a page on another site could otherwise post to it.
  */
 export const parseGenerateRequest = (
-  headers: { origin?: string | undefined; host?: string | undefined },
+  headers: Headers,
   body: unknown,
-): GenerateRequest | { status: number; message: string } => {
-  if (
-    headers.origin !== undefined &&
-    URL.parse(headers.origin)?.host !== headers.host
-  ) {
-    return {
-      status: 403,
-      message: 'Requests from another origin are refused.',
-    };
+): GenerateRequest | Refusal => {
+  const refusal = refuseOtherOrigins(headers);
+  if (refusal !== null) {
+    return refusal;
   }
   if (typeof body !== 'object' || body === null) {
     return { status: 400, message: 'The body must be a JSON object.' };

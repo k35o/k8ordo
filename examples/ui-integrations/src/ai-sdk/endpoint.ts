@@ -12,23 +12,14 @@ import {
 } from 'ai';
 import type { DataUIPart, TextPart, ToolSet, UIDataTypes, UIMessage } from 'ai';
 
+import { refuseOtherOrigins } from '../refuse-other-origins';
+import type { Headers, Refusal } from '../refuse-other-origins';
+
 export type ChatRequest = {
   messages: UIMessage[];
   /** What the screens in the chat hold now, one text for each. */
   modelContext: string[];
 };
-
-export type Refusal = { status: number; message: string };
-
-type Headers = { origin?: string | undefined; host?: string | undefined };
-
-// チャットの口は手元の鍵で有料の API を呼ぶ。ほかのサイトのページから
-// 投げられた要求で鍵を使わせないよう、同じオリジンからのものだけ通す
-export const refuseOtherOrigins = (headers: Headers): Refusal | null =>
-  headers.origin !== undefined &&
-  URL.parse(headers.origin)?.host !== headers.host
-    ? { status: 403, message: 'Requests from another origin are refused.' }
-    : null;
 
 const isStrings = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === 'string');

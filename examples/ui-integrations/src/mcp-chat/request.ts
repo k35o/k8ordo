@@ -1,8 +1,8 @@
-import { refuseOtherOrigins } from '../ai-sdk/endpoint';
-import type { Refusal } from '../ai-sdk/endpoint';
+import { refuseOtherOrigins } from '../refuse-other-origins';
+import type { Headers, Refusal } from '../refuse-other-origins';
 
 export const parseResourceRequest = (
-  headers: { origin?: string | undefined; host?: string | undefined },
+  headers: Headers,
   body: unknown,
 ): { uri: string } | Refusal => {
   const refusal = refuseOtherOrigins(headers);

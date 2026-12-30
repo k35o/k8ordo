@@ -24,7 +24,7 @@ The scripted demos of each piece of glue are test fixtures: the tests mount them
 ### Prerequisites
 
 - Node.js >=26.15.1
-- pnpm 12.x (`pnpm@12.4.0`)
+- pnpm 12.x (the version in the root `packageManager`)
 
 ### Installation & Setup
 
@@ -91,6 +91,7 @@ examples/ui-integrations/
 ├── src/
 │   ├── app.tsx                    # The page: the playground, the chat, and the MCP Apps chat, in three tabs
 │   ├── read-json.ts               # Reads a JSON request body on the dev server
+│   ├── refuse-other-origins.ts    # Refuses a request another origin sent to the dev server's endpoints
 │   ├── catalog-checks.ts          # Glue: what validation and drawing both check, with no React: null keys dropped, and what a format's state holds for a prop
 │   ├── to-zod.ts                  # Glue: the catalog's declarations as zod, for json-render and OpenUI
 │   ├── catalog-props.ts           # Glue: what a format resolved, parsed into the props a renderer takes, or drawn as nothing
