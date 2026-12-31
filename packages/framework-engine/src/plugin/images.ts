@@ -21,14 +21,24 @@ const QUALITY = 65;
 const EFFORT = 3;
 
 // 作り方を変えた版に上げたとき、前の版が作ったファイルを使い回さない
-const RECIPE = 1;
+const RECIPE = 2;
 
 type Copy = { readonly width: number; readonly file: string };
 
-type Made = {
+type Imported = {
   readonly width: number;
   readonly height: number;
   /** From the narrowest; the last is the image at its own width. */
+  readonly copies: readonly Copy[];
+};
+
+/** What is kept in the directory of a content, whichever files hold it. */
+type Made = {
+  readonly width: number;
+  readonly height: number;
+  /** The image itself is served at its own width; `copies` are the narrower. */
+  readonly servedAsIs: boolean;
+  /** Named within the directory, from the narrowest. */
   readonly copies: readonly Copy[];
 };
 
@@ -103,19 +113,15 @@ const make = async (
         (copy) => copy.width === width || copy.content.length < heaviest * 0.9,
       )
       .map(async (copy): Promise<Copy> => {
-        const target = path.join(dir, `${name}-${String(copy.width)}w.avif`);
-        await replaceFile(target, copy.content);
-        return { width: copy.width, file: target };
+        const made = `${name}-${String(copy.width)}w.avif`;
+        await replaceFile(path.join(dir, made), copy.content);
+        return { width: copy.width, file: made };
       }),
   );
-  return {
-    width,
-    height,
-    copies: servedAsIs ? [...copies, { width, file }] : copies,
-  };
+  return { width, height, servedAsIs, copies };
 };
 
-const imageModuleSource = ({ width, height, copies }: Made): string => {
+const imageModuleSource = ({ width, height, copies }: Imported): string => {
   const own = copies.length - 1;
   return [
     ...copies.map(
@@ -145,9 +151,9 @@ const imageModuleSource = ({ width, height, copies }: Made): string => {
  */
 export const images = (): Plugin => {
   let root = '';
-  const making = new Map<string, Promise<Made>>();
+  const making = new Map<string, Promise<Imported>>();
 
-  const madeOf = async (file: string): Promise<Made> => {
+  const importedOf = async (file: string): Promise<Imported> => {
     const source = await readFile(file);
     const key = createHash('sha256')
       .update(JSON.stringify([RECIPE, WIDTHS, QUALITY, EFFORT]))
@@ -159,30 +165,23 @@ export const images = (): Plugin => {
     const listed = path.join(dir, `${path.parse(file).name}.json`);
     // 同じ画像は、rsc・ssr・client の 3 つの環境から続けて求められる
     return making.getOrInsertComputed(`${file}\0${key}`, async () => {
+      let made: Made;
       if (existsSync(listed)) {
-        const { copies, ...size } = JSON.parse(
-          await readFile(listed, 'utf8'),
-        ) as Made;
-        return {
-          ...size,
-          copies: copies.map((copy) => ({
-            width: copy.width,
-            file: path.resolve(root, copy.file),
-          })),
-        };
+        made = JSON.parse(await readFile(listed, 'utf8')) as Made;
+      } else {
+        made = await make(file, source, dir, asked);
+        await replaceFile(listed, JSON.stringify(made));
       }
-      const made = await make(file, source, dir, asked);
-      await replaceFile(
-        listed,
-        JSON.stringify({
-          ...made,
-          copies: made.copies.map((copy) => ({
-            width: copy.width,
-            file: path.relative(root, copy.file),
-          })),
-        }),
-      );
-      return made;
+      const { width, height, servedAsIs } = made;
+      const copies = made.copies.map((copy) => ({
+        width: copy.width,
+        file: path.join(dir, copy.file),
+      }));
+      return {
+        width,
+        height,
+        copies: servedAsIs ? [...copies, { width, file }] : copies,
+      };
     });
   };
 
@@ -198,7 +197,7 @@ export const images = (): Plugin => {
       const [file = '', query = ''] = id.split('?');
       if (!new URLSearchParams(query).has('img')) return null;
       if (!path.isAbsolute(file) || !existsSync(file)) return null;
-      return imageModuleSource(await madeOf(file));
+      return imageModuleSource(await importedOf(file));
     },
   };
 };

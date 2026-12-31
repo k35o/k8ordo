@@ -162,7 +162,9 @@ application's own component decides `sizes`, `loading` and what is
 around it. The files are made in Node as the module is loaded, never per
 request, so both modes and every host serve them as assets. The three
 environments load the same module, so one image is made once per plugin
-(`making`), and once per content under `.k8ordo/images/`. An AVIF is
+(`making`), and once per content under `.k8ordo/images/`. The list kept
+there names no file outside it: the same content can move, or be in two
+places, and each import is served from its own. An AVIF is
 served as it is, so it is encoded at the narrower widths alone. Its type
 is `images.gen.d.ts`, the one generated `.d.ts`: a wildcard module is
 declared only from a script.
