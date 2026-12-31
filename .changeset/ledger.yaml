@@ -354,6 +354,10 @@
   intents:
     - framework-faster-fonts-images
     - framework-static-dev-csp
+"@k8ordo/framework@7.0.0":
+  dir: packages/framework
+  intents:
+    - framework-moved-image
 "@k8ordo/i18n@1.0.0":
   dir: packages/i18n
   intents:
