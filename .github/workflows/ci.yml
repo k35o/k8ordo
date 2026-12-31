@@ -190,7 +190,7 @@ jobs:
     timeout-minutes: 10
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-resolute
-      options: --user 1001 --ipc=host
+      options: --user 1001 --ipc=host --tmpfs /tmp:exec
       env:
         NODE_OPTIONS: --dns-result-order=ipv4first
     strategy:
@@ -221,7 +221,7 @@ jobs:
     timeout-minutes: 10
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-resolute
-      options: --user 1001 --ipc=host
+      options: --user 1001 --ipc=host --tmpfs /tmp:exec
       env:
         NODE_OPTIONS: --dns-result-order=ipv4first
     strategy:
