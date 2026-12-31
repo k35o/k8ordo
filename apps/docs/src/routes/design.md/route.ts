@@ -139,7 +139,7 @@ const build = (): string => {
 
 - パッケージ: \`@k8ordo/ui\`（npm, public）
 - スタック: React + CSS Modules（better-css-modules で検査）+ OKLCH カラー
-- トークン定義の実体: \`packages/ui/src/styles/tokens.css\`（\`:root\` の CSS カスタムプロパティ）。データとしては \`@k8ordo/ui/tokens\`（DTCG の resolver 文書）
+- トークン定義の実体: \`packages/ui/src/styles/tokens.css\`（\`:root\` の CSS カスタムプロパティ）。データとしては \`@k8ordo/ui/tokens\`（名前ごとに値と、ダークなどのモードの値）
 
 > 生の値やパレット（\`--teal-500\` 等）は使わず、常にセマンティックトークン（\`--color-primary-bg\` 等）を使います。トークンはダークモードで自動的に再マッピングされます。`,
 

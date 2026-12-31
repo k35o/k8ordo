@@ -1,17 +1,18 @@
 /**
  * Docs-only design-token view.
  *
- * Everything derivable comes from `@k8ordo/ui/tokens`, the DTCG resolver
- * document better-css-modules writes from the design system's CSS:
+ * Everything derivable comes from `@k8ordo/ui/tokens`, which gives each token
+ * of the design system's CSS by name, with its value as CSS:
  *   - palette families / shades / hue ← the internal `<hue>-<shade>` tokens
- *   - semantic → palette mappings     ← the aliases at `:root` and in its
- *                                       dark side (`:root color-scheme: dark`)
+ *   - semantic → palette mappings     ← the aliases (`var(--…)`) of `value`
+ *                                       and `dark`
  *   - typography / scales / z-index   ← the tokens of each category
  *
  * Only genuinely authored knowledge is hand-written here: the palette
  * descriptions (design rationale, not in CSS).
  */
 import { tokens } from '@k8ordo/ui/tokens';
+import type { Token } from '@k8ordo/ui/tokens';
 
 export type Shade = number;
 
@@ -28,105 +29,22 @@ export type TextSize = { name: string; fontSize: string; lineHeight: number };
 export type NamedScale = { name: string; value: string };
 export type Breakpoint = { name: string; rem: string; px: string };
 
-type Token = { $type?: string; $value: unknown };
-type Tokens = Record<string, Token>;
-type Color = {
-  colorSpace: string;
-  components: Array<number | 'none'>;
-  alpha?: number;
-};
-type Dimension = { value: number; unit: string };
-type Shadow = {
-  color: Color | string;
-  offsetX: Dimension;
-  offsetY: Dimension;
-  blur: Dimension;
-  spread: Dimension;
-  inset?: true;
-};
+const TOKENS = new Map<string, Token>(Object.entries(tokens));
 
-// 型は文書そのもののリテラルなので、名前で引けるよう広い形に読み替える
-const [root, ...modes] = (
-  tokens as unknown as {
-    resolutionOrder: [
-      { sources: [Tokens] },
-      ...Array<{ name: string; contexts: { on: [Tokens] } }>,
-    ];
-  }
-).resolutionOrder;
-const ROOT = root.sources[0];
-const DARK_MODE = ':root color-scheme: dark';
-const darkMode = modes.find(({ name }) => name === DARK_MODE);
-if (darkMode === undefined) {
-  throw new Error(`design-tokens: @k8ordo/ui/tokens has no ${DARK_MODE}`);
-}
-const DARK = darkMode.contexts.on[0];
-
-const tokenOf = (name: string): Token => {
-  if (!Object.hasOwn(ROOT, name)) {
-    throw new Error(`design-tokens: --${name} is not a token of @k8ordo/ui`);
-  }
-  return ROOT[name];
-};
-
-const aliasOf = (value: unknown): string | undefined =>
-  typeof value === 'string' ? /^\{(.+)\}$/u.exec(value)?.[1] : undefined;
-
-const dimension = ({ value, unit }: Dimension): string =>
-  value === 0 ? '0' : `${String(value)}${unit}`;
-
-const color = (value: Color | string): string => {
-  const alias = typeof value === 'string' ? aliasOf(value) : undefined;
-  if (alias !== undefined) return `var(--${alias})`;
-  if (typeof value === 'string') return value;
-  const alpha = value.alpha === undefined ? '' : ` / ${String(value.alpha)}`;
-  const channels =
-    value.colorSpace === 'srgb'
-      ? value.components.map((channel) =>
-          channel === 'none' ? channel : String(Math.round(channel * 255)),
-        )
-      : value.components.map(String);
-  const fn = value.colorSpace === 'srgb' ? 'rgb' : value.colorSpace;
-  return `${fn}(${channels.join(' ')}${alpha})`;
-};
-
-const shadow = ({ color: c, offsetX, offsetY, blur, spread, inset }: Shadow) =>
-  [
-    inset ? 'inset' : '',
-    dimension(offsetX),
-    dimension(offsetY),
-    dimension(blur),
-    dimension(spread),
-    color(c),
-  ]
-    .filter(Boolean)
-    .join(' ');
+const aliasOf = (value: string): string | undefined =>
+  /^var\(--([\w-]+)\)$/u.exec(value)?.[1];
 
 /** The token's value as CSS, aliases followed to the token they name. */
 const cssValue = (name: string): string => {
-  const { $type, $value } = tokenOf(name);
-  const alias = aliasOf($value);
-  if (alias !== undefined) return cssValue(alias);
-  switch ($type) {
-    case 'color':
-      return color($value as Color);
-    case 'dimension':
-    case 'duration':
-      return dimension($value as Dimension);
-    case 'shadow':
-      return (Array.isArray($value) ? $value : [$value])
-        .map((part) => shadow(part as Shadow))
-        .join(', ');
-    case 'cubicBezier':
-      return `cubic-bezier(${($value as number[]).join(', ')})`;
-    case 'fontFamily':
-      return (Array.isArray($value) ? $value : [$value]).join(', ');
-    default:
-      return String($value);
+  const token = TOKENS.get(name);
+  if (token === undefined) {
+    throw new Error(`design-tokens: --${name} is not a token of @k8ordo/ui`);
   }
+  const alias = aliasOf(token.value);
+  return alias === undefined ? token.value : cssValue(alias);
 };
 
-/** `calc(a / b)` の行の高さは、DTCG に形が無いので CSS の文字列のまま来る。 */
+/** 行の高さは、比のまま（`1.5`）か `calc(a / b)` で書かれている。 */
 const ratio = (value: string): number => {
   const match = /^calc\(\s*([\d.]+)\s*\/\s*([\d.]+)\s*\)$/u.exec(value);
   const number =
@@ -138,19 +56,15 @@ const ratio = (value: string): number => {
 };
 
 // 接頭辞の付いたトークンを、宣言の順に { 接頭辞を除いた名前, CSS の値 } で並べる
-const scale = (
-  prefix: string,
-  keep: (token: Token, name: string) => boolean = () => true,
-): NamedScale[] =>
-  Object.entries(ROOT)
-    .filter(
-      ([name, token]) =>
-        name.startsWith(prefix) && keep(token, name.slice(prefix.length)),
-    )
-    .map(([name]) => ({
+const scale = (prefix: string): NamedScale[] =>
+  [...TOKENS.keys()]
+    .filter((name) => name.startsWith(prefix))
+    .map((name) => ({
       name: name.slice(prefix.length),
       value: cssValue(name),
     }));
+
+const isRem = ({ value }: NamedScale): boolean => value.endsWith('rem');
 
 /** Design rationale that does not exist in CSS; keyed by palette prefix. */
 const PALETTE_DESCRIPTIONS: Record<string, string> = {
@@ -165,18 +79,18 @@ const capitalize = (s: string): string =>
 // パレットは分類の無い `<hue>-<shade>` の色のトークン。宣言の順に並べ、色相は
 // 最初の段の oklch から読む
 const PALETTE_SHADE_RE = /^([a-z]+)-(\d+)$/u;
+const OKLCH_HUE_RE = /^oklch\(\S+ \S+ ([\d.]+)\)$/u;
 const shadeSet = new Set<number>();
 const prefixOrder: string[] = [];
 const hueByPrefix = new Map<string, number>();
-for (const [name, token] of Object.entries(ROOT)) {
+for (const [name, { value }] of TOKENS) {
   const match = PALETTE_SHADE_RE.exec(name);
-  if (match === null || token.$type !== 'color') continue;
+  if (match === null) continue;
   const [, prefix, shade] = match;
   shadeSet.add(Number(shade));
   if (!prefixOrder.includes(prefix)) {
     prefixOrder.push(prefix);
-    const { components } = token.$value as Color;
-    hueByPrefix.set(prefix, Number(components[2]));
+    hueByPrefix.set(prefix, Number(OKLCH_HUE_RE.exec(value)?.[1]));
   }
 }
 
@@ -198,12 +112,13 @@ export const PALETTE: readonly PaletteFamily[] = PALETTE_PREFIXES.map(
 
 // `{ name, light, dark }`。light と dark は、そのモードでトークンが指すパレットの段
 const semanticTokens = (prefix: string): readonly SemanticToken[] =>
-  Object.entries(ROOT)
+  [...TOKENS]
     .filter(([name]) => name.startsWith(prefix))
-    .map(([name, token]) => {
-      const light = aliasOf(token.$value) ?? cssValue(name);
-      return { name, light, dark: aliasOf(DARK[name]?.$value) ?? light };
-    });
+    .map(([name, { value, dark = value }]) => ({
+      name,
+      light: aliasOf(value) ?? value,
+      dark: aliasOf(dark) ?? dark,
+    }));
 
 export const FG_TOKENS = semanticTokens('color-fg-');
 export const BG_TOKENS = semanticTokens('color-bg-');
@@ -214,29 +129,23 @@ export const GROUP_TOKENS = semanticTokens('color-group-');
 
 // rem の文字の大きさごとに、対になる行の高さを持つ。em の大きさ（地の文の中の
 // コードなど）はまわりの字に比例するので、段として並べない
-export const TEXT_SIZES: readonly TextSize[] = scale(
-  'font-size-',
-  (token) => token.$type === 'dimension',
-).map(({ name, value }) => ({
-  name,
-  fontSize: value,
-  lineHeight: ratio(cssValue(`line-height-${name}`)),
-}));
+export const TEXT_SIZES: readonly TextSize[] = scale('font-size-')
+  .filter(isRem)
+  .map(({ name, value }) => ({
+    name,
+    fontSize: value,
+    lineHeight: ratio(cssValue(`line-height-${name}`)),
+  }));
 
 export const FONT_WEIGHTS: readonly NamedScale[] = scale('font-weight-');
 export const LETTER_SPACINGS: readonly NamedScale[] = scale('letter-spacing-');
 // 文字の大きさと対の行の高さを除いた、文章の組みで選ぶ行の高さ
-export const LINE_HEIGHTS: readonly NamedScale[] = scale(
-  'line-height-',
-  (_, name) => !Object.hasOwn(ROOT, `font-size-${name}`),
+export const LINE_HEIGHTS: readonly NamedScale[] = scale('line-height-').filter(
+  ({ name }) => !TOKENS.has(`font-size-${name}`),
 );
-export const RADII: readonly NamedScale[] = scale(
-  'radius-',
-  (token) => token.$type === 'dimension',
-);
-export const SHADOWS: readonly NamedScale[] = scale(
-  'shadow-',
-  (_, name) => !name.startsWith('inset-') && !name.startsWith('ring-'),
+export const RADII: readonly NamedScale[] = scale('radius-').filter(isRem);
+export const SHADOWS: readonly NamedScale[] = scale('shadow-').filter(
+  ({ name }) => !name.startsWith('inset-') && !name.startsWith('ring-'),
 );
 export const INSET_SHADOWS: readonly NamedScale[] = scale('shadow-inset-');
 export const SPACING: string = cssValue('spacing');

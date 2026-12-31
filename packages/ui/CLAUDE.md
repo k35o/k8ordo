@@ -27,7 +27,7 @@ pnpm test --project=no-js                    # Server-rendered markup left unhyd
 pnpm test --project=catalog                  # The generative-UI catalog's renderers and value checks (Playwright, locale en-US)
 pnpm test --project=hooks src/internal/popover-focus.test.tsx # Single test file (needs its project)
 TEST_BROWSER=webkit pnpm test --project=hooks # One engine only (chromium / firefox / webkit)
-pnpm build                                   # vp pack + the DTCG tokens
+pnpm build                                   # vp pack + the tokens as data
 pnpm typecheck                               # Type check (no emit)
 pnpm check                                   # Oxlint/Oxfmt lint/format/type check + better-css-modules check
 pnpm check:write                             # Oxlint/Oxfmt lint/format auto-fix
@@ -582,7 +582,7 @@ The stylesheet follows `prefers-contrast: more` and `forced-colors: active`; `@k
 
 ### The Tailwind bridge
 
-`src/styles/tailwind.css` (published as `./tailwind.css`) is for consumers using Tailwind CSS 4, who import it after their own `@import 'tailwindcss'`: it imports `index.css`, maps Tailwind's theme namespaces onto the tokens with `@theme inline reference` (so `bg-bg-base` reads `var(--color-bg-base)` and the theme declares no variables of its own), and keeps the `dark:` / `light:` / `vertical:` variants (`dark:` where the nearest pin is dark, or where nothing pins one and the OS is dark; a selector cannot name the nearest pin, so the variants read `<html>` and one island inside it, and `examples/ui-integrations/src/tailwind-variants.browser.test.tsx` checks every pairing under both OS settings and in print) and the `grid-cols-auto-fill-*`, `writing-*`, `z-overlay|modal|toast` utilities. It never imports `tailwindcss`, and the package does not depend on it, not even as a dev dependency: the bridge is compiled and checked where Tailwind is, by `examples/ui-integrations/src/tailwind.test.ts`, against the built `dist/` and the DTCG `./tokens`. Add a token to `tokens.css`, and a color token also needs its line in the bridge (that test fails until it has one).
+`src/styles/tailwind.css` (published as `./tailwind.css`) is for consumers using Tailwind CSS 4, who import it after their own `@import 'tailwindcss'`: it imports `index.css`, maps Tailwind's theme namespaces onto the tokens with `@theme inline reference` (so `bg-bg-base` reads `var(--color-bg-base)` and the theme declares no variables of its own), and keeps the `dark:` / `light:` / `vertical:` variants (`dark:` where the nearest pin is dark, or where nothing pins one and the OS is dark; a selector cannot name the nearest pin, so the variants read `<html>` and one island inside it, and `examples/ui-integrations/src/tailwind-variants.browser.test.tsx` checks every pairing under both OS settings and in print) and the `grid-cols-auto-fill-*`, `writing-*`, `z-overlay|modal|toast` utilities. It never imports `tailwindcss`, and the package does not depend on it, not even as a dev dependency: the bridge is compiled and checked where Tailwind is, by `examples/ui-integrations/src/tailwind.test.ts`, against the built `dist/` and `./tokens`. Add a token to `tokens.css`, and a color token also needs its line in the bridge (that test fails until it has one).
 
 ## Testing
 
@@ -608,11 +608,11 @@ The stylesheet follows `prefers-contrast: more` and `forced-colors: active`; `@k
 ## Build Pipeline
 
 1. `vp pack` — tsdown emits every `src/**/*.{ts,tsx}` except stories and tests file by file (`unbundle`) → ESM with `.d.mts` type declarations, keeping the directory layout under `dist/`; in-source tests are dropped by defining `import.meta.vitest` as `undefined`. Each `*.module.css` becomes `*.module.css.mjs` plus a compiled `.css` it imports (`pack.css.inject`), wrapped in `@layer components` by the plugin in `vite.config.ts`; class names are hashed from the path under this directory (`css.lightningcss.projectRoot`). `src/styles/index.css` is an entry too and becomes `dist/styles/index.css` (`./styles.css`) with its `@import`s inlined, and so is `src/styles/tokens.css`, one of those imports, which becomes `dist/styles/tokens.css` (`./tokens.css`); `src/styles/tailwind.css` is copied as is.
-2. `node scripts/build-tokens.ts` — writes `dist/styles/tokens.mjs` / `.d.mts` (`./tokens`) from the document `better-css-modules tokens` prints.
+2. `node scripts/build-tokens.ts` — writes `dist/styles/tokens.mjs` / `.d.mts` (`./tokens`) from `src/styles/tokens.css`: each token by name, with its value and the value it takes in the dark, under `prefers-contrast: more`, and in both. A token declared anywhere but `:root` and `@media (prefers-contrast: more) :root` fails the build, since that shape has no place for it.
 
 `./tokens.css` is for a page that reads the variables and nothing else: the tokens outside any layer, and the `color-scheme` rules. Those rules live in `tokens.css` rather than in `base.css` for its sake — the colors are `light-dark()`, so without them such a page would follow neither the OS nor `data-color-scheme` — and they stay in `@layer base`, so a page that is light only overrides them with an unlayered `:root { color-scheme: light; }`. `--writing` is not a token and stays in `base.css`. `dist.test.ts` holds the file to the tokens `styles.css` declares outside a layer (all but `--writing`), those rules and nothing else, with every `light-dark()` left as written.
 
-`src/styles/dist.test.ts` holds the output to the contract: every component CSS file is in `@layer components` after the full layer statement, every `.module.css.mjs` imports its CSS, `styles.css` puts nothing but tokens outside a layer, and `tokens.mjs` is the DTCG document. It reads `dist/`, so build first.
+`src/styles/dist.test.ts` holds the output to the contract: every component CSS file is in `@layer components` after the full layer statement, every `.module.css.mjs` imports its CSS, `styles.css` puts nothing but tokens outside a layer, and `tokens.mjs` has every token of `tokens.css` with its modes. It reads `dist/`, so build first.
 
 The CSS is compiled for the browsers `src/styles/css-target.ts` exports (`./css-target`: `newlyAvailableTargets` from `@k8ordo/contracts`, the ones `@k8ordo/framework` aims an application at) — by `vp pack`, and by Vite under Storybook and the tests, through both `build.cssTarget` and `css.lightningcss.targets` — so Lightning CSS rewrites none of `light-dark()`, `:dir()` and nesting. An application without the framework passes the same values to its own Vite config (`docs/GUIDE.md`), and `src/styles/css-target.test.ts` builds `dist/`'s CSS with them under `transformer: 'lightningcss'` and reads `light-dark()`, `:dir()` and the `&` inside `@scope` back as written.
 
@@ -632,7 +632,7 @@ The authoritative list is the `exports` map in `package.json`.
 @k8ordo/ui/code-block          CodeBlock (Server Component; shiki is an optional peer, server-only a dependency)
 @k8ordo/ui/catalog             the generative-UI catalog, for no format in particular (server-safe)
 @k8ordo/ui/catalog/render      how each catalog component is drawn ('use client')
-@k8ordo/ui/tokens              design tokens as a DTCG resolver document
+@k8ordo/ui/tokens              design tokens as data: the CSS value of each, and of its modes
 @k8ordo/ui/styles.css          layer order, tokens, reset and base (each component imports its own CSS)
 @k8ordo/ui/tokens.css          the tokens and the color-scheme rules of styles.css alone (no reset, no base)
 @k8ordo/ui/tailwind.css        Tailwind CSS 4 bridge, imported after tailwindcss (styles.css + utilities for the tokens)
