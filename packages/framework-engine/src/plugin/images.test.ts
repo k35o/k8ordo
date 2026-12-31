@@ -1,4 +1,11 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 
 import sharp from 'sharp';
@@ -94,16 +101,19 @@ describe('images() by itself', () => {
     }
   });
 
-  const importing = async (
-    name: string,
-    content: Buffer | string,
-  ): Promise<ImportedImage> => {
+  const application = async (): Promise<string> => {
     const root = await mkdtemp(
       path.join(import.meta.dirname, '../../node_modules/.images-'),
     );
     roots.push(root);
     await mkdir(path.join(root, 'src'));
-    await writeFile(path.join(root, 'src', name), content);
+    return root;
+  };
+
+  const importedFrom = async (
+    root: string,
+    file: string,
+  ): Promise<ImportedImage> => {
     const server = await createServer({
       root,
       configFile: false,
@@ -113,12 +123,21 @@ describe('images() by itself', () => {
     });
     try {
       const { default: image } = (await server.ssrLoadModule(
-        `/src/${name}?img`,
+        `/${file}?img`,
       )) as { default: ImportedImage };
       return image;
     } finally {
       await server.close();
     }
+  };
+
+  const importing = async (
+    name: string,
+    content: Buffer | string,
+  ): Promise<ImportedImage> => {
+    const root = await application();
+    await writeFile(path.join(root, 'src', name), content);
+    return importedFrom(root, `src/${name}`);
   };
 
   // 縮めるほど軽くなるよう、一様でない絵にする
@@ -155,6 +174,39 @@ describe('images() by itself', () => {
       width: 64,
       height: 32,
     });
+  });
+
+  it('serves an AVIF from where it is now, after it is moved', async () => {
+    const root = await application();
+    await writeFile(
+      path.join(root, 'src/photo.avif'),
+      await drawn(700, 70).avif({ quality: 90 }).toBuffer(),
+    );
+    await importedFrom(root, 'src/photo.avif');
+
+    await mkdir(path.join(root, 'src/moved'));
+    await rename(
+      path.join(root, 'src/photo.avif'),
+      path.join(root, 'src/moved/photo.avif'),
+    );
+    const image = await importedFrom(root, 'src/moved/photo.avif');
+    expect(image.src).toBe('/src/moved/photo.avif?no-inline');
+    expect(image.srcSet).toMatch(
+      /photo-640w\.avif\?no-inline 640w, \/src\/moved\/photo\.avif\?no-inline 700w$/u,
+    );
+  }, 30_000);
+
+  it('serves each of two AVIFs with the same content from its own place', async () => {
+    const root = await application();
+    const content = await drawn(64, 32).avif().toBuffer();
+    await mkdir(path.join(root, 'src/other'));
+    await writeFile(path.join(root, 'src/photo.avif'), content);
+    await writeFile(path.join(root, 'src/other/photo.avif'), content);
+
+    const one = await importedFrom(root, 'src/photo.avif');
+    const other = await importedFrom(root, 'src/other/photo.avif');
+    expect(one.src).toBe('/src/photo.avif?no-inline');
+    expect(other.src).toBe('/src/other/photo.avif?no-inline');
   });
 
   it('gives a small image no srcset', async () => {
