@@ -323,7 +323,7 @@ importers:
     devDependencies:
       '@k8o/oxc-config':
         specifier: 1.1.1
-        version: 1.1.1(oxlint-tailwindcss@1.17.4)(vite-plus@1.11.1(@arethetypeswrong/core@0.18.5)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2))
+        version: 1.1.1(oxlint-tailwindcss@1.18.0)(vite-plus@1.11.1(@arethetypeswrong/core@0.18.5)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2))
       '@k8ordo/lint':
         specifier: workspace:*
         version: link:packages/lint
@@ -334,8 +334,8 @@ importers:
         specifier: 'catalog:'
         version: 1.3.0(@types/node@26.6.12)
       oxlint-tailwindcss:
-        specifier: 1.17.4
-        version: 1.17.4
+        specifier: 1.18.0
+        version: 1.18.0
       playwright:
         specifier: 'catalog:'
         version: 1.66.1
@@ -4768,8 +4768,8 @@ packages:
       vite-plus:
         optional: true
 
-  oxlint-tailwindcss@1.17.4:
-    resolution: {integrity: sha512-yicwJObqyNH9LwX2v91yg82gbhHC9VbZHlxBZ8nTaGz1ZqcmtPMfJqoxvAJ109YZcvPJN7ae1uXuhySK2BMyuQ==}
+  oxlint-tailwindcss@1.18.0:
+    resolution: {integrity: sha512-LfTCLaSQAs2YB2NYikv+X15JNLy6+ZlouLKy4PfDaMXdni2zcDQI5MIfXPJXHL92JXQJOWkg5kjvLwdKqkICgA==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
   oxlint@1.98.0:
@@ -5989,11 +5989,11 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@k8o/oxc-config@1.1.1(oxlint-tailwindcss@1.17.4)(vite-plus@1.11.1(@arethetypeswrong/core@0.18.5)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2))':
+  '@k8o/oxc-config@1.1.1(oxlint-tailwindcss@1.18.0)(vite-plus@1.11.1(@arethetypeswrong/core@0.18.5)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2))':
     dependencies:
       vite-plus: 1.11.1(@arethetypeswrong/core@0.18.5)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2)
     optionalDependencies:
-      oxlint-tailwindcss: 1.17.4
+      oxlint-tailwindcss: 1.18.0
 
   '@lit-labs/ssr-dom-shim@1.6.0': {}
 
@@ -8359,7 +8359,7 @@ snapshots:
       '@oxfmt/binding-win32-x64-msvc': 0.83.0
       vite-plus: 1.11.1(@arethetypeswrong/core@0.18.5)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2)
 
-  oxlint-tailwindcss@1.17.4:
+  oxlint-tailwindcss@1.18.0:
     dependencies:
       '@tailwindcss/node': 4.3.5
       tailwindcss: 4.3.5
