@@ -79,13 +79,13 @@ const LAYERS: ReadonlyArray<{
     names: ['@k8ordo/field'],
   },
   {
-    id: 'lint',
+    id: 'checks',
     title: () =>
       text({
-        ja: 'lintのルール',
-        en: 'Lint rules',
+        ja: 'ソースコードの検査',
+        en: 'Checking the source',
       }),
-    names: ['@k8ordo/lint'],
+    names: ['@k8ordo/lint', '@k8ordo/css-modules'],
   },
 ];
 

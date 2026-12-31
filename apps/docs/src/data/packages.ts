@@ -615,6 +615,65 @@ export const PACKAGES: PackageEntry[] = [
       topic: '/:locale/lint/reference/:topic',
     },
   },
+  {
+    name: '@k8ordo/css-modules',
+    label: 'CSS Modules',
+    path: '/:locale/css-modules',
+    description: () =>
+      text({
+        ja: 'CSS Modulesのクラス名に型を付け、使っていないクラスやトークンに無い値を見つけます。',
+        en: 'Types for the classes of CSS Modules, and a check for unused classes and values outside the tokens.',
+      }),
+    groups: [
+      {
+        label: gettingStarted,
+        sections: [
+          { path: '/:locale/css-modules/get-started', label: getStarted },
+        ],
+      },
+      {
+        label: learn,
+        sections: [
+          {
+            path: '/:locale/css-modules/tokens',
+            label: () => text({ ja: 'デザイントークン', en: 'Design tokens' }),
+          },
+          {
+            path: '/:locale/css-modules/usage',
+            label: () =>
+              text({ ja: '使っていないクラス', en: 'Unused classes' }),
+          },
+          {
+            path: '/:locale/css-modules/outside',
+            label: () =>
+              text({
+                ja: '外に当たるスタイル',
+                en: 'Styles that reach outside',
+              }),
+          },
+          {
+            path: '/:locale/css-modules/baseline',
+            label: () =>
+              text({ ja: 'Baselineの外のCSS', en: 'CSS outside Baseline' }),
+          },
+          {
+            path: '/:locale/css-modules/disable',
+            label: () =>
+              text({ ja: 'ルールを無効にする', en: 'Disabling a rule' }),
+          },
+          {
+            path: '/:locale/css-modules/tools',
+            label: () =>
+              text({ ja: 'ほかのツールとCI', en: 'Other tools and CI' }),
+          },
+        ],
+      },
+    ],
+    reference: {
+      path: '/:locale/css-modules/reference',
+      topic: '/:locale/css-modules/reference/:topic',
+    },
+  },
 ];
 
 /** A package's pages in reading order, across its groups. */

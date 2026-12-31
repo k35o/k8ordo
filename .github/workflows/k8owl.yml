@@ -24,6 +24,7 @@ jobs:
         form、state、router、i18n（ロケール軸）、color-scheme（配色の好み、state の上）、
         effects（React の外との同期、アプリに useEffect を書かせない）、
         lint（型では止められない書き方を止める oxlint ルール）、
+        css-modules（CSS Modules の型と、トークン・Baseline・未使用クラスの検査）、
         field（値の宣言の語彙。宣言を受け取るパッケージはすべて peer に要る）、
         contracts（組み合わせたときだけの約束を 1 回だけ書く非公開のパッケージ。各パッケージに同梱）、
         framework（RSC フレームワーク。static / server の 2 モード。framework-engine は

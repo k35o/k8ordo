@@ -130,8 +130,8 @@ export default function LintBaselinePage() {
         <p>
           <Rich>
             {text({
-              ja: '`element.moveBefore()`のようなインスタンスのメンバー、文字列で書いたHTML、`.html`ファイル、CSSは確かめられません。JSのプラグインには型が渡らず、oxlintはHTMLファイルとCSSを読まないためです。',
-              en: 'A member of an instance such as `element.moveBefore()`, HTML written as a string, `.html` files and CSS go unchecked: a JS plugin gets no types, and oxlint reads neither HTML files nor CSS.',
+              ja: '`element.moveBefore()`のようなインスタンスのメンバー、文字列で書いたHTML、`.html`ファイル、CSSは確かめられません。JSのプラグインには型が渡らず、oxlintはHTMLファイルとCSSを読まないためです。CSSは`@k8ordo/css-modules`が確かめます。',
+              en: 'A member of an instance such as `element.moveBefore()`, HTML written as a string, `.html` files and CSS go unchecked: a JS plugin gets no types, and oxlint reads neither HTML files nor CSS. `@k8ordo/css-modules` checks the CSS.',
             })}
           </Rich>
         </p>

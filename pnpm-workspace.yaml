@@ -126,6 +126,7 @@ verifyDepsBeforeRun: install
 versioning:
   fixed:
     - - '@k8ordo/color-scheme'
+      - '@k8ordo/css-modules'
       - '@k8ordo/effects'
       - '@k8ordo/field'
       - '@k8ordo/form'

@@ -39,6 +39,7 @@ Every package here commits to the same four things:
 | [`@k8ordo/effects`](packages/effects)           | Synchronization with the systems outside React — the browser's state, window and document events, other tabs, the clock, polling, browser-only reads — so components write no `useEffect` |
 | [`@k8ordo/field`](packages/field)               | The vocabulary a value is declared in — its kind, its constraints, its default, and the words a form shows — required by every package that takes a declaration                           |
 | [`@k8ordo/lint`](packages/lint)                 | Oxlint rules for what an application writes with the family and no type can refuse, such as a path written as a string instead of `href()`, in presets named after the package            |
+| [`@k8ordo/css-modules`](packages/css-modules)   | Types for CSS Modules, and a check that holds the CSS of an application to its design tokens, to Baseline and to the classes it uses, with no configuration                               |
 
 `@k8ordo/ui`, `@k8ordo/form`, `@k8ordo/state`, `@k8ordo/i18n`,
 `@k8ordo/color-scheme`, and `@k8ordo/effects` are concern packages: each works
@@ -48,7 +49,8 @@ application, with or without the framework. `@k8ordo/i18n` is added, never assum
 wording the packages show is Japanese, and with it that wording follows the
 current locale. Below both layers sits `@k8ordo/field`, the vocabulary every package
 that takes a declaration requires as a peer, so an application imports `field`
-from it alone. Beside them, `@k8ordo/lint` holds the rules no type can hold.
+from it alone. Beside them, `@k8ordo/lint` holds the rules no type can hold, and
+`@k8ordo/css-modules` does the same for CSS.
 
 `@k8ordo/*` holds **primary libraries only** — the ones an application imports
 and builds on. Tools that plug into someone else's ecosystem (a lint config for
@@ -97,6 +99,7 @@ packages/
   effects/               # @k8ordo/effects
   field/                 # @k8ordo/field
   lint/                  # @k8ordo/lint
+  css-modules/           # @k8ordo/css-modules
   contracts/             # private: what members agree on when combined, bundled into each
 examples/
   ui-integrations/       # @k8ordo/ui × A2UI, json-render, OpenUI, and the AI SDK (Vite)
