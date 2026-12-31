@@ -1,0 +1,16 @@
+# @k8ordo/css-modules
+
+> Types for CSS Modules and a check over the stylesheets of an application, with no configuration file. TypeScript reads each `.module.css` as an object of its classes, and `css-modules check` reports unused classes, selectors and at-rules that reach outside the module, values that bypass the design tokens, and CSS that is not Baseline newly available.
+
+When installed via npm, these docs live under `node_modules/@k8ordo/css-modules/docs/`.
+
+Start with the [guide](GUIDE.md), then open the reference for the rule a diagnostic names.
+
+## Docs
+
+- [Guide](GUIDE.md): what the package owns, install, a quick start and the rules
+- [Types](references/types.md): the `contentMappers` entry, the keys of a module, the flags other tools need
+- [css-modules check](references/check.md): the paths, the projects, the output, the exit codes and the errors
+- [Tokens](references/tokens.md): where the tokens come from, `tokens/*`, the categories, breakpoints
+- [Rules](references/rules.md): `usage/*`, `pure/*`, `baseline`, `syntax`, `invalid-composes`
+- [Disable comments](references/disable-comments.md): `css-modules-disable-next-line`, `css-modules-disable`, `invalid-disable`
