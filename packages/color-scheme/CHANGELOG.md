@@ -1,5 +1,13 @@
 # @k8ordo/color-scheme
 
+## 7.0.0
+
+### Patch Changes
+
+- Updated dependencies:
+  - @k8ordo/field@7.0.0
+  - @k8ordo/state@7.0.0
+
 ## 6.2.2
 
 ## 6.2.1

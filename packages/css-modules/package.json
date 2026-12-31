@@ -1,6 +1,6 @@
 {
   "name": "@k8ordo/css-modules",
-  "version": "6.2.2",
+  "version": "7.0.0",
   "description": "Types for CSS Modules, and a check that holds them to the design tokens and Baseline, with no configuration.",
   "keywords": [
     "baseline",

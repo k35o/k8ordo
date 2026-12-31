@@ -45,6 +45,10 @@
     - color-scheme-use-color-scheme-tuple
     - docs-rebuild
     - field-public
+"@k8ordo/css-modules@7.0.0":
+  dir: packages/css-modules
+  intents:
+    - css-modules-package
 "@k8ordo/effects@5.0.0":
   dir: packages/effects
   intents:
@@ -350,6 +354,10 @@
   intents:
     - framework-faster-fonts-images
     - framework-static-dev-csp
+"@k8ordo/framework@7.0.0":
+  dir: packages/framework
+  intents:
+    - framework-moved-image
 "@k8ordo/i18n@1.0.0":
   dir: packages/i18n
   intents:
@@ -923,6 +931,10 @@
     - ui-command-palette-parent-close
     - ui-form-reset
     - ui-side-nav-rtl-chevron
+"@k8ordo/ui@7.0.0":
+  dir: packages/ui
+  intents:
+    - ui-tokens-by-name
 docs@0.0.11:
   dir: apps/docs
   intents:
