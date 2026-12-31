@@ -224,8 +224,9 @@ CI runs it once per engine, as the `Docs site (<engine>)` jobs.
   is in hand — the root layout's `<html lang>` and the 404 shell. The `/` page negotiates with
   `locales.negotiate(navigator.languages)` and `navigation.navigate(href('/:locale', …))`, and a page change from code anywhere is `navigation.navigate(href(…))`.
 - **Styling**: CSS Modules on `@k8ordo/ui`'s tokens, checked by
-  `better-css-modules check` (`better-css-modules.config.ts`; the modules go in
-  the `components` layer, like ui's). `src/styles/globals.css` imports
+  `css-modules check`. The modules sit outside the cascade layers, so they win
+  over `@k8ordo/ui`'s `components` layer: an element selector (`.example p`)
+  also restyles the components inside it. `src/styles/globals.css` imports
   `@k8ordo/ui/styles.css` and declares the site's own tokens: `--color-page`
   (the page ground) and the font families. A component or a demo keeps its
   module next to it (`foo.tsx` + `foo.module.css`). A route file cannot —

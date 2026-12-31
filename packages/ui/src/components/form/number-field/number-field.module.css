@@ -101,7 +101,7 @@
 }
 
 .step:first-child::before {
-  /* better-css-modules-disable-next-line tokens/spacing -- the area reaches over the root's 1px border, which is not a step of the scale */
+  /* css-modules-disable-next-line tokens/spacing -- the area reaches over the root's 1px border, which is not a step of the scale */
   inset-block-start: calc(-1 * var(--spacing) - 1px);
 
   @container style(--writing: vertical) {
@@ -110,7 +110,7 @@
 }
 
 .step:last-child::before {
-  /* better-css-modules-disable-next-line tokens/spacing -- the area reaches over the root's 1px border, which is not a step of the scale */
+  /* css-modules-disable-next-line tokens/spacing -- the area reaches over the root's 1px border, which is not a step of the scale */
   inset-block-end: calc(-1 * var(--spacing) - 1px);
 
   @container style(--writing: vertical) {

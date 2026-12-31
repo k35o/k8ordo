@@ -94,12 +94,27 @@ The tokens are custom properties declared at `:root`, named by category:
 
 They are declared outside any layer, so to override one, declare it after
 `styles.css` is loaded: between unlayered rules of equal specificity, source
-order decides. `@k8ordo/ui/tokens` exports the same tokens as data, a DTCG
-resolver document (Resolver Module 2025.10), with each mode as a modifier: the
-dark values of the colors (`:root color-scheme: dark`), the
-`prefers-contrast: more` overrides (`@media (prefers-contrast: more) :root`),
-and their dark values
-(`@media (prefers-contrast: more) :root color-scheme: dark`).
+order decides.
+
+`@k8ordo/ui/tokens` exports the same tokens as data, by name, without the `--`.
+`value` is the CSS value. A token with a dark side has it in `dark`, one
+overridden under `prefers-contrast: more` has that value in `contrastMore`, and
+the dark side of the override is in `contrastMoreDark`:
+
+```ts
+import { tokens } from '@k8ordo/ui/tokens';
+
+tokens['color-fg-base'];
+// {
+//   value: 'var(--gray-900)',
+//   dark: 'var(--gray-50)',
+//   contrastMore: 'var(--gray-950)',
+//   contrastMoreDark: 'var(--white)',
+// }
+```
+
+A value is as `tokens.css` writes it, so a color points at the palette, whose
+names (`tokens['gray-900']`) are in the same object.
 
 `@k8ordo/ui/tokens.css` is the tokens as a stylesheet of their own: the
 declarations at `:root`, the `prefers-contrast: more` overrides, and the base
@@ -109,10 +124,8 @@ page-wide defaults. A page that loads only this file reads the tokens, which
 follow the OS setting and any `data-color-scheme`; to stay light whatever the
 OS says, it sets `color-scheme: light` on `:root` outside any layer.
 
-[better-css-modules](https://github.com/k35o/better-css-modules) holds CSS
-Modules to these tokens: list `@k8ordo/ui/styles.css` in its `globalCss`, and
-its `check` reports a raw value, a misspelt token, or a palette color in your
-own modules.
+`@k8ordo/css-modules` holds your own CSS Modules to these tokens: `css-modules
+check` reports a raw value, a misspelt token, or a palette color.
 
 ## Tailwind CSS 4
 

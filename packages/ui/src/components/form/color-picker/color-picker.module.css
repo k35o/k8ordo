@@ -131,7 +131,7 @@
 }
 
 .hueTrack {
-  /* better-css-modules-disable-next-line tokens/color -- the track draws the hue circle itself, which is no token */
+  /* css-modules-disable-next-line tokens/color -- the track draws the hue circle itself, which is no token */
   background-image: linear-gradient(
     var(--track-direction),
     hsl(0 100% 50%),
@@ -145,7 +145,7 @@
 }
 
 .saturationTrack {
-  /* better-css-modules-disable-next-line tokens/color -- the track draws the saturation of the chosen hue and lightness, which is no token */
+  /* css-modules-disable-next-line tokens/color -- the track draws the saturation of the chosen hue and lightness, which is no token */
   background-image: linear-gradient(
     var(--track-direction),
     hsl(var(--hue) 0% var(--lightness)),
@@ -154,7 +154,7 @@
 }
 
 .lightnessTrack {
-  /* better-css-modules-disable-next-line tokens/color -- the track draws the lightness of the chosen hue and saturation, which is no token */
+  /* css-modules-disable-next-line tokens/color -- the track draws the lightness of the chosen hue and saturation, which is no token */
   background-image: linear-gradient(
     var(--track-direction),
     hsl(var(--hue) var(--saturation) 0%),

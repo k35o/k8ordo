@@ -25,7 +25,7 @@
   margin: 0;
   color: var(--color-fg-base);
   font-family: var(--font-family-m-plus-2);
-  /* better-css-modules-disable-next-line tokens/font-size -- between the two steps the size follows the viewport width, which no step of the scale does */
+  /* css-modules-disable-next-line tokens/font-size -- between the two steps the size follows the viewport width, which no step of the scale does */
   font-size: clamp(var(--font-size-3xl), 12vw, var(--font-size-emphasize));
   line-height: var(--line-height-none);
   font-weight: var(--font-weight-bold);

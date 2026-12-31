@@ -11,7 +11,7 @@
 }
 
 .summary {
-  /* better-css-modules-disable-next-line tokens/spacing -- the item's rule is pulled onto the list's 1px rule, which is not a step of the scale */
+  /* css-modules-disable-next-line tokens/spacing -- the item's rule is pulled onto the list's 1px rule, which is not a step of the scale */
   margin-inline-start: -1px;
   display: flex;
   cursor: pointer;

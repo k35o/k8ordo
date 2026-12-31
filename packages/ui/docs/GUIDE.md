@@ -64,7 +64,7 @@ The form renders from a Server Component and submits before JavaScript runs. The
 | `@k8ordo/ui/ai`           | The AI chat components. `Response` is in `@k8ordo/ui/ai/response`.                             |
 | `@k8ordo/ui/code-block`   | `CodeBlock`, an async Server Component highlighted with shiki.                                 |
 | `@k8ordo/ui/catalog`      | The generative-UI catalog, server-safe. Drawing it is `@k8ordo/ui/catalog/render`.             |
-| `@k8ordo/ui/tokens`       | The tokens as a DTCG resolver document.                                                        |
+| `@k8ordo/ui/tokens`       | The tokens as data: the CSS value of each, and the values it takes in its modes.               |
 | `@k8ordo/ui/tokens.css`   | The tokens and the `color-scheme` rules alone.                                                 |
 | `@k8ordo/ui/tailwind.css` | In a Tailwind CSS 4 project, in place of `styles.css`, after Tailwind.                         |
 | `@k8ordo/ui/css-target`   | `cssTarget` and `lightningcssTargets`, the browsers the CSS is written for, for a Vite config. |

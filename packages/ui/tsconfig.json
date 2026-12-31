@@ -8,6 +8,6 @@
   ],
   "exclude": ["node_modules", "dist"],
   "contentMappers": [
-    { "package": "better-css-modules", "extensions": [".module.css"] }
+    { "package": "@k8ordo/css-modules", "extensions": [".module.css"] }
   ]
 }

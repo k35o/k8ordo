@@ -1,12 +1,12 @@
 import { globSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import betterCssModules from '@better-css-modules/vite';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 import { vrt } from 'storybook-addon-vrt/vitest-plugin';
 import { defineConfig } from 'vite-plus';
+import type { Plugin } from 'vite-plus';
 import type { BrowserCommand } from 'vitest/node';
 
 import { cssTarget, lightningcssTargets } from './src/styles/css-target';
@@ -129,8 +129,25 @@ const tokensCssProject = (colorScheme: 'light' | 'dark') => ({
   },
 });
 
+// 部品の CSS を components レイヤーに入れる。ファイルごとに手で書くと、忘れた
+// 部品だけが Tailwind のユーティリティにも利用者の CSS にも勝つ。レイヤーの順も
+// 部品ごとに書くのは、styles.css より先に読まれても順が変わらないようにするため。
+// 行がずれないよう、元の CSS の 1 行目の前に改行なしで足す
+const componentsLayer: Plugin = {
+  name: 'k8ordo-ui:components-layer',
+  transform: {
+    // CSS Modules に変換するプラグイン（Vite と tsdown の組み込み）より先に読む
+    order: 'pre',
+    filter: { id: /\.module\.css(?:\?|$)/u },
+    handler: (code) => ({
+      code: `@layer properties, theme, base, components, utilities; @layer components {${code}}`,
+      map: null,
+    }),
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), betterCssModules()],
+  plugins: [react(), componentsLayer],
   // 部品の CSS Modules は @scope (&) で書く。Vite 既定の postcss-modules は
   // @scope の前置きの & で落ちるので、pack（tsdown）と同じ Lightning CSS で組む
   css: {
@@ -163,7 +180,7 @@ export default defineConfig({
     // tailwind.css は Tailwind の構文で書いた入口なので、組まずに利用者の
     // Tailwind に渡す。中の `@import './index.css'` は隣の styles.css を指す
     copy: [{ from: 'src/styles/tailwind.css', to: 'dist/styles' }],
-    plugins: [betterCssModules()],
+    plugins: [componentsLayer],
     css: {
       target: cssTarget,
       // 各部品の .module.mjs が自分の CSS を import する。利用者は部品を

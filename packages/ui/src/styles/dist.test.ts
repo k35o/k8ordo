@@ -71,6 +71,12 @@ const unlayeredTokens = (nodes: ChildNode[]): UnlayeredToken[] =>
       );
   });
 
+// tokens の 2 つの値を、tokens.css の書き方に戻す
+const declared = (light?: string, dark?: string) =>
+  light === undefined || dark === undefined
+    ? light
+    : `light-dark(${light}, ${dark})`;
+
 const lightDarkTokens = (nodes: ChildNode[]): string[] =>
   unlayeredTokens(nodes)
     .filter(({ value }) => value.includes('light-dark('))
@@ -110,59 +116,18 @@ const modulesWithoutCss = (modules: string[]): string[] =>
     );
   });
 
-type Tokens = Record<string, { $type?: string }>;
-type TokensDocument = {
-  version: string;
-  resolutionOrder: Array<{
-    name: string;
-    sources?: Tokens[];
-    contexts?: { on: Tokens[] };
-  }>;
+type Token = {
+  value?: string;
+  dark?: string;
+  contrastMore?: string;
+  contrastMoreDark?: string;
 };
 
-const readTokens = (): TokensDocument => {
+const readTokens = (): Record<string, Token> => {
   const source = readFileSync(path.join(dist, 'styles', 'tokens.mjs'), 'utf8');
   return JSON.parse(
     source.slice(source.indexOf('{'), source.lastIndexOf('}') + 1),
-  ) as TokensDocument;
-};
-
-const tokensIn = (
-  resolutionOrder: TokensDocument['resolutionOrder'],
-  name: string,
-): Tokens => {
-  const entry = resolutionOrder.find((candidate) => candidate.name === name);
-  const tokens = entry?.sources?.[0] ?? entry?.contexts?.on[0];
-  if (tokens === undefined) {
-    throw new Error(`tokens に ${name} が無い`);
-  }
-  return tokens;
-};
-
-const lightDarkNamesIn = (media: string | undefined): string[] => {
-  const sheet = postcss.parse(
-    readFileSync(path.join(import.meta.dirname, 'tokens.css'), 'utf8'),
-  );
-  const container =
-    media === undefined
-      ? sheet
-      : sheet.nodes.find(
-          (node): node is AtRule =>
-            node.type === 'atrule' &&
-            node.name === 'media' &&
-            node.params === media,
-        );
-  return (container?.nodes ?? [])
-    .filter(
-      (node): node is Rule => node.type === 'rule' && node.selector === ':root',
-    )
-    .flatMap((rule) =>
-      rule.nodes.filter(
-        (node): node is Declaration =>
-          node.type === 'decl' && node.value.includes('light-dark('),
-      ),
-    )
-    .map((declaration) => declaration.prop.slice('--'.length));
+  ) as Record<string, Token>;
 };
 
 describe('dist', () => {
@@ -198,57 +163,54 @@ describe('dist', () => {
     expect(modulesWithoutCss(modules)).toStrictEqual([]);
   });
 
-  it('tokens は styles.css のトークンとモードを DTCG の resolver 文書で出す', () => {
-    const { version, resolutionOrder } = readTokens();
+  it('tokens は名前ごとに、CSS の値と、ダークとコントラストの値を持つ', () => {
+    const tokens = readTokens();
 
-    expect(version).toBe('2025.10');
-    expect(tokensIn(resolutionOrder, ':root')['color-fg-base']).toStrictEqual({
-      $type: 'color',
-      $value: '{gray-900}',
+    expect(tokens['color-fg-base']).toStrictEqual({
+      value: 'var(--gray-900)',
+      dark: 'var(--gray-50)',
+      contrastMore: 'var(--gray-950)',
+      contrastMoreDark: 'var(--white)',
     });
-    expect(
-      tokensIn(resolutionOrder, ':root color-scheme: dark')['color-fg-base'],
-    ).toStrictEqual({ $type: 'color', $value: '{gray-50}' });
+    expect(tokens['color-bg-base']).toStrictEqual({
+      value: 'var(--white)',
+      dark: 'var(--gray-800)',
+    });
+    expect(tokens['shadow-lg']).toStrictEqual({
+      value:
+        '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+    });
   });
 
-  it('tokens の modifier は、場所ごとの値と light-dark() の暗い側を名前で分ける', () => {
-    expect(readTokens().resolutionOrder.map(({ name }) => name)).toStrictEqual([
-      ':root',
-      ':root color-scheme: dark',
-      '@media (prefers-contrast: more) :root',
-      '@media (prefers-contrast: more) :root color-scheme: dark',
-      '.writing-h',
-      '.writing-v',
+  it('tokens は tokens.css のトークンの宣言をどれも落とさずに持つ', () => {
+    const fromTokens = Object.entries(readTokens()).flatMap(([name, token]) => [
+      {
+        place: ':root',
+        name: `--${name}`,
+        value: declared(token.value, token.dark),
+      },
+      {
+        place: '@media (prefers-contrast: more) :root',
+        name: `--${name}`,
+        value: declared(token.contrastMore, token.contrastMoreDark),
+      },
     ]);
+    const source = unlayeredTokens(
+      postcss.parse(
+        readFileSync(path.join(import.meta.dirname, 'tokens.css'), 'utf8'),
+      ).nodes,
+    ).map(({ place, name, value }) => ({
+      place,
+      name,
+      value: value.replaceAll(/\s+/gu, ' '),
+    }));
+
+    expect(source.length).toBeGreaterThan(200);
+    expect(fromTokens.filter(({ value }) => value !== undefined)).toHaveLength(
+      source.length,
+    );
+    expect(fromTokens).toStrictEqual(expect.arrayContaining(source));
   });
-
-  it.each([
-    { place: ':root', media: undefined },
-    {
-      place: '@media (prefers-contrast: more) :root',
-      media: '(prefers-contrast: more)',
-    },
-  ])(
-    '$place で light-dark() に書いた色は、明るい側も暗い側も型つきで出る',
-    ({ place, media }) => {
-      const { resolutionOrder } = readTokens();
-      const names = lightDarkNamesIn(media);
-      const typesIn = (name: string) =>
-        Object.fromEntries(
-          Object.entries(tokensIn(resolutionOrder, name))
-            .filter(([token]) => names.includes(token))
-            .map(([token, { $type }]) => [token, $type]),
-        );
-      const colors = Object.fromEntries(names.map((name) => [name, 'color']));
-
-      expect(names.length).toBeGreaterThanOrEqual(20);
-      expect(typesIn(place)).toStrictEqual(colors);
-      expect(
-        Object.keys(tokensIn(resolutionOrder, `${place} color-scheme: dark`)),
-      ).toStrictEqual(names);
-      expect(typesIn(`${place} color-scheme: dark`)).toStrictEqual(colors);
-    },
-  );
 
   it('styles.css はトークンのほかをどれかのレイヤーに入れる', () => {
     // ほかの規則がレイヤーの外にあると、利用者がレイヤーに入れた CSS に勝ってしまう

@@ -75,7 +75,7 @@
 
   /* 見出しへのリンクで、固定したヘッダーの下に見出しが隠れないようにする */
   :where(h2, h3)[id] {
-    /* better-css-modules-disable-next-line tokens/spacing -- --header-h は LocaleShell が測ったヘッダーの実寸で、どの尺度の段でもない */
+    /* css-modules-disable-next-line tokens/spacing -- --header-h は LocaleShell が測ったヘッダーの実寸で、どの尺度の段でもない */
     scroll-margin-top: calc(var(--header-h, 0px) + calc(var(--spacing) * 6));
   }
 }

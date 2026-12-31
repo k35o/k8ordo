@@ -37,7 +37,7 @@ single source of truth. This skill bridges to it and adds only the rules under
 - **Never write raw values**: colors, spacing, radii, and font weights all go
   through the semantic tokens (`var(--color-fg-mute)`,
   `calc(var(--spacing) * 6)`). Raw values and the palette (`--teal-500`) are
-  out; `better-css-modules check` reports them in CSS Modules.
+  out; `css-modules check` reports them in CSS Modules.
 - **Verify in Storybook**: in this repository, look up props and usage with the
   Storybook CLI, as the Storybook section of the root `CLAUDE.md` describes. Do
   not write props from memory.

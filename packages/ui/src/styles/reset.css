@@ -1,4 +1,4 @@
-/* better-css-modules-disable tokens/font-size, tokens/font-weight, tokens/spacing -- the reset puts back the browsers' own defaults, which are not steps of a scale */
+/* css-modules-disable tokens/font-size, tokens/font-weight, tokens/spacing -- the reset puts back the browsers' own defaults, which are not steps of a scale */
 
 /*
  * The reset the components are drawn on. It is Tailwind CSS 4's preflight
@@ -166,7 +166,7 @@
   }
 
   textarea {
-    /* better-css-modules-disable-next-line baseline -- phones show no resize handle, so a textarea keeps its size there */
+    /* css-modules-disable-next-line baseline -- phones show no resize handle, so a textarea keeps its size there */
     resize: vertical;
   }
 

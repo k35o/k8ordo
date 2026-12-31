@@ -32,13 +32,10 @@ beforeAll(async () => {
   build = (candidates) => compiler.build(candidates);
 });
 
-// :root のトークンのうち、名前が prefix で始まるもの
-const rootTokens = (prefix: string) =>
-  Object.entries(tokens.resolutionOrder[0].sources[0]).flatMap(
-    ([name, token]) =>
-      name.startsWith(prefix)
-        ? [{ name: name.slice(prefix.length), token }]
-        : [],
+// 名前が prefix で始まるトークン
+const tokensOf = (prefix: string) =>
+  Object.entries(tokens).flatMap(([name, { value }]) =>
+    name.startsWith(prefix) ? [{ name: name.slice(prefix.length), value }] : [],
   );
 
 // 1 つのクラスが出す規則の中身（宣言の並び）を返す
@@ -64,7 +61,7 @@ describe('@k8ordo/ui/tailwind.css', () => {
   });
 
   it('すべての色のトークンにユーティリティがある', () => {
-    const names = rootTokens('color-').map(({ name }) => name);
+    const names = tokensOf('color-').map(({ name }) => name);
     const css = build(names.map((name) => `bg-${name}`));
 
     expect(names.length).toBeGreaterThan(40);
@@ -144,16 +141,13 @@ describe('@k8ordo/ui/tailwind.css', () => {
   });
 
   it('ブレークポイントはトークンと同じ幅で書き出す', () => {
-    const breakpoints = rootTokens('breakpoint-').map(({ name, token }) => {
-      const { value, unit } = token.$value as { value: number; unit: string };
-      return { name, width: `${String(value)}${unit}` };
-    });
+    const breakpoints = tokensOf('breakpoint-');
     const css = build(breakpoints.map(({ name }) => `${name}:flex`));
 
     expect(breakpoints).toHaveLength(5);
     expect(
       breakpoints.filter(
-        ({ width }) => !css.includes(`@media (width >= ${width})`),
+        ({ value }) => !css.includes(`@media (width >= ${value})`),
       ),
     ).toStrictEqual([]);
   });

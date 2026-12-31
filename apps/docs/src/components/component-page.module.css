@@ -54,14 +54,6 @@
   flex-direction: column;
   gap: calc(var(--spacing) * 4);
   line-height: var(--line-height-loose);
-
-  @scope (&) {
-    & p,
-    & ul,
-    & ol {
-      margin: 0;
-    }
-  }
 }
 
 .heading {

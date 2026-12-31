@@ -1,6 +1,6 @@
 # Agent guide — k8ordo
 
-k8ordo is the monorepo for the `@k8ordo/*` packages. Vite+ (`vp`) is the unified toolchain — dev, build, test, lint/format (Oxlint/Oxfmt) — with CSS Modules on semantic design tokens, checked by better-css-modules. `@k8ordo/ui` is the first of them; `apps/docs` documents them all.
+k8ordo is the monorepo for the `@k8ordo/*` packages. Vite+ (`vp`) is the unified toolchain — dev, build, test, lint/format (Oxlint/Oxfmt) — with CSS Modules on semantic design tokens, checked by `@k8ordo/css-modules`. `@k8ordo/ui` is the first of them; `apps/docs` documents them all.
 
 ## What k8ordo is for
 
@@ -72,7 +72,7 @@ Two directories here are not members: private workspace packages, bundled at pac
 Every package here shares the same discipline:
 
 - **React 19 and RSC are assumed.** No compatibility path for an older React is kept, and nothing is wrapped to run without React.
-- **Anything at Baseline _newly available_ is fair game, and nothing else is carried.** Newly available, not widely available: a feature is usable the moment all four core browsers ship it, without waiting the further 30 months. No polyfills, no fallbacks, no legacy branches. This is not a decision to drop old browsers — a library built out of the newest features never ran on them in the first place. `pnpm check:no-polyfills` enforces the dependency part of this in CI, `@k8ordo/lint`'s `baseline` preset, which the root `vite.config.ts` extends to everything but the tests, the JavaScript, HTML and SVG, and better-css-modules' `baseline` rule, on in every `better-css-modules.config.ts`, the CSS. What neither rule can see (an instance's members, HTML written in a string) is on the author, and a use kept on purpose (`forced-color-adjust`, which Safari lacks) carries a disable comment with its reason.
+- **Anything at Baseline _newly available_ is fair game, and nothing else is carried.** Newly available, not widely available: a feature is usable the moment all four core browsers ship it, without waiting the further 30 months. No polyfills, no fallbacks, no legacy branches. This is not a decision to drop old browsers — a library built out of the newest features never ran on them in the first place. `pnpm check:no-polyfills` enforces the dependency part of this in CI, `@k8ordo/lint`'s `baseline` preset, which the root `vite.config.ts` extends to everything but the tests, the JavaScript, HTML and SVG, and `@k8ordo/css-modules`' `baseline` rule the CSS. What neither rule can see (an instance's members, HTML written in a string) is on the author, and a use kept on purpose (`forced-color-adjust`, which Safari lacks) carries a disable comment with its reason.
 - **Identifiers name what the package owns, never the scope.** The scope already says `k8ordo`, so `ToastProvider`, not `OrdoToastProvider`.
 
 ## Adding a package
