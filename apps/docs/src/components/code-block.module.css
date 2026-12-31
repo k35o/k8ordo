@@ -1,12 +1,11 @@
 /*
- * コードはページの地から白いカードとして浮かせる。CodeBlock は className を
+ * コードはカードの影でページの地から浮かせる。CodeBlock は className を
  * 受け取らないので、包みの中の figure に当てる
  */
 .root {
   @scope (&) {
     & > figure {
       border: 0;
-      background-color: var(--color-card);
       box-shadow: var(--shadow-card);
     }
   }
