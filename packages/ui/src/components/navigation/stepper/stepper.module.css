@@ -95,7 +95,7 @@
   position: absolute;
   inset-inline-start: calc(var(--spacing) * 10);
   inset-inline-end: 0;
-  /* better-css-modules-disable-next-line tokens/spacing -- the 2px line is centred on the marker, half its block size less half the line's 1px, which is not a step of the scale */
+  /* css-modules-disable-next-line tokens/spacing -- the 2px line is centred on the marker, half its block size less half the line's 1px, which is not a step of the scale */
   inset-block-start: calc(var(--spacing) * 4 - 1px);
   block-size: calc(var(--spacing) * 0.5);
 }

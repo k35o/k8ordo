@@ -99,7 +99,7 @@
     "test:coverage": "TEST_BROWSER=chromium vitest run --coverage",
     "typecheck": "tsc --noEmit --runExternalCode --skipLibCheck",
     "check": "TSRS_LINT_RUN_EXTERNAL_CODE=1 vp check && pnpm check:css",
-    "check:css": "better-css-modules check",
+    "check:css": "css-modules check",
     "check:write": "TSRS_LINT_RUN_EXTERNAL_CODE=1 vp check --fix"
   },
   "dependencies": {
@@ -109,8 +109,8 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
-    "@better-css-modules/vite": "catalog:",
     "@k8ordo/contracts": "workspace:^",
+    "@k8ordo/css-modules": "workspace:^",
     "@k8ordo/field": "workspace:^",
     "@k8ordo/form": "workspace:^",
     "@k8ordo/i18n": "workspace:^",
@@ -124,7 +124,6 @@
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "@vitest/ui": "catalog:",
-    "better-css-modules": "catalog:",
     "postcss": "catalog:",
     "publint": "catalog:",
     "react": "catalog:",

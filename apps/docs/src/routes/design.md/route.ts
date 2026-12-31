@@ -138,7 +138,7 @@ const build = (): string => {
     `\`@k8ordo/ui\` のデザインシステム仕様。デザイントークン・タイポグラフィ・コンポーネントの単一の参照元です。人間にも LLM／エージェントにも読めるよう、\`https://ordo.k8o.me/design.md\` として配信しています（人向けの説明は \`https://ordo.k8o.me/ja/ui/styling\`）。
 
 - パッケージ: \`@k8ordo/ui\`（npm, public）
-- スタック: React + CSS Modules（better-css-modules で検査）+ OKLCH カラー
+- スタック: React + CSS Modules（@k8ordo/css-modules で検査）+ OKLCH カラー
 - トークン定義の実体: \`packages/ui/src/styles/tokens.css\`（\`:root\` の CSS カスタムプロパティ）。データとしては \`@k8ordo/ui/tokens\`（名前ごとに値と、ダークなどのモードの値）
 
 > 生の値やパレット（\`--teal-500\` 等）は使わず、常にセマンティックトークン（\`--color-primary-bg\` 等）を使います。トークンはダークモードで自動的に再マッピングされます。`,

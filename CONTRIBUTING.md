@@ -26,7 +26,7 @@ pnpm build:examples     # Build all examples
 pnpm test               # Run all tests
 pnpm test:examples      # Run the examples' tests, which build what they read
 pnpm typecheck          # Type check all packages
-pnpm check              # Lint/format/type check (Oxlint/Oxfmt via vp, better-css-modules), the three checks below, then the README peer tables
+pnpm check              # Lint/format/type check (Oxlint/Oxfmt via vp, css-modules check), the three checks below, then the README peer tables
 pnpm check:write        # Lint/format/type check with lint and format auto-fixed, and the peer tables rewritten
 pnpm check:no-polyfills # Fail if a polyfill dependency has crept in
 pnpm check:peer-copies  # Fail if a peer shared with @k8ordo/* resolves to two copies
@@ -36,8 +36,8 @@ pnpm check:principles   # Fail if a package breaks a rule between packages
 `check:no-polyfills` guards the dependency half of the shared discipline: k8ordo
 assumes Baseline _newly available_ and carries no polyfills. The other half, what
 the code uses, is held by the lint in `pnpm check`: the `baseline` preset of
-`@k8ordo/lint` for JavaScript, HTML and SVG, and better-css-modules' `baseline`
-rule for CSS.
+`@k8ordo/lint` for JavaScript, HTML and SVG, and the `baseline` rule of
+`@k8ordo/css-modules` for CSS.
 
 Every browser test — Vitest browser mode, and the tests that open a built
 application with Playwright — runs in Chromium, Firefox, and WebKit. `pnpm test`

@@ -9,7 +9,7 @@
  * internal to this file. `@media (prefers-contrast: more)` is a mode: it only
  * overrides names declared at `:root`.
  *
- * `better-css-modules check` holds every CSS module to these tokens, and
+ * `css-modules check` holds every CSS module to these tokens, and
  * `@k8ordo/ui/tokens` is generated from them.
  */
 

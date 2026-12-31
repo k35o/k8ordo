@@ -29,7 +29,7 @@ pnpm test --project=hooks src/internal/popover-focus.test.tsx # Single test file
 TEST_BROWSER=webkit pnpm test --project=hooks # One engine only (chromium / firefox / webkit)
 pnpm build                                   # vp pack + the tokens as data
 pnpm typecheck                               # Type check (no emit)
-pnpm check                                   # Oxlint/Oxfmt lint/format/type check + better-css-modules check
+pnpm check                                   # Oxlint/Oxfmt lint/format/type check + css-modules check
 pnpm check:write                             # Oxlint/Oxfmt lint/format auto-fix
 pnpm storybook                               # Storybook dev server (port 6006)
 ```
@@ -239,9 +239,8 @@ such as `href` or `src`.
 ### Styling
 
 Each component has a CSS module next to it (`foo.tsx` + `foo.module.css`),
-checked by `better-css-modules check` (`better-css-modules.config.ts`) and
-wrapped into `@layer components` by a plugin in `vite.config.ts`, in Vite and in
-`vp pack` alike.
+checked by `css-modules check` and wrapped into `@layer components` by a plugin in
+`vite.config.ts`, in Vite and in `vp pack` alike.
 
 - **Join classes with `clsx`.** There is no `cn` and no tailwind-merge: two
   classes never fight over a property, because the module decides the order.
@@ -274,13 +273,13 @@ wrapped into `@layer components` by a plugin in `vite.config.ts`, in Vite and in
 - **Every value is a token.** `check` reports raw colors, lengths, font
   values, durations and easings, the palette (`--gray-500`), and misspelt
   tokens. A disable comment needs a reason
-  (`/* better-css-modules-disable-next-line tokens/spacing -- … */`) and is for
+  (`/* css-modules-disable-next-line tokens/spacing -- … */`) and is for
   values that are not a step of any scale.
 - **Only CSS at Baseline newly available.** `check` reports a property, value,
   selector or at-rule that `web-features` does not count as newly available
   (`baseline`). A use kept on purpose, because a browser without it only loses
   a nicety (`forced-color-adjust`, `resize`), takes
-  `/* better-css-modules-disable-next-line baseline -- … */` with its reason.
+  `/* css-modules-disable-next-line baseline -- … */` with its reason.
   A feature the browsers have just shipped waits for the `web-features`
   version that counts it, never a disable comment.
 - **Selectors style the component's own classes.** Markup the component does
@@ -535,8 +534,8 @@ and the `view-transition-class` it puts on the panels, not the animation.
 ## Design Token System
 
 No raw values — always the semantic tokens. They are custom properties declared
-at `:root` in `src/styles/tokens.css`, named by the category better-css-modules
-checks: `--color-*`, `--spacing` / `--spacing-em`, `--radius-*`, `--shadow-*`
+at `:root` in `src/styles/tokens.css`, named by the category `css-modules check`
+reads: `--color-*`, `--spacing` / `--spacing-em`, `--radius-*`, `--shadow-*`
 (including the focus rings `--shadow-ring-*`), `--font-family-*`,
 `--font-size-*`, `--font-weight-*`, `--line-height-*`, `--letter-spacing-*`,
 `--z-index-*`, `--duration-*`, `--easing-*`, `--breakpoint-*`. A name without a
@@ -616,7 +615,7 @@ The stylesheet follows `prefers-contrast: more` and `forced-colors: active`; `@k
 
 The CSS is compiled for the browsers `src/styles/css-target.ts` exports (`./css-target`: `newlyAvailableTargets` from `@k8ordo/contracts`, the ones `@k8ordo/framework` aims an application at) — by `vp pack`, and by Vite under Storybook and the tests, through both `build.cssTarget` and `css.lightningcss.targets` — so Lightning CSS rewrites none of `light-dark()`, `:dir()` and nesting. An application without the framework passes the same values to its own Vite config (`docs/GUIDE.md`), and `src/styles/css-target.test.ts` builds `dist/`'s CSS with them under `transformer: 'lightningcss'` and reads `light-dark()`, `:dir()` and the `&` inside `@scope` back as written.
 
-The types of the CSS modules come from `better-css-modules`, a TypeScript content mapper listed under `contentMappers` in `tsconfig.json`. TypeScript runs it only when allowed to: `typecheck` passes `--runExternalCode` to `tsc`, `vp pack` sets `tsgo.runExternalCode` for the declarations, and every script that runs `vp check` over it, and the pre-commit hook, sets `TSRS_LINT_RUN_EXTERNAL_CODE` for the type-aware lint. It cannot be set in `vite.config.ts`: `vp check` hands the linter the config it has already read, so the linter never runs that file. The entry lists `extensions` although the package declares them, because tsdown reads them from the tsconfig alone.
+The types of the CSS modules come from `@k8ordo/css-modules`, a TypeScript content mapper listed under `contentMappers` in `tsconfig.json`. TypeScript runs it only when allowed to: `typecheck` passes `--runExternalCode` to `tsc`, `vp pack` sets `tsgo.runExternalCode` for the declarations, and every script that runs `vp check` over it, and the pre-commit hook, sets `TSRS_LINT_RUN_EXTERNAL_CODE` for the type-aware lint. It cannot be set in `vite.config.ts`: `vp check` hands the linter the config it has already read, so the linter never runs that file. The entry lists `extensions` although the package declares them, because tsdown reads them from the tsconfig alone.
 
 ## Export Structure
 

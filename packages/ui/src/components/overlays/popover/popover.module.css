@@ -31,7 +31,7 @@
  */
 .scale:popover-open {
   animation-name: pop-in;
-  /* better-css-modules-disable-next-line tokens/duration -- the pop runs a little longer than the fade so that the scale reads, which is no step of the motion scale */
+  /* css-modules-disable-next-line tokens/duration -- the pop runs a little longer than the fade so that the scale reads, which is no step of the motion scale */
   animation-duration: 0.18s;
 }
 

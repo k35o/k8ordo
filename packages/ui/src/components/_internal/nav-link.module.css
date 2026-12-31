@@ -1,7 +1,7 @@
 /* SideNav と TableOfContents の項目。親の罫（.list の border-inline-start）に、
    今の項目の罫を負のマージンで重ねる（傍線の索引） */
 .link {
-  /* better-css-modules-disable-next-line tokens/spacing -- the item's rule is pulled onto the list's 1px rule, which is not a step of the scale */
+  /* css-modules-disable-next-line tokens/spacing -- the item's rule is pulled onto the list's 1px rule, which is not a step of the scale */
   margin-inline-start: -1px;
   display: block;
   border-inline-start-width: 2px;

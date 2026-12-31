@@ -1,4 +1,4 @@
-/* better-css-modules-disable pure/selector -- every rule here styles a view-transition pseudo-element by its class, which the bundlers scope like a class selector, but the check counts no class inside ::view-transition-*() as local */
+/* css-modules-disable pure/selector -- every rule here styles a view-transition pseudo-element by its class, which the bundlers scope like a class selector, but the check counts no class inside ::view-transition-*() as local */
 
 /*
  * パネルの入れ替わり。Panel の <ViewTransition> が、Tabs の付けた種類の

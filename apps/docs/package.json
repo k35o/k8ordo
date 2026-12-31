@@ -10,7 +10,7 @@
     "test": "vp test",
     "typecheck": "tsc -p tsconfig.app.json --runExternalCode --skipLibCheck && tsc -p tsconfig.node.json --skipLibCheck",
     "check": "TSRS_LINT_RUN_EXTERNAL_CODE=1 vp check && pnpm check:css",
-    "check:css": "better-css-modules check",
+    "check:css": "css-modules check",
     "check:write": "TSRS_LINT_RUN_EXTERNAL_CODE=1 vp check --fix"
   },
   "dependencies": {
@@ -29,13 +29,12 @@
     "shiki": "catalog:"
   },
   "devDependencies": {
-    "@better-css-modules/vite": "catalog:",
     "@fontsource-variable/jetbrains-mono": "catalog:",
+    "@k8ordo/css-modules": "workspace:^",
     "@k8ordo/framework": "workspace:^",
     "@types/mdast": "4.0.4",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "better-css-modules": "catalog:",
     "cf": "catalog:",
     "playwright": "catalog:",
     "react": "catalog:",

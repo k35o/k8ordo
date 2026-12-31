@@ -124,10 +124,8 @@ page-wide defaults. A page that loads only this file reads the tokens, which
 follow the OS setting and any `data-color-scheme`; to stay light whatever the
 OS says, it sets `color-scheme: light` on `:root` outside any layer.
 
-[better-css-modules](https://github.com/k35o/better-css-modules) holds CSS
-Modules to these tokens: list `@k8ordo/ui/styles.css` in its `globalCss`, and
-its `check` reports a raw value, a misspelt token, or a palette color in your
-own modules.
+`@k8ordo/css-modules` holds your own CSS Modules to these tokens: `css-modules
+check` reports a raw value, a misspelt token, or a palette color.
 
 ## Tailwind CSS 4
 

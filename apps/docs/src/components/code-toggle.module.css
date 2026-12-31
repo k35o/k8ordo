@@ -1,4 +1,4 @@
-/* better-css-modules-disable pure/selector -- the rules at the end style view-transition pseudo-elements by their class, which the bundlers scope like a class selector, but the check counts no class inside ::view-transition-*() as local */
+/* css-modules-disable pure/selector -- the rules at the end style view-transition pseudo-elements by their class, which the bundlers scope like a class selector, but the check counts no class inside ::view-transition-*() as local */
 
 .root {
   display: flex;

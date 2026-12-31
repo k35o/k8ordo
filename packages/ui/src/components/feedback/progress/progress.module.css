@@ -52,9 +52,9 @@
   @media (prefers-reduced-motion: no-preference) {
     inline-size: 40%;
     animation-name: slide;
-    /* better-css-modules-disable-next-line tokens/duration -- one pass across the track is a slow loop of its own, which is no step of the motion scale */
+    /* css-modules-disable-next-line tokens/duration -- one pass across the track is a slow loop of its own, which is no step of the motion scale */
     animation-duration: 1.4s;
-    /* better-css-modules-disable-next-line tokens/easing -- the loop eases with CSS's own ease-in-out, which is not Tailwind's --easing-in-out curve */
+    /* css-modules-disable-next-line tokens/easing -- the loop eases with CSS's own ease-in-out, which is not Tailwind's --easing-in-out curve */
     animation-timing-function: ease-in-out;
     animation-iteration-count: infinite;
   }
@@ -63,7 +63,7 @@
     inset-inline: 0;
     animation-name: pulse;
     animation-duration: var(--duration-pulse);
-    /* better-css-modules-disable-next-line tokens/easing -- the blink eases with CSS's own ease-in-out, which is not --easing-pulse */
+    /* css-modules-disable-next-line tokens/easing -- the blink eases with CSS's own ease-in-out, which is not --easing-pulse */
     animation-timing-function: ease-in-out;
     animation-iteration-count: infinite;
   }

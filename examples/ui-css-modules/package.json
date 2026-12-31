@@ -8,7 +8,7 @@
     "test": "vp test",
     "typecheck": "tsc -b --runExternalCode",
     "check": "TSRS_LINT_RUN_EXTERNAL_CODE=1 vp check && pnpm check:css",
-    "check:css": "better-css-modules check",
+    "check:css": "css-modules check",
     "check:write": "TSRS_LINT_RUN_EXTERNAL_CODE=1 vp check --fix"
   },
   "dependencies": {
@@ -16,11 +16,11 @@
     "@k8ordo/ui": "workspace:^"
   },
   "devDependencies": {
+    "@k8ordo/css-modules": "workspace:^",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
-    "better-css-modules": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "vite": "catalog:",

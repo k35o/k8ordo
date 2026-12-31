@@ -207,7 +207,7 @@
       line-height: var(--line-height-sm);
     }
     [data-streamdown='code-block-body'] > pre {
-      /* better-css-modules-disable-next-line tokens/color -- streamdown writes the colors of the highlighted code as custom properties, which no token can carry */
+      /* css-modules-disable-next-line tokens/color -- streamdown writes the colors of the highlighted code as custom properties, which no token can carry */
       background-color: light-dark(
         var(--sdm-bg, transparent),
         var(--shiki-dark-bg, var(--sdm-bg, transparent))
@@ -217,7 +217,7 @@
       display: block;
     }
     [data-streamdown='code-block-body'] code > span > span {
-      /* better-css-modules-disable-next-line tokens/color -- streamdown writes the colors of the highlighted code as custom properties, which no token can carry */
+      /* css-modules-disable-next-line tokens/color -- streamdown writes the colors of the highlighted code as custom properties, which no token can carry */
       color: light-dark(
         var(--sdm-c, currentcolor),
         var(--shiki-dark, var(--sdm-c, currentcolor))
