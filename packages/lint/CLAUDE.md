@@ -2,7 +2,7 @@
 
 `@k8ordo/lint` owns the oxlint rules for what an application writes with the family and no type can refuse: `k8ordo/no-limited-availability` (JavaScript, HTML or SVG that `web-features` does not count as Baseline newly available), `k8ordo/no-literal-path` (a path on this origin written as a string where a URL goes) and `k8ordo/no-module-level-text` (`@k8ordo/i18n`'s `text()` called where it runs once, as the module loads), with a preset for the family's bar (`baseline`) and one per package whose rules they are (`router`, `i18n`). Its API and behaviour are documented in [`docs/`](docs/GUIDE.md), shipped in the package; this file holds what the code cannot say. The family's shared rules are in the root [`CLAUDE.md`](../../CLAUDE.md).
 
-It is neither a concern package nor the foundation, and imports no other member. It does not own checking a path against the route table (`@k8ordo/router`'s types), rules about JavaScript or React in general (`@k8o/oxc-config`), whether a feature is Baseline (`web-features`, which the application installs and updates), CSS, or which files an application lints (its own configuration).
+It is neither a concern package nor the foundation, and imports no other member. It does not own checking a path against the route table (`@k8ordo/router`'s types), rules about JavaScript or React in general (`@k8o/oxc-config`), whether a feature is Baseline (`web-features`, which the application installs and updates), CSS (`@k8ordo/css-modules`), or which files an application lints (its own configuration).
 
 ## Commands
 
