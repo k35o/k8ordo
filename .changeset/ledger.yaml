@@ -45,6 +45,10 @@
     - color-scheme-use-color-scheme-tuple
     - docs-rebuild
     - field-public
+"@k8ordo/css-modules@7.0.0":
+  dir: packages/css-modules
+  intents:
+    - css-modules-package
 "@k8ordo/effects@5.0.0":
   dir: packages/effects
   intents:
@@ -923,6 +927,10 @@
     - ui-command-palette-parent-close
     - ui-form-reset
     - ui-side-nav-rtl-chevron
+"@k8ordo/ui@7.0.0":
+  dir: packages/ui
+  intents:
+    - ui-tokens-by-name
 docs@0.0.11:
   dir: apps/docs
   intents:
