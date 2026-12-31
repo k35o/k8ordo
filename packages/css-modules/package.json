@@ -1,0 +1,82 @@
+{
+  "name": "@k8ordo/css-modules",
+  "version": "6.2.2",
+  "description": "Types for CSS Modules, and a check that holds them to the design tokens and Baseline, with no configuration.",
+  "keywords": [
+    "baseline",
+    "css-modules",
+    "design-tokens",
+    "lint",
+    "typescript"
+  ],
+  "homepage": "https://ordo.k8o.me",
+  "bugs": {
+    "url": "https://github.com/k35o/k8ordo/issues"
+  },
+  "license": "MIT",
+  "author": "k8o <kosakanoki@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/k35o/k8ordo.git"
+  },
+  "bin": {
+    "css-modules": "./dist/cli.mjs"
+  },
+  "files": [
+    "dist/**",
+    "docs/**"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "test": "vp test",
+    "typecheck": "tsc --noEmit --skipLibCheck",
+    "check": "vp check",
+    "check:write": "vp check --fix",
+    "check:package": "publint && attw --pack . --profile esm-only"
+  },
+  "dependencies": {
+    "@csstools/css-syntax-patches-for-csstree": "1.1.17",
+    "css-tree": "3.2.1",
+    "oxc-resolver": "11.25.1",
+    "postcss": "catalog:"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "catalog:",
+    "@types/css-tree": "3.2.0",
+    "lightningcss": "1.33.0",
+    "postcss-modules": "9.1.4",
+    "publint": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "web-features": "catalog:"
+  },
+  "peerDependencies": {
+    "typescript": ">=7.1.2",
+    "web-features": ">=3.50.0"
+  },
+  "typescript": {
+    "contentMapper": {
+      "compilerOptions": [],
+      "exec": [
+        "node",
+        "dist/mapper.mjs"
+      ],
+      "extensions": [
+        ".module.css"
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}

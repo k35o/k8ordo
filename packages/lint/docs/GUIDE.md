@@ -60,7 +60,7 @@ src/components/header.tsx:6:15: error k8ordo(no-literal-path): This path is writ
 - Checking a path against the route table: `@k8ordo/router`'s types, through `href()`. The rules only find where no type could check.
 - Rules about JavaScript or React in general: `@k8o/oxc-config`, or the application's own configuration.
 - A value the source does not spell out, such as a variable that holds a path: the rules read literals only.
-- What the `baseline` rule cannot see: a member of an instance (`element.moveBefore()`), HTML written as a string, `.html` files and CSS. A JS plugin gets no types, and oxlint reads neither HTML files nor CSS.
+- What the `baseline` rule cannot see: a member of an instance (`element.moveBefore()`), HTML written as a string, `.html` files and CSS. A JS plugin gets no types, and oxlint reads neither HTML files nor CSS. `@k8ordo/css-modules` checks the CSS.
 - Whether a feature is Baseline: `web-features`, the data the rule reads.
 
 ## Reference

@@ -15,6 +15,8 @@
 //    宣言をこれで書くので、これが何かに依ると循環か、使わないものへの依存になる。
 //    @k8ordo/lint も import しない。ルールが読むのはアプリが書いたソースで、
 //    パッケージを読み込むと、lint を走らせるだけでそのパッケージが要る。
+//    @k8ordo/css-modules も同じ理由で import しない。@k8ordo/ui のトークンは、
+//    アプリが入れているときだけ、アプリから解決したファイルとして読む。
 // 5. framework が生成するコードは、framework 自身とその peer しか import
 //    しない。peer に無いものを import すると、合わない版を入れても
 //    パッケージマネージャーが警告しない。生成コードは、ビルド済みの
@@ -51,6 +53,10 @@ const FOUNDATION = ['@k8ordo/router', '@k8ordo/framework'];
 const INDEPENDENT = new Map([
   ['field', '宣言の語彙はどのパッケージにも依らない'],
   ['lint', 'ルールはアプリのソースを読むだけで、どのパッケージにも依らない'],
+  [
+    'css-modules',
+    '検査はアプリのソースを読むだけで、どのパッケージにも依らない',
+  ],
 ]);
 const CONTRACTS_SRC = join(ROOT, 'packages/contracts/src');
 

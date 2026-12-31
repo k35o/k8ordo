@@ -95,6 +95,7 @@ jobs:
           --filter '!@k8ordo/contracts'
           --filter '!@k8ordo/field'
           --filter '!@k8ordo/lint'
+          --filter '!@k8ordo/css-modules'
           --filter '!@k8ordo/framework'
           --no-bail --no-sort --workspace-concurrency=$CONCURRENCY test
           --project='!unit' --project='!helpers' --project='!rsc'
