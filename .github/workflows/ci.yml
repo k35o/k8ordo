@@ -34,7 +34,10 @@ jobs:
     # ライブラリまで入ったイメージで走らせる。
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-resolute
-      options: --user 1001 --ipc=host
+      # Firefox は起動のたびに /tmp へプロファイルを書き、書き終わるまで最初の
+      # ページが開かない。ディスクの遅いランナーでは 10 秒を超えるので、/tmp を
+      # メモリに置く。
+      options: --user 1001 --ipc=host --tmpfs /tmp:exec
       env:
         # /etc/hosts が localhost を ::1 にも向け、試験の立てる Vite の dev・
         # preview のサーバーが待ち受ける番地と、fetch がつなぐ番地が食い違う
@@ -42,16 +45,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # パッケージを既定の 4 つずつ同時に流すと、Firefox では 4 vCPU の
+        # 取り合いで、普段 1〜2 秒の起動が 10 秒近くまで伸び、beforeAll の
+        # 上限に届く。Examples と同じく、Firefox だけ 2 つずつにする。
         include:
           - browser: chromium
           - browser: firefox
             shard: 1/2
+            concurrency: 2
           - browser: firefox
             shard: 2/2
+            concurrency: 2
           - browser: webkit
             shard: 1/2
+            concurrency: 4
           - browser: webkit
             shard: 2/2
+            concurrency: 4
     env:
       TEST_BROWSER: ${{ matrix.browser }}
       SHARD: ${{ matrix.shard }}
@@ -86,9 +96,11 @@ jobs:
           --filter '!@k8ordo/field'
           --filter '!@k8ordo/lint'
           --filter '!@k8ordo/framework'
-          --no-bail --no-sort test
+          --no-bail --no-sort --workspace-concurrency=$CONCURRENCY test
           --project='!unit' --project='!helpers' --project='!rsc'
           --shard=$SHARD --passWithNoTests
+        env:
+          CONCURRENCY: ${{ matrix.concurrency }}
 
   lint:
     name: Lint
@@ -178,7 +190,7 @@ jobs:
     timeout-minutes: 10
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-resolute
-      options: --user 1001 --ipc=host
+      options: --user 1001 --ipc=host --tmpfs /tmp:exec
       env:
         NODE_OPTIONS: --dns-result-order=ipv4first
     strategy:
@@ -209,7 +221,7 @@ jobs:
     timeout-minutes: 10
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-resolute
-      options: --user 1001 --ipc=host
+      options: --user 1001 --ipc=host --tmpfs /tmp:exec
       env:
         NODE_OPTIONS: --dns-result-order=ipv4first
     strategy:
