@@ -64,7 +64,7 @@
 .packages {
   display: none;
   flex-wrap: wrap;
-  gap: calc(var(--spacing) * 4);
+  gap: calc(var(--spacing) * 3);
   margin: 0;
   padding: 0;
   list-style: none;
