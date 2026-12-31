@@ -240,7 +240,8 @@ such as `href` or `src`.
 
 Each component has a CSS module next to it (`foo.tsx` + `foo.module.css`),
 checked by `better-css-modules check` (`better-css-modules.config.ts`) and
-wrapped into `@layer components` by its plugin, in Vite and in `vp pack` alike.
+wrapped into `@layer components` by a plugin in `vite.config.ts`, in Vite and in
+`vp pack` alike.
 
 - **Join classes with `clsx`.** There is no `cn` and no tailwind-merge: two
   classes never fight over a property, because the module decides the order.
@@ -606,7 +607,7 @@ The stylesheet follows `prefers-contrast: more` and `forced-colors: active`; `@k
 
 ## Build Pipeline
 
-1. `vp pack` — tsdown emits every `src/**/*.{ts,tsx}` except stories and tests file by file (`unbundle`) → ESM with `.d.mts` type declarations, keeping the directory layout under `dist/`; in-source tests are dropped by defining `import.meta.vitest` as `undefined`. Each `*.module.css` becomes `*.module.css.mjs` plus a compiled `.css` it imports (`pack.css.inject`), wrapped in `@layer components` by the better-css-modules plugin; class names are hashed from the path under this directory (`css.lightningcss.projectRoot`). `src/styles/index.css` is an entry too and becomes `dist/styles/index.css` (`./styles.css`) with its `@import`s inlined, and so is `src/styles/tokens.css`, one of those imports, which becomes `dist/styles/tokens.css` (`./tokens.css`); `src/styles/tailwind.css` is copied as is.
+1. `vp pack` — tsdown emits every `src/**/*.{ts,tsx}` except stories and tests file by file (`unbundle`) → ESM with `.d.mts` type declarations, keeping the directory layout under `dist/`; in-source tests are dropped by defining `import.meta.vitest` as `undefined`. Each `*.module.css` becomes `*.module.css.mjs` plus a compiled `.css` it imports (`pack.css.inject`), wrapped in `@layer components` by the plugin in `vite.config.ts`; class names are hashed from the path under this directory (`css.lightningcss.projectRoot`). `src/styles/index.css` is an entry too and becomes `dist/styles/index.css` (`./styles.css`) with its `@import`s inlined, and so is `src/styles/tokens.css`, one of those imports, which becomes `dist/styles/tokens.css` (`./tokens.css`); `src/styles/tailwind.css` is copied as is.
 2. `node scripts/build-tokens.ts` — writes `dist/styles/tokens.mjs` / `.d.mts` (`./tokens`) from the document `better-css-modules tokens` prints.
 
 `./tokens.css` is for a page that reads the variables and nothing else: the tokens outside any layer, and the `color-scheme` rules. Those rules live in `tokens.css` rather than in `base.css` for its sake — the colors are `light-dark()`, so without them such a page would follow neither the OS nor `data-color-scheme` — and they stay in `@layer base`, so a page that is light only overrides them with an unlayered `:root { color-scheme: light; }`. `--writing` is not a token and stays in `base.css`. `dist.test.ts` holds the file to the tokens `styles.css` declares outside a layer (all but `--writing`), those rules and nothing else, with every `light-dark()` left as written.
