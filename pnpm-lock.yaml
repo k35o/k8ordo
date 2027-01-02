@@ -187,8 +187,8 @@ catalogs:
       specifier: 0.18.6
       version: 0.18.6
     '@fontsource-variable/jetbrains-mono':
-      specifier: 5.3.1
-      version: 5.3.1
+      specifier: 6.0.0
+      version: 6.0.0
     '@json-render/core':
       specifier: 0.24.0
       version: 0.24.0
@@ -387,7 +387,7 @@ importers:
     devDependencies:
       '@fontsource-variable/jetbrains-mono':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@k8ordo/css-modules':
         specifier: workspace:^
         version: link:../../packages/css-modules
@@ -1092,7 +1092,7 @@ importers:
     devDependencies:
       '@fontsource-variable/jetbrains-mono':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 6.0.0
       '@k8ordo/color-scheme':
         specifier: workspace:^
         version: link:../color-scheme
@@ -1778,8 +1778,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource-variable/jetbrains-mono@5.3.1':
-    resolution: {integrity: sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg==}
+  '@fontsource-variable/jetbrains-mono@6.0.0':
+    resolution: {integrity: sha512-AT+eaG6UbSPcSRfaavnNI7qQMYWUW8lZEOM88VXM5LnTjCyIcLEkQvq8SK2/tvMpSUnBB3m40Ac6WoqhVR4eXg==}
 
   '@hono/node-server@2.1.11':
     resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
@@ -5813,7 +5813,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource-variable/jetbrains-mono@5.3.1': {}
+  '@fontsource-variable/jetbrains-mono@6.0.0': {}
 
   '@hono/node-server@2.1.11(hono@4.13.23)':
     dependencies:
