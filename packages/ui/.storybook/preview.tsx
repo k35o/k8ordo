@@ -56,7 +56,13 @@ export default definePreview({
   parameters: {
     backgrounds: { disable: true },
     layout: 'fullscreen',
-    mockingDate: new Date(2023, 0, 2, 12, 34, 56),
+    // Date は止めない。vitest は setup ファイルを Date.now() の番号を付けて読み直し、
+    // 止まったままだと 2 つ目のファイルから VRT の撮影などの hook が登録されない。
+    // 今の日時は、部品も Temporal.Now でしか読まない
+    mockingDate: {
+      now: new Date(2023, 0, 2, 12, 34, 56),
+      fake: ['Temporal', 'Intl'],
+    },
     determinism: true,
     a11y: {
       test: 'error',

@@ -32,7 +32,7 @@ export const Toast: FC<ToastProps> = ({
     if (isPaused || !Number.isFinite(remainingRef.current)) {
       return undefined;
     }
-    // Storybook が Date をモックするため、経過時間は monotonic な performance.now で測る
+    // 測るのは経過だけなので、OS の時刻合わせで前後しない performance.now を使う
     const startedAt = performance.now();
     const timeoutId = window.setTimeout(() => {
       close();

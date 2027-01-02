@@ -9,7 +9,6 @@ export default defineConfig({
     unbundle: true,
   },
   test: {
-    fsModuleCache: true,
     include: ['src/**/*.test.ts'],
   },
 });

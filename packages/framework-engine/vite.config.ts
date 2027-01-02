@@ -32,7 +32,6 @@ export default defineConfig({
     deps: { alwaysBundle: ['@k8ordo/contracts'] },
   },
   test: {
-    fsModuleCache: true,
     projects: [
       {
         extends: true,
@@ -40,6 +39,8 @@ export default defineConfig({
           name: { label: 'unit', color: 'blue' },
           include: ['src/**/*.test.ts'],
           exclude: ['src/**/*.page.test.ts'],
+          // ファイルごとにプロセスを立て直すと、Vite の読み込みが毎回かかる
+          isolate: false,
           server: { deps: { external: BUILT_FIXTURES } },
         },
       },

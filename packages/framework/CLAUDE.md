@@ -57,4 +57,5 @@ pnpm check:package
 - Each fixture under `fixtures/<name>/` is one application, built or served in the test process (`failedBuild`, `staticBuild`, `compiledBuild`, `devServer`), one root per refusal. Type tests go through `fixtures/diagnostics.ts`, which runs `tsc` on a temporary application.
 - `vercel-wait-until.test.ts` builds three applications outside the repository.
 - The framework's own tests run no browser. The engine has a browser project in three engines; the examples drive browsers and run Deno.
+- The files a worker runs share one process (`isolate: false`), so that Vite is loaded once. A test puts back what it changes on `process.env`, `globalThis` or a module in `afterEach` or `afterAll`.
 - Test names state a guarantee, in English. Comments and commits are Japanese, except `docs/` and this file.

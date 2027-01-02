@@ -19,7 +19,6 @@ export default defineConfig({
     unbundle: true,
   },
   test: {
-    fsModuleCache: true,
     include: ['src/**/*.browser.test.tsx'],
     browser: {
       enabled: true,

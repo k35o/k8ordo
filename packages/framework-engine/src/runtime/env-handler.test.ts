@@ -2,9 +2,18 @@ import { readdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vite-plus/test';
 
 import { buildFixture, serveFixture } from '../../fixtures/build';
+import type { BuiltFixture } from '../../fixtures/build';
 
 const root = fileURLToPath(new URL('../../fixtures/env/', import.meta.url));
 
@@ -23,25 +32,28 @@ afterEach(() => {
 });
 
 describe('a server build', () => {
-  it('reads the server environment where it runs, and holds the public variables as the client declaration read them', async () => {
-    vi.stubEnv('GREETING', 'from the host');
-    const built = await buildFixture('env');
-    try {
+  describe('with a value the host gives', () => {
+    let built: BuiltFixture;
+
+    beforeAll(async () => {
+      vi.stubEnv('GREETING', 'from the host');
+      built = await buildFixture('env');
+    }, 120_000);
+
+    afterAll(async () => {
+      await built.dispose();
+    });
+
+    it('reads the server environment where it runs, and holds the public variables as the client declaration read them', async () => {
       const html = await page(
         await built.handler(new Request('https://k8ordo.test/')),
       );
       expect(html).toContain('<p id="greeting">from the host</p>');
       expect(html).toContain('<p id="server-page-size">number 20</p>');
       expect(html).toContain('<p id="client-page-size">number 20</p>');
-    } finally {
-      await built.dispose();
-    }
-  }, 120_000);
+    });
 
-  it('writes no value of the server environment into the build', async () => {
-    vi.stubEnv('GREETING', 'from the host');
-    const built = await buildFixture('env');
-    try {
+    it('writes no value of the server environment into the build', async () => {
       const texts = await Promise.all(
         (await filesBelow(built.out)).map((file) => readFile(file, 'utf8')),
       );
@@ -51,10 +63,8 @@ describe('a server build', () => {
       expect(
         texts.filter((text) => text.includes('from the host')),
       ).toHaveLength(0);
-    } finally {
-      await built.dispose();
-    }
-  }, 120_000);
+    });
+  });
 
   it('stops, naming the variable and not its value, when the public environment does not satisfy the client declaration', async () => {
     vi.stubEnv('VITE_PAGE_SIZE', 'twenty');
