@@ -22,7 +22,7 @@ const createDelayGroup = (now: () => number): DelayGroup => {
   };
 };
 
-// Storybook が Date をモックするので、時刻は performance.now で測る
+// 測るのは経過だけなので、OS の時刻合わせで前後しない performance.now を使う
 export const delayGroup: DelayGroup = createDelayGroup(() => performance.now());
 
 if (import.meta.vitest) {
