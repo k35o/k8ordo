@@ -11,7 +11,6 @@ export default defineConfig({
   // 書き換え、意味が変わる。ui の GUIDE のとおり、ui が組まれている版に向ける
   build: { cssTarget },
   test: {
-    fsModuleCache: true,
     globalSetup: ['./global-setup.ts'],
   },
 });

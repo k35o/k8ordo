@@ -26,7 +26,6 @@ export default defineConfig({
     deps: { alwaysBundle: ['@k8ordo/contracts'] },
   },
   test: {
-    fsModuleCache: true,
     projects: [
       {
         extends: true,

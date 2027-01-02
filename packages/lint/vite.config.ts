@@ -8,7 +8,6 @@ export default defineConfig({
     outDir: 'dist',
   },
   test: {
-    fsModuleCache: true,
     include: ['src/**/*.test.ts'],
   },
 });
