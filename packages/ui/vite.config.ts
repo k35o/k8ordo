@@ -60,6 +60,8 @@ const storiesProject = ({
   publicDir: fileURLToPath(new URL('./.storybook/public', import.meta.url)),
   test: {
     name: { label, color },
+    // ストーリーは描いたものを自分で片付けるので、ファイルごとにページを作り直さない
+    isolate: false,
     ...(tags.include && { exclude: filesWithoutTags(tags.include) }),
     browser: {
       enabled: true,
@@ -193,7 +195,6 @@ export default defineConfig({
     deps: { alwaysBundle: ['@k8ordo/contracts'] },
   },
   test: {
-    fsModuleCache: true,
     // vitest はブラウザのプロジェクトごとに（コア数 - 1）枚のページを開く。
     // 自分だけが走っている前提の数なので、6 つが同時に走る 4 コアの CI では
     // WebKit のページが 18 枚並び、描画の更新が 1 秒以上止まって waitFor が

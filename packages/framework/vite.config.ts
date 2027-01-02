@@ -28,7 +28,8 @@ export default defineConfig({
     ],
   },
   test: {
-    fsModuleCache: true,
+    // ファイルごとにプロセスを立て直すと、Vite の読み込みが毎回かかる
+    isolate: false,
     include: ['src/**/*.test.ts'],
   },
 });

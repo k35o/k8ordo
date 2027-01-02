@@ -348,3 +348,7 @@ fixtures/
   was not used.
 - Tests state a guarantee in their name, English; comments and commits are
   Japanese except docs/, design/ and this file.
+- The files a worker runs in the `unit` project share one process
+  (`isolate: false`), so that Vite is loaded once. A test puts back what it
+  changes on `process.env`, `globalThis` or a module in `afterEach` or
+  `afterAll`. `page` and `browser` keep a process or a page per file.
